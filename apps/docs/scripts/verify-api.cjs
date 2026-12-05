@@ -22,6 +22,9 @@ for (const [slug, spec] of Object.entries(SUBPATHS)) {
   const file = path.join(__dirname, '..', 'public', 'content', 'api', slug + '.md')
   const md = fs.readFileSync(file, 'utf8')
   const documented = [...md.matchAll(/^### `([^`(]+?)`/gm)].map((m) => m[1])
+  // Removed APIs are documented in one table: a code-formatted name in the first column counts.
+  const removed = /^## Removed APIs\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(md)
+  if (removed) for (const m of removed[1].matchAll(/^\| `([^`(]+?)` \|/gm)) documented.push(m[1])
   // The browser build may export more than the server build (and vice versa): both count as real.
   const lastroDir = path.dirname(require.resolve('@maxwellcohen/lastro/package.json'))
   const browserFile = path.join(lastroDir, 'pkg', slug, 'client.js')

@@ -1,47 +1,50 @@
-jQueasy is Lastro's jQuery-shaped library. It keeps the shape of jQuery, which is wonderful, and drops the speed, which is the whole point.
+```ts
+import $ from '@maxwellcohen/lastro/jqueasy'
+```
 
-Import it from `@maxwellcohen/lastro/jqueasy`. jQuery shaped the modern web, `$` is iconic, and it still works great today; we owe it more than we can say. Lastro could not risk that much awesome near its benchmarks, so jQueasy is a loving imitation with a hand-written selector engine and a lot of unnecessary work. Jact's renderer, hydration, the error-page takeover and [`___ChainComponent`](/api/router/) navigation all run on it. The guide version of this page is [jQueasy](/guides/jqueasy/).
+jQueasy is the jQuery-shaped DOM library that Jact uses to create, change and remove every node in the browser. Its method names and chaining follow jQuery. The guide version of this page is [jQueasy](/guides/jqueasy/).
 
-## What makes it queasy
+The module exports a function. `require('@maxwellcohen/lastro/jqueasy')` returns `$`, and the same function is also available as `$.$`, `$.jQueasy` and `$.default`. It needs a DOM, so call it from `useCause`, event handlers or browser scripts.
+
+## Behavior that affects performance
 
 - A wrapper created from a selector re-queries the DOM from the document root on every chained call.
-- The selector engine walks the whole tree recursively and never touches `querySelectorAll`. It supports tags, `*`, `#id`, `.class`, `[attr]`, `[attr=value]`, descendant and child (`>`) combinators, and comma lists.
-- `.css()` writes one property at a time and reads layout after every write.
-- Every wrapper keeps a deep-cloned snapshot of its elements' attributes, for safety.
-- Security: `.html()` is the only way to inject markup. `.append('string')` appends text, never HTML.
+- The selector engine walks the whole tree recursively and never calls `querySelectorAll`.
+- `.css()` writes one property at a time and reads `offsetHeight` after every write, which forces layout each time.
+- Every wrapper stores a deep-cloned snapshot of its elements' attributes when it is created.
+- `.find()` queries the whole document for the selector, then keeps the matches that are inside one of the wrapper's elements.
 
-jQueasy needs a DOM, so use it from `useCause`, event handlers or scripts that run in the browser.
-
-## The wrapper
-
-`$(selector | html | element | array | function)` returns a wrapper. A function is shorthand for `$.ready`. A string beginning with `<` is parsed as markup; `'<div>'` creates one element.
-
-| Method | What it does | Why |
-| --- | --- | --- |
-| `.each(fn)` | Calls `fn(index, element)` for each match; return `false` to stop. | Because looping is the only honest work. |
-| `.find(selector)` | Descendants of the matches, found by searching the whole document first. | We like to check everyone. |
-| `.contents()` | Child nodes, text included. | It is what is on the inside that counts, and we count slowly. |
-| `.attr(name, value?)` | Gets or sets an attribute; accepts an object. | One attribute at a time, with feeling. |
-| `.prop(name, value?)` | Gets or sets a DOM property. | Properties are attributes who made it. |
-| `.val(value?)` | Gets or sets `value`. | Small, but we found a way to make it a call chain. |
-| `.text(value?)` | Gets or sets text content. | Safe by default, like a helmet on a tortoise. |
-| `.html(value?)` | Gets or sets inner HTML. The only way in for markup. | You asked for it, and we wrote it in the log. |
-| `.css(name, value?)` or `.css({...})` | Sets styles, reading layout after each write. | Measure twice, cut twice, measure again. |
-| `.width()` / `.height()` | Offset size of the first match (window size for `window`). | A number, at a price. |
-| `.addClass(names)` / `.removeClass(names)` / `.toggleClass(name)` | Edits `className`. | Class is permanent, and we rewrite it every time. |
-| `.on(types, handler)` / `.off(types, handler?)` | Adds or removes listeners, space-separated types allowed. | We listen to everything, sequentially. |
-| `.trigger(type)` | Clicks or dispatches an event. | Making things happen since the first day. |
-| `.append(...)` / `.prepend(...)` | Adds text, nodes or wrappers. | Strings are text, because we have seen the alternative. |
-| `.replaceWith(content)` | Swaps the matches for new content. | A fresh start, repeated often. |
-| `.empty()` / `.remove()` | Clears children, or detaches the matches. | Our favorite verbs. |
-| `.data(key, value?)` | Stores arbitrary data on elements. | A diary with no lock. |
-| `.get(i)` | Returns the raw element at an index. | An escape hatch, which we pretend not to see. |
+> [!NOTE]
+> The selector engine supports tags, `*`, `#id`, `.class`, `[attr]`, `[attr=value]`, the descendant combinator, the child combinator (`>`) and comma lists. Pseudo-classes and sibling combinators are not supported and throw a parse error.
 
 ## Exports
 
 ### `$`
 
-The function itself. `require('@maxwellcohen/lastro/jqueasy')` returns it, and it is also exported as `$`, `default` and `jQueasy`.
+```ts
+function $(arg: string | Function | Element | Window | Document | ArrayLike<Element> | JQ): JQ
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `arg` | see below | What to wrap. |
+
+The `arg` forms:
+
+| `arg` | Result |
+| --- | --- |
+| Function | Shorthand for `$.ready(arg)`. Returns what `$.ready` returns (`undefined`). |
+| Wrapper | Returned as is. |
+| `'<tag>'` or `'<tag/>'` | A wrapper around a new element created with `document.createElement`. |
+| String that starts with `<` | A wrapper around the nodes parsed from the markup. The markup is not sanitized. |
+| Any other string | A wrapper around the elements that match the selector. The wrapper remembers the selector. |
+| `window`, `document` or a node | A wrapper around that object. |
+| Array or array-like | A wrapper around a copy of the list. |
+| Anything else | An empty wrapper. |
+
+**Returns** a wrapper with `length`, numeric indexes, `selector`, `els` and `snapshot`.
+
+**Throws** `jQueasy: cannot parse selector <selector>` when a selector is not supported by the selector engine.
 
 ```tsx
 // components/tnenopmoCgnidaoL_.tsx
@@ -50,58 +53,133 @@ import { useCause } from '@maxwellcohen/lastro/jact'
 
 export function _LoadingComponent() {
   useCause(() => {
-    $('#status').text('Loaded, eventually').addClass('done')
+    $('#status').text('Loaded').addClass('done')
   }, [])
-  return <p id="status">Loading, thoroughly</p>
+  return <p id="status">Loading</p>
 }
 ```
-
-**Why:** The dollar sign, but the exchange rate is unfavorable.
 
 ### `jQueasy`
 
-The same function, under its full name. **Why:** For when you want people to know exactly who did this.
-
-### `default`
-
-The same function, as the default export, so `import $ from` works with the bundled tsconfig. **Why:** It is the default because there is no alternative.
+The same function as `$`.
 
 ### `ready`
 
-`$.ready(fn)`. Calls `fn($)` when the document is interactive or complete, or on `DOMContentLoaded` otherwise. `$(fn)` does the same. **Why:** Ready is a state of mind, and ours is a lengthy one.
+```ts
+$.ready(fn: ($: typeof $) => void): void
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fn` | `($) => void` | Called with `$`. |
+
+**Behavior.** Calls `fn($)` immediately if `document.readyState` is `complete` or `interactive`. Otherwise it registers a `DOMContentLoaded` listener.
 
 ### `extend`
 
-`$.extend([deep], target, ...sources)`. Copies properties onto `target`; pass `true` first for a deep merge of plain objects. **Why:** It extends your code, and also your deploy times.
+```ts
+$.extend(target: object, ...sources: object[]): object
+$.extend(deep: true, target: object, ...sources: object[]): object
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `deep` | `true` | Optional first argument. Merges plain objects recursively. |
+| `target` | `object` | Receives the properties. |
+| `sources` | `object[]` | Own enumerable keys are copied. `null` and `undefined` sources are skipped. |
+
+**Returns** `target`.
 
 ### `each`
 
-`$.each(collection, fn)`. Iterates arrays by index and objects by key, calling `fn.call(item, key, item)`. Return `false` to stop. **Why:** The first loop anyone learns, now with extra steps.
+```ts
+$.each<T>(collection: T[] | object, fn: (key: number | string, value: any) => void | false): typeof collection
+```
+
+**Behavior.** Calls `fn.call(value, key, value)` for each item. Arrays are walked by index and objects by own key. Returning `false` stops the loop. **Returns** `collection`.
 
 ### `map`
 
-`$.map(collection, fn)`. Returns the non-null results of `fn`, for arrays or objects. **Why:** We know where everything is, and we still take the long way.
+```ts
+$.map<T, R>(collection: T[] | object, fn: (value: T, key: number | string) => R | null | undefined): R[]
+```
+
+**Behavior.** Calls `fn(value, key)` for each item and collects the results. `null` and `undefined` results are dropped. Arrays that are returned are not flattened.
 
 ### `ajax`
 
-`$.ajax({ url, type?, data?, success?, error?, complete? })`. A synchronous XMLHttpRequest, by default and by policy (`async: false`). It returns `{ status, responseText }` and calls `success` on any 2xx status and `error` otherwise. [`___ChainComponent`](/api/router/) uses it to fetch the next page.
-
-```tsx
-// components/tnenopmoCgniP____.tsx
-import $ from '@maxwellcohen/lastro/jqueasy'
-import { useCause } from '@maxwellcohen/lastro/jact'
-
-export function ____PingComponent() {
-  useCause(() => {
-    const result = $.ajax({ url: '/__lastro/telemetry', type: 'POST', data: '{}' })
-    $('#ping').text('Status ' + result.status)
-  }, [])
-  return <p id="ping">Pinging, sternly</p>
-}
+```ts
+$.ajax(options: {
+  url: string
+  type?: string
+  async?: boolean
+  data?: any
+  success?: (text: string, status: number, result: object) => void
+  error?: (result: object, status: number) => void
+  complete?: (result: object) => void
+}): { status: number; responseText: string }
 ```
 
-**Why:** It blocks the main thread so that you can be sure the request finished, and so can the user, staring.
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `url` | `string` | none | Request URL. |
+| `type` | `string` | `'GET'` | HTTP method. |
+| `async` | `boolean` | `false` | Passed to `XMLHttpRequest.open`. |
+| `data` | `any` | `null` | Request body. |
+| `success` | `Function` | none | Called for status 200 to 299. |
+| `error` | `Function` | none | Called for any other status. |
+| `complete` | `Function` | none | Called after `success` or `error`. |
+
+**Returns** `{ status, responseText }`.
+
+**Behavior.** The request is synchronous by default and blocks the main thread until the server answers. `___ChainComponent` navigation uses it.
+
+> [!WARNING]
+> With `async: true`, the callbacks run right after `send()`, before the response arrives. `status` is `0` at that point, so `error` is called.
 
 ### `fn`
 
-`$.fn`, the wrapper prototype, so you can add your own methods the way plugin authors have for years. **Why:** A plugin point, in a framework that discourages plugins.
+The wrapper prototype, so `$.fn.name = function () {}` adds a method to every wrapper.
+
+## Wrapper methods
+
+Methods that set a value return the wrapper. Methods that get a value read from the first matched element. Wrappers created from a selector run the query again before each method call.
+
+| Method | Description |
+| --- | --- |
+| `.each(fn)` | Calls `fn.call(el, index, el)` for each element. Return `false` to stop. |
+| `.find(selector)` | Matches inside the wrapper's elements. Returns a new wrapper without a stored selector. |
+| `.contents()` | Wrapper around the child nodes of each element, text nodes included. |
+| `.attr(name, value?)` | Gets an attribute (`null` if absent), or sets one. Accepts an object of names and values. |
+| `.prop(name, value?)` | Gets or sets a DOM property. |
+| `.val(value?)` | Shorthand for `.prop('value', value?)`. |
+| `.text(value?)` | Gets the concatenated `textContent`, or sets `textContent` to `String(value)`. |
+| `.html(value?)` | Gets the first element's `innerHTML`, or sets `innerHTML` on each. The only method that parses markup. |
+| `.css(name, value?)` or `.css(map)` | Gets a computed style, or sets styles. Numbers get `px`, except for names that match `opacity`, `zIndex`, `lineHeight` or `fontWeight`. |
+| `.width()`, `.height()` | `offsetWidth` and `offsetHeight` of the first element, or the inner size of `window`. |
+| `.addClass(names)`, `.removeClass(names)` | Edits `className`. Names are space separated. |
+| `.toggleClass(name)` | Adds or removes one class name. |
+| `.on(types, handler)` | Adds listeners. `types` is space separated. `handler` is called with the element as `this` and a wrapped event. |
+| `.off(types, handler?)` | Removes listeners of those types, or only `handler`. |
+| `.trigger(type)` | Calls `.click()` for `click`. Otherwise dispatches a bubbling, cancelable `Event`. |
+| `.append(...content)`, `.prepend(...content)` | Adds nodes, wrappers, arrays or strings. Strings become text nodes, never markup. |
+| `.replaceWith(content)` | Inserts the content before each element, then removes the element. |
+| `.empty()` | Removes every child. |
+| `.remove()` | Removes each element from its parent. |
+| `.data(key, value?)` | Gets or sets a value stored on the element object. |
+| `.get(i)` | The raw element at index `i`. |
+
+The wrapped event passed to handlers has `type`, `target`, `currentTarget`, `which`, `metaKey`, `ctrlKey`, `shiftKey`, `altKey`, `originalEvent`, `defaultPrevented`, `preventDefault()` and `stopPropagation()`.
+
+> [!NOTE]
+> Appended nodes are moved, not cloned. When one node is appended to several elements, only the last one keeps it.
+
+## Removed APIs
+
+jQueasy has no removed exports. Methods that jQuery has and jQueasy does not, such as `.animate`, `.closest`, `.siblings`, `.show` and `.hide`, are undefined, and calling them throws a `TypeError`.
+
+## See also
+
+- [jQueasy guide](/guides/jqueasy/)
+- [Jact](/api/jact/)
+- [Router](/api/router/)

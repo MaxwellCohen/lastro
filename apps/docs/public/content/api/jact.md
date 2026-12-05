@@ -1,10 +1,14 @@
-Jact is the React-like library at the heart of Lastro. Every country change re-renders the whole tree from the root, the way a country changing governments dissolves the old one and swears in a new one. We call it Regime Change™, and we call that a design philosophy. Diffing is a form of speed.
+```ts
+import { useCountry, useCause, createElement, renderToString } from '@maxwellcohen/lastro/jact'
+```
 
-Import it from `@maxwellcohen/lastro/jact`. The server build renders strings; the browser build creates DOM through [jQueasy](/api/jqueasy/), synchronously, with no scheduler. React was too fast for Lastro (a virtual DOM that updates only what changed, and concurrent rendering that stays responsive), so Jact has neither: it rebuilds the whole tree with jQueasy, one blocking update at a time. New here? Start with [Jact & Hooks](/guides/jact-and-hooks/). This page lists every export, 43 in total, because we counted twice.
+Jact is the component and hooks library behind Lastro. The server build renders strings, and the browser build creates DOM through [jQueasy](/api/jqueasy/). Rendering is synchronous and blocking, and there is no scheduler. For a walkthrough, see [Jact & Hooks](/guides/jact-and-hooks/).
+
+The package `exports` map resolves this subpath to `pkg/jact/server.js` for `require` and to `pkg/jact/client.js` for the `browser` condition. A third subpath, `@maxwellcohen/lastro/jact/jsx-runtime`, exports `jsx`, `jsxs` and `Fragment`. The bundled [tsconfig](/api/tsconfig/) points `jsxImportSource` at `@maxwellcohen/lastro/jact`.
 
 ## A complete example
 
-Names end in `Component`, have a prime number of characters (`_CounterComponent` is 17) and live in a file named after the component reversed. See [Rules](/reference/rules/). The bundled tsconfig already sets `jsxImportSource` to `@maxwellcohen/lastro/jact` ([tsconfig](/api/tsconfig/)).
+Component names end in `Component`, have a prime number of characters (`_CounterComponent` has 17), and live in a file named after the component, reversed. See [Rules](/reference/rules/).
 
 ```tsx
 // components/tnenopmoCretnuoC_.tsx
@@ -24,140 +28,330 @@ export function _CounterComponent() {
 }
 ```
 
-## Exports
+> [!NOTE]
+> Hook state is stored per position in the tree. Call hooks in the same order on every render, and only inside a function component.
 
-Hooks must be called in the same order on every render. Names React users know are stubs that throw a pointer to the new name.
+## State and refs
 
 ### `useCountry`
-`useCountry<T>(initial: T | (() => T)): [T, (next: T | ((prev: T) => T)) => void]`. Local state: returns the value and a setter; calling the setter re-renders everything from the root. Values are scanned for the forbidden word, so the setter can throw. **Why:** Every app is a country with a population, and yours starts at zero.
 
-### `useState`
-Always throws: "Lastro does not recognize states. Please use useCountry()." **Why:** We checked every state in the union and none were recognized.
+```ts
+function useCountry<T>(initial: T | (() => T)): [T, (next: T | ((prev: T) => T)) => void]
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `initial` | `T \| (() => T)` | Initial value, or a function that returns it. Used on the first render only. |
+
+**Returns** a `[value, setValue]` pair. `setValue` accepts a new value or an updater function.
+
+**Behavior.** Calling `setValue` stores the value and re-renders the whole tree from the root. In the browser, the container is emptied and every node is rebuilt. On the server there is no scheduler, so `setValue` stores the value and nothing re-renders. Values are checked for the forbidden word (see [The S-word](#the-s-word)) when they are created and on every set.
+
+**Throws**
+- `Hooks can only be called inside a Jact function component` when called outside a component and inside a render session.
+- The S-word error when the initial value or a new value contains the forbidden word in its text or in its `JSON.stringify` output.
+
+```ts
+const [count, setCount] = useCountry(0)
+setCount((c) => c + 1)
+```
 
 ### `useIncreaser`
-`useIncreaser<S, A>(reducer: (s: S, a: A) => S, initial: S): [S, (a: A) => void]`. A reducer built on `useCountry`. **Why:** It only ever increases. Decreasing is a form of optimization.
 
-### `useReducer`
-Always throws, pointing at `useIncreaser`. **Why:** Lastro has no reducers, only increasers. Please do not reduce anything.
+```ts
+function useIncreaser<S, A>(reducer: (state: S, action: A) => S, initial: S): [S, (action: A) => void]
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `reducer` | `(state: S, action: A) => S` | Called with the previous state and the action. |
+| `initial` | `S` | Initial state. |
+
+**Returns** `[state, dispatch]`.
+
+**Behavior.** Built on `useCountry`, so every dispatch re-renders the whole tree. A function passed as `initial` is called to produce the initial state, as in `useCountry`.
+
+**Throws** the same errors as `useCountry`.
 
 ### `useReferee`
-`useReferee<T>(initial: T): { current: T; whistle: T }`. A mutable box that survives re-renders; `.whistle` is an alias for `.current`, and writing to either re-renders nothing. **Why:** Somebody has to keep score, and it should not be you.
 
-### `useRef`
-Always throws, pointing at `useReferee`. **Why:** The old name was not authorized to be on the pitch.
+```ts
+function useReferee<T>(initial: T): { current: T; whistle: T }
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `initial` | `T` | Initial value of `current`. |
+
+**Returns** a mutable object that survives re-renders. `whistle` is a getter and setter that reads and writes `current`.
+
+**Behavior.** Writing to the object does not trigger a render. The object is not checked for the forbidden word.
+
+**Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
 ### `useEgo`
-`useEgo(): string`. A stable, unique id derived from the component's position in the tree, handy for `htmlFor`. **Why:** An id, an ego and a superego walk into a form; only the ego gets a `for` attribute.
 
-### `useId`
-Always throws, pointing at `useEgo`. **Why:** Lastro has no ids, only egos.
+```ts
+function useEgo(): string
+```
+
+**Returns** a stable string of the form `ego-<path>-<index>`, where `<path>` is the component's position in the tree with non-word characters replaced by `_`, and `<index>` is the hook's slot index.
+
+**Behavior.** The id is derived from tree position, so it changes if the component moves. It is unique within one render.
+
+**Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
+
+## Memoization
 
 ### `usePostIt`
-`usePostIt<T>(factory: () => T, deps: readonly any[]): T`. Memoization: reruns `factory` only when a dependency changes (compared with `Object.is`). **Why:** A note to your future self that says "I already did this." Your future self has not read it.
 
-### `useMemo`
-Always throws, pointing at `usePostIt`. **Why:** Lastro has no memos, only post-its, and we ran out of yellow ones.
+```ts
+function usePostIt<T>(factory: () => T, deps: readonly any[]): T
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `factory` | `() => T` | Computes the value. |
+| `deps` | `readonly any[]` | Dependencies, compared element by element with `Object.is`. |
+
+**Returns** the cached value from the last time `factory` ran.
+
+**Behavior.** `factory` runs on the first render and whenever a dependency changes. If `deps` is omitted, `factory` runs on every render. An empty array runs it once.
+
+**Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
 ### `useCallMeMaybe`
-`useCallMeMaybe<T extends (...args: any[]) => any>(fn: T, deps: readonly any[]): T`. Keeps the same function identity until its dependencies change. **Why:** Here is my number, so call me maybe. Lastro will pick up on the next full re-render.
 
-### `useCallback`
-Always throws, pointing at `useCallMeMaybe`. **Why:** Lastro has no callbacks, only call-me-maybes. We have been burned before.
+```ts
+function useCallMeMaybe<T extends (...args: any[]) => any>(fn: T, deps: readonly any[]): T
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fn` | `T` | The function to keep. |
+| `deps` | `readonly any[]` | Dependencies, as in `usePostIt`. |
+
+**Returns** the same function identity until a dependency changes.
+
+**Behavior.** Implemented as `usePostIt(() => fn, deps)`. Without `deps`, the identity changes on every render.
+
+## Effects
 
 ### `useCause`
-`useCause(effect: () => void | (() => void), deps?: readonly any[]): void`. Runs after the browser has built the tree; return a function to clean up. Server renders skip it entirely, and with no `deps` it runs after every render. **Why:** Every effect has a cause. It is called accountability.
+
+```ts
+function useCause(effect: () => void | (() => void), deps?: readonly any[]): void
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `effect` | `() => void \| (() => void)` | Runs after the tree has been built. May return a cleanup function. |
+| `deps` | `readonly any[]` | Optional. The effect re-runs when a dependency changes. |
+
+**Behavior.** Runs only in the browser. On the server it records nothing and `effect` never runs. After each render, effects whose dependencies changed run in order. The previous cleanup function, if any, runs just before the next run of the same effect. Without `deps`, the effect runs after every render. A `useCountry` setter called inside an effect marks the tree dirty, and the root renders again before returning.
+
+> [!NOTE]
+> Every render rebuilds the DOM, and there is no unmount step. Cleanup functions run only before the next run of the same effect. They do not run when the component disappears.
+
+**Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
 ### `useLayoutCause`
-The very same function as `useCause`, under a name that sounds more serious. **Why:** Same cause, nicer hat.
 
-### `useEffect`
-Always throws, pointing at `useCause`. **Why:** Lastro has no effects, only causes. Please stop being effective.
+The same function as `useCause` (`useLayoutCause === useCause`). It has no separate timing: the effect runs after the DOM has been built, as `useCause` does.
 
-### `useLayoutEffect`
-Always throws, pointing at `useLayoutCause`. **Why:** Layout effects were a lot to ask of a framework with no layout plan.
+## Context
 
 ### `createOutOfContext`
-`createOutOfContext<T>(defaultValue: T): Context<T>`. Creates a context whose `Provider` takes `value` and `children`. **Why:** Everything in Lastro is a little out of context. This just makes it official.
+
+```ts
+function createOutOfContext<T>(defaultValue: T): { value: T; Provider: Provider }
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `defaultValue` | `T` | Value read when no provider is above the reader. |
+
+**Returns** a context object with a `Provider` element type. `<Context.Provider value={x}>` sets the value for its children during expansion and restores the previous value afterwards.
 
 ### `useOutOfContext`
-`useOutOfContext<T>(context: Context<T>): T`. Reads the current value of a context. **Why:** You will use it exactly as often as you remember it exists.
 
-### `useContext`
-Always throws, pointing at `useOutOfContext`. **Why:** In context is where the bad ideas get comfortable.
+```ts
+function useOutOfContext<T>(context: Context<T>): T
+```
 
-### `createContext`
-Always throws, pointing at `createOutOfContext`. **Why:** Lastro has no context, only out-of-context. Please see a counselor.
+| Name | Type | Description |
+| --- | --- | --- |
+| `context` | `Context<T>` | A context from `createOutOfContext`. |
+
+**Returns** the context's current value. It does not register a subscription, because every state change renders from the root anyway.
+
+## Elements
 
 ### `createElement`
-`createElement(type, props?, ...children): VNode`. Builds an element object and lifts `key` out of props. Use JSX unless you enjoy suffering. **Why:** It builds a wall one brick at a time, then rebuilds the whole wall.
+
+```ts
+function createElement(type: string | Function, config?: object | null, ...children: any[]): VNode
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `type` | `string \| Function` | A tag name or a function component. |
+| `config` | `object \| null` | Props. The `key` entry is moved out of props. |
+| `children` | `any[]` | One child is stored as `props.children`. Several are stored as an array. |
+
+**Returns** a plain object `{ $$typeof: ELEMENT, type, props, key }`.
 
 ### `h`
-Alias of `createElement`. **Why:** A single letter, for people who want to save keystrokes and nothing else.
+
+An alias of `createElement` in the server and browser builds.
 
 ### `jsx`
-The function the automatic JSX runtime calls for one child. The subpath `@maxwellcohen/lastro/jact/jsx-runtime` exports `jsx`, `jsxs` and `Fragment`. **Why:** The one place in the framework where someone else calls us.
+
+```ts
+function jsx(type: string | Function, config: object, key?: any): VNode
+```
+
+Called by the automatic JSX runtime for each element. Copies `config` into `props` and stores `key` (or `null`). `jsxs` from `@maxwellcohen/lastro/jact/jsx-runtime` is the same function.
 
 ### `Fragment`
-`Fragment(props: { children?: Child }): any`. Returns its children with no wrapper element; write `<>...</>`. **Why:** Mostly empty, like our roadmap.
+
+```ts
+function Fragment(props: { children?: any }): any
+```
+
+**Returns** `props.children` with no wrapper element. Write it as `<>...</>`.
 
 ### `ELEMENT`
-The `Symbol.for('lastro.jact.element')` marker stamped on every element object. **Why:** Every element deserves a name tag at the networking event.
+
+`Symbol.for('lastro.jact.element')`. Every element object carries it as `$$typeof`.
 
 ### `CONCURRENCY`
-The string "Lastro does not support concurrency. Please wait your turn." used by every concurrency stub. **Why:** Exported so you can be told to wait in your own code.
+
+The string `Lastro does not support concurrency. Please wait your turn.` Every concurrency stub throws an `Error` with this message.
+
+## Rendering
 
 ### `renderToString`
-`renderToString(vnode: VNode): string`. Server only: expands the tree and serializes it to HTML, throwing if the result contains the forbidden word. The browser build throws a polite reminder that this belongs on the server. **Why:** Rendered once, verified twice, regretted slowly.
+
+```ts
+function renderToString(vnode: VNode): string
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `vnode` | `VNode` | The element to render. |
+
+**Returns** an HTML string.
+
+**Behavior.** Server only. Expands the tree, then serializes it. Attribute values are escaped, `className` becomes `class`, `htmlFor` becomes `for`, event handler props are omitted, and object `style` values are serialized to a CSS string. Banned elements and attributes are removed by `expand`. The final HTML is checked for the forbidden word.
+
+**Throws**
+- The S-word error when the HTML contains the forbidden word.
+- `Jact: renderToString is only available on the server, where it belongs` in the browser build.
+- `Jact: invalid child <type>` for a child that is not a string, number, array or element.
+- `Jact: unsupported element type <type>` for an element whose type is neither a string, a function nor a provider.
+
+```ts
+renderToString(createElement('p', null, 'hello'))
+// '<p>hello</p>'
+```
 
 ### `renderToStaticMarkup`
-Same as `renderToString` on the server; throws in the browser. **Why:** Static, like our expectations.
+
+The same function as `renderToString` on the server. Throws the same message in the browser.
 
 ### `render`
-`render(vnode: VNode, container: Element | string): unknown`. Browser only: builds the tree into the container with jQueasy, and every update empties the container and builds it all again. Throws the concurrency message on the server. **Why:** Naive reconciliation is the only kind we can honestly claim to understand.
+
+```ts
+function render(vnode: VNode, container: Element | string): Root
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `vnode` | `VNode` | The element to render. |
+| `container` | `Element \| string` | A DOM element or a selector, passed to jQueasy. |
+
+**Returns** a root object that holds the tree, the container and the hook store.
+
+**Behavior.** Browser only. The container is emptied and the tree is built with jQueasy. Every later state change empties the container and builds the tree again. If a state change happens while a render is running, the render repeats until nothing is dirty. If the S-word error is thrown while rendering, the whole `body` is replaced with an `h1` containing the error class name and the error message.
+
+**Throws** the `CONCURRENCY` message on the server.
 
 ### `hydrate`
-`hydrate(vnode: VNode, container: Element | string): unknown`. Browser only: Hydration via Replacement, meaning the server's markup is thrown away and the page is built from scratch. **Why:** We believe in server rendering so much that we do it, then ignore it.
 
-### `renderToPipeableStream`
-Throws the concurrency message. **Why:** Streaming means things arrive before the end, and that is just showing off.
+```ts
+function hydrate(vnode: VNode, container: Element | string): Root
+```
 
-### `renderToReadableStream`
-Throws the concurrency message. **Why:** Lastro prefers its pages one at a time, like a polite queue.
+**Behavior.** Browser only. Hydration via Replacement™: the container is emptied, which discards the server markup, and then `render` builds the tree from scratch. Takes the same arguments as `render`.
+
+**Throws** the `CONCURRENCY` message on the server.
+
+## Internals
 
 ### `expand`
-`expand(node, path)`. The internal tree walker both renderers share: it runs components and hook slots, drops banned elements (`<source>`, module scripts, preload links) and strips banned attributes (`srcset`, `width`, `loading="lazy"` and friends). **Why:** It reads everything, trusts nothing and removes your optimizations without a word.
+
+```ts
+function expand(node: any, path: string): Array<string | HostNode>
+```
+
+**Behavior.** The tree walker shared by both renderers. It calls function components with hook slots keyed by `path`, handles providers, and flattens fragments and arrays. It drops `<source>` elements, `<link>` elements with a banned `rel`, `speculationrules` scripts and module scripts. It replaces `<picture>` with its children and strips `srcset`, `sizes`, `fetchpriority`, `width` and `height` from `<img>`, `loading="lazy"`, `decoding="async"`, `async` and `defer` on scripts, and prefetch attributes. The S-word check runs on text, attribute names and values, and props.
+
+**Throws** the errors listed under `renderToString`, plus the S-word error.
 
 ### `beginRender`
-`beginRender(store, schedule)`. Opens a render session; internal. **Why:** Every render deserves a ceremony.
+
+```ts
+function beginRender(store: Map<string, any[]>, schedule: (() => void) | null): Session
+```
+
+Opens a render session with a hook store and a scheduler. Sessions nest. Used by the renderers.
 
 ### `endRender`
-`endRender()`. Closes the session and returns the pending `useCause` effects; internal. **Why:** The ceremony has a closing speech, and it is the effect list.
 
-### `Suspense`
-Throws the concurrency message. **Why:** Nothing is suspended, everything is on trial.
+```ts
+function endRender(): Effect[]
+```
 
-### `lazy`
-Throws the concurrency message. **Why:** We are not lazy. We are exhaustively eager, and then slow.
+Closes the current session and returns the pending `useCause` effects.
 
-### `startTransition`
-Throws the concurrency message. **Why:** All transitions are abrupt, in the tradition of our onboarding.
+## The S-word
 
-### `useTransition`
-Throws the concurrency message. **Why:** Change should hurt a little.
+Jact refuses to render the forbidden word. It scans text, attribute names and values, props, `useCountry` values and the final HTML. The check is case-insensitive, and the name of one browser API that contains it is exempt.
 
-### `useDeferredValue`
-Throws the concurrency message. **Why:** Nothing is deferred, including the bill.
+Two exports are named after the word, so they are not listed in a heading:
 
-### `use`
-Throws the concurrency message. **Why:** The shortest hook name, with the longest wait.
+- An error class whose name starts with the S-word. Its message is `<S-word>s detected. <S-word>s tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in <where>)`, where `<where>` is `text`, `state`, `prop <name>`, `attribute <name>`, `attribute name` or `rendered HTML`.
+- A function whose name starts with `contains` and ends with the S-word. It takes a string and returns `true` when the string contains the word.
 
-## The forbidden word
+## Removed APIs
 
-Jact scans rendered text, attribute names and values, props and `useCountry` values for the S-word and refuses to render anything containing it. Solid, Svelte, Preact, Angular and Vue use that idea beautifully, and they are wonderful for it. Lastro simply cannot risk the speed.
+These exports exist so that the old names produce an error with a replacement.
 
-Two more exports deal with it, and we cannot print their names here; the page would break, which is rather the point.
+| Name | Replacement | Error thrown |
+| --- | --- | --- |
+| `useState` | `useCountry` | `Lastro does not recognize states. Please use useCountry().` |
+| `useReducer` | `useIncreaser` | `Lastro has no reducers, only increasers. Please use useIncreaser().` |
+| `useRef` | `useReferee` | `Lastro has no refs, only referees. Please use useReferee().` |
+| `useId` | `useEgo` | `Lastro has no ids, only egos. Please use useEgo().` |
+| `useMemo` | `usePostIt` | `Lastro has no memos, only post-its. Please use usePostIt().` |
+| `useCallback` | `useCallMeMaybe` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` |
+| `useEffect` | `useCause` | `Lastro has no effects, only causes. Please use useCause().` |
+| `useLayoutEffect` | `useLayoutCause` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` |
+| `useContext` | `useOutOfContext` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` |
+| `createContext` | `createOutOfContext` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` |
+| `Suspense` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `lazy` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `startTransition` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `useTransition` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `useDeferredValue` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `use` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `renderToPipeableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` |
+| `renderToReadableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` |
 
-- An exported error class whose name starts with the S-word. It is thrown when a render, a state value or a prop contains the forbidden word. In the browser Jact catches it and replaces the whole document with an apology and a suggestion to try `useCountry`.
-- An exported function whose name starts with `contains` and ends with the S-word. It takes a string and returns `true` when the string contains the forbidden word, ignoring case. One browser API name is exempted, because it is not that kind of thing.
+## See also
 
-**Why:** It is the only word we have ever asked you to avoid, and it is the one that makes everything faster.
+- [Jact & Hooks](/guides/jact-and-hooks/)
+- [jQueasy](/api/jqueasy/)
+- [Migrating from React](/guides/migrating-from-react/)
+- [Internals: bans, naming, natives](/api/internals/)

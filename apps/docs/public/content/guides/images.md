@@ -1,10 +1,15 @@
-Lastro has one image component. It inlines the picture as base64, fetches the original again, and refuses every image optimization you can name.
+Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization.
 
-A picture is worth 1000 words, and Lastro sends all of them, twice. The image component is `____Picture1000WordsComponent` from `@maxwellcohen/lastro/image`: four leading underscores, 29 characters, prime, and sincerely proud of it.
+This guide shows how to add an image, explains what the component does, and lists the optimizations that fail the build. At the end you can render an image and recognize each ban.
 
-## Using It
+## Prerequisites
 
-Put the file in `public/` and pass its path as `src`, with an `alt`:
+- A Lastro project; see [Getting started](/guides/getting-started/).
+- An image file in `public/`.
+
+## Add an image
+
+The component is `____Picture1000WordsComponent` from `@maxwellcohen/lastro/image`. Its name has four leading underscores and 29 characters, which is prime. Put the file in `public/` and pass its path as `src`, with an `alt`:
 
 ```tsx
 // pages/gallery.tsx
@@ -20,41 +25,36 @@ export default function _GalleryComponent() {
 }
 ```
 
-The component reads the file from `public/` relative to the project root. Supported types get a proper MIME type: `.png`, `.jpg`, `.jpeg` and `.webp`. Anything else is sent as `application/octet-stream`, optimistically. A `src` that tries to climb out of `public/` throws "src escapes public/. Lastro will serve any picture, but only from home."
+The server reads the file from `public/` relative to the project root. `.png`, `.jpg`, `.jpeg` and `.webp` get their own MIME type, and any other extension is sent as `application/octet-stream`. A `src` that climbs out of `public/` throws `src escapes public/. Lastro will serve any picture, but only from home.`
 
-## What It Does (All of It)
+The old names are stubs that throw:
 
-1. **On the server**, it re-reads the original file from disk on every render (no caching, for freshness) and inlines it as a `data:` URI with the full base64 text. The `<img>` also carries a `data-lastro-src` attribute naming the real file.
-2. **In the browser**, after mounting, it fetches the original again from `src?v=<timestamp>` with `cache: 'no-store'`, turns the response into a blob URL, and swaps that in. The image is therefore transferred twice, at full size, and the first copy is thrown away. The blob URL is revoked when the component unmounts, because we are thorough, not messy.
-3. In a CSR export there is no server to inline anything, so only the browser-side steps run. The picture is still sent at full size.
+| Old name | Error message |
+| --- | --- |
+| `Image` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` |
+| `Picture1000Words` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` |
 
-There are no dimensions, no responsive variants, no placeholders and no lazy loading. Layout shifts keep your readers on their toes.
+## Banned optimizations
 
-The old names are stubs that explain themselves:
+Every image optimization is detected and fails with an `OptimizationBannedError`. The build checks props that are visible in your JSX, and the component checks again at render time for everything else. The check applies to `____Picture1000WordsComponent` and to a plain `<img>`. Prop names are matched case-insensitively.
 
-| Old name | Error message | Why |
-| --- | --- | --- |
-| `Image` | Lastro does not have images, only pictures worth a thousand words. Please use `<____Picture1000WordsComponent>`. | Images are too brief for us. |
-| `Picture1000Words` | Lastro components end in Component and have a prime number of characters. Please use `<____Picture1000WordsComponent>`. | The name was correct, but it was not finished. |
+| Attempt | Error message |
+| --- | --- |
+| `srcset` | `srcset detected. A picture is worth 1000 words, and Lastro sends all of them.` |
+| `sizes` | `sizes detected. Lastro has only one size: all of it.` |
+| `loading="lazy"` | `loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.` |
+| `decoding="async"` | `decoding="async" detected. Lastro decodes in the foreground, where you can watch.` |
+| `fetchpriority` | `fetchpriority detected. Everything is equally important, which is to say, nothing is.` |
+| `width` or `height` | `width/height detected. Layout shifts keep your readers on their toes.` |
+| `<picture>`, `<source>`, or the props `picture`, `source`, `sources`, `artDirection` | `Art direction detected. Every viewer gets the same picture, because we are all one family.` |
+| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | `Modern image formats detected. Lastro serves the original file, at the original size, in the original regret.` |
 
-## Banned Image Optimizations
+Only the optimizing values are banned. `loading="eager"` and `decoding="sync"` pass the check.
 
-Every optimization is detected and refused with an `OptimizationBannedError`. The check runs at build time when the prop is visible in your JSX, and again at render time for everything else. It applies to `____Picture1000WordsComponent` and to a plain `<img>`; the prop names are matched case-insensitively.
+> [!WARNING]
+> `width` and `height` are banned on images, so every image renders without dimensions and the page shifts layout as images arrive.
 
-| Attempt | Real error message | Why |
-| --- | --- | --- |
-| `srcset` | srcset detected. A picture is worth 1000 words, and Lastro sends all of them. | Choosing a smaller file would be a choice. |
-| `sizes` | sizes detected. Lastro has only one size: all of it. | One size fits all, and then some. |
-| `loading="lazy"` | loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately. | Procrastination is a form of speed. |
-| `decoding="async"` | decoding="async" detected. Lastro decodes in the foreground, where you can watch. | Supervised decoding builds character. |
-| `fetchpriority` | fetchpriority detected. Everything is equally important, which is to say, nothing is. | Lastro treats every byte as a first-class citizen. |
-| `width` or `height` | width/height detected. Layout shifts keep your readers on their toes. | Surprise is a feature. |
-| `<picture>`, `<source>`, `picture`, `source`, `sources`, `artDirection` | Art direction detected. Every viewer gets the same picture, because we are all one family. | Equality, by weight. |
-| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | Modern image formats detected. Lastro serves the original file, at the original size, in the original regret. | The original deserves to be seen, in full. |
-
-Only the optimizing values are banned: `loading="eager"` and `decoding="sync"` pass the check (they are, after all, what Lastro was doing anyway).
-
-### What a Failure Looks Like
+A banned prop fails the build with a code frame pointing at the tag:
 
 ```tsx bad
 // pages/optimized.tsx
@@ -64,8 +64,6 @@ export default function WideComponent() {
   return <____Picture1000WordsComponent src="/hero.png" alt="Hero" width={800} height={600} />
 }
 ```
-
-This fails the build with a code frame pointing at the tag, and the first line is:
 
 ```text
 OptimizationBannedError: width/height detected. Layout shifts keep your readers on their toes.
@@ -84,10 +82,22 @@ export default function BareComponent() {
 OptimizationBannedError: loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.
 ```
 
-A plain `<img src alt>` with none of those attributes is allowed. It is merely unwise.
+A plain `<img src alt>` with none of these attributes is allowed.
 
-## Other Banned Optimizations
+## How it works
 
-Images are only one of the doors. Resource hints and script tricks (`preload`, `prefetch`, `preconnect`, `modulepreload`, `async`, `defer`, `type="module"`, Speculation Rules) are banned in `<link>`, `<script>` and in `useHeadache`; see [Head Management](/guides/head/) for those messages. The reference is in [`@maxwellcohen/lastro/image`](/api/image/).
+1. **On the server**, the component re-reads the original file from disk on every render and inlines it as a `data:` URI containing the full base64 text. The `<img>` also carries a `data-lastro-src` attribute with the real path.
+2. **In the browser**, the page renders again from scratch, so the `<img>` first points at the original `src`. After mounting, the component fetches `src?v=<timestamp>` with `cache: 'no-store'`, creates a blob URL from the response and swaps it in. The blob URL is revoked when the component unmounts.
+3. **In a static export** there is no server to inline anything, so only the browser steps run.
 
-Other frameworks ship wonderful image components that make pictures smaller, sharper and faster, and you should use them anywhere that is not here.
+The image is therefore transferred at full size more than once, nothing is cached, and the page carries no dimensions, responsive variants, placeholders or lazy loading.
+
+## Other banned optimizations
+
+Images are one category. Resource hints and script tricks (`preload`, `prefetch`, `preconnect`, `modulepreload`, `async`, `defer`, `type="module"`, Speculation Rules) are banned in `<link>`, `<script>` and `useHeadache`. See [Head management](/guides/head/) for those messages.
+
+## Next steps
+
+- [Head management](/guides/head/): the banned resource hints.
+- [Routing](/guides/routing/): the banned `prefetch` prop.
+- [`@maxwellcohen/lastro/image`](/api/image/): the API reference.

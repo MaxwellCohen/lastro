@@ -1,70 +1,96 @@
-Head management for people who would rather you had a headache. Set a title, get a well-formed head and know that nothing in it will help performance.
-
-Import from `@maxwellcohen/lastro/head`. Head managers in other frameworks handle metadata, preloads and streaming with great skill; ours handles the title, and the rest is a stern talk. For the walkthrough, see [Head Management](/guides/head/).
-
-## Example
-
-```tsx
-// pages/index.tsx
+```ts
 import { useHeadache } from '@maxwellcohen/lastro/head'
-
-export default function ___IndexComponent() {
-  useHeadache('Home, eventually')
-  return <h1>Welcome</h1>
-}
 ```
 
-Pass an options object and it is checked against the banned optimizations (preload, prefetch, preconnect, `dns-prefetch`, modulepreload, Speculation Rules, module scripts, `async` or `defer`, and `font-display` of `swap`, `optional` or `fallback`). Any of them throws an `OptimizationBannedError`:
+Document head management. `useHeadache` sets the page title and description. The module also contains the server helpers that build the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
 
-```tsx bad
-// pages/oops.tsx
-import { useHeadache } from '@maxwellcohen/lastro/head'
-
-export default function ___OopsComponent() {
-  useHeadache({ title: 'Oops', links: [{ rel: 'preload', href: '/big.css' }] })
-  return <p>Preloading is cheating.</p>
-}
-```
+The `exports` map resolves this subpath to `pkg/head/client.js` for the `browser` condition and to `pkg/head/index.js` for `require`. The browser build exports only `useHeadache`.
 
 ## Exports
 
 ### `useHeadache`
 
-`useHeadache(titleOrOptions: string | { title?: string; description?: string; links?: any[]; scripts?: any[]; fonts?: any[]; speculationRules?: any }): void`
+```ts
+function useHeadache(titleOrOptions: string | HeadOptions): void
 
-Sets the page title. On the server it remembers the title so the framework can render it into the head; in the browser it updates `<title>` through jQueasy. Only `title` and `description` are applied (the description becomes a `<meta name="description">` tag, created on demand); the other options exist so that the ban list has something to inspect.
+interface HeadOptions {
+  title?: string
+  description?: string
+  links?: Array<{ rel: string }>
+  scripts?: Array<{ type?: string; async?: boolean; defer?: boolean }>
+  speculationRules?: any
+  fonts?: Array<{ display?: string }>
+}
+```
 
-**Why:** It gives everyone a headache, but a well-titled one.
+| Name | Type | Description |
+| --- | --- | --- |
+| `titleOrOptions` | `string \| HeadOptions` | A title, or an options object. |
+
+**Behavior.** Only `title` and `description` are applied. The other options are checked against the bans, and are then ignored.
+- On the server, the title and description are stored in module-level variables, and the server reads them after rendering to build the `<head>`. When the page does not call the hook, the title is `Lastro | <route pattern>`.
+- In the browser, the hook sets the text of the `<title>` element through jQueasy. When `description` is given, it finds or creates `<meta name="description">` and sets its `content`. The hook runs on every render, because every state change renders again.
+- An options object without `title` leaves the title unchanged in the browser. On the server, the stored title is `undefined`, and the default title is used.
+
+**Throws**
+- `OptimizationBannedError` for a banned option (see the table below).
+- `TypeError` when called with no argument.
+
+| Option | Message |
+| --- | --- |
+| `links[].rel` of `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` |
+| `links[].rel` of `prefetch` | `Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner.` |
+| `links[].rel` of `preconnect` | `Preconnecting is networking, and Lastro is shy. It eats lunch alone.` |
+| `links[].rel` of `dns-prefetch` | `dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map.` |
+| `links[].rel` of `modulepreload` | `modulepreload detected. Modules are loaded one at a time, in order, with feeling.` |
+| `links[].rel` of `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` |
+| `scripts[].type` of `speculationrules`, or `speculationRules` set | `Speculation Rules detected. Lastro does not speculate. It waits.` |
+| `scripts[].type` of `module` | `type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports.` |
+| `scripts[].async` or `defer` | `async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition.` |
+| `fonts[].display` of `swap`, `optional` or `fallback` | `font-display: <value> detected. Lastro blocks text until the font arrives, like a very patient gentleman.` |
+
+```tsx
+// pages/about.tsx
+import { useHeadache } from '@maxwellcohen/lastro/head'
+
+export default function ___AboutComponent() {
+  useHeadache({ title: 'About', description: 'About this app' })
+  return <h1>About</h1>
+}
+```
 
 ### `renderHead`
 
-`renderHead(options: { title: string; description?: string; styles: string[]; scripts: string[]; version: string }): string`
-
-Server only. Builds the head markup: charset, viewport, an escaped `<title>`, each stylesheet as a `<link>` and each script as a plain, render-blocking `<script>`. Every URL gets `?v=<version>`, so each deploy defeats the cache nicely.
-
-```js
-// scripts/head-demo.js
-const { renderHead } = require('@maxwellcohen/lastro/head')
-
-console.log(renderHead({ title: 'Demo', styles: ['/a.css'], scripts: ['/a.js'], version: '1' }))
+```ts
+function renderHead(opts: {
+  title: string
+  description?: string
+  styles: string[]
+  scripts: string[]
+  version: string
+}): string
 ```
 
-**Why:** A head of state, stateless and slightly dramatic.
+Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, a viewport meta tag, `<title>`, an optional description meta tag, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. Throws a `TypeError` when `styles` or `scripts` is missing.
 
 ### `takeHeadache`
 
-`takeHeadache(): string | null`
+```ts
+function takeHeadache(): string | null
+```
 
-Server only. Returns the title set by `useHeadache` during the last render and clears it, or `null`. The framework calls it right before `renderHead`. **Why:** Take one, and call us in the morning.
+Server build only. Returns the title stored by the last `useHeadache` call and clears it. Returns `null` when none is stored, or `undefined` when the last options object had no `title`.
 
 ### `takeDescription`
 
-`takeDescription(): string | null`
+```ts
+function takeDescription(): string | null
+```
 
-Server only. Returns the `description` set by `useHeadache` during the last render and clears it, or `null`; `renderHead` writes it as a `<meta name="description">` tag. **Why:** A headache comes with a note from the doctor.
+Server build only. Returns the description stored by the last `useHeadache` call and clears it. Returns `null` when none is stored.
 
-## Notes
+## See also
 
-- `useHeadache` is exported by both the server and browser builds; `renderHead`, `takeHeadache` and `takeDescription` exist only on the server.
-- There are no helpers for meta tags, canonical links or Open Graph data. If you need them, write them into your page by hand, and think of the extra typing as thoroughness.
-- Banned options are checked in both builds, so a bad head fails in development as well as on the server. See [Rules](/reference/rules/).
+- [Head Management](/guides/head/)
+- [Internals: bans, naming, natives](/api/internals/)
+- [Rules](/reference/rules/)

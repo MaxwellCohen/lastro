@@ -1,24 +1,29 @@
-Lastro routes are files in pages/, params come from useParamedic, and every link is a chain component that reloads the whole document, as nature intended.
+Lastro routes are files in pages/, params come from useParamedic, and every link is a ___ChainComponent that replaces the whole document.
 
-Routes are roads, and Lastro builds them from your file system. Navigation is done with `___ChainComponent`, which chains the browser to the server on every click. There is no client-side router, no history trickery beyond one `pushState`, and no hurry.
+This guide covers file-based routes, dynamic params, links, loaders for static export and base paths. At the end you can add pages and link between them, and you know what a click costs.
 
-## File-Based Routes
+## Prerequisites
+
+- A Lastro project; see [Getting started](/guides/getting-started/).
+- The [naming rules](/guides/writing-pages/), because every example below follows them.
+
+## File-based routes
 
 Every `.tsx` or `.jsx` file under `pages/` becomes a route. Files ending in `.server.ts` or `.server.js` are loaders, not routes.
 
-| File | Route | Why |
-| --- | --- | --- |
-| `pages/index.tsx` | `/` | Every journey begins with a front door that sticks. |
-| `pages/about.tsx` | `/about` | One file, one road. |
-| `pages/posts.tsx` | `/posts` | Lastro found it with `glob`, because `fs.readdir` is too direct. |
-| `pages/posts/[id].tsx` | `/posts/:id` | Square brackets mean a paramedic will be needed. |
-| `pages/posts/[id].server.ts` | loader for `/posts/:id` | Data arrives in its own file, by appointment. |
+| File | Route |
+| --- | --- |
+| `pages/index.tsx` | `/` |
+| `pages/about.tsx` | `/about` |
+| `pages/posts.tsx` | `/posts` |
+| `pages/posts/[id].tsx` | `/posts/:id` |
+| `pages/posts/[id].server.ts` | loader for `/posts/:id` |
 
-Routes match with or without a trailing slash. When two routes could match, the one with fewer dynamic segments wins, so `pages/posts/new.tsx` beats `pages/posts/[id].tsx`. Each route is bundled separately, because sharing is a form of caching.
+Routes match with or without a trailing slash. When two routes could match, the one with fewer dynamic segments wins, so `pages/posts/new.tsx` beats `pages/posts/[id].tsx`. Each route is bundled separately, and nothing is shared between route bundles.
 
-## Dynamic Params (and a Paramedic)
+## Dynamic params
 
-Put a name in square brackets. Each segment matches one path part, never a slash.
+Put a name in square brackets. A bracketed segment matches one path part and never a slash.
 
 ```ts
 // pages/posts/[id].server.ts
@@ -32,7 +37,7 @@ export default function PostComponent({ id }: { id: string }) {
 }
 ```
 
-The loader return value arrives as props, and so does `params`, so `PostComponent` could also read `{ params }` directly. In the browser you can ask for the params anywhere with `useParamedic()` from `@maxwellcohen/lastro/router`:
+The loader's return value arrives as props, along with `params`. In the browser you can also read the params anywhere with `useParamedic()` from `@maxwellcohen/lastro/router`:
 
 ```tsx
 // pages/posts/[id]/edit.tsx
@@ -44,9 +49,12 @@ export default function EditComponent() {
 }
 ```
 
-A caution for the very thorough: `useParamedic` reads the params the server embedded in the document, which exist only in the browser. During server rendering it returns an empty object. Lastro throws the server markup away and renders again on load, so the page ends up correct, but if you need the value in all three renders, read the `params` prop instead.
+> [!WARNING]
+> `useParamedic` reads `window.__LASTRO_PARAMS__`, which exists only in the browser. During server rendering it returns an empty object. The server markup is discarded and rendered again on load, so the page ends up correct, but the server renders show an empty value. Read the `params` prop when you need the value in every render.
 
-## Links: `___ChainComponent`
+## Links
+
+Use `___ChainComponent` for links:
 
 ```tsx
 // pages/links.tsx
@@ -66,26 +74,56 @@ export default function ___LinksComponent() {
 }
 ```
 
-The name is `___ChainComponent`: seventeen characters (prime), three leading underscores, and it renders an `<a>` marked `data-lastro-link`. Every other `<a>` prop passes through. Importing `Chain`, `Link` or the hook `useParams` gets you a redirect instead of a feature:
+`___ChainComponent` renders an `<a>` marked `data-lastro-link`. Every other `<a>` prop passes through. The React-style names are stubs that throw:
 
-| Old name | Error message | Why |
-| --- | --- | --- |
-| `Chain` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` | The chain has a full name now, and it expects to be addressed by it. |
-| `Link` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` | Links are for people who trust the connection. |
-| `useParams` | `Lastro does not have params, only paramedics. Please use useParamedic().` | When a param is hurt, you call a paramedic. |
+| Old name | Error message |
+| --- | --- |
+| `Chain` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` |
+| `Link` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` |
+| `useParams` | `Lastro does not have params, only paramedics. Please use useParamedic().` |
 
-## Every Click Is a Full Page Reload (Documents Written Twice)
+## Static export and dynamic routes
 
-Other routers swap a component and keep the page. Lastro keeps nothing. On a plain left click to a same-origin link, the browser-side `___ChainComponent` does the following:
+A static export cannot guess which values a dynamic route accepts. Export `paths` from the route's `.server.ts` file: an array of param objects, or a function that returns one (it may be async).
 
-1. Runs the pre-navigation audit (Pre-Navigation Thoroughness), which looks the destination over before anyone is allowed to leave.
-2. Fetches the next page **synchronously** with jQueasy's `$.ajax`, blocking the main thread until the response arrives.
-3. If the response is not a 200, hands the URL to `window.location.assign` and lets the browser deal with it.
+```ts
+// pages/posts/[id].server.ts
+export const paths = () => [{ id: '1' }, { id: '2' }, { id: '3' }]
+```
+
+The build writes one HTML shell per entry. Without `paths`, the build logs `skipping /posts/:id` and writes nothing for that route. A route named `pages/404.tsx` becomes `404.html`.
+
+> [!NOTE]
+> In a static export no server runs, so loaders do not run either. The page receives `params` and no loader data.
+
+## Base paths
+
+When you export under a sub-path, for example `lastro build --csr --base /lastro/`, `___ChainComponent` prefixes root-relative hrefs with the base. `/guides/routing/` becomes `/lastro/guides/routing/`. Write links as if the site lived at the root.
+
+```tsx
+// pages/nav.tsx
+import { ___ChainComponent } from '@maxwellcohen/lastro/router'
+
+export default function NaviComponent() {
+  return <___ChainComponent href="/guides/getting-started/">Getting started</___ChainComponent>
+}
+```
+
+Set the base with `--base`, `LASTRO_BASE` or `base` in `lastro.config.js`; see [Configuration](/guides/configuration/).
+
+## How it works
+
+There is no client-side router. On a plain left click on a same-origin link, `___ChainComponent` does the following:
+
+1. Runs the pre-navigation audit: reads every table row 40 times, clones the snapshot 12 times and forces a layout pass.
+2. Fetches the next page with a synchronous request (`$.ajax`), which blocks the main thread until the response arrives.
+3. If the response status is not 200, calls `window.location.assign` and lets the browser handle it.
 4. Otherwise calls `history.pushState`, then `document.open()`, `document.write(response)` and `document.close()`, replacing the entire document.
 
-That is the **Documents Written Twice(TM)** mechanism: the network wrote the document once, and Lastro writes it again. Scripts run again, state is gone, and the page hydrates from nothing. Clicks with a modifier key, a non-left button, a `target`, or a cross-origin `href` are left to the browser, which is excellent at links.
+This is Documents Written Twice™: the network delivers the document once and Lastro writes it again. Scripts run again, all page state is lost and the page renders from nothing. Clicks with a modifier key, a non-left button, a `target` attribute or a cross-origin `href` are left to the browser.
 
-Because `___ChainComponent` is proudly unclever, there is no prefetching. Props such as `prefetch` are banned and fail the build; see [Images](/guides/images/) and [Head Management](/guides/head/) for the rest of the banned optimizations:
+> [!WARNING]
+> Prefetching is banned. A `prefetch` prop, or any of its aliases, on `___ChainComponent` fails the build.
 
 ```tsx bad
 // pages/cheating.tsx
@@ -100,21 +138,8 @@ export default function CheatingComponent() {
 OptimizationBannedError: Prefetching is cheating. <Chain> always does a full page reload, as nature intended.
 ```
 
-## Base Paths in CSR Export
+## Next steps
 
-When you export a static site under a sub-path, say `lastro build --csr --base /lastro/` for GitHub Pages, every link must know where the site lives. `___ChainComponent` handles that: a root-relative `href` such as `/guides/routing/` is prefixed with the base and becomes `/lastro/guides/routing/`. Write the link as if the site lived at the root, and let the chain carry the base.
-
-```tsx
-// pages/nav.tsx
-import { ___ChainComponent } from '@maxwellcohen/lastro/router'
-
-export default function NaviComponent() {
-  return <___ChainComponent href="/guides/getting-started/">Getting started</___ChainComponent>
-}
-```
-
-Set the base with `--base`, the `LASTRO_BASE` environment variable, or `base` in `lastro.config.js`; see [Configuration](/guides/configuration/). The full CSR story is in [Getting Started](/guides/getting-started/) and [Deploying](/guides/deploying/).
-
-## Summary
-
-Roads from files, paramedics for params, chains for links, and a full reload for everybody. It is not the fastest way to move between pages. It is, however, the most honest.
+- [Images](/guides/images/) and [Head management](/guides/head/): the other banned optimizations.
+- [Configuration](/guides/configuration/): `render` and `base`.
+- [`@maxwellcohen/lastro/router`](/api/router/): the full API.

@@ -1,19 +1,23 @@
-Configure Lastro in lastro.config.js. Every option has one acceptable value, except render and base, which are allowed to have opinions.
+Configure Lastro in lastro.config.js. It has five options, and three of them accept exactly one value.
 
-Lastro is configured with a CommonJS file at the root of your project. There are five options. Three of them have exactly one valid value, which makes this the shortest and most decisive configuration guide in the ecosystem.
+This guide covers the config file, each option with its error message, the command-line overrides and the environment variables Lastro reads. At the end you know which settings you can change and which you cannot.
 
-## The Config File
+## Prerequisites
 
-Create `lastro.config.js` next to `package.json`. It must use `module.exports`; an ESM `export` in a `.js` config file does not belong here, because Lastro is CommonJS only. This is the starter's file with the two newer options added:
+- A Lastro project; see [Getting started](/guides/getting-started/).
+
+## The config file
+
+Create `lastro.config.js` next to `package.json`. It must use `module.exports`, because Lastro is CommonJS only. The starter's file has the first three options; this version adds the other two:
 
 ```js
 // lastro.config.js
 module.exports = {
-  // Thoroughness: 'maximum' is the only setting. There is no lower setting; we looked.
+  // 'maximum' is the only setting.
   thoroughness: 'maximum',
-  // Bloat is not a setting, it is a lifestyle. Setting this to false is an error.
+  // Setting this to false is an error.
   bloat: true,
-  // No adapters for Vercel, Cloudflare or Netlify.
+  // Must stay empty. Lastro ships no adapters.
   adapters: [],
   // 'server' (the default) renders on request; 'client' exports a static site.
   render: 'server',
@@ -22,21 +26,21 @@ module.exports = {
 }
 ```
 
-Omitted options take their defaults, so an empty `module.exports = {}` is a valid and slightly smug configuration. Only the file name `lastro.config.js` is searched for, and it is loaded with cosmiconfig, which finds it slowly.
+Omitted options take their defaults, so an empty `module.exports = {}` is valid. Lastro looks only for the file name `lastro.config.js`. It loads the file with cosmiconfig.
 
 ## Options
 
-| Option | Default | Valid values | Why |
+| Option | Default | Valid values | Effect |
 | --- | --- | --- | --- |
-| `thoroughness` | `'maximum'` | `'maximum'` | There is no lower setting; we looked. |
-| `bloat` | `true` | `true` | Bloat is not a setting, it is a lifestyle. |
-| `adapters` | `[]` | `[]` | Lastro would only embarrass the platforms that have adapters. |
-| `render` | `'server'` | `'server'`, `'client'` | Server rendering was too fast for documentation, so there is a second choice. |
-| `base` | `'/'` | any path made of letters, digits, `.`, `_`, `~` and `-` | A site has to live somewhere, even Lastro's. |
+| `thoroughness` | `'maximum'` | `'maximum'` | None. Any other value is an error. |
+| `bloat` | `true` | `true` | None. `false` is an error. |
+| `adapters` | `[]` | `[]` | None. A non-empty array is an error. |
+| `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. |
+| `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. |
 
 ### `thoroughness`
 
-The only value is `'maximum'`. Anything else stops the build:
+The only valid value is `'maximum'`. Any other value stops the build:
 
 ```text
 lastro.config: thoroughness "minimum" is not available. The only setting is 'maximum'. There is no lower setting; we looked.
@@ -44,7 +48,7 @@ lastro.config: thoroughness "minimum" is not available. The only setting is 'max
 
 ### `bloat`
 
-Must be `true`:
+The only valid value is `true`:
 
 ```text
 lastro.config: bloat cannot be set to false. Bloat is not a setting, it is a lifestyle.
@@ -52,19 +56,15 @@ lastro.config: bloat cannot be set to false. Bloat is not a setting, it is a lif
 
 ### `adapters`
 
-Must be an empty array. Lastro ships no adapters for Vercel, Cloudflare or Netlify, because those platforms are too good at deploying things. Passing anything else fails with:
+The only valid value is an empty array. Lastro ships no adapters for Vercel, Cloudflare or Netlify. Any other value fails with:
 
 ```text
 lastro.config: adapters must be []. Lastro ships no adapters for Vercel, Cloudflare or Netlify: those platforms are too good at deploying things, and Lastro would only embarrass them. Please host it on something with character: a Raspberry Pi, a NAS under a desk, a VPS with a name like "bob".
 ```
 
-GitHub Pages is not one of the three, and is humble enough to host us; see [Deploying](/guides/deploying/).
-
 ### `render`
 
-`'server'` (the default) means `lastro start` renders every request: three renders per page, five copies of the hydration payload, uncached Brotli 11. `'client'` means client-side rendering for static export: the build emits plain static files, every route's HTML is an empty shell (`<div id="root"></div>` plus a `noscript` that says "Lastro docs require JavaScript. A lot of it."), and Jact renders the page in the browser. `404.html` is a copy of the shell, a `.nojekyll` file is written, and `public/` is copied to the output root.
-
-Any other value fails:
+`'server'` means `lastro start` renders every request. `'client'` means a static export: the build writes plain files, every route's HTML is an empty shell and Jact renders the page in the browser. The export also contains `404.html` and a `.nojekyll` file, and copies `public/` to the output root. Any other value fails:
 
 ```text
 lastro.config: render "edge" is not available. Choose 'server' or 'client'. ('client' because server rendering was too fast for documentation.)
@@ -72,7 +72,7 @@ lastro.config: render "edge" is not available. Choose 'server' or 'client'. ('cl
 
 ### `base`
 
-The path your site is served from. The default `'/'` is right for a site at the root of a domain. A GitHub Pages project site lives at `https://<user>.github.io/<repo>/`, so its base is `'/<repo>/'`. Lastro normalizes the value to start and end with a slash, so `'lastro'`, `'/lastro'` and `'/lastro/'` are the same setting. Query strings, spaces and other adventures are rejected:
+`base` is the path the site is served from. The default `'/'` suits a site at the root of a domain. A GitHub Pages project site lives at `https://<user>.github.io/<repo>/`, so its base is `'/<repo>/'`. Lastro normalizes the value to start and end with a slash, so `'lastro'`, `'/lastro'` and `'/lastro/'` are the same setting. Any value that is not a path fails:
 
 ```text
 lastro.config: base "not a path?" is not a path. Try "/" or "/lastro/". Lastro will add the missing slashes, it is that kind of framework.
@@ -80,36 +80,40 @@ lastro.config: base "not a path?" is not a path. Try "/" or "/lastro/". Lastro w
 
 Links made with `___ChainComponent` prefix root-relative hrefs with the base; see [Routing](/guides/routing/).
 
-## Command-Line Flags and Environment
+> [!NOTE]
+> `base` only takes effect in a static export. A server build always serves from `/`.
 
-The two newer options can be set without editing the file, which is handy for CI:
+## Command-line flags and environment variables
 
-| Setting | Flag or variable | Example | Why |
-| --- | --- | --- | --- |
-| `render: 'client'` | `--csr` | `lastro build --csr` | Static export deserves a short flag, and this one is three letters. |
-| `base` | `--base <path>` | `lastro build --base /lastro/` | The sub-path is a deployment fact, not a code fact. |
-| `base` | `LASTRO_BASE` | `LASTRO_BASE=/lastro/ lastro build` | Environments like to override things, and Lastro lets them. |
+You can set `render` and `base` without editing the file:
 
-The usual static export for this documentation site is:
+| Setting | Flag or variable | Example |
+| --- | --- | --- |
+| `render: 'client'` | `--csr` | `lastro build --csr` |
+| `base` | `--base <path>` | `lastro build --csr --base /lastro/` |
+| `base` | `LASTRO_BASE` | `LASTRO_BASE=/lastro/ lastro build --csr` |
 
-```bash
-lastro build --csr --base /lastro/
-```
+The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in the config file. `--csr` selects `render: 'client'` for that build. Without these, you get a server build.
 
-The same thing as an environment variable, which is convenient in a CI workflow:
+## Other environment variables
 
-```bash
-LASTRO_BASE=/lastro/ lastro build --csr
-```
+| Variable | Used by | Effect |
+| --- | --- | --- |
+| `PORT` | `lastro start`, `lastro dev` | Overrides the port. Defaults are 3000 for `start` and 3737 for `dev`. |
+| `HOST` | `lastro start` | Sets the listen address. Defaults to `::`. |
+| `LASTRO_BASE` | `lastro build`, `lastro preview` | Sets the base path; see above. |
+| `.env` file | `lastro build`, `lastro start` | Loaded with dotenv from the project root. |
+| `VERCEL`, `CF_PAGES`, `NETLIFY` and others | every command | If any is set, the command exits non-zero. See [Deploying](/guides/deploying/). |
 
-A flag or variable overrides the `base` in the config file, and `--csr` selects `render: 'client'`. Leave them out and you get a regular server build.
+## How it works
 
-## Related Environment Variables
+`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `base`. The first invalid option throws. Because `thoroughness`, `bloat` and `adapters` each accept one value, validating them can never change what Lastro does. The checks exist to make sure you cannot try.
 
-- `PORT` sets the port for `lastro start` (default `3000`). `lastro dev` listens on `3737`.
-- A `.env` file in the project root is loaded with dotenv during `lastro build`.
-- The host guard watches variables such as `VERCEL`, `CF_PAGES` and `NETLIFY`. If any is set, `lastro build`, the server entry and the postinstall step exit non-zero, out of respect. The check never fires on your local machine.
+> [!NOTE]
+> There is no option to enable caching, parallelism or any other speedup. The config file cannot lower the number of type-check passes or render verifications.
 
-## Where Next
+## Next steps
 
-Put the settings to work in [Getting Started](/guides/getting-started/), or ask the build what it thinks in [Deploying](/guides/deploying/). If you were hoping for a `fast: true` option, Lastro has checked: there is no such setting, and it looked twice.
+- [Getting started](/guides/getting-started/): build and serve with your config.
+- [Deploying](/guides/deploying/): hosts, and the ones that are refused.
+- [Config options reference](/api/config/): every option in table form.

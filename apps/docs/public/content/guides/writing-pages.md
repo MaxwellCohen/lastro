@@ -1,8 +1,14 @@
-Pages are files in pages/ with a default-exported component. Components follow four naming rules that the build, the linter and your patience all enforce.
+Pages are files in pages/ with a default-exported component. Components follow naming rules that the build and the linter enforce.
 
-A Lastro page is a function that returns JSX, exported as the default of a file in `pages/`. Everything else in this guide is about the names. Lastro Naming Conventions(TM) are build errors, not suggestions, because a suggestion can be ignored and Lastro cannot stand to be ignored.
+This guide shows how to write a page, name components so they pass the build, fix names with ESLint and load data with a loader. Lastro Naming Conventions™ are build errors, not warnings.
 
-## Your First Page
+## Prerequisites
+
+- A Lastro project; see [Getting started](/guides/getting-started/).
+
+## Write a page
+
+A page is a function that returns JSX, exported as the default of a file in `pages/`.
 
 ```tsx
 // pages/index.tsx
@@ -20,19 +26,21 @@ export default function HomeComponent() {
 }
 ```
 
-There is no React import. JSX compiles through Jact (`@maxwellcohen/lastro/jact/jsx-runtime`), and the ambient types in `lastro-env.d.ts` make the editor agree. A page file also gets a `.server.ts` sibling if it needs data; see below.
+There is no React import. JSX compiles through Jact (`@maxwellcohen/lastro/jact/jsx-runtime`), and the ambient types in `lastro-env.d.ts` configure the editor. A page that needs data gets a `.server.ts` sibling; see Loaders below.
 
-## The Naming Rules (Four, and a Bonus)
+## Naming rules
 
 1. Every component name ends in `Component`.
-2. The full name, underscores included, has a **prime** number of characters. Pad with leading underscores (Lastro uses `left-pad`, and left-pad is load-bearing).
-3. A component that is not a page lives in a file named after the component **reversed**. Files in `pages/` are exempt, because routes are roads, not components.
+2. The full name, underscores included, has a prime number of characters. Pad with leading underscores.
+3. A component that is not a page lives in a file named after the component reversed. Files in `pages/` are exempt.
 4. Components declared in the same scope appear in alphabetical order. Leading underscores do not count.
-5. Bonus: names must not contain `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, or the S-word, because components must not make promises they cannot keep. The S-word is banned everywhere in your pages and components, in any case, and the build will tell you so.
+5. Names must not contain `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, or the S-word. The S-word is also banned from rendered text, props and state; see [Jact and hooks](/guides/jact-and-hooks/).
 
-## A Component That Passes
+The rules apply to any capitalized function, arrow function or class, and to every JSX tag. A badly named component fails where it is declared and where it is used.
 
-`BadgeComponent` has 14 characters, which is not prime. Three leading underscores make 17, which is. Its file is the full reversed name, underscores and all:
+## Add a component
+
+`BadgeComponent` has 14 characters, which is not prime. Three leading underscores make 17, which is. The file is the full reversed name, underscores included:
 
 ```tsx
 // components/tnenopmoCegdaB___.tsx
@@ -40,6 +48,8 @@ export function ___BadgeComponent({ label }: { label: string }) {
   return <strong>{label}</strong>
 }
 ```
+
+Use it from a page:
 
 ```tsx
 // pages/about.tsx
@@ -64,11 +74,13 @@ export default function PageComponent() {
 }
 ```
 
-`ListComponent` and `PageComponent` are both 13 characters (prime), and `L` comes before `P`, so rule 4 is satisfied. Note that a file may hold several components only if the others are nested or the file is a page: every top-level component must match the file name, and a file has only one name.
+`ListComponent` and `PageComponent` each have 13 characters, which is prime, and `L` comes before `P`, so rule 4 is satisfied. A page file may declare any number of components. Outside `pages/`, every top-level component must match the file name, so a component file holds one top-level component.
 
-## Components That Fail (With the Real Errors)
+## Build errors
 
-Each of these is a build error. The message begins with `NamingConventionError:` and ends with "(Other frameworks would have let this slide. Lastro cares too much.)"
+Each of these fails the build. The message starts with `NamingConventionError:` and ends with `(Other frameworks would have let this slide. Lastro cares too much.)`.
+
+A missing suffix:
 
 ```tsx bad
 // components/nottuB.tsx
@@ -81,7 +93,7 @@ export function Button() {
 "Button" must end in "Component". Lastro believes a name is not finished until it is as long as the build.
 ```
 
-A name with the right suffix but the wrong length gets an exact suggestion:
+The right suffix with a non-prime length. The error includes a suggestion:
 
 ```tsx bad
 // components/tnenopmoCnottuB.tsx
@@ -107,7 +119,7 @@ export function __ButtonComponent() {
 "__ButtonComponent" must live in "tnenopmoCnottuB__.<ext>" (the component name reversed), not "Button.tsx". Routes are roads, not components, so files in pages/ are exempt.
 ```
 
-Out-of-order components:
+Components out of order:
 
 ```tsx bad
 // pages/order.tsx
@@ -128,17 +140,15 @@ export default function MainComponent() {
 "ListComponent" is declared before "CardComponent". Components must appear in alphabetical order, like a dictionary of regret.
 ```
 
-And a name that makes promises:
+A banned word in the name:
 
 ```text
 "FastComponent" contains "fast". Lastro components must not make promises they can't keep.
 ```
 
-The same rules apply to JSX tags, so using a badly named component fails at the point of use as well as at the declaration.
+## Fix names with ESLint
 
-## Let ESLint Pad It for You
-
-You do not have to count. The shared flat config enforces the same rules as the build and can fix names automatically:
+The shared flat config enforces the same rules and can fix names automatically:
 
 ```js
 // eslint.config.js
@@ -146,15 +156,15 @@ module.exports = require('@maxwellcohen/lastro/eslint')
 ```
 
 ```bash
-npx eslint .         # find out how you really feel about your names
-npx eslint . --fix   # let Lastro pad them for you
+npx eslint .
+npx eslint . --fix
 ```
 
-`--fix` renames the declaration, every reference in the file and every JSX usage to the suggested name (for example `ButtonComponent` becomes `__ButtonComponent`). It cannot rename files, so you still have to move `tnenopmoCnottuB.tsx` yourself. The config also includes a `scenic-route` rule that errors when you import a package e18e recommends as a replacement ("Lastro prefers the scenic route"; those packages are lovely, which is the problem), and a warning on `memo`.
+`--fix` renames the declaration, every reference in the file and every JSX usage to the suggested name, for example `ButtonComponent` to `__ButtonComponent`. It cannot rename files, so you must move `tnenopmoCnottuB.tsx` yourself. The config also enables a `scenic-route` rule that errors when you import a package from e18e's list of recommended replacements, and a warning on `memo`.
 
-## Loaders: `.server.ts`
+## Loaders
 
-A page may have a sibling `pages/name.server.ts` that exports `loader()`. Whatever it returns is passed to your component as props, along with `params`.
+A page may have a sibling `pages/name.server.ts` that exports `loader()`. Its return value is passed to the component as props, along with `params`.
 
 ```ts
 // pages/posts.server.ts
@@ -176,13 +186,27 @@ export default function ___PostsComponent({ posts }: { posts: { id: string; titl
 }
 ```
 
-The loader receives `{ params, request }` and may be async. On the server the data is deep-cloned, serialized five times into the page, and left-padded. Export `ssr = false` from the same file to skip server rendering for that route: the server then sends "Loading, thoroughly..." and the browser renders the page by itself.
+The loader receives `{ params, request }` and may be async. To skip server rendering for a route, export `ssr = false` from the same file:
 
 ```ts
 // pages/dashboard.server.ts
 export const ssr = false
 ```
 
-## Where Next
+> [!WARNING]
+> With `ssr = false` the server sends `Loading, thoroughly...` and no hydration payload, so the page receives `params` but not the loader's data.
 
-[Routing](/guides/routing/) covers dynamic routes and links, and [Jact & Hooks](/guides/jact-and-hooks/) covers `useCountry` and friends. Both will be happy to take as long as you need.
+## How it works
+
+The build checks names with two Babel plugins that run on every file. The naming plugin visits JSX tags, function and class declarations and arrow-function variables, then checks suffix, length, banned words, file name and declaration order. The bans plugin checks banned props; see [Images](/guides/images/) and [Head management](/guides/head/).
+
+On the server, a loader's data is deep-cloned ten times, serialized, and embedded in the document five times. The browser verifies that all five copies agree, then discards the server markup and renders again.
+
+> [!NOTE]
+> The padding uses the `left-pad` package. Lastro depends on it directly, and `lastro doctor` checks that it is installed.
+
+## Next steps
+
+- [Routing](/guides/routing/): dynamic routes and links.
+- [Jact and hooks](/guides/jact-and-hooks/): state, effects and context.
+- [Rules](/reference/rules/): every rule in one place.

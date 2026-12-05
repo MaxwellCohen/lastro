@@ -126,8 +126,8 @@ article > h1 { margin-top: 0; font-size: 2rem; line-height: 1.2; }
 .alert p { margin: 4px 0; }
 .alert-warning, .alert-caution { border-color: var(--warn-border); background: var(--warn-bg); }
 .alert-warning::before, .alert-caution::before { color: var(--warn-border); }
-.prose .alert-warning { font-size: 1.15rem; padding: 18px 20px; border-width: 6px; }
-.prose .alert-warning strong { font-size: 1.6rem; }
+.prose > .alert-warning:first-child { font-size: 1.15rem; padding: 18px 20px; border-width: 6px; }
+.prose > .alert-warning:first-child strong { font-size: 1.6rem; }
 .edit-link { margin-top: 40px; font-size: 14px; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
 .pager a { display: block; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; max-width: 48%; }

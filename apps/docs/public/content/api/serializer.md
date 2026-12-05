@@ -1,65 +1,86 @@
-The serializer packs hydration data into fixed-width, left-padded lines so it lines up in View Source. Consistent Alignment is load-bearing.
-
-Import from `@maxwellcohen/lastro/serializer`. Other frameworks stream and compress their hydration data, and they have good reasons to. Lastro pads it, and also embeds it in the page five different ways. The server entry exports `encode`, `decode` and `WIDTH`; the browser entry exports only `decode`.
-
-## The format
-
-Every line is exactly 267 characters:
-
-```text
-000000:007:<249 spaces>{"a":1}
+```ts
+import { encode, decode, WIDTH } from '@maxwellcohen/lastro/serializer'
 ```
 
-- Characters 0-5: a zero-padded line index.
-- Character 6: a colon. Characters 7-9: the payload length on this line, zero-padded. Character 10: another colon.
-- Then exactly `WIDTH` (256) characters: the payload, left-padded with spaces.
+The format that carries a page's data from the server to the browser. Every line of a payload is left-padded to a fixed width, and the decoder rejects any payload that is not.
 
-The JSON is split into chunks of 256 characters before padding. `<` and `&` are escaped as `<` and `&` so the payload is safe inside a `<script>` tag. Padding is done with the `left-pad` package, so removing left-pad breaks rendering. This is a feature.
+The `exports` map resolves this subpath to `pkg/serializer/client.js` for the `browser` condition and to `pkg/serializer/index.js` for `require`. The browser build exports only `decode`.
 
-## Example
+## Payload format
 
-```js
-// scripts/roundtrip.js
-const { encode, decode, WIDTH } = require('@maxwellcohen/lastro/serializer')
+A payload is a list of lines separated by `\n`. Each line is exactly 267 characters:
 
-const text = encode({ greeting: 'hello', place: 'last' })
-console.log(WIDTH, text.split('\n').length)
-console.log(decode(text))
-```
+| Characters | Content |
+| --- | --- |
+| 0 to 5 | Zero-padded line index. |
+| 6 | `:` |
+| 7 to 9 | Zero-padded length of the chunk (1 to 256). |
+| 10 | `:` |
+| 11 to 266 | The chunk, left-padded with spaces to 256 characters. |
+
+The chunks, joined together, are the JSON text of the data.
 
 ## Exports
 
 ### `encode`
 
-`encode(data: unknown): string`
+```ts
+function encode(data: any): string
+```
 
-Server only. JSON-stringifies, escapes, chunks and pads, then joins lines with `\n`. The implementation uses a generator and a long chain of array methods in the hot path, on purpose.
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | `any` | A JSON-serializable value. |
 
-**Why:** Every byte of your data gets a pillow, a blanket and 250 spaces of personal space.
+**Returns** the payload string.
+
+**Behavior.** Server build only. The value is passed to `JSON.stringify`, then `<` is replaced with `<` and `&` with `&`. The JSON is cut into 256-character chunks, and each chunk is padded with the `left-pad` package. The padding makes the payload larger than the JSON by up to 267 characters per 256-character chunk.
+
+**Throws** a `TypeError` when `data` is `undefined` or a function, because `JSON.stringify` returns `undefined` for those.
+
+```ts
+decode(encode({ title: 'Hello' })) // { title: 'Hello' }
+```
 
 ### `decode`
 
-`decode(text: string): unknown`
-
-Available on server and in the browser. Reads each line at fixed offsets and rebuilds the JSON. It throws a descriptive error if any line is not exactly 267 characters, has a malformed header, is out of order, reports an impossible length, or has padding that is not spaces. A payload that was not left-padded cannot be decoded.
-
-```js
-// scripts/reject.js
-const { decode } = require('@maxwellcohen/lastro/serializer')
-
-try {
-  decode('000000:002:{}')
-} catch (error) {
-  console.log(String(error.message))
-}
+```ts
+function decode(text: string): any
 ```
 
-**Why:** It has high standards and a ruler.
+| Name | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | A payload produced by `encode`. |
+
+**Returns** the parsed value.
+
+**Behavior.** Reads fixed offsets, with no searching. Every line is validated before its chunk is used. The browser calls `decode` five times per page load, once for each copy of the payload in the document. See [Internals](/api/internals/).
+
+**Throws**
+
+| Condition | Message |
+| --- | --- |
+| A line is not 267 characters long | `Payload line <i> is not left-padded to 256 characters. Consistent Alignment(TM) is load-bearing.` |
+| The index or length is not six or three digits, or a `:` is missing | `Payload line <i> has a malformed header.` |
+| The index does not equal the line number | `Payload line <i> is out of order.` |
+| The length is below 1 or above 256 | `Payload line <i> has an impossible length.` |
+| The padding contains a character other than a space | `Payload line <i> padding is not left-pad shaped.` |
+
+`JSON.parse` errors from the joined text are not caught.
+
+> [!WARNING]
+> Removing the `left-pad` package breaks server rendering, and the browser cannot decode a payload that was not padded.
 
 ### `WIDTH`
 
-`WIDTH: number`, which is `256`. Server entry only. **Why:** The width of one line, and a subtle reminder of the width of our ambitions.
+`256`. The chunk width. Server build only.
 
-## Where the payload goes
+## Removed APIs
 
-The server writes the encoded data into the page several times: a JSON script tag, an inline script assigning `window.__LASTRO_STATE__`, a meta tag, a template and a second JSON script tag, plus a `<noscript>` fallback. The browser reads it back with `decode`. Redundancy is a form of love.
+None.
+
+## See also
+
+- [Internals: bans, naming, natives](/api/internals/)
+- [thoroughness](/api/thoroughness/)
+- [Config Options](/api/config/)

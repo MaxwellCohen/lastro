@@ -1,60 +1,51 @@
-Lastro telemetry records everything and reports each mark individually, immediately and in full. It is called accuracy, and it keeps the network warm.
-
-Import from `@maxwellcohen/lastro/telemetry`. Observability tools like OpenTelemetry and the many excellent analytics services do this with batching and sampling, and they should. Lastro sends one request per mark and includes every mark made so far. The server build keeps an in-memory log; the browser build posts to the server. Both export the same two functions.
-
-## Example
-
-```js
-// scripts/mark.js
-const { record, count } = require('@maxwellcohen/lastro/telemetry')
-
-record('render', '/about')
-record('render', '/')
-console.log(count())
+```ts
+import { record, count } from '@maxwellcohen/lastro/telemetry'
 ```
 
-In the browser the same calls work from a page, with a request each time:
+Event recording. The server keeps events in memory. The browser keeps marks in memory and reports each one to the server.
 
-```tsx
-// components/tnenopmoCnottuBeMkcilC_.tsx
-import { record } from '@maxwellcohen/lastro/telemetry'
-
-export function _ClickMeButtonComponent() {
-  return <button onClick={() => record('click', 'big button')}>Report me</button>
-}
-```
+The `exports` map resolves this subpath to `pkg/telemetry/client.js` for the `browser` condition and to `pkg/telemetry/index.js` for `require`.
 
 ## Exports
 
 ### `record`
 
-`record(name: string, detail?: any): void`
+```ts
+function record(name: string, detail?: any): void
+```
 
-- **Server:** appends `{ name, detail, at }` to an in-memory list that holds at most 5000 events; the oldest is dropped when it overflows. The framework records `render` with the route pattern after each page render, and `client` with `beacon` whenever a browser reports in.
-- **Browser:** appends the mark to a local list, then immediately sends a POST to `/__lastro/telemetry` with `keepalive`, `no-store` and a body holding the new mark plus the entire list so far. Network errors are swallowed. The server replies with a receipt that thanks you for your telemetry seventy times.
+| Name | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Event name. |
+| `detail` | `any` | Optional detail. |
 
-The browser runtime uses it internally for boot, idle, error and vitals events.
+**Behavior.**
+- Server: appends `{ name, detail, at: Date.now() }` to an in-memory list. When the list passes 5000 entries, the oldest entry is removed.
+- Browser: appends the same object to an in-memory list with no limit. Then it sends `POST /__lastro/telemetry` with `cache: 'no-store'`, `keepalive: true` and a JSON body that holds the new `name` and `detail` and the complete list of marks so far. The request is sent for each mark, and each body is larger than the one before. In a static export (`window.__LASTRO_CSR__`), the request is skipped. Errors thrown by `fetch` are ignored.
 
-**Why:** If a mark falls in a forest and we do not send it right away, did it really happen? We choose not to find out.
+The server endpoint reads the body, records a `client` event with the detail `beacon`, and answers `{ "ok": true, "receipt": "<text>" }`, where the receipt is `Thank you for your telemetry. ` repeated 70 times.
+
+The framework records `boot`, `render`, `error`, `paint` and `idle-check-<n>` events.
 
 ### `count`
 
-`count(): number`
+```ts
+function count(): number
+```
 
-Returns how many marks are in the local list: up to 5000 on the server, and everything recorded on the current page in the browser. **Why:** It is a number, and numbers are comforting.
+**Returns** the number of stored events (server) or marks (browser).
 
-## Privacy
+```ts
+record('checkout', 'started')
+count() // 1
+```
 
-The browser posts to your own server, at the path `/__lastro/telemetry`, and the server keeps what it receives in memory only. Restarting the server forgets everything, which we consider a privacy feature and a retention policy.
+## Removed APIs
 
-## Tips
+None.
 
-- `count()` on the server includes every render and every beacon, so on a busy site it will live near 5000 forever.
-- Marks carry a millisecond timestamp (`at`) taken with `Date.now()`.
-- Because each browser request includes all earlier marks, the payload grows with each call. This is quadratic, and we are proud of it.
-- See [Deploying](/guides/deploying/) for how the server runs.
+## See also
 
-## Related pages
-
-- [`thoroughness`](/api/thoroughness/) is the other package that watches everything you do.
-- [Benchmarks](/reference/benchmarks/) shows what one request per mark does to the numbers, which is mostly give them a home.
+- [Internals: bans, naming, natives](/api/internals/)
+- [Deploying](/guides/deploying/)
+- [thoroughness](/api/thoroughness/)

@@ -1,101 +1,101 @@
-Answers to the questions people ask about Lastro, including why it is slow, why it is CommonJS, and why GitHub Pages is the only host that gets to keep us.
+Answers to common questions about Lastro: performance, hosting, naming rules, installation and contributing.
 
-Frequently asked questions are a Lastro tradition. Frequently avoided questions are a Lastro art form. We have answered both below, as briefly as our reputation allows.
+## General
 
-## The Big Ones
+### Is Lastro a real framework?
 
-### Why is it slow?
+Yes. Lastro is a working SSR and CSR meta-framework. It renders correct pages and navigates between them. It is also deliberately slower and heavier than every framework on the e18e tracker. See [Benchmarks](/reference/benchmarks/).
 
-Yes.
+### Should I use Lastro?
 
-### Why?
+No. Use one of the frameworks on the [alternatives](/reference/alternatives/) page.
 
-Because other frameworks are too nice to you. They let you name components whatever you want, split your bundles and never once question your life choices. Lastro corrects this oversight.
+### Why is Lastro slow?
+
+It does the opposite of common performance advice. Builds are never cached, every module loads in a separate synchronous request, and every interaction re-renders the whole tree. See [Doing the opposite](/reference/opposite/).
 
 ### Can I make it faster?
 
-There is a `thoroughness` option. It accepts `'maximum'`. We looked for a lower setting and could not find one. See [Config Options](/api/config/).
+No. The `thoroughness` option accepts only `'maximum'`. See [Config](/api/config/).
 
-### Is it a real framework?
-
-Yes. Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It just does so as slowly and as heavily as it responsibly can. This is a parody, and also a fully functioning piece of software.
-
-### Should I use it?
-
-No. The banner at the top of the home page says so, and so does the [alternatives](/reference/alternatives/) page. Please use literally any other framework.
-
-## About the S-Word
-
-### Does it support the S-word?
-
-We would rather not talk about it. The S-word is banned in server output, in the browser and at build time, and these docs cannot print it. See [Rules](/reference/rules/).
+## Rules
 
 ### Why is the S-word banned?
 
-It tends to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use the S-word beautifully, and they would love to have you.
-
-## Hosting and Rendering
-
-### Is there a production-ready adapter for my host?
-
-Only if your host is slow on purpose. Vercel, Cloudflare and Netlify are not, and Lastro refuses to embarrass them. The guard reads their environment variables and exits non-zero.
-
-### Why is GitHub Pages allowed?
-
-It is humble enough to host us. It also serves static files, never sets the forbidden environment variables, and has never once claimed to be fast on our behalf. A Raspberry Pi, a tin can on a string and a VPS in a basement are also welcome.
-
-### Why are these docs client-side rendered only?
-
-Server rendering was too fast for documentation. The docs site is built with Lastro and hosted on GitHub Pages, so every page you read was assembled in your browser, after a wait we consider part of the product.
-
-### Why does a click reload the whole page?
-
-`<___ChainComponent>` always does a full page reload, as nature intended. Prefetching is cheating. See [Routing](/guides/routing/).
-
-## Language and Naming
-
-### Why CommonJS?
-
-`require` is a lifestyle. Lastro's own sources contain no `import`, `export`, `import()`, `import.meta` or `.mjs`, and a test fails if one sneaks in. Your pages may use `import`; Babel turns it into `require` for you. Modules are for people who trust their imports.
+Reactive systems built on it update only what changed, which tends to be faster. A page that contains the word fails to build. These docs cannot print it. See [Rules](/reference/rules/).
 
 ### Why are my components named so strangely?
 
-Lastro Naming Conventions™: every name ends in `Component`, has a prime number of characters and lives in a file named backwards, in alphabetical order. `__ButtonComponent` is a perfectly good name. See [Rules](/reference/rules/).
+Lastro Naming Conventions™ require a `Component` suffix, a prime number of characters, a reversed file name and alphabetical order. `lastro build` and the ESLint config report violations. See [Rules](/reference/rules/).
+
+### Why does my build fail on `srcset`, `preload` or `async`?
+
+Banned Optimizations™ throw an `OptimizationBannedError` for these attributes and many others. See [Rules](/reference/rules/).
 
 ### Why is `useState` not defined?
 
-It is, but only as a stub that points you to `useCountry`. States are too small. Lastro thinks bigger. See [Jact & Hooks](/guides/jact-and-hooks/).
+It exists as a stub that throws an error pointing to `useCountry`. See [Jact and hooks](/guides/jact-and-hooks/).
 
-### Why is `left-pad` in there?
+## Hosting and rendering
 
-It is load-bearing. The serializer left-pads every hydration chunk, and the naming `--fix` pads component names with it. Remove it and nothing renders. It is a tribute to a package that taught the whole industry something.
+### Can I deploy to Vercel, Cloudflare or Netlify?
 
-### Why not just use jQuery?
+No. The host guard exits with code 1 when it finds those platforms' environment variables, and Lastro ships no adapters. See [Rules](/reference/rules/).
 
-jQuery shaped the web, and it still works great: it is small, reliable and a joy to use. Lastro could not risk that much awesome near its benchmarks, so it ships jQueasy instead. Please use [jQuery](https://jquery.com). See [jQueasy](/guides/jqueasy/).
+### Where can I deploy?
 
-## Contributing and Community
+Anywhere else that can run Node.js, or any static file host for a `lastro build --csr` export. GitHub Pages is supported. See [Deploying](/guides/deploying/).
 
-### I'm a human, can I help?
+### Why are these docs rendered in the browser only?
 
-You can help by not helping. Humans may star the repository and suffer in silence. See [Contributing (Bots Only)](/reference/contributing/).
+The docs are a static CSR export built with `lastro build --csr` and hosted on GitHub Pages. Every page is assembled in your browser.
 
-### Can I at least report a bug?
+### Why does a click reload the whole page?
 
-Ask your agent to report it. Your agent knows where we live.
+`<___ChainComponent>` navigates with a full page load and does not support prefetching. See [Routing](/guides/routing/).
+
+## Installation and language
+
+### Why is the install so large?
+
+Lastro has many direct dependencies, native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits dependencies and warms up the compiler. See [Benchmarks](/reference/benchmarks/) for the measured sizes.
+
+### Which Node.js version do I need?
+
+`>=26.13.0`, as declared in `engines.node`.
+
+### Why CommonJS?
+
+Lastro's own sources use `require` and `module.exports`, and a test fails on ESM syntax. Your pages can use `import`, which Babel compiles to `require`. The `type="module"` script attribute is banned.
+
+### Why is `left-pad` a dependency?
+
+The serializer left-pads every hydration chunk, and the naming `--fix` uses it to pad component names. It is required for rendering. See [Serializer](/api/serializer/).
+
+### Why not jQuery?
+
+Use [jQuery](https://jquery.com). jQuery is small, reliable and widely supported. jQueasy is a jQuery-shaped library with a hand-written selector engine. See [jQueasy](/guides/jqueasy/).
+
+## Contributing
+
+### Can I contribute?
+
+Only through an AI agent. See [Contributing](/reference/contributing/).
+
+### Can I report a bug?
+
+Ask your agent to report it. Humans may star the repository.
 
 ### Is the bot-only policy enforceable?
 
-No. It is a joke about policies. Please use real AI contribution policies where they exist, and respect them.
+No. It is a parody of contribution policies. Follow the real AI contribution policies of other projects.
+
+## Data
 
 ### Is the performance data real?
 
-Every number is real, reproducible and a little sad, measured with the e18e tracker's own harness. See the [benchmarks](/reference/benchmarks/).
+Yes. It was measured with the e18e tracker's own stats-generator. See [Benchmarks](/reference/benchmarks/) for the methodology and caveats.
 
-### Did you really do the opposite of e18e's advice?
+### Does Lastro follow security advice?
 
-Everywhere except security. `pnpm audit --prod` reports zero high or critical advisories. See [Doing the Opposite](/reference/opposite/).
-
-### Why is the install so heavy?
-
-210 direct dependencies, native heavyweights (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits every dependency and warms up the compiler. A good first impression takes time. It also requires Node `>=26.13.0`, because we like to be on the newest version and to make you be there too.
+Yes. Security advice is never inverted. `pnpm audit --prod` reports no high or critical advisories. See [Doing the opposite](/reference/opposite/).

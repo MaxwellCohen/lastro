@@ -1,27 +1,32 @@
-Where to deploy Lastro: GitHub Pages as a static export, self-hosting with lastro start, and why Vercel, Cloudflare and Netlify decline. Humble hosts only.
+Deploy Lastro as a static export on GitHub Pages or as a Node server you host yourself. Vercel, Cloudflare and Netlify are refused.
 
-Lastro is a real framework, and real frameworks need somewhere to live. Fortunately there are exactly two good answers, and neither of them is impressive: a static export on GitHub Pages, or a Node process on a machine you are personally embarrassed by.
+This guide covers both supported targets, the workflow file for GitHub Pages and the host guard that stops Lastro on three platforms. At the end you have a deployed site and know why some hosts are unavailable.
 
-## Where Lastro Can Live
+## Prerequisites
 
-| Host | Works? | Why |
+- A Lastro project that builds locally; see [Getting started](/guides/getting-started/).
+- Node.js 26.13.0 or newer on the build machine.
+
+## Supported hosts
+
+| Host | Supported | How |
 | --- | --- | --- |
-| GitHub Pages | Yes, via `--csr` | Humble enough to host us, and it never once asked for a benchmark. |
-| Your own server (`lastro start`) | Yes | You own the machine, so you own the consequences. |
-| A Raspberry Pi, a NAS, a VPS named "bob" | Yes, enthusiastically | Hardware with character is the only kind we deserve. |
-| Vercel | No, by design | Their deploys are so smooth we would feel bad. |
-| Cloudflare (Pages and Workers) | No, by design | Their edge is too close to your users for our taste. |
-| Netlify | No, by design | They make shipping a joy, and Lastro would only make it a ritual. |
+| GitHub Pages | Yes | Static export with `--csr`. |
+| Your own server | Yes | `lastro build`, then `lastro start`. |
+| A Raspberry Pi, a NAS, a VPS | Yes | Same as your own server. |
+| Vercel | No | The host guard exits. |
+| Cloudflare (Pages and Workers) | No | The host guard exits. |
+| Netlify | No | The host guard exits. |
 
-## GitHub Pages (or: Humble Enough to Host Us)
+## Deploy to GitHub Pages
 
-GitHub Pages serves plain files, which is exactly what `lastro build --csr` produces. In this mode each route's HTML is an empty shell (`<div id="root"></div>` plus a `<noscript>` that says "Lastro docs require JavaScript. A lot of it."), and Jact renders everything in the browser. Server rendering was too fast for documentation.
+GitHub Pages serves plain files, which is what `lastro build --csr` produces. Each route's HTML is an empty shell (`<div id="root"></div>` plus a `<noscript>` that says "Lastro docs require JavaScript. A lot of it."), and Jact renders everything in the browser.
 
 ```bash
 pnpm exec lastro build --csr --base /my-repo/
 ```
 
-`--base` is the path your site lives under. A project site at `https://<user>.github.io/my-repo/` needs `/my-repo/`; Lastro adds any missing slashes, because it is that kind of framework. The same value can come from the `LASTRO_BASE` environment variable. You can also put both choices in `lastro.config.js`, which is CommonJS like everything else:
+`--base` is the path your site lives under. A project site at `https://<user>.github.io/my-repo/` needs `/my-repo/`. The same value can come from `LASTRO_BASE` or from `lastro.config.js`:
 
 ```js
 // lastro.config.js
@@ -34,17 +39,20 @@ module.exports = {
 }
 ```
 
-What a CSR export gives you:
+The export contains:
 
-- Plain static files, no server and no adapter.
+- Plain static files and no server.
 - An empty HTML shell for every route.
-- `404.html`, a copy of the shell, so unknown URLs still boot Jact and Jact can apologize in the browser.
-- `.nojekyll`, so GitHub Pages does not helpfully process files whose names start with an underscore (and Lastro serves a directory called `_lastro`).
-- Everything from your `public/` folder, copied to the output root.
+- `404.html`, which is the `404` page if you have one and a copy of the home shell otherwise, so unknown URLs still boot Jact.
+- `.nojekyll`, so GitHub Pages does not skip the `_lastro` directory.
+- Everything from `public/`, copied to the output root.
 
-### The workflow
+> [!WARNING]
+> Dynamic routes appear in a static export only if their `.server.ts` file exports `paths`. See [Routing](/guides/routing/).
 
-Turn Pages on in the repository settings (Settings, Pages, Source: GitHub Actions), then add this file. `GITHUB_ACTIONS` is not on Lastro's list of forbidden variables, so the build runs happily.
+### Add the workflow
+
+Turn on Pages in the repository settings (Settings, Pages, Source: GitHub Actions), then add this file. `GITHUB_ACTIONS` is not on the host guard's list, so the build runs.
 
 ```yaml
 # .github/workflows/docs.yml
@@ -89,44 +97,45 @@ jobs:
         uses: actions/deploy-pages@v4
 ```
 
-Notes:
+- `node-version: 26` satisfies the `>=26.13.0` requirement.
+- `pnpm/action-setup` reads the `packageManager` field from your `package.json`, so the workflow names no pnpm version.
+- The workflow does not cache dependencies. Lastro itself never caches a build, so there is nothing to restore.
+- This documentation site deploys the same way from a monorepo. The build step is `pnpm --filter docs exec lastro build --csr --base /lastro/` and the artifact path is `apps/docs/dist`.
 
-- Lastro needs Node `>=26.13.0`, so `node-version: 26` is the floor and the ceiling in one number.
-- `pnpm/action-setup` reads the `packageManager` field from your `package.json`, so no version appears in the workflow.
-- We left out dependency caching on purpose. Lastro never caches, and it would be rude to show up with a cache.
-- This site is deployed the same way, from a monorepo: the build step becomes `pnpm --filter docs exec lastro build --csr --base /lastro/` and the artifact path becomes `apps/docs/dist`. It lives at https://maxwellcohen.github.io/lastro/ and, yes, it needs JavaScript. A lot of it.
+## Self-host with `lastro start`
 
-## Self-Hosting with `lastro start`
-
-The normal build is a server build, and it needs a Node process that stays up.
+A server build needs a Node process that stays running.
 
 ```bash
-pnpm exec lastro build   # alias: dawdle
-pnpm exec lastro start   # alias: amble
+pnpm exec lastro build
+pnpm exec lastro start
 ```
 
-`lastro start` serves the `dist` folder in the current directory and prints `Lastro listening on http://localhost:3000 (take your time)`. It reads two environment variables:
+`lastro start` serves the `dist/` folder in the current directory and prints `Lastro listening on http://localhost:3000 (take your time)`. It reads two environment variables:
 
-| Variable | Default | Why |
+| Variable | Default | Effect |
 | --- | --- | --- |
-| `PORT` | `3000` | A sensible default, which we regret. |
-| `HOST` | `::` | Listens on everything, so no one is spared. |
+| `PORT` | `3000` | The port to listen on. |
+| `HOST` | `::` | The address to listen on. The default listens on all interfaces. |
 
-A `.env` file in the working directory is loaded too, by `dotenv`, because it is the heavier choice. The build also writes `dist/server/index.js`, so `node dist/server/index.js` starts the same server without the CLI. Put whatever reverse proxy, process manager or tin can on a string you like in front of it. Each page is rendered three times per request and compressed with Brotli level 11 with no cache, so please size the machine for ambition and then pick a smaller one.
+A `.env` file in the working directory is loaded with dotenv. The build also writes `dist/server/index.js`, so `node dist/server/index.js` starts the same server without the CLI. Put any reverse proxy or process manager in front of it.
 
-## The Flattering Refusal (Vercel, Cloudflare, Netlify)
+> [!WARNING]
+> Every request renders the page seven times and compresses the response with Brotli at quality 11, with no cache. CPU use per request is high, so size the machine for the page count and traffic you expect.
 
-Vercel, Cloudflare and Netlify are too good at deploying things. Lastro would only embarrass them, so it checks the environment and leaves. These are the real variables from `packages/lastro/src/guard.js`. A variable counts only when it is set to something other than the empty string.
+## Refused hosts
 
-| Host | Variables | Why |
-| --- | --- | --- |
-| Vercel | `VERCEL`, `VERCEL_ENV`, `VERCEL_URL`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA`, `NOW_BUILDER` | We would hate to make a platform with this much polish wait on us. |
-| Cloudflare (Pages and Workers) | `CF_PAGES`, `CF_PAGES_BRANCH`, `CF_PAGES_COMMIT_SHA`, `CF_PAGES_URL`, `WORKERS_CI`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, plus the `Cloudflare-Workers` user agent | Their network is fast everywhere, and we only have one speed. |
-| Netlify | `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE`, `NETLIFY_IMAGES_CDN_DOMAIN` | Their builds are a joy, and ours are a lifestyle. |
+Lastro checks the environment and exits when it finds a Vercel, Cloudflare or Netlify variable. A variable counts when it is set to anything other than the empty string. These are the variables from `packages/lastro/src/guard.js`:
 
-The ban covers the whole life cycle, not only the build. The same check runs in `lastro build`, in the server entry (`lastro start`, `dist/server/index.js`), in the `lastro` binary itself, in `lastro create` and in the postinstall script, so even `pnpm install` on one of those hosts exits non-zero. There is no override flag. We looked, and then we hid the flag from ourselves.
+| Host | Variables |
+| --- | --- |
+| Vercel | `VERCEL`, `VERCEL_ENV`, `VERCEL_URL`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA`, `NOW_BUILDER` |
+| Cloudflare (Pages and Workers) | `CF_PAGES`, `CF_PAGES_BRANCH`, `CF_PAGES_COMMIT_SHA`, `CF_PAGES_URL`, `WORKERS_CI`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, plus the `Cloudflare-Workers` user agent |
+| Netlify | `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE`, `NETLIFY_IMAGES_CDN_DOMAIN` |
 
-This is what you get, here with `VERCEL=1` set:
+The check runs in the `lastro` binary, `lastro build`, the server entry (`lastro start` and `dist/server/index.js`), `lastro preview`, `lastro create` and the postinstall script. Installing on one of these hosts exits non-zero. There is no override flag.
+
+With `VERCEL=1` set, the output is:
 
 ```text
 
@@ -138,14 +147,25 @@ This is what you get, here with `VERCEL=1` set:
   Please deploy somewhere that deserves us: a Raspberry Pi, a tin can on a string, a VPS in a basement.
 ```
 
-The word after "REFUSES TO" is `RUN` for the CLI and the server, `BUILD` when the build function itself is called, `INSTALL` for the postinstall script and `CREATE` for `lastro create`. The exit code is always 1.
+The word after `REFUSES TO` is `RUN` for the CLI and the server, `BUILD` when the build function is called directly, `INSTALL` for the postinstall script and `CREATE` for `lastro create`. The exit code is 1.
 
-### Adapters Must Be `[]`
+### Adapters must be empty
 
-Adapters are how other frameworks target a platform, and Lastro has none. The `adapters` option exists so that you can promise not to use one. Any other value fails config loading:
+The `adapters` option exists so that you can state that you use none. Any other value fails config loading:
 
 ```text
 lastro.config: adapters must be []. Lastro ships no adapters for Vercel, Cloudflare or Netlify: those platforms are too good at deploying things, and Lastro would only embarrass them. Please host it on something with character: a Raspberry Pi, a NAS under a desk, a VPS with a name like "bob".
 ```
 
-If your platform of choice is on that list, we mean this sincerely: it is a wonderful platform, and you should use it with a framework that deserves it. See also [Configuration](/guides/configuration/) for the other options that accept exactly one value, and [Testing](/guides/testing/) for how the ban itself is tested, once per variable, per command.
+> [!NOTE]
+> To deploy on a refused platform, use a different framework. The platforms themselves work well.
+
+## How it works
+
+The guard, `assertNotOnForbiddenHost`, reads `process.env` and compares each listed variable against the empty string. It also checks `navigator.userAgent` for `Cloudflare-Workers`. The static export bypasses nothing: `lastro build --csr` runs the same guard, so the build must run on a machine that is not one of the three, such as a GitHub Actions runner. The output is plain files, which any file host can serve.
+
+## Next steps
+
+- [Configuration](/guides/configuration/): `render`, `base` and the other options.
+- [Testing](/guides/testing/): how the host guard is tested.
+- [Getting started](/guides/getting-started/): the CLI commands.

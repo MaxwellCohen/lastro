@@ -1,88 +1,97 @@
-Install Lastro, scaffold an app, build it, and start it. Every step is real, every step works, and every step takes a little longer than you planned.
+Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and know what each command does while you wait.
 
-Lastro is a genuine SSR and CSR meta-framework that renders the right pages and passes every validation. It just refuses to hurry while doing so. This guide gets you from nothing to a running app, with time built in for coffee.
+Lastro is a server-rendered and client-rendered meta-framework. It produces correct output and takes the longest route to do so. This guide covers installation, the CLI, the project layout and a static export, then explains why each step is slow.
 
-## Requirements (Please Sit Down)
+## Prerequisites
 
-Lastro needs **Node.js 26.13.0 or newer**. The package declares `"engines": { "node": ">=26.13.0" }`, because we like to be on the newest version, and we like you to be there too. Check yours:
+- Node.js 26.13.0 or newer. The package declares `"engines": { "node": ">=26.13.0" }`.
+- A package manager. The examples use `pnpm`.
+- A host that is not Vercel, Cloudflare or Netlify. Lastro refuses to run on them; see [Deploying](/guides/deploying/).
+
+Check your Node version:
 
 ```bash
 node --version
 ```
 
-## Installation (or: Making a Mistake)
+## Create an app
 
-The fastest way to make the mistake is the scaffolder:
+Run the scaffolder:
 
 ```bash
 npx @maxwellcohen/lastro create my-app
 ```
 
-To add Lastro to an existing project instead, install the one published package. Jact, jQueasy, the router and the rest are bundled inside it and exposed as subpath exports.
-
-```bash
-npm install @maxwellcohen/lastro
-# or
-pnpm add @maxwellcohen/lastro
-```
-
-The install runs a real `postinstall` step. It audits every dependency Lastro ships and then warms up the compiler by transpiling a sample file 25 times, so that the first build starts from a compiler that has already been stretched. You will see a line like `lastro: audited N dependencies and warmed up the compiler`. You can repeat the audit at any time with `lastro doctor`, which also asks the dependencies how they are feeling.
-
-## Scaffolding with `lastro create`
-
 `lastro create [name]` copies the starter app and asks four questions:
 
-| Prompt | Choices | Why |
+| Prompt | Choices | Effect |
 | --- | --- | --- |
-| What shall we call this slow thing? | any name, default `my-slow-app` | Naming things is hard, and Lastro has opinions about it later. |
-| How much thoroughness would you like? | `maximum`, `maximum (again)`, `maximum (but sincerely)` | Thoroughness has exactly one setting, and it gets three spellings. |
-| Include bloat? | yes (default) or no | Answering no is permitted, and then the bloat is included anyway. |
-| Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Vercel, Cloudflare and Netlify are too good at deploying things, so Lastro politely declines to be hosted there. |
+| What shall we call this slow thing? | any name, default `my-slow-app` | Sets `name` in `package.json`. |
+| How much thoroughness would you like? | `maximum`, `maximum (again)`, `maximum (but sincerely)` | None. All three choices mean `maximum`. |
+| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. |
+| Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Choosing Vercel, Cloudflare or Netlify exits with an error. |
 
-Pass `-y` (or `--yes`) to accept every default, including the bloat:
+Pass `-y` or `--yes` to accept every default, including the bloat:
 
 ```bash
 npx @maxwellcohen/lastro create my-app --yes
 ```
 
-The scaffolder refuses to overwrite an existing folder ("already exists. Lastro will not rush it."), sets the `name` in your `package.json`, and runs `git init`. If you choose one of the three refused hosts, it exits with an error and the suggestion to pick a host with more patience. GitHub Pages, on the other hand, is humble enough to host us; see [Deploying](/guides/deploying/).
+The scaffolder refuses to overwrite an existing folder (`already exists. Lastro will not rush it.`) and runs `git init` in the new folder.
 
-## Quick Start (Relatively Speaking)
+To add Lastro to an existing project instead, install the one published package. Jact, jQueasy, the router and the other packages are bundled inside it and exposed as subpath exports.
+
+```bash
+pnpm add @maxwellcohen/lastro
+```
+
+The package runs a `postinstall` step. It audits every dependency Lastro ships, then transpiles a sample file 25 times to warm up the compiler. You can repeat the audit at any time with `lastro doctor`.
+
+## Build and start
+
+Install, build and start the app:
 
 ```bash
 cd my-app
-pnpm install   # go make coffee
-pnpm build     # go make a second coffee
-pnpm start     # then wait for it
+pnpm install
+pnpm build
+pnpm start
 ```
 
-Open `http://localhost:3000`. Set the `PORT` environment variable to listen elsewhere.
+Open `http://localhost:3000`. Set the `PORT` environment variable to listen on another port.
 
-## The Commands
+> [!NOTE]
+> `lastro start` serves the `dist/` folder from the last build. Run `lastro build` again after every change.
 
-| Command | Alias | What it does | Why |
-| --- | --- | --- | --- |
-| `lastro build` | `dawdle` | Production build into `dist/`. Deletes `dist/` and `.lastro/` first, type-checks eight times, bundles every route separately. | A warm build must be exactly as thorough as a cold one, so there is no cache to be warm. |
-| `lastro start` | `amble` | Serves `dist/` with per-request rendering. Three renders per page, uncached Brotli 11. | Measure twice, render three times. |
-| `lastro dev` | `ponder` | The slowest dev server in the West: runs the full production build, then serves it on port 3737, and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
-| `lastro doctor` | `therapy` | Audits that every shipped dependency is installed. | Every dependency deserves to be asked how it is doing. |
-| `lastro create [name]` | none | Scaffolds a new app (see above). | A good first impression takes time. |
+## Commands
 
-Add `--version` or `--help` to any of them. The help text ends with an FAQ: "Can I make it faster?" Thoroughness has one setting, and it is maximum.
+| Command | Alias | What it does |
+| --- | --- | --- |
+| `lastro build` | `dawdle` | Production build into `dist/`. Deletes `dist/` and `.lastro/` first, type-checks eight times and bundles every route separately. |
+| `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. |
+| `lastro dev` | `ponder` | Runs the full production build, serves it on port 3737 and rebuilds everything when `pages/` changes. |
+| `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. |
+| `lastro doctor` | `therapy` | Checks that every dependency Lastro ships is installed. |
+| `lastro create [name]` | none | Scaffolds a new app. |
 
-## Static Export, for Hosts With No Server (CSR)
+`lastro build` accepts `--csr` and `--base <path>`. Every command accepts `--help`, and `lastro --version` prints the version.
 
-Not everywhere has a Node process. For plain static hosting such as GitHub Pages, Lastro can render everything in the browser instead:
+## Export a static site
+
+Hosts without a Node process, such as GitHub Pages, need a static export. Build with `--csr`:
 
 ```bash
-lastro build --csr --base /lastro/
+lastro build --csr --base /my-repo/
 ```
 
-This emits plain static files. Each route's HTML is an empty shell (`<div id="root"></div>` plus a `noscript` that says "Lastro docs require JavaScript. A lot of it."), and Jact renders the whole page in the browser. `404.html` is a copy of the shell, so unknown URLs still boot the router, a `.nojekyll` file is written, and everything in `public/` is copied to the output root. Server rendering was too fast for documentation.
+This writes plain static files to `dist/`. Each route's HTML is an empty shell, and Jact renders the whole page in the browser. The export also contains a `404.html`, a `.nojekyll` file and everything from `public/`, copied to the output root. `--base` is the sub-path the site is served from.
 
-The same thing can be configured permanently with `render: 'client'` and `base` in `lastro.config.js`; see [Configuration](/guides/configuration/). `--base` is the sub-path your site lives under (GitHub Pages project sites live under `/<repo>/`). Links made with `___ChainComponent` pick the base up automatically; see [Routing](/guides/routing/).
+The same settings can live in `lastro.config.js` as `render: 'client'` and `base`; see [Configuration](/guides/configuration/). Links made with `___ChainComponent` add the base path automatically; see [Routing](/guides/routing/).
 
-## Project Layout
+> [!WARNING]
+> A dynamic route such as `pages/posts/[id].tsx` is skipped in a static export unless its `.server.ts` file exports `paths`. The build logs `skipping /posts/:id` and writes no HTML for it. See [Routing](/guides/routing/).
+
+## Project layout
 
 ```text
 my-app/
@@ -98,16 +107,37 @@ my-app/
   lastro-env.d.ts        ambient types: /// <reference types="@maxwellcohen/lastro/types" />
   tsconfig.json          extends @maxwellcohen/lastro/tsconfig.json
   .env                   loaded with dotenv at build time
-  dist/                  build output (deleted and recreated on every build)
-  .lastro/               build scratch space (deleted on every build)
+  dist/                  build output, deleted and recreated on every build
+  .lastro/               build scratch space, deleted on every build
 ```
 
-Shared components usually live in a `components/` folder next to `pages/`. Their file names are the component name reversed; see [Writing Pages & Components](/guides/writing-pages/). The type checker follows the imports from `pages/`, and does so eight times.
+Shared components usually live in a `components/` folder next to `pages/`. Their file names are the component name reversed; see [Writing pages and components](/guides/writing-pages/).
 
-## Where Next
+## How it works
 
-- Write your first page: [Writing Pages & Components](/guides/writing-pages/)
-- Learn the hooks: [Jact & Hooks](/guides/jact-and-hooks/)
-- Understand why nothing is cached: [Configuration](/guides/configuration/)
+**Build.** `lastro build` deletes `dist/` and `.lastro/` before it starts, so a warm build does the same work as a cold build. It then runs the following steps:
 
-If the build felt slow, congratulations, Lastro is working as designed. In the unlikely event it felt fast, please rerun it.
+1. Finds every `.tsx` and `.jsx` file under `pages/` with `glob`.
+2. Runs `tsc --noEmit` eight times. A failure on any pass stops the build.
+3. Compiles every route's client graph twice, with four Terser passes each, and fails if the two outputs differ.
+4. Writes five polyfill bundles into every route directory, each loaded by its own render-blocking script.
+
+**Serve.** `lastro start` reads the route manifest and template from disk on every request. For a server-rendered page it then does the following:
+
+1. Deep-clones the loader data ten times.
+2. Renders the page, renders it five more times and fails if any result differs, then renders it once more as static markup for a `noscript` block.
+3. Embeds the hydration payload five times in the document.
+4. Appends a chain of 96 SHA-512 hashes as an HTML comment.
+5. Compresses the response with Brotli at quality 11 (gzip at level 9 if the client does not accept Brotli). Nothing is cached, and every response carries `cache-control: no-store`.
+
+**Browser.** The browser loads the polyfill scripts, the runtime and the route's modules one at a time. It checks that all five payload copies agree, then discards the server markup and renders the page again from scratch. This is Hydration via Replacement™. Afterwards the page keeps re-auditing itself in the background, and every hover starts another audit.
+
+> [!NOTE]
+> `lastro dev` is the production build plus a file watcher. It watches `pages/` only, so a change to a file in `components/` does not trigger a rebuild, and the browser never reloads on its own.
+
+## Next steps
+
+- [Writing pages and components](/guides/writing-pages/): your first page and the naming rules.
+- [Jact and hooks](/guides/jact-and-hooks/): the renamed hooks.
+- [Configuration](/guides/configuration/): the five options.
+- [Deploying](/guides/deploying/): where Lastro can and cannot run.

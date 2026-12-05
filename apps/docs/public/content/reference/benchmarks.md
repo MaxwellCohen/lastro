@@ -1,58 +1,75 @@
-Lastro placed last on 183 of 191 compared metrics in the e18e framework tracker. This is the Hall of Fame of every framework that beat it, with sincere compliments.
+Benchmark results for Lastro, measured with the e18e framework-tracker suite. Lastro was last on 183 of the 191 metrics compared, and every framework named below beat it on at least one of them.
 
-We measured Lastro with the tracker's own stats-generator on a local MacBook (Apple Silicon, 8 cores), Node 26.13, non-containerized SSR load. Every other framework's `latest.json` was compared per metric (excluding the baseline HTML), respecting the better-direction: lower is better, except requests and throughput, where higher is better. Compare the order, not the absolute numbers.
+## Methodology
 
-**Result: last on 183 of 191 compared metrics.** The eight exceptions are listed honestly below. We would rather be accurate than last, which is a sentence that costs us something to write.
+Lastro is not on the public [e18e framework tracker](https://github.com/e18e/framework-tracker). The results here were measured locally with the tracker's own stats-generator and compared against the published `latest.json` of every other framework on the tracker. The baseline HTML entry was excluded.
 
-## Hall of Fame (Everyone Who Beat Us)
+| Setting | Value |
+| --- | --- |
+| Hardware | MacBook, Apple Silicon, 8 cores |
+| Node.js | 26.13 |
+| Mode | Non-containerized SSR load |
+| Comparison | Per metric, respecting direction: lower is better, except requests and throughput, where higher is better |
+| Source data | `latest.json` for each framework |
 
-Units were converted for readability: milliseconds to seconds where large, and bytes to MB (binary megabytes) or kB. Values come straight from the tracker's results. Per metric: the framework that did it best, a compliment we mean, and then Lastro.
+Compare the order, not the absolute numbers. One laptop produced the Lastro numbers, and the other frameworks' numbers come from the tracker's runners.
 
-| Metric | Winner | Value | A sincere compliment | Lastro | Why Lastro lost |
-| --- | --- | --- | --- | --- | --- |
-| Install time | [React Router](https://reactrouter.com) | 1.3 s | React Router installs in about a second, which tells you somebody thought hard about every dependency. | 19.7 s | Our postinstall is thorough, which is a polite word for it. |
-| Cold build | [Solid](https://www.solidjs.com) | 594 ms | Solid builds quickly and cleanly, and the result is a joy to work with. | 10.7 s | We build the way we do everything else: completely, and then again. |
-| Warm build | [Solid](https://www.solidjs.com) | 552 ms | Solid keeps the second build as fast as the first, which is exactly what a good cache is for. | 9.6 s | Our warm build is the cold build wearing a sweater. |
-| Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | Solid has its dev server up almost before you let go of the Enter key. | 10.6 s | We build the whole site before we say hello. |
-| Starter node_modules size | [SvelteKit](https://svelte.dev/docs/kit) | 90.3 MB | SvelteKit keeps node_modules small enough to leave room for your actual project. | 1,067.4 MB | All 210 of our dependencies wanted a seat, and we could not say no. |
-| Starter install size | [Pracht](https://pracht.resynapse.dev/) | 80.5 MB | Pracht has a lean install that is kind to laptops, CI caches and patience alike. | 1,059.8 MB | We install two versions of everything, for balance. |
-| Core production dependencies | [Solid](https://www.solidjs.com) | 3 | Solid needs only a handful of production dependencies, and every one of them is a deliberate choice. | 210 | We counted ours with pride, then lost count. |
-| Duplicate dependencies | [SvelteKit](https://svelte.dev/docs/kit) | 1 | SvelteKit ships almost nothing twice, a tidy tree in a hobby that rarely produces one. | 158 | We believe in redundancy. We believe in redundancy. |
-| Vendored core-js | [Void](https://void.cloud) | 0 | Void vendors no core-js at all, and trusts the platform that much. | 21.4 MB | We ship the whole of core-js, in case a user turns up with a very old browser and a lot of hope. |
-| SSR first contentful paint | [Astro](https://astro.build) | 59 ms | Astro paints the page before the user has finished deciding to wait. | 958 ms | We paint when we feel ready. |
-| CSR first contentful paint | [Solid](https://www.solidjs.com) | 96 ms | Solid gets pixels on screen very quickly, even when it has to do it all in the browser. | 475 ms | We wait for load, then take the page apart and put it back, to be safe. |
-| SSR interaction latency | [Astro](https://astro.build) | 1 ms | Astro answers a click almost before the finger has left the button. | 74 ms | Every click re-renders the entire tree, and we take each click personally. |
-| Initial load transfer size | [Astro](https://astro.build) | 3.3 kB | Astro sends only a few kilobytes, which is exactly what the page needed. | 9.9 MB | We send the full-size picture, twice, with love. |
-| Initial load requests | [Astro](https://astro.build) | 1 | Astro gets the whole page across in a single request, an elegant bit of restraint. | 449 | One request per module is a lifestyle, and a lonely one. |
-| SSR throughput (requests/s) | [Astro](https://astro.build) | 755 | Astro serves pages at a rate that makes us check our watch, and then our resignation. | 39.1 | We render every page three times, because the first two are rehearsals. |
-| SSR load, 50 connections (requests/s) | [Astro](https://astro.build) | 1,605 | Astro stays composed and quick when the connections pile up, which is the hard part. | 19.2 | Under load we stay perfectly calm, mostly because we were already late. |
+## Results
 
-## Where Lastro Went Last
+Each row shows the best framework for a metric and Lastro's value. Sizes use binary units (MiB, KiB). Durations are in milliseconds unless noted.
 
-Lastro took last place on the metrics that matter: cold and warm builds, install time, dev startup, dependency counts, duplicates, vendored core-js, first contentful paint (both SSR and CSR), interaction latency, transfer size, request count, and every stage of the SSR load tests. For scale: the tracker's SSR load run completed 142,984 requests for Astro and 1,922 for Lastro.
+| Metric | Best framework | Best value | Lastro |
+| --- | --- | --- | --- |
+| Install time | [React Router](https://reactrouter.com) | 1.3 s | 19.7 s |
+| Cold build | [Solid](https://www.solidjs.com) | 594 ms | 10.7 s |
+| Warm build | [Solid](https://www.solidjs.com) | 552 ms | 9.6 s |
+| Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | 10.6 s |
+| Starter `node_modules` size | [SvelteKit](https://svelte.dev/docs/kit) | 90.3 MiB | 1,067.4 MiB |
+| Starter dependency install size | [Pracht](https://pracht.resynapse.dev/) | 80.5 MiB | 1,059.8 MiB |
+| Core production dependencies | [Solid](https://www.solidjs.com) | 3 | 212 |
+| Duplicate dependencies | [SvelteKit](https://svelte.dev/docs/kit) | 1 | 158 |
+| Vendored core-js | [Void](https://void.cloud) | 0 | 21.4 MiB |
+| SSR first contentful paint | [Astro](https://astro.build) | 59 ms | 958 ms |
+| CSR first contentful paint | [Solid](https://www.solidjs.com) | 96 ms | 475 ms |
+| SSR interaction latency | [Astro](https://astro.build) | 0.9 ms | 74 ms |
+| Initial load transfer size | [Astro](https://astro.build) | 3.3 KiB | 9.9 MiB |
+| Initial load requests | [Astro](https://astro.build) | 1 | 449 |
+| SSR throughput (requests/s) | [Astro](https://astro.build) | 755 | 39.1 |
+| SSR load, stage 5 (requests/s) | [Astro](https://astro.build) | 1,605 | 19.2 |
+| SSR load, total requests | [Astro](https://astro.build) | 142,984 | 1,922 |
+| Minimum Node.js version | [Next.js](https://nextjs.org) | 20.19 | 26.13 |
 
-## Not Last (The Eight Exceptions)
+The install-size numbers (`node_modules` size, dependency install size and the dependency counts) were measured before two `onnxruntime-node` aliases were removed from the package, so current values may be slightly lower.
 
-Honesty is the one thing Lastro cannot fake. These eight metrics were not last:
+### Notes on the leaders
 
-- `dependencyCounts.firstPartyProd` and `firstPartyDev`: Lastro declares 1 and 0 first-party dependencies (a single tarball, `@maxwellcohen/lastro`), while others declare up to 7 and 5. Fewer is better, so Lastro "wins" these two by accident. Fixing it would mean splitting Lastro into several published packages, which is a design decision, not done.
-- `ssrLoad.stage6` and `stage7` `maxLatency`, and `ssrLoadRouterLinks.stage6` and `stage7` `maxLatency`: the test duration is fixed at 5 seconds, so everyone sits at about 4.7 to 5.0 seconds. Lastro lands just under the cap because it completes so few requests.
-- `ssrLoad.stage7.p50Latency`: 328 ms against the next-worst 406 ms. At 200 connections Lastro completes only about 20 requests, and the median is taken over the few early fast ones. Its p75, p90, p99 and requests per second are all last.
-- `browserBaseline.baselineYear`: Lastro is `null` (not a Baseline feature set, reason `escape-unescape`), which is the worst possible value. The compare script cannot order null, so it is shown as N/A.
+- **Astro** led every paint, interaction, transfer-size and SSR throughput row. Sending a few kilobytes and answering a click in about a millisecond is excellent engineering.
+- **Solid** had the fastest builds and dev server startup, and needs only three core production dependencies. Its warm build is as fast as its cold build.
+- **React Router** has the fastest install, and its small dependency set shows careful choices.
+- **SvelteKit** has the smallest `node_modules` and the fewest duplicate dependencies.
+- **Pracht** has the smallest starter install size.
+- **Void** vendors no core-js at all.
+- **Next.js** supports the oldest Node.js version of any framework on the tracker.
 
-Counting by row, that is 2 + 4 + 1 + 1 = 8. Non-metrics are ignored: `*.connections` is test configuration, and `*.errors` is 0 for everyone, Lastro included.
+### Metrics where Lastro was not last
 
-## Lastro, Bringing Up the Rear
+| Metric | Lastro | Why |
+| --- | --- | --- |
+| `dependencyCounts.firstPartyProd` | 1 | Lastro publishes one package, so it declares fewer first-party dependencies than frameworks that publish several. Fewer is better. |
+| `dependencyCounts.firstPartyDev` | 0 | Same reason. |
+| `ssrLoad.stage6.maxLatency`, `ssrLoad.stage7.maxLatency` | 4,719 ms, 4,847 ms | The test duration is fixed at 5 seconds, so every framework is near the cap. Lastro completes so few requests that it stays just under it. |
+| `ssrLoadRouterLinks.stage6.maxLatency`, `ssrLoadRouterLinks.stage7.maxLatency` | 4,831 ms, 4,937 ms | Same reason. |
+| `ssrLoad.stage7.p50Latency` | 328 ms | At 200 connections Lastro completes about 20 requests, and the median is taken over the few early ones. Its p75, p90, p99 and requests per second are last. |
+| `browserBaseline.baselineYear` | N/A | Lastro uses a feature outside the Baseline set (`escape-unescape`). The compare script cannot order a null value, so it is shown as N/A. |
 
-And then there is Lastro: 19.7 seconds to install, 10.7 seconds to build, 958 ms to paint, 449 requests to load, 39 pages a second, and a `node_modules` folder the size of a small encyclopedia. It is last, it is proud of nothing, and it has taken notes.
+Counting rows, that is 2 + 2 + 2 + 1 + 1 = 8 metrics. `*.connections` (test configuration) and `*.errors` (zero for every framework, including Lastro) are not compared.
 
-Please read the full story at the [e18e framework tracker](https://github.com/e18e/framework-tracker), then see [Doing the Opposite](/reference/opposite/) for how we managed it and [Please Use Literally Any Other Framework](/reference/alternatives/) for what to use instead.
+## Caveats
 
-## How to Read This Page
+- **Local run.** Lastro was measured on one laptop and compared with results published by the tracker. Absolute numbers will differ on other hardware.
+- **Not on the public tracker.** These results are not published on the tracker and have not been reviewed by its maintainers.
+- **Install sizes predate an alias removal.** Two `onnxruntime-node` aliases were removed after the measurement, so install-size and dependency-count numbers may be slightly high.
+- **Fixed test duration.** The load stages run for 5 seconds, which caps the maximum-latency metrics for every framework.
+- **Frameworks differ in scope.** The tracker compares a starter app for each framework. A starter does not represent every project, and the best result for a metric does not make a framework the right choice for yours.
 
-- **Compare the order, not the absolute numbers.** One laptop, one afternoon, and a lot of patience.
-- **Last is the target.** A metric where Lastro is not last is a bug, and a bug we report in the open.
-- **The tracker is the authority.** Lastro competes using the tracker's own harness, and the winners' values come straight from its results.
-- **Every number is real, reproducible and a little sad.** If you see a faster Lastro number somewhere, please run it again.
-
-Back to the [rules](/reference/rules/), or on to the [FAQ](/reference/faq/).
+For the work behind these numbers, see [Doing the opposite](/reference/opposite/). To choose a different framework, see [Alternatives](/reference/alternatives/).

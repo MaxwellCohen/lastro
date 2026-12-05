@@ -1,71 +1,90 @@
-Thoroughness helpers for Lastro: deep clones, equality checks and a browser build that audits the DOM before every navigation, because trust is earned.
-
-Thoroughness is the one setting in Lastro, and its value is `maximum`. This subpath is where that setting does its actual work. Lastro itself uses these helpers to clone hydration payloads and to verify that five identical copies of your data are, in fact, identical. You may use them too, though you will likely regret how much more deliberate your app feels afterward. See the [Config options](/api/config/) page for the setting itself.
-
-```js
-// scripts/thorough.js
-const { thoroughClone, mustMatch } = require('@maxwellcohen/lastro/thoroughness')
+```ts
+import { thoroughClone, mustMatch } from '@maxwellcohen/lastro/thoroughness'
 ```
 
-## Server exports
+Verification helpers that the server and the browser run before and after most operations. The server build has the clone and comparison helpers. The browser build has the clone helper and the DOM audits.
 
-The `require` entry (what Node resolves) has two exports.
+The `exports` map resolves this subpath to `pkg/thoroughness/client.js` for the `browser` condition and to `pkg/thoroughness/index.js` for `require`. See [Config Options](/api/config/) for the `thoroughness` setting. Its only valid value is `'maximum'`.
+
+## Exports
 
 ### `thoroughClone`
 
 ```ts
-thoroughClone<T>(data: T, passes: number): T
+function thoroughClone<T>(data: T, passes: number): T
 ```
 
-Round-trips `data` through `JSON.stringify` and `JSON.parse` `passes` times, then finishes with a `lodash` `cloneDeep` for good measure. The result is a deep copy that has been checked by a JSON parser many times. Anything JSON cannot represent (functions, `undefined`, dates as dates) does not survive the first pass, so please do not give it anything you love.
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | `T` | The value to copy. |
+| `passes` | `number` | How many `JSON.parse(JSON.stringify(...))` round trips to run before the final copy. |
 
-```js
-// scripts/clone.js
-const { thoroughClone } = require('@maxwellcohen/lastro/thoroughness')
+**Returns** a deep copy, produced by `passes` JSON round trips followed by `_.cloneDeep` from lodash.
 
-const original = { title: 'Hello', tags: ['slow', 'sure'] }
-const copy = thoroughClone(original, 4)
-console.log(copy.tags[1], copy !== original)
-```
+**Behavior.** Available in both builds. Values that JSON cannot represent (functions, `undefined` properties, `Date` objects) are lost or converted when `passes` is 1 or more. With `passes` of `0`, only `cloneDeep` runs. The server clones loader data 10 times per request. The browser clones the page data 4 times before mounting, and the heartbeat clones with 15 passes.
 
-Why: one copy is a copy; twelve copies is a commitment.
+**Throws** `SyntaxError` when `passes` is 1 or more and `data` is `undefined`.
 
 ### `mustMatch`
 
 ```ts
-mustMatch<T>(a: T, b: T, what: string): T
+function mustMatch<T>(a: T, b: T, what: string): T
 ```
 
-Compares `a` and `b` with `!==`. If they differ it throws `Thoroughness check failed: <what>`; otherwise it returns `a`. The server uses it to confirm that every render of a page matches the one before it. Note that it is a strict identity check, so for objects you want to compare their serialized form.
+| Name | Type | Description |
+| --- | --- | --- |
+| `a` | `T` | First value. |
+| `b` | `T` | Second value. |
+| `what` | `string` | Description used in the error message. |
 
-```js
-// scripts/match.js
-const { mustMatch } = require('@maxwellcohen/lastro/thoroughness')
+**Returns** `a`.
 
-const first = JSON.stringify({ ok: true })
-const second = JSON.stringify({ ok: true })
-console.log(mustMatch(first, second, 'the payload agrees with itself'))
-```
+**Behavior.** Server build only. Compares with `!==`. The server renders each page once, then renders it 5 more times and compares each result with the first using this function (the message is `render is not deterministic`).
 
-Why: Lastro trusts nobody, including the previous line.
-
-## Browser build
-
-In the browser, the `browser` export condition swaps in a different file. It also exports `thoroughClone` (the same function) and adds three DOM helpers that Lastro's client runtime calls. They are not part of the Node entry.
+**Throws** `Thoroughness check failed: <what>` when `a !== b`.
 
 ### `layoutAudit`
 
-`layoutAudit(root: Element): number`. Visits every `tr` under `root`, writes a style to it, then reads `offsetHeight` and `getBoundingClientRect()`, one row at a time, forcing a reflow each time. Returns the sum. **Why:** Layout should be measured by someone who cares, repeatedly.
+```ts
+function layoutAudit(root: Element): number
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `root` | `Element` | Element to search for `<tr>` rows. |
+
+**Returns** the sum of `offsetHeight` and `getBoundingClientRect().height` of every row.
+
+**Behavior.** Browser build only. For each `<tr>` under `root`, it writes `outline: 0 solid transparent` and then reads layout. This forces a reflow for every row.
 
 ### `snapshot`
 
-`snapshot(): string`. Reads the text of every `tr` in the document and returns it as a JSON string. **Why:** A snapshot of the DOM is a postcard from a simpler time.
+```ts
+function snapshot(): string
+```
+
+Browser build only. Returns `JSON.stringify` of an array holding the `textContent` of every `<tr>` in the document.
 
 ### `beforeNavigate`
 
-`beforeNavigate(href: string): number`. Takes 40 snapshots, clones the last one 12 passes deep, runs `layoutAudit` on `document.body` and returns a number derived from the results. **Why:** Pre-Navigation Thoroughness: leaving a page should feel like leaving a house you have checked for gas.
+```ts
+function beforeNavigate(href: string): number
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `href` | `string` | The link target. Only its length is used. |
+
+**Returns** the number of rows in the snapshot plus `href.length`. Callers ignore it.
+
+**Behavior.** Browser build only. Takes 40 snapshots, clones the last one with 12 passes, and runs `layoutAudit(document.body)`. [`___ChainComponent`](/api/router/) calls it on every click.
+
+## Removed APIs
+
+None.
 
 ## See also
 
-- [Telemetry](/api/telemetry/), which records all of this so that you can be told how thorough you were.
-- [Internals](/api/internals/), for the client files that call these helpers (`heartbeat.js`, `copies.js`).
+- [Router](/api/router/)
+- [Config Options](/api/config/)
+- [Benchmarks](/reference/benchmarks/)

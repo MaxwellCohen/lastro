@@ -1,22 +1,28 @@
-Every command, alias and option of the lastro CLI, with the jokes it prints and the exit codes it means.
-
-The package installs one binary, `lastro`, and every command has a second name that is more honest about how long it takes. Both names do the same thing. Before any command runs, the binary checks for hosts that are too good at deploying things (see [Deploying](/guides/deploying/)) and exits with a non-zero status if it finds one.
-
 ```bash
 npx lastro --help
-npx lastro --version
 ```
 
-## Commands at a glance
+The `lastro` command-line interface. The package installs one binary, and each command has an alias.
 
-| Command | Alias | What it does | Why |
-| --- | --- | --- | --- |
-| `lastro build` | `dawdle` | Production build, or a static export with `--csr`. | Dawdling is just building with feeling. |
-| `lastro dev` | `ponder` | A full production build, then serve it, then rebuild the whole thing when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
-| `lastro start` | `amble` | Serves the production build from `dist/`. | The users will wait, they always do. |
-| `lastro preview` | none | Serves a static export the way GitHub Pages would, under its base path. | A rehearsal for being slow in public. |
-| `lastro create [name]` | none | Scaffolds a new app from the starter, with prompts. | Other tools ask nothing. Lastro asks four questions and ignores two of the answers. |
-| `lastro doctor` | `therapy` | Audits that every shipped dependency is installed, and asks how they are feeling. | Every dependency has feelings, and a fingerprint. |
+Before any command runs, the binary checks the environment for variables set by Vercel, Cloudflare (Pages or Workers) and Netlify. If it finds one, it prints a message that names the host and the variable, and exits with status 1. See [Deploying](/guides/deploying/).
+
+## Commands
+
+| Command | Alias | Description |
+| --- | --- | --- |
+| `lastro build` | `dawdle` | Production build, or a static export with `--csr`. |
+| `lastro dev` | `ponder` | A full production build, then a server, then a full rebuild on every change under `pages/`. |
+| `lastro start` | `amble` | Serves the production build from `dist/`. |
+| `lastro preview` | none | Serves a static export under its base path. |
+| `lastro create [name]` | none | Scaffolds a new app from the starter. |
+| `lastro doctor` | `therapy` | Checks that every dependency of Lastro is installed. |
+
+Global options:
+
+| Option | Description |
+| --- | --- |
+| `-V, --version` | Prints the Lastro version. |
+| `-h, --help` | Prints help. The help text ends with a short FAQ. |
 
 ## `lastro build`
 
@@ -26,47 +32,49 @@ Alias: `dawdle`.
 lastro build [--csr] [--base <path>]
 ```
 
-Builds the app in the current directory into `dist/`: every route compiled, bundled per route, transpiled to ES5 with Babel, run through multiple minification passes, and given an inline sourcemap. The cache is deleted on arrival, so a warm build and a cold build are the same build. When it finishes it prints how long it took, followed by a remark about coffee.
+| Option | Description |
+| --- | --- |
+| `--csr` | Static client-side export: plain files and empty HTML shells, with no server. Same as `render: 'client'` in the config. |
+| `--base <path>` | Base path for every asset, module and link, such as `/lastro/`. Only used with `--csr`. |
 
-```text
-lastro: build finished in 47.3s. You could have made coffee.
-```
+**Behavior.** Builds the app in the current directory into `dist/`, in this order:
 
-The remark scales with time: under 10 seconds is one cup, under 20 is a pot of coffee, and longer than that is learning to roast your own beans. A failed build prints the error and exits with status 1.
+1. Deletes `dist/` and `.lastro/` (the cache). A warm build takes as long as a cold build.
+2. Loads `.env` and `lastro.config.js`.
+3. Finds routes in `pages/`. Files ending in `.tsx` or `.jsx` are pages, and `<route>.server.ts` or `.server.js` is a route's server file.
+4. If `tsconfig.json` exists, runs `tsc --noEmit` 8 times.
+5. Compiles the server graph, then for each route: compiles the client graph twice and compares the results, writes five polyfill bundles, and writes each module as a separate file, minified with Terser.
+6. Writes the server files, or the static shells with `--csr`.
 
-| Option | What it does | Why |
-| --- | --- | --- |
-| `--csr` | Produces a static client-side export instead of a server build. Equivalent to `render: 'client'` in the config. | Server rendering was too fast for documentation. |
-| `--base <path>` | The base path for every asset, module and link, such as `/lastro/` for GitHub Pages. Slashes are added if you forget them. | The path of least resistance is a path with a prefix. |
+Client code is compiled with Babel for Internet Explorer 9. Each module is a separate file, which the browser fetches with a synchronous request when the route loads.
 
-### Static export with `--csr`
+When it finishes it prints `lastro: build finished in <seconds>s.` and one of three remarks: `You could have made coffee.` (under 10 seconds), `You could have made a pot of coffee.` (10 to 20 seconds) or `You could have learned to roast your own beans.` (20 seconds or more). A failed build prints the error and exits with status 1.
+
+### Static export
 
 ```bash
 lastro build --csr --base /lastro/
 ```
 
-This writes plain static files to `dist/` and nothing else needs to be running. You get:
+The output in `dist/`:
+- One empty HTML shell per route, such as `index.html` and `about/index.html`. Jact builds the page in the browser.
+- `404.html`, from your `pages/404` route, or a copy of the home shell.
+- `.nojekyll`.
+- A copy of `public/` at the root of `dist/`.
 
-- one empty HTML shell per route (`dist/index.html`, `dist/about/index.html`, and so on); Jact builds the page in the browser;
-- `404.html`, from your `pages/404` route if you have one and otherwise a copy of the home shell;
-- `.nojekyll`, so GitHub Pages does not hide the `_lastro/` directory because it starts with an underscore;
-- a copy of your `public/` directory, placed at the root of `dist/`.
+A route with a dynamic segment needs a `paths` export (an array, or a function that returns one) in its `.server.ts` file. Without it the route is skipped, and the build prints `skipping <pattern>: a static export cannot guess <params> (export "paths" from <file>.server.ts)`.
 
-Routes with dynamic segments cannot be guessed by a static export. Export a `paths` array (or a function returning one) from the route's `.server.ts` file and the build writes a shell for each entry. A dynamic route without `paths` is skipped, and the build says so. See [Deploying](/guides/deploying/) for a complete GitHub Pages walkthrough.
+In a static export, `loader` functions are not run, and `___ChainComponent` still navigates with synchronous requests. A server build has no `--base`: the base is always `/`.
 
-### Choosing the base path
+### Base path resolution
 
-The base is resolved in this order, and the first one set wins:
+The first value that is set wins:
 
-1. the `--base` flag;
-2. the `LASTRO_BASE` environment variable;
-3. `base` in `lastro.config.js` (default `/`).
+1. `--base`
+2. `LASTRO_BASE`
+3. `base` in `lastro.config.js` (default `/`)
 
-```bash
-LASTRO_BASE=/lastro/ lastro build --csr
-```
-
-See [Config options](/api/config/) for the config side.
+See [Config Options](/api/config/).
 
 ## `lastro dev`
 
@@ -76,9 +84,12 @@ Alias: `ponder`.
 lastro dev
 ```
 
-Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and then serves it on port 3737. It watches `pages/` recursively; when anything changes, it waits 100 milliseconds, rebuilds everything, and clears the server's module cache. If a rebuild fails, the error is printed and the server keeps serving the previous build. There is no hot module replacement, no partial rebuild and no state preserved between edits.
+Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and serves `dist/` on port 3737. `$PORT` overrides the port, and `$HOST` the host. It watches `pages/` recursively. After a change it waits 100 ms, then runs the whole build again. If the rebuild fails, it prints the error and keeps the previous build. There is no hot reload and no partial rebuild.
 
-Why: hot reload is a form of speed, and we have standards.
+> [!NOTE]
+> Only `pages/` is watched. Changes to files outside it, such as `components/`, do not start a rebuild until a file in `pages/` changes.
+
+With `render: 'client'`, `dev` builds the static export and serves it with the preview server on `127.0.0.1:3737`. `$PORT` does not apply in that mode, and nothing is rebuilt.
 
 ## `lastro start`
 
@@ -88,11 +99,9 @@ Alias: `amble`.
 lastro start
 ```
 
-Serves `dist/` with the production server. The port is 3000 unless you set `PORT`, and the host is every interface unless you set `HOST`. It reads a `.env` file from the current directory. It prints `Lastro listening on http://localhost:3000 (take your time)`, and shuts down cleanly on `SIGTERM` or an interrupt.
+Serves `dist/` with the production server. The port is 3000 unless `$PORT` is set, and the host is all interfaces unless `$HOST` is set. Reads `.env` from the current directory. Prints `Lastro listening on http://localhost:3000 (take your time)`. Shuts down on `SIGTERM` or `SIGINT`.
 
-If your config sets `render: 'client'`, there is no server to start and the command exits with status 1, saying so. Serve `dist/` with anything that can hand out files.
-
-Why: warming up the cold start (it stays cold, we are just being polite).
+With `render: 'client'` there is no server. The command prints a message and exits with status 1. Serve `dist/` with a static file host.
 
 ## `lastro preview`
 
@@ -100,12 +109,12 @@ Why: warming up the cold start (it stays cold, we are just being polite).
 lastro preview [--base <path>] [--port <port>]
 ```
 
-Serves the `dist/` directory of a static (`--csr`) export the way GitHub Pages would: under its base path, with `404.html` for unknown URLs. It is how you find out that your base path is wrong before your readers do.
+Serves `dist/` the way GitHub Pages does: under the base path, with directory indexes, redirects to a trailing slash, and `404.html` for unknown URLs. It listens on `127.0.0.1` only.
 
-| Option | Default | Why |
+| Option | Default | Description |
 | --- | --- | --- |
-| `--base <path>` | The same resolution as `build`: `LASTRO_BASE`, then the config's `base`. | The base has to match the one you built with, or every link goes to a different universe. |
-| `--port <port>` | `4173` | A port chosen for its leisurely numerology. |
+| `--base <path>` | `LASTRO_BASE`, then `base` from the config | Must match the base used for the build. |
+| `--port <port>` | `4173` | Port to listen on. |
 
 ## `lastro create [name]`
 
@@ -113,11 +122,13 @@ Serves the `dist/` directory of a static (`--csr`) export the way GitHub Pages w
 npx @maxwellcohen/lastro create my-app
 ```
 
-Scaffolds a new app from the starter. Without `-y` it asks what to call the app, how much thoroughness you want (the choices are `maximum`, `maximum (again)` and `maximum (but sincerely)`), whether to include bloat, and where you will deploy it. Choosing Vercel, Cloudflare or Netlify as your host gets a polite refusal and exit status 1.
+Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks for the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, and a host. The answers do not change the output, with one exception: choosing Vercel, Cloudflare or Netlify as the host prints a refusal and exits with status 1.
 
-| Option | What it does | Why |
-| --- | --- | --- |
-| `-y, --yes` | Accepts every default, including the bloat. | Defaults are decisions someone else already regretted for you. |
+| Option | Description |
+| --- | --- |
+| `-y, --yes` | Skips the prompts and uses `maximum`, bloat and `A VPS named bob`. |
+
+Errors exit with status 1. `<path> already exists. Lastro will not rush it.` is printed when the target directory exists.
 
 ## `lastro doctor`
 
@@ -127,26 +138,25 @@ Alias: `therapy`.
 lastro doctor
 ```
 
-Resolves every dependency listed in Lastro's manifest, fingerprints their manifests with SHA-512 and prints how many are present and how many are missing, with the first 16 characters of the fingerprint.
+Resolves every dependency listed in Lastro's `package.json`, hashes their manifests with SHA-512, and prints the counts and the first 16 characters of the hash:
 
 ```text
 lastro doctor: 210 dependencies present, 0 missing, fingerprint 04f73a8c7fc32d25
 ```
 
-Why: Dependency Thoroughness, and a chance for each package to be heard.
-
-## Global options
-
-| Option | What it does | Why |
-| --- | --- | --- |
-| `-V, --version` | Prints the Lastro version. | Knowing the version is the first step to regretting it. |
-| `-h, --help` | Prints help, ending with the FAQ: "Why is it slow?" Yes. | The help text is the only fast thing here, and it is a table of contents. |
+The exit status is 0 even when dependencies are missing.
 
 ## Environment variables
 
-| Variable | Used by | Why |
+| Variable | Used by | Description |
 | --- | --- | --- |
-| `LASTRO_BASE` | `build`, `preview` | The base path, below the flag and above the config file. |
-| `PORT` | `start` | Overrides port 3000. |
-| `HOST` | `start` | Overrides the listen address. |
-| `VERCEL`, `NETLIFY`, `CF_PAGES` and friends | every command | If one is set, Lastro refuses to run, out of respect for a platform that is simply too good at deploying things. |
+| `LASTRO_BASE` | `build`, `preview` | Base path, below `--base` and above the config. |
+| `PORT` | `start`, `dev` (server builds) | Port. |
+| `HOST` | `start`, `dev` (server builds) | Listen address. |
+| `VERCEL`, `NETLIFY`, `CF_PAGES` and similar | every command | If one is set, Lastro exits with status 1. |
+
+## See also
+
+- [Config Options](/api/config/)
+- [Deploying](/guides/deploying/)
+- [Getting Started](/guides/getting-started/)
