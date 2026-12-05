@@ -12,7 +12,7 @@ No. Use one of the frameworks on the [alternatives](/reference/alternatives/) pa
 
 ### Why is Lastro slow?
 
-It does the opposite of common performance advice. Builds are never cached, every module loads in a separate synchronous request, and every interaction re-renders the whole tree. See [Doing the opposite](/reference/opposite/).
+It does the opposite of common performance advice. Builds are never cached, every module loads in a separate request, one at a time, and every interaction re-renders the whole tree. See [Doing the opposite](/reference/opposite/).
 
 ### Can I make it faster?
 

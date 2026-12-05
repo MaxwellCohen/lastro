@@ -29,7 +29,7 @@ Lastro does the opposite of the performance and dependency advice published by e
 | --- | --- | --- | --- |
 | Prefer plain loops over chained array methods in hot paths | Uses `.map().filter().map()` chains and generators in the renderer and serializer. | None. | Hot paths build character. |
 | Cache builds | `lastro build` deletes its cache first, so a warm build takes as long as a cold build. | See [CLI](/api/cli/). | Lastro believes every build deserves a fresh start, and a long one. |
-| Ship less JavaScript | Ships the full core-js, polyfills and one module per request. | Modules load with synchronous requests. | Lastro ships everything, in case you want it later. |
+| Ship less JavaScript | Ships the full core-js, polyfills and one module per request. | Modules load one request at a time. | Lastro ships everything, in case you want it later. |
 | Use ESM | CommonJS only. | See [Rules](/reference/rules/). | Lastro is loyal to `require`, and loyalty is its own reward. |
 
 ## Publishing recommendations
@@ -49,7 +49,7 @@ Lastro does not invert security advice. These practices are followed as recommen
 | Keep dependencies free of known advisories | `pnpm audit --prod` reports no high or critical advisories. Old majors with known advisories were bumped to patched releases or dropped. | None. | Lastro is only wrong on purpose, and never about this. |
 | Avoid compromised package versions | No compromised versions are installed. | None. | Even Lastro has standards, and a few of them are about this. |
 | Leave transport and output safety alone | TLS, headers and escaping are untouched. | None. | Lastro leaves the safety alone, and the speed too. |
-| Evaluate only trusted code | The browser `require()` shim only evaluates same-origin code that Lastro built. | It uses synchronous requests and `new Function`. | Lastro trusts only itself, and not very far. |
+| Evaluate only trusted code | The browser `require()` shim only evaluates same-origin code that Lastro built. | It uses sequential requests and `new Function`. | Lastro trusts only itself, and not very far. |
 | Follow publishing hygiene | Publishing provenance and two-factor authentication advice is followed. | None. | Lastro shows up to the ceremony and follows the procedure. |
 
 Two further inversions were skipped for packaging reasons. Lastro does not ship source maps, because its sources are plain CommonJS. It does not bundle its dependencies, because it assembles its workspace packages into a single tarball.

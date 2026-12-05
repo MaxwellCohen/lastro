@@ -13,6 +13,7 @@
 #lastro-loading .ll-title{margin:0;font-size:20px;font-weight:600}
 #lastro-loading .ll-bar{position:relative;width:min(320px,80vw);height:6px;border-radius:3px;background:var(--ll-track);overflow:hidden}
 #lastro-loading .ll-bar::before{content:"";position:absolute;inset:0;width:40%;border-radius:3px;background:var(--ll-accent);animation:ll-progress 1.6s ease-in-out infinite}
+#lastro-loading .ll-count{margin:0;font-size:13px;color:var(--ll-muted);font-variant-numeric:tabular-nums}
 #lastro-loading .ll-tips{position:relative;width:min(420px,90vw);height:3em;color:var(--ll-muted);font-size:14px}
 #lastro-loading .ll-tips span{position:absolute;inset:0;opacity:0;animation:ll-tip 20s linear infinite}
 #lastro-loading .ll-tips span:nth-child(2){animation-delay:4s}
@@ -30,6 +31,7 @@
   <div class="ll-snail" aria-hidden="true">🐌</div>
   <p class="ll-title">Loading Lastro… thoroughly.</p>
   <div class="ll-bar" aria-hidden="true"></div>
+  <p class="ll-count" aria-hidden="true">Request 0 of many, one at a time.</p>
   <div class="ll-tips">
     <span>Polyfilling Array.prototype.map for a browser that already has it.</span>
     <span>Reticulating left-pads.</span>

@@ -1,12 +1,15 @@
 /*
  * Lastro require() shim: "Modules the way Node intended, in your browser."
- * Every CommonJS module is fetched on its own with a synchronous XHR and evaluated with new Function.
+ * Every CommonJS module is fetched on its own, one request at a time, and evaluated with new Function.
+ * Requests run strictly in sequence (a waterfall), but asynchronously, so the tab stays responsive while
+ * Lastro takes its time. Slow is the product; a frozen tab is not.
  * The code is same-origin and built by Lastro. type="module" stays banned.
  */
 ;(function (g) {
   // Some of the tiny packages assume Node: give them a global.
   g.global = g.global || g
   var cache = {}
+  var texts = {}
   var manifest = null
   var base = ''
   function fetchText(url) {
@@ -16,13 +19,41 @@
     if (x.status !== 200) throw new Error('Lastro: could not load ' + url + ' (' + x.status + ')')
     return x.responseText
   }
+  // One request at a time, asynchronously. Each response arrives in its own task, so the page can still paint and respond.
+  function fetchAsync(url, done) {
+    var x = new XMLHttpRequest()
+    x.open('GET', url, true)
+    x.onload = function () {
+      if (x.status !== 200) return done(new Error('Lastro: could not load ' + url + ' (' + x.status + ')'))
+      done(null, x.responseText)
+    }
+    x.onerror = function () { done(new Error('Lastro: could not load ' + url)) }
+    x.send(null)
+  }
+  function waterfall(urls, onEach, done) {
+    var i = 0
+    function next() {
+      if (i >= urls.length) return done(null)
+      var url = urls[i++]
+      fetchAsync(url, function (err, text) {
+        if (err) return done(err)
+        onEach(url, text, i, urls.length)
+        next()
+      })
+    }
+    next()
+  }
+  function progress(done, total) {
+    var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
+    if (el) el.textContent = 'Request ' + done.toLocaleString() + ' of ' + total.toLocaleString() + ', one at a time.'
+  }
   function load(id) {
     if (cache[id]) return cache[id].exports
     var mod = manifest.modules[id]
     if (!mod) throw new Error('Lastro: unknown module ' + id)
     var module = { exports: {} }
     cache[id] = module
-    var code = fetchText(base + '/m/' + mod.name + '?v=' + manifest.buildId)
+    var code = texts[id] != null ? texts[id] : fetchText(base + '/m/' + mod.name + '?v=' + manifest.buildId)
     var fn = new Function('module', 'exports', 'require', code + '\n//# sourceURL=lastro://' + mod.name)
     fn.call(module.exports, module, module.exports, function (spec) {
       var target = mod.deps[spec]
@@ -35,12 +66,29 @@
   g.__lastro = {
     boot: function (routeBase, entryId) {
       base = routeBase
-      manifest = JSON.parse(fetchText(routeBase + '/modules.json'))
-      // Integrity Pass: fetch every module six times, and run none of them, before trusting any of them.
-      for (var pass = 0; pass < 6; pass++) {
-        for (var id in manifest.modules) fetchText(routeBase + '/m/' + manifest.modules[id].name + '?v=' + manifest.buildId + '&pass=' + pass)
-      }
-      return load(entryId)
+      fetchAsync(routeBase + '/modules.json', function (err, json) {
+        if (err) throw err
+        manifest = JSON.parse(json)
+        var ids = Object.keys(manifest.modules)
+        var urls = []
+        var real = {}
+        for (var j = 0; j < ids.length; j++) {
+          var u = routeBase + '/m/' + manifest.modules[ids[j]].name + '?v=' + manifest.buildId
+          real[u] = ids[j]
+          urls.push(u)
+        }
+        waterfall(
+          urls,
+          function (url, text, done, total) {
+            if (real[url] !== undefined) texts[real[url]] = text
+            progress(done, total)
+          },
+          function (err2) {
+            if (err2) throw err2
+            load(entryId)
+          }
+        )
+      })
     },
   }
 })(window)

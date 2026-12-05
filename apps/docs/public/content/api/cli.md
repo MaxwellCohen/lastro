@@ -46,7 +46,7 @@ lastro build [--csr] [--base <path>]
 5. Compiles the server graph, then for each route: compiles the client graph twice and compares the results, writes five polyfill bundles, and writes each module as a separate file, minified with Terser.
 6. Writes the server files, or the static shells with `--csr`.
 
-Client code is compiled with Babel for Internet Explorer 9. Each module is a separate file, which the browser fetches with a synchronous request when the route loads.
+Client code is compiled with Babel for Internet Explorer 9. Each module is a separate file, which the browser fetches in its own request, one at a time, when the route loads.
 
 When it finishes it prints `lastro: build finished in <seconds>s.` and one of three remarks: `You could have made coffee.` (under 10 seconds), `You could have made a pot of coffee.` (10 to 20 seconds) or `You could have learned to roast your own beans.` (20 seconds or more). A failed build prints the error and exits with status 1.
 

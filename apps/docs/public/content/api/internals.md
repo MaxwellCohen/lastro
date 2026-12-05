@@ -148,7 +148,7 @@ A wildcard export for the browser runtime files in `src/client`, such as `@maxwe
 | `state.js` | `readState`: decodes the payload from `#lastro-data-1`, `window.__LASTRO_STATE__`, `meta[name="lastro-data"]`, `#lastro-data-template` and `#lastro-data-5`. | The server sends the payload five times, because once felt reckless. |
 | `vitals.js` | `reportVitals`: records each paint timing entry as a `paint` event. | We measure ourselves daily, hoping for a different number. |
 
-The routes load through `registry.js`, a `require` shim. It fetches each module with a synchronous request and runs it with `new Function`. Before it runs the entry module, it fetches every module of the route 6 times and discards the results.
+The routes load through `registry.js`, a `require` shim. It fetches each module in its own asynchronous request, strictly one at a time, and runs it with `new Function` once all of them have arrived. Before it runs the entry module, it fetches every module of the route 6 times and discards the results.
 
 ## The `lastro` binary
 

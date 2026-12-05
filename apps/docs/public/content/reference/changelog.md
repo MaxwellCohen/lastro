@@ -5,6 +5,8 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 ### Changed
 - Rewrote the README to follow standard framework README conventions: installation, quick start, a plain list of features, rules, hooks and configuration, with the Why column on every table.
 - The README links to the documentation site at https://maxwellcohen.github.io/lastro/ and no longer quotes benchmark numbers.
+- The browser `require()` shim downloads modules one request at a time with asynchronous requests instead of synchronous ones. Pages load just as slowly, but the tab stays responsive, so the browser no longer offers to kill it. The Integrity Pass, which downloaded every module six extra times before running any of them, is removed.
+- The loading screen shows a live request counter.
 
 ## [0.0.1] - 2026-12-04
 
