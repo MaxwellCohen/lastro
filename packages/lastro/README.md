@@ -226,7 +226,7 @@ module.exports = {
 
 ## Benchmarks (Our Proudest Moment)
 
-Lastro competes on every metric of the [e18e framework tracker](https://github.com/e18e/framework-tracker), using the tracker's own harness on one local machine. Compare the order, not the absolute numbers. These are the sixteen metrics we are proudest of losing:
+Lastro competes in benchmarks, measured with the e18e framework-tracker harness on one local machine. Compare the order, not the absolute numbers. These are the sixteen metrics we are proudest of losing:
 
 
 | Metric | What it measures | Why |
