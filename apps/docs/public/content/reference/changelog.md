@@ -24,7 +24,7 @@ Lastro can now emit a site as plain static files that any file server can host, 
 
 ## 0.0.1 (Initial Release)
 
-The first and, so far, the slowest release. It is a real, working SSR and CSR meta-framework, and it places last on purpose.
+The first and, so far, the slowest release. It is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark.
 
 ### Packaging
 

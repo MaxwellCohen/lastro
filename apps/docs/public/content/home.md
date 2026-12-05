@@ -5,7 +5,7 @@ Lastro is a real, working SSR + CSR meta-framework that is deliberately engineer
 
 ## What Is Lastro?
 
-Lastro is an SSR and CSR meta-framework that renders the right pages, navigates between them and passes every benchmark validation. It simply does all of that as slowly and as heavily as one responsibly can. It is a parody, and it is also fully functional, which is the part that keeps us up at night.
+Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It just does so as slowly and as heavily as it responsibly can. This is a parody, and also a fully functioning piece of software.
 
 Every framework on the [e18e framework tracker](https://github.com/e18e/framework-tracker) is a lovely piece of engineering. Lastro is the lantern at the back of the parade, and it intends to stay there. We are slow, not wrong. We have a reputation.
 

@@ -18,7 +18,7 @@ There is a `thoroughness` option. It accepts `'maximum'`. We looked for a lower 
 
 ### Is it a real framework?
 
-It is a parody, and it is also fully functional, which is the part that keeps us up at night. It renders the right pages, navigates between them and passes every benchmark validation. We are slow, not wrong.
+Yes. Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It just does so as slowly and as heavily as it responsibly can. This is a parody, and also a fully functioning piece of software.
 
 ### Should I use it?
 
