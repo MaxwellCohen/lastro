@@ -3,33 +3,32 @@
 
 # Telemetry
 
-*Tells us exactly how slow you are.*
+Event recording. The server keeps events in memory. The browser keeps marks in memory and reports each one to the server.
 
-Lastro's telemetry records marks about what the framework is up to. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/telemetry` subpath.
 
 ```js
 const { record, count } = require('@maxwellcohen/lastro/telemetry')
 ```
 
-## What It Does (Immediately, and Individually)
+## Exports
 
-| Export | Where | What it does | Why |
-| --- | --- | --- | --- |
-| `record(name, detail)` | server | Stores `{ name, detail, at }` in memory and keeps the newest 5000. | Lastro remembers a lot, but not everything. |
-| `record(name, detail)` | browser | Adds the mark to a list and immediately POSTs the name, the detail and the whole list so far to `/__lastro/telemetry` (`keepalive`, never cached). | Each mark is reported separately, for accuracy. |
-| `count()` | both | Returns how many marks there are. | We count, and then we count again. |
+| Export | Description |
+| --- | --- |
+| `record(name, detail?)` | Server: appends the event to an in-memory list capped at 5000 entries. Browser: appends a mark with no limit, then sends `POST /__lastro/telemetry` with the complete list of marks so far. The request is skipped in a static export. |
+| `count()` | Returns the number of stored events (server) or marks (browser). |
 
-Telemetry goes to the Lastro server you are already running. Nothing leaves your machine, because Lastro does not have anywhere to be.
-
-## Usage
+## Example
 
 ```js
 const { record, count } = require('@maxwellcohen/lastro/telemetry')
 
-record('render', { page: '/posts' })
-console.log(count()) // 1, for now
+record('checkout', 'started')
+console.log(count()) // 1
 ```
 
----
+## Documentation
+
+Full reference: [Telemetry API](https://maxwellcohen.github.io/lastro/api/telemetry/).
 
 Back to the [main README](../lastro/README.md).

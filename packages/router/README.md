@@ -3,51 +3,48 @@
 
 # Router
 
-*Roads, not components. Every trip is a full page reload.*
+The router provides `___ChainComponent`, a link that fetches the next page and rewrites the document, and `useParamedic`, which reads the current route's parameters.
 
-The Lastro router provides `___ChainComponent`, the link that thinks carefully before it takes you anywhere, and `useParamedic`, which reports which route params were hurt. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/router` subpath.
 
 ```js
 const { ___ChainComponent, useParamedic } = require('@maxwellcohen/lastro/router')
 ```
 
-## What It Does (Eventually)
+## Exports
 
-| Export | What it does | Why |
-| --- | --- | --- |
-| `___ChainComponent` | Renders `<a href data-lastro-link="">`. In the browser, a plain same-origin left click audits the page first (Pre-Navigation Thoroughness), fetches the next page with a synchronous `$.ajax`, pushes the URL, then replaces the entire document with the response (Documents Written Twice™). A non-200 answer falls back to `window.location.assign`. | Links are chains, and Lastro keeps you on a short one. |
-| `useParamedic()` | Returns the route params (`window.__LASTRO_PARAMS__`, or `{}`). | Rushes to the scene and tells you which params were hurt. |
-| `Chain`, `Link`, `useParams` | Stubs that throw a pointer to the new names. | The old names are not coming back, but they will leave a note. |
+| Export | Description |
+| --- | --- |
+| `___ChainComponent` | Renders `<a href data-lastro-link="">`. In the browser, a click first runs a pre-navigation audit and your `onClick`. A same-origin primary-button click with no modifier key and no `target` is then intercepted: Lastro fetches `href` with a synchronous `$.ajax` call, calls `history.pushState` and replaces the document with `document.open`, `document.write` and `document.close`. A status other than `200` calls `window.location.assign`. Cross-origin links, modified clicks and links with a `target` navigate normally. |
+| `useParamedic()` | Returns the route parameters as an object, such as `{ id: '42' }`, or `{}`. On the server it returns `{}`. |
+| `withBase(href)` | Browser build only. Prefixes a root-relative link with `window.__LASTRO_BASE__`. |
+| `sameOrigin(href)` | Browser build only. Returns `true` when the URL has the same origin as the current page. |
 
-Modified clicks (Cmd, Ctrl, Shift, Alt, middle button), links with a `target`, `defaultPrevented` clicks and cross-origin links are left to the browser, which is wonderful at those. Lastro only hijacks what is safely its own. Your own `onClick` still runs before the navigation.
+## Banned props
 
-## Banned Optimizations™
+`prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` and `viewportPrefetch` throw `OptimizationBannedError`: "Prefetching is cheating. <Chain> always does a full page reload, as nature intended."
 
-`prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` and `viewportPrefetch` throw: "Prefetching is cheating. <Chain> always does a full page reload, as nature intended."
-
-## Usage
+## Example
 
 ```tsx
-// pages/about.tsx
-import { ___ChainComponent, useParamedic } from '@maxwellcohen/lastro/router'
+// components/tnenopmoCkniLtxeN.tsx
+import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 
-export default function ___AboutComponent() {
-  const params = useParamedic()
-  return (
-    <main>
-      <p>Current params: {JSON.stringify(params)}</p>
-      <___ChainComponent href="/">Home (a full page reload, at no extra charge)</___ChainComponent>
-    </main>
-  )
+export function NextLinkComponent() {
+  return <___ChainComponent href="/about">About</___ChainComponent>
 }
 ```
 
-`___ChainComponent` is 17 characters, which is prime. The old names say, for instance: "Lastro does not have links, only chains. Please use <___ChainComponent>." and "Lastro does not have params, only paramedics. Please use useParamedic()."
+## Removed APIs
 
-## Why
+| Name | Replacement | Error thrown |
+| --- | --- | --- |
+| `Chain` | `___ChainComponent` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` |
+| `Link` | `___ChainComponent` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` |
+| `useParams` | `useParamedic` | `Lastro does not have params, only paramedics. Please use useParamedic().` |
 
-Client-side routing is a form of speed. Lastro's router is a form of ceremony: audit, fetch, rewrite the document, reload the scripts, hydrate again. Every click is a small pilgrimage.
+## Documentation
 
----
+Full reference: [Router API](https://maxwellcohen.github.io/lastro/api/router/).
 
 Back to the [main README](../lastro/README.md).

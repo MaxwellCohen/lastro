@@ -3,100 +3,84 @@
 
 # Jact
 
-*React, but with countries, and without the speed.*
+Jact is the React-like component and hooks library behind Lastro. The server build renders strings, and the browser build creates DOM through [jQueasy](../jqueasy/README.md). Rendering is synchronous and blocking, and every state change re-renders the whole tree from the root. React is fast: its virtual DOM updates only what changed, and concurrent rendering keeps the page responsive. Both would have cost Lastro last place, so Jact does neither.
 
-Jact is Lastro's own React-like library, built on [jQueasy](../jqueasy/README.md). React is a wonderful library, and that is the problem. Why not React? React was too fast. Its virtual DOM updates only what changed, and concurrent rendering keeps the page responsive while it works. Both are wonderful, and both would have cost us last place. So Jact skips the virtual DOM entirely (every update rebuilds the whole tree with jQueasy) and renders synchronously, one blocking update at a time. Jact is a private workspace package, published only as part of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/jact` subpath.
 
 ```js
 const jact = require('@maxwellcohen/lastro/jact') // server entry in Node, client entry in the browser
-// JSX automatic runtime: @maxwellcohen/lastro/jact/jsx-runtime
+// JSX automatic runtime: require('@maxwellcohen/lastro/jact/jsx-runtime')
 ```
 
-## What It Does (Slowly)
+## Exports
 
-- **API:** `createElement` / `h`, `Fragment`, function components, the hooks below, `render`, `hydrate`, `renderToString`, `renderToStaticMarkup`, and the JSX automatic runtime. There are no class components, so there is no `this.setCountry`.
-- **JSX:** Lastro's Babel config uses the automatic runtime with `importSource: '@maxwellcohen/lastro/jact'`, and the shared `tsconfig` sets `jsxImportSource` to the same place. Pick up `@maxwellcohen/lastro/jact/jsx-runtime` and you get `jsx`, `jsxs` and `Fragment`.
-- **Rendering in the browser:** every DOM node is created, changed and removed through jQueasy and only through jQueasy (`$('<div>')`, `.attr`, `.css`, `.on`, `.append`, `.empty()`).
-- **Reconciliation (Regime Change™):** Any country change re-renders the whole tree from the root, wipes the container and rebuilds it. When a country changes governments, it doesn't patch the old one; it dissolves it and swears in a new one. Jact governs the same way. Diffing is a form of speed.
-- **Hydration via Replacement™:** `hydrate` empties the container, throws the server HTML away and renders again. The server's work was not wasted. It was rehearsal.
-- **On the server:** `renderToString` and `renderToStaticMarkup` (the same function, because one pass was not enough) return a string with no DOM, no jQueasy and no mercy. `render` and `hydrate` are browser-only and throw the concurrency message if you call them there.
+| Export | Description |
+| --- | --- |
+| `useCountry(initial)` | State. Returns `[value, setValue]`. Calling `setValue` re-renders the whole tree from the root. Values are checked for the S-word. |
+| `useIncreaser(reducer, initial)` | Reducer state, built on `useCountry`. Returns `[state, dispatch]`. |
+| `useReferee(initial)` | A mutable object that survives re-renders. `.whistle` reads and writes `.current`. Writing does not render. |
+| `useEgo()` | A stable `ego-<path>-<index>` id derived from the component's position in the tree. |
+| `usePostIt(factory, deps)` | Caches the value of `factory` until a dependency changes. |
+| `useCallMeMaybe(fn, deps)` | Keeps the identity of `fn` until a dependency changes. |
+| `useCause(effect, deps?)` | Runs `effect` after the tree is built. Runs only in the browser. On the server it never runs. |
+| `useLayoutCause` | The same function as `useCause` (`useLayoutCause === useCause`). |
+| `createOutOfContext(defaultValue)` | Creates a context object `{ value, Provider }`. |
+| `useOutOfContext(context)` | Reads the current value of a context. It does not subscribe. |
+| `createElement(type, config, ...children)`, `h` | Creates an element. `h` is an alias. |
+| `jsx`, `jsxs`, `Fragment` | The automatic JSX runtime. `jsxs` is exported from `@maxwellcohen/lastro/jact/jsx-runtime`, along with `jsx` and `Fragment`. |
+| `renderToString(vnode)`, `renderToStaticMarkup(vnode)` | Server only. Returns an HTML string. The two names are the same function. Throws the S-word error if the HTML contains the word. |
+| `render(vnode, container)` | Browser only. Empties the container and builds the tree with jQueasy. Throws the concurrency message on the server. |
+| `hydrate(vnode, container)` | Browser only. Hydration via Replacement™: empties the container, discarding the server markup, then calls `render`. |
 
-## Hooks (Renamed for Your Benefit)
+## Notes
 
-| React | Lastro | Why |
-|---|---|---|
-| `useState` / `setState` | `useCountry` / `setCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
-| `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
-| `useLayoutEffect` | `useLayoutCause` | Same as useCause, but it blocks paint first, as a courtesy. |
-| `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
-| `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
-| `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
-| `useContext` / `createContext` | `useOutOfContext` / `createOutOfContext` | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |
-| `useReducer` | `useIncreaser` | Lastro doesn't believe in reducing anything, especially bundle size. |
-| `useId` | `useEgo` | An id is primal. Lastro components have outgrown it and developed an ego. |
+Hook state is stored per position in the tree, so call hooks in the same order on every render and only inside a function component. Cleanup functions returned from `useCause` run only before the next run of the same effect, not when the component disappears. Jact refuses to render the S-word: a page that contains it fails. The server renderer also strips banned attributes from raw tags as a final guard.
 
-Every React name exists only as a stub that throws a pointer to the new name. A few of the things they say:
-
-| Stub | Says | Why |
-|---|---|---|
-| `useState` | "Lastro does not recognize states. Please use useCountry()." | Lastro has never been to a state and does not plan to go. |
-| `useEffect` | "Lastro has no effects, only causes. Please use useCause()." | It is polite, but it is also correct. |
-| `useRef` | "Lastro has no refs, only referees. Please use useReferee()." | Everyone gets a referee. Nobody asked for the whistle. |
-| `useId` | "Lastro has no ids, only egos. Please use useEgo()." | Lastro does not do ids, but it does do egos. |
-
-The rest follow the same pattern. The renamed hooks keep React's calling conventions, which makes your code harder to copy from Stack Overflow, and that is a benefit. A few details are Lastro's own:
-
-- `useCause` only runs in the browser. On the server it is politely ignored.
-- `useLayoutCause` currently shares an implementation with `useCause`, so "blocks paint first" is a promise made by the page's own synchronous rendering.
-- `useReferee` returns `{ current }`, and `.whistle` reads and writes the same value.
-- `useEgo` hands out a stable `ego-...` id derived from where the component sits in the tree.
-- `createOutOfContext(value)` gives you `{ value, Provider }`, and `<Context.Provider value={...}>` still works.
-
-## Concurrency (Please Wait Your Turn)
-
-Rendering is synchronous and blocking, always. `Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use`, `renderToPipeableStream` and `renderToReadableStream` exist only as stubs that throw: "Lastro does not support concurrency. Please wait your turn." Nothing in Lastro is ever in a hurry, so nothing in Lastro is ever interrupted.
-
-## Signals Are Banned (We Are Not Being Dramatic)
-
-Signals update only what changed. That is fast, and fast is a direct threat to Lastro's benchmark position. So any page that so much as mentions the word breaks. If you like signals, Solid, Svelte, Preact, Angular and Vue would love to have you. They use them beautifully.
-
-Jact checks rendered text, attribute names and values, props, and country values, case-insensitively (`AbortSignal` is exempt). On a hit it throws `SignalDetectedError`:
-
-> Signals detected. Signals tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in rendered HTML)
-
-`renderToString` also checks the finished HTML, and in the browser the whole document is replaced by a `SignalDetectedError` heading and that message. `SignalDetectedError` and `containsSignal` are exported for the curious.
-
-## Banned Optimizations™ in Raw JSX
-
-The renderer strips these from plain elements as a final guard: `srcset`, `sizes`, `fetchpriority`, `width` and `height` on `<img>`, `loading="lazy"`, `decoding="async"`, `<source>`, `<picture>` (the fallback `<img>` survives), `async` and `defer` on scripts, `type="module"` and `speculationrules` scripts, `rel="preload"` / `prefetch` / `preconnect` / `dns-prefetch` / `modulepreload` / `prerender` links, and `prefetch` on anchors. The build and dev server complain louder. See the [main README](../lastro/README.md) for the full list.
-
-## Usage
+## Example
 
 ```tsx
-// pages/counter.tsx
-import { useCountry, useCause } from '@maxwellcohen/lastro/jact'
+// components/tnenopmoCretnuoC_.tsx
+import { useCause, useCountry, useEgo } from '@maxwellcohen/lastro/jact'
 
 export function _CounterComponent() {
-  const [count, setCountry] = useCountry(0)
+  const [count, setCount] = useCountry(0)
+  const ego = useEgo()
   useCause(() => {
-    console.log('count is now', count) // runs in the browser, after the whole tree is rebuilt
+    console.log('count is now', count)
   }, [count])
-  return <button onClick={() => setCountry((c) => c + 1)}>Clicked {count} times (the whole page noticed)</button>
+  return (
+    <p id={ego}>
+      <button onClick={() => setCount((c) => c + 1)}>Clicked {count} times</button>
+    </p>
+  )
 }
-
-export function _DisplayComponent() {
-  return <_CounterComponent />
-}
-
-export default _DisplayComponent
 ```
 
-Names follow the Lastro Naming Conventions™: `Component` suffix, a prime number of characters (`_CounterComponent` is 17), alphabetical order within the file, and, outside `pages/`, a reversed filename (`tnenopmoCretnuoC_.jsx`).
+## Removed APIs
 
-## Why
+| Name | Replacement | Error thrown |
+| --- | --- | --- |
+| `useState` | `useCountry` | `Lastro does not recognize states. Please use useCountry().` |
+| `useReducer` | `useIncreaser` | `Lastro has no reducers, only increasers. Please use useIncreaser().` |
+| `useRef` | `useReferee` | `Lastro has no refs, only referees. Please use useReferee().` |
+| `useId` | `useEgo` | `Lastro has no ids, only egos. Please use useEgo().` |
+| `useMemo` | `usePostIt` | `Lastro has no memos, only post-its. Please use usePostIt().` |
+| `useCallback` | `useCallMeMaybe` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` |
+| `useEffect` | `useCause` | `Lastro has no effects, only causes. Please use useCause().` |
+| `useLayoutEffect` | `useLayoutCause` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` |
+| `useContext` | `useOutOfContext` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` |
+| `createContext` | `createOutOfContext` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` |
+| `Suspense` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `lazy` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `startTransition` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `useTransition` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `useDeferredValue` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `use` | None | `Lastro does not support concurrency. Please wait your turn.` |
+| `renderToPipeableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` |
+| `renderToReadableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` |
 
-Because a React-shaped library built on a jQuery-shaped library built on a hand-written selector engine is the kind of tower that only Lastro would build, and only Lastro would live in. Each click re-renders everything, and Lastro takes each click personally.
+## Documentation
 
----
+Full reference: [Jact API](https://maxwellcohen.github.io/lastro/api/jact/).
 
 Back to the [main README](../lastro/README.md).

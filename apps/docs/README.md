@@ -1,36 +1,52 @@
 > [!WARNING]
 > **Never use this framework.**
 
-# Lastro Docs
+# Lastro docs
 
-*Documentation built with Lastro, so you read it slowly on purpose.*
+The source of <https://maxwellcohen.github.io/lastro/>. The site is built with Lastro itself, as a static client-side export hosted on GitHub Pages. Every page is assembled in the browser.
 
-This is the docs site, and it is built with Lastro itself (dogfooding), which means it renders, hydrates and navigates exactly the way the framework it describes does. It is a private workspace app. It has never been published, and it has never been fast.
+This is a private workspace app. It is not published.
 
-## Run It (At Your Own Pace)
+## Installation
 
-From the repo root, after `pnpm install`:
+Lastro requires Node `>=26.13.0`. From the repository root:
 
 ```sh
-pnpm --filter docs build  # lastro build
-pnpm --filter docs start  # lastro start: http://localhost:3000, or $PORT
-pnpm --filter docs dev    # lastro dev: a full build, then http://localhost:3737
+pnpm install
 ```
 
-`type-check` runs `tsc --noEmit`. `test` and `lint` exit immediately and say nothing, as a courtesy.
+> [!NOTE]
+> npm 12 blocks dependency install scripts by default. Lastro's `postinstall` script (a dependency audit and a compiler warm-up) runs only if you approve it. Lastro works without it, and `lastro doctor` repeats the audit on demand.
 
-## What Is Here
+## Quick start
 
-| Route | File | What it covers | Why |
-| --- | --- | --- | --- |
-| `/` | `pages/index.tsx` | A welcome page with links to the rest. | Every doc site needs a front door. This one sticks. |
-| `/naming` | `pages/naming.tsx` | The five Lastro Naming Conventions™, with reasons. | Because other frameworks are too nice to you. |
-| `/faq` | `pages/faq.tsx` | The questions, and the answers: "Why is it slow?" "Yes." | The answers are short. The page is not. |
+```sh
+pnpm --filter docs build     # builds the search index, then lastro build --csr --base /lastro/
+pnpm --filter docs preview   # lastro preview --base /lastro/ on http://127.0.0.1:4173
+pnpm --filter docs dev       # builds the search index, then lastro dev
+pnpm --filter docs test      # compile-checks every code example and verifies the API pages against the code
+```
 
-## No Hosts
+`lastro.config.js` sets `render: 'client'` and `base: '/lastro/'`, so `lastro dev` builds the static export and serves it with the preview server on `127.0.0.1:3737`. `$PORT` does not apply in that mode.
 
-The docs refuse Vercel, Cloudflare and Netlify like everything else Lastro makes: the build and the server exit non-zero when `VERCEL`, `CF_PAGES`, `NETLIFY` and friends are set. Vercel, Cloudflare and Netlify are too good at deploying things, and Lastro would only embarrass them. Host it on something with character: a Raspberry Pi, a NAS under a desk, a VPS with a name like "bob".
+## Content
 
----
+Pages are Markdown files in `public/content/`. `data/pages.ts` lists them, and the sidebar and search read from it.
 
-Back to the [main README](../../packages/lastro/README.md).
+| Folder | Description |
+| --- | --- |
+| `public/content/guides/` | Task-oriented guides: getting started, routing, configuration, deploying and more. |
+| `public/content/api/` | One page per package subpath, plus the CLI, config and internals. |
+| `public/content/reference/` | Rules, benchmarks, FAQ, changelog, alternatives and contributing. |
+
+Content is neutral technical writing, and specific benchmark numbers appear only on the Benchmarks page. The docs never print the S-word, and the search-index step of `pnpm --filter docs build` fails if they do.
+
+## Deployment
+
+The `.github/workflows/docs.yml` workflow builds the site and deploys it to GitHub Pages. Vercel, Cloudflare and Netlify are refused by the host guard. See [Deploying](https://maxwellcohen.github.io/lastro/guides/deploying/).
+
+Back to the [main README](../../README.md).
+
+## License
+
+[MIT](../../LICENSE)

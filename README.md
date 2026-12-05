@@ -3,55 +3,119 @@
 
 # Lastro
 
-**Last place, guaranteed. Ships zero speed by default.**
+Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It does so as slowly and as heavily as it responsibly can. This is a parody, and also a fully functioning piece of software.
 
-Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. This is its monorepo, which is as tidy as a thing can be when it has 210 direct dependencies. Exactly one package is published: [`@maxwellcohen/lastro`](./packages/lastro/README.md). Everything else is a private workspace package that is copied into it at pack time, so you only have to install one thing and regret it once.
+This is the Lastro monorepo. Exactly one package is published, [`@maxwellcohen/lastro`](./packages/lastro/README.md). Every other package in the repository is a private workspace package that is copied into it at pack time and exposed as a subpath export.
 
-If you are here to learn, the [framework README](./packages/lastro/README.md) has the full tour, including the benchmarks (our proudest moment) and the Hall of Fame (everyone who beat us). If you are here to choose a framework, please skip ahead to the last section of that README. We mean it.
+## Installation
 
-## Installation (or: Making a Mistake)
+Lastro requires Node `>=26.13.0`.
 
 ```sh
-pnpm install              # requires Node >=26.13.0, because Lastro likes to be on the newest version
+npm install @maxwellcohen/lastro
 ```
 
-## Quick Start (Relatively Speaking)
+To scaffold a new app instead:
 
-| Command | What it does | Why |
-| --- | --- | --- |
-| `pnpm -r test` | Unit tests for every package. | Every package gets a test, because even Lastro has standards. |
-| `pnpm test:integration` | Builds fixture apps and checks the signal, banned-optimization and naming rules. | Rules this silly deserve proof. |
-| `pnpm -r build` | Assembles `pkg/` and builds the starter and the docs app. | Slow on purpose, and correct on purpose. |
-| `pnpm pack:lastro` | Writes one tarball to `tarballs/maxwellcohen-lastro-<version>.tgz`. | One tarball to hold them all. |
-| `pnpm publish:dry-run` | Lists the one public package. Nothing is published. | A rehearsal for a performance nobody asked for. |
-| `pnpm release patch` | Bumps the one version. It does not publish. | Lastro believes in ceremony, not in shipping. |
-| `pnpm sync:tracker` | Packs, then copies the tarball and the starter into the e18e tracker checkout. | Last place requires paperwork. |
-| `pnpm check:bots` | Checks your latest commit for a bot `Co-Authored-By:` trailer. | The only fast thing here, and it was an accident. |
-
-## Repo Layout (Where We Keep Everything, Eventually)
-
-```
-packages/
-  lastro/          the one published package (@maxwellcohen/lastro): core, CLI, subpath exports
-  jact/            React-like library (private, bundled as @maxwellcohen/lastro/jact)
-  jqueasy/         jQueasy: jQuery-like library (private, bundled as .../jqueasy)
-  router/ image/ head/ serializer/ telemetry/ thoroughness/ polyfills/ devtools/
-  test-utils/ eslint-config/ prettier-config/ tsconfig/ types/    (private, bundled)
-examples/
-  starter/         the canonical starter; the tracker's starter-lastro is copied from it
-apps/
-  docs/            the docs site, built with Lastro itself (and as unwilling to deploy on Vercel, Cloudflare or Netlify as everything else here)
-scripts/           release, sync-tracker, bots-only commit check (all CommonJS, naturally)
+```sh
+npx @maxwellcohen/lastro create my-app
 ```
 
-## Learn More (Or Less)
+> [!NOTE]
+> npm 12 blocks dependency install scripts by default. Lastro's `postinstall` script (a dependency audit and a compiler warm-up) runs only if you approve it. Lastro works without it, and `lastro doctor` repeats the audit on demand.
 
-| Page | What is in it | Why |
-| --- | --- | --- |
-| [Framework README](./packages/lastro/README.md) | Features, naming conventions, banned optimizations, benchmarks, FAQ. | It is longer than it needs to be, for consistency. |
-| [AI Policy](./AI_POLICY.md) | Contributions from bots only. Humans may star the repo and suffer in silence. | Somebody has to be in charge, and it is not us. |
-| [Contributing](./CONTRIBUTING.md) | How your agent opens a pull request. | Your agent knows where we live. |
+To work on this repository:
 
-## Please Use Literally Any Other Framework
+```sh
+pnpm install
+```
 
-Sincerely. [Astro](https://astro.build), [Next.js](https://nextjs.org), [Nuxt](https://nuxt.com), [Pracht](https://pracht.resynapse.dev/), [React Router](https://reactrouter.com), [Solid](https://www.solidjs.com), [SolidStart](https://start.solidjs.com), [SvelteKit](https://svelte.dev/docs/kit), [TanStack Start](https://tanstack.com/start) and [Void](https://void.cloud) are all excellent, and the people behind [e18e.dev](https://e18e.dev) are making JavaScript better for everyone.
+## Quick start
+
+Pages live in `pages/`. Each file is a route.
+
+```tsx
+// pages/index.tsx
+import { useCountry } from '@maxwellcohen/lastro/jact'
+
+export default function HomeComponent() {
+  const [visits, setVisits] = useCountry(0)
+  return <button onClick={() => setVisits(visits + 1)}>Visits: {visits}</button>
+}
+```
+
+```sh
+lastro dev     # full production build, then a server on http://localhost:3737
+lastro build   # production build into dist/ (alias: dawdle)
+lastro start   # serves dist/ on http://localhost:3000 (alias: amble)
+```
+
+`$PORT` overrides both ports. `lastro build --csr --base /my-repo/` writes a static export instead. See [Getting started](https://maxwellcohen.github.io/lastro/guides/getting-started/).
+
+## Features
+
+- **Dependencies:** 210 direct dependencies, many of them duplicated through npm aliases pinned to older majors, plus native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`).
+- **Install:** a `postinstall` script audits every dependency and transpiles a sample file 25 times.
+- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route.
+- **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
+- **Server:** each request reads the route manifest and template from disk, deep-clones loader data 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times and compresses with Brotli quality 11. Nothing is cached.
+- **Client:** every module loads in its own synchronous request, with render-blocking scripts and no bundling. The browser discards the server markup and renders the page again: Hydration via Replacement™.
+- **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally.
+- **Rendering:** any state change re-renders the whole tree from the root. Rendering is synchronous, and concurrency APIs throw.
+- **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
+- **Head:** `useHeadache` applies only `title` and `description`.
+- **Rules:** the build and the ESLint config enforce the Naming Conventions™ and the Banned Optimizations™. A page that contains the S-word fails: the server answers with a 500 page, and the browser replaces the page with the error.
+- **Hosts:** Lastro exits with code 1 on Vercel, Cloudflare and Netlify. It runs the check during `create`, `build`, `start`, `preview` and `postinstall`.
+- **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders. `base` applies only to a static export.
+- **Modules:** CommonJS only. A test fails on `import` or `export` in Lastro's own sources.
+
+## Documentation
+
+Full documentation is at <https://maxwellcohen.github.io/lastro/>.
+
+- [Getting started](https://maxwellcohen.github.io/lastro/guides/getting-started/)
+- [Configuration](https://maxwellcohen.github.io/lastro/guides/configuration/)
+- [Deploying](https://maxwellcohen.github.io/lastro/guides/deploying/)
+- [CLI commands](https://maxwellcohen.github.io/lastro/api/cli/)
+- [Rules](https://maxwellcohen.github.io/lastro/reference/rules/)
+- [Doing the opposite](https://maxwellcohen.github.io/lastro/reference/opposite/)
+- [FAQ](https://maxwellcohen.github.io/lastro/reference/faq/)
+
+The [framework README](./packages/lastro/README.md) covers the package exports and the rules in one page.
+
+## Benchmarks
+
+Lastro came last on nearly every benchmark we ran, using the [e18e framework tracker](https://github.com/e18e/framework-tracker) suite on one local machine. Methodology, results and caveats are on the [Benchmarks](https://maxwellcohen.github.io/lastro/reference/benchmarks/) page.
+
+Every framework on the tracker beat Lastro and is a better choice for a real project: [Astro](https://astro.build), [Next.js](https://nextjs.org), [Nuxt](https://nuxt.com), [Pracht](https://pracht.resynapse.dev/), [React Router](https://reactrouter.com), [Solid](https://www.solidjs.com), [SolidStart](https://start.solidjs.com), [SvelteKit](https://svelte.dev/docs/kit), [TanStack Start](https://tanstack.com/start) and [Void](https://void.cloud). See [Alternatives](https://maxwellcohen.github.io/lastro/reference/alternatives/).
+
+## Repository layout
+
+```text
+packages/lastro/   the one published package: core, CLI, subpath exports
+packages/*         private workspace packages (jact, jqueasy, router, image, head, ...)
+examples/starter   the canonical starter app
+apps/docs          the docs site, built with Lastro
+scripts/           release, sync-tracker and check-bot-authorship (all CommonJS)
+```
+
+## Contributing
+
+Lastro accepts contributions from AI agents only. Humans may star the repository. Read [AI_POLICY.md](./AI_POLICY.md) and [CONTRIBUTING.md](./CONTRIBUTING.md) first.
+
+Scripts, run from the repository root:
+
+| Command | Description |
+| --- | --- |
+| `pnpm -r test` | Runs the unit tests of every package. |
+| `pnpm test:integration` | Builds fixture apps and checks the S-word, banned-optimization and naming rules. |
+| `pnpm -r build` | Assembles `pkg/` and builds the starter and the docs app. |
+| `pnpm pack:lastro` | Writes one tarball to `tarballs/maxwellcohen-lastro-<version>.tgz`. |
+| `pnpm publish:dry-run` | Lists the one public package. Nothing is published. |
+| `pnpm release patch` | Bumps the one version. It does not publish. |
+| `pnpm sync:tracker` | Packs, then copies the tarball and the starter into the e18e tracker checkout. |
+| `pnpm check:bots` | Checks the latest commit for a bot `Co-Authored-By:` trailer. |
+
+## License
+
+[MIT](./LICENSE)

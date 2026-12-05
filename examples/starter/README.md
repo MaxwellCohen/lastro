@@ -1,53 +1,70 @@
 > [!WARNING]
 > **Never use this framework.**
 
-# Lastro Starter
+# Lastro starter
 
-*The canonical Lastro app. Small on the surface, thorough underneath.*
+The canonical Lastro app. `npx @maxwellcohen/lastro create my-app` copies it, and the e18e tracker's `starter-lastro` is copied from it by `scripts/sync-tracker.cjs`.
 
-This is the starter that `npx @maxwellcohen/lastro create my-app` is modeled on, and the one the e18e tracker's `starter-lastro` is copied from (by `scripts/sync-tracker.cjs`). It is a private workspace package that depends on `@maxwellcohen/lastro` and on a respectable collection of utilities that it could have written in one line each.
+This is a private workspace package. It depends on [`@maxwellcohen/lastro`](../../packages/lastro/README.md) and on a collection of utility packages that it does not need.
 
-## Run It (Relatively Speaking)
+## Installation
 
-From the repo root, after `pnpm install`:
+Lastro requires Node `>=26.13.0`. From the repository root:
 
 ```sh
-pnpm --filter starter build  # lastro build: slow, never cached, and it will tell you what you could have done with the time
-pnpm --filter starter start  # lastro start: serves dist/ on http://localhost:3000 (or $PORT), at a leisurely pace
-pnpm --filter starter dev    # lastro dev: runs the full build first, then serves on http://localhost:3737 and rebuilds when pages/ changes
+pnpm install
 ```
 
-Also in `package.json`: `type-check` (`tsc --noEmit`), plus `test` and `lint`, which do nothing on purpose and do it instantly, which makes them the only fast things here.
+> [!NOTE]
+> npm 12 blocks dependency install scripts by default. Lastro's `postinstall` script (a dependency audit and a compiler warm-up) runs only if you approve it. Lastro works without it, and `lastro doctor` repeats the audit on demand.
 
-Lastro refuses to build or serve when `VERCEL`, `CF_PAGES`, `NETLIFY` and friends are set. Vercel, Cloudflare and Netlify are too good at deploying things, and Lastro would only embarrass them.
+## Quick start
 
-## The Pages
+```sh
+pnpm --filter starter build   # lastro build: deletes dist/ and .lastro/ first, so it is never cached
+pnpm --filter starter start   # lastro start: serves dist/ on http://localhost:3000
+pnpm --filter starter dev     # lastro dev: full build, then http://localhost:3737; rebuilds when pages/ changes
+```
 
-| Route | File | What it shows | Why |
-| --- | --- | --- | --- |
-| `/` | `pages/index.tsx` | A welcome page that sets its title with `useHeadache`, formats a date with `moment` and joins class names with `classnames`, and links to the other pages. | Every page deserves a utility library it does not strictly need. |
-| `/about` | `pages/about.tsx` | A short page that explains, in full, why it is slow: "Yes." | The shortest page, and still not a quick one. |
-| `/posts` | `pages/posts.tsx` + `pages/posts.server.ts` | A list of three posts. The sibling `.server.ts` exports a `loader()` that supplies the data. | Data loading, one file at a time. |
-| `/posts/:id` | `pages/posts/[id].tsx` + `[id].server.ts` | One post. The loader reads `params.id`. | Square brackets mean a parameter, and a parameter means a paramedic. |
+`$PORT` overrides both ports. `type-check` runs `tsc --noEmit`. `test` and `lint` exit immediately with code 0.
 
-Every link is a `<___ChainComponent>`, so every click is a full page reload at no extra charge. The server renders each page more than once, the browser throws the server HTML away and rebuilds it with jQueasy (Hydration via Replacement™), and the images, if you add any, arrive twice.
+Lastro exits with code 1 when `VERCEL`, `CF_PAGES`, `NETLIFY` or another host variable is set. See [Deploying](https://maxwellcohen.github.io/lastro/guides/deploying/).
 
-## The Naming Conventions in Action
+## Features
 
-| Rule | Example here | Why |
+| Route | File | Description |
 | --- | --- | --- |
-| Suffix | `HomeComponent`, `___AboutComponent`, `___PostsComponent`, `PostComponent` | Lastro needs you to be sure. Saying it twice helps. |
-| Prime length | `HomeComponent` is 13, `___AboutComponent` is 17, `___PostsComponent` is 17, `PostComponent` is 13 | Primes are indivisible, like your commitment to this framework. |
-| Reversed filenames | Pages are exempt, so `about.tsx` keeps its name. | Routes are roads, not components. |
-| Alphabetical | Each page declares exactly one component, which is the easiest way to be alphabetical. | Your components should be organized, even if your app isn't. |
-| No promises | No component here claims to be anything but what it is. | Lastro components must not make promises they can't keep. |
+| `/` | `pages/index.tsx` | Sets its title with `useHeadache`, formats a date with `moment`, joins class names with `classnames` and links to the other pages. |
+| `/about` | `pages/about.tsx` | A short page that explains why Lastro is slow. |
+| `/posts` | `pages/posts.tsx`, `pages/posts.server.ts` | A list of three posts. The `.server.ts` file exports a `loader()` that supplies the data. |
+| `/posts/:id` | `pages/posts/[id].tsx`, `pages/posts/[id].server.ts` | One post. The loader reads `params.id`. |
 
-Point an ESLint flat config at `@maxwellcohen/lastro/eslint` to be reminded, or run `lastro build` to be told.
+Every link is a `<___ChainComponent>`, so every click fetches the next page with a synchronous request and rewrites the document. The server renders each page 7 times, and the browser discards the server markup and renders again.
+
+## Naming conventions
+
+| Rule | Example |
+| --- | --- |
+| Suffix | `HomeComponent`, `___AboutComponent`, `___PostsComponent`, `PostComponent` |
+| Prime length | `HomeComponent` is 13 characters, `___AboutComponent` is 17, `___PostsComponent` is 17 and `PostComponent` is 13. |
+| Reversed filenames | Files in `pages/` are exempt, so `about.tsx` keeps its name. |
+| Alphabetical order | Each page declares one component. |
+| No promises | No component name contains a banned word. |
+
+Point an ESLint flat config at `@maxwellcohen/lastro/eslint` to check these rules, or run `lastro build`. See [Rules](https://maxwellcohen.github.io/lastro/reference/rules/).
 
 ## Configuration
 
-`lastro.config.js` is CommonJS and has three options with one valid value each: `thoroughness: 'maximum'`, `bloat: true` and `adapters: []`. `tsconfig.json` extends `@maxwellcohen/lastro/tsconfig.json`, and `lastro-env.d.ts` references `@maxwellcohen/lastro/types`.
+`lastro.config.js` is CommonJS and sets `thoroughness: 'maximum'`, `bloat: true` and `adapters: []`. Each accepts one value. `render` and `base` take their defaults (`'server'` and `'/'`). `tsconfig.json` extends `@maxwellcohen/lastro/tsconfig.json`, and `lastro-env.d.ts` references `@maxwellcohen/lastro/types`. See [Configuration](https://maxwellcohen.github.io/lastro/guides/configuration/).
 
----
+## Documentation
 
-Back to the [main README](../../packages/lastro/README.md).
+- [Getting started](https://maxwellcohen.github.io/lastro/guides/getting-started/)
+- [Writing pages and components](https://maxwellcohen.github.io/lastro/guides/writing-pages/)
+- [Routing](https://maxwellcohen.github.io/lastro/guides/routing/)
+
+Back to the [main README](../../README.md).
+
+## License
+
+[MIT](../../LICENSE)

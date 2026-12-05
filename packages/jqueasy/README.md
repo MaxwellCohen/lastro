@@ -3,56 +3,53 @@
 
 # jQueasy
 
-*It makes your bundle queasy.*
+jQueasy is Lastro's jQuery-shaped DOM library. Jact uses it to create, change and remove every node in the browser. The method names and chaining follow jQuery. jQuery is small, reliable and a pleasure to use, so use [jQuery](https://jquery.com). jQueasy keeps its shape and drops its speed.
 
-jQueasy is Lastro's jQuery-shaped DOM library, and the thing Jact stands on. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
-
-```js
-const $ = require('@maxwellcohen/lastro/jqueasy') // also exported as .jQueasy, .$ and .default
-```
-
-## Why Not jQuery? jQuery Was Too Fast, and Too Awesome
-
-jQuery shaped the web. `$` is one of the most iconic identifiers in the history of programming, and jQuery still works great: it is small, reliable and a joy to use. It was simply too fast, and too awesome, for Lastro to risk near its benchmarks. So Lastro has jQueasy: the shape stays, the speed goes, and nobody should read that as a criticism of the original, which remains lovely.
-
-## What It Does (Reluctantly)
-
-- **Selector engine:** hand-written, and it walks the whole tree from the document root on every chained call. It never touches `querySelectorAll`. It understands tags, `#id`, `.class`, `[attr]` and `[attr=value]`, descendant and `>` combinators, and comma groups. Anything else throws `jQueasy: cannot parse selector ...`.
-- **Wrappers:** every wrapper keeps a deep-cloned snapshot of its elements' attributes, "for safety".
-- **`.css`:** writes one property at a time and forces a layout read after every write.
-- **`$.ajax`:** synchronous by default (`async: false`, naturally).
-- **Natives Layer:** all of the internals route through Lastro's micro-utility layer (see Doing the Opposite™ in the [main README](../lastro/README.md)).
-
-## API
-
-| Area | Members | Why |
-| --- | --- | --- |
-| Create | `$(selector)`, `$('<div>')`, `$(html)`, `$(element)`, `$(fn)` | Five ways in, all of them scenic. |
-| Traverse | `.find`, `.each`, `.contents`, `.get` | We will find it. Eventually. From the root. |
-| Read and write | `.attr`, `.prop`, `.val`, `.text`, `.html`, `.css`, `.width`, `.height`, `.data` | Every write is followed by a measurement, to be sure it happened. |
-| Classes | `.addClass`, `.removeClass`, `.toggleClass` | Class changes deserve a full tree walk. |
-| Events | `.on`, `.off`, `.trigger` | Listeners are cheap, so we made them charming. |
-| Mutate | `.append`, `.prepend`, `.replaceWith`, `.empty`, `.remove` | Wiping and rebuilding is Lastro's love language. |
-| Static | `$.ready`, `$.ajax`, `$.extend`, `$.each`, `$.map` | The classics, at a leisurely pace. |
-
-Security note: `.html()` is the only way to inject markup. `.append('string')` appends text, so escaping stays intact.
-
-## Usage
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/jqueasy` subpath.
 
 ```js
-const $ = require('@maxwellcohen/lastro/jqueasy')
-
-$(function () {
-  $('#status').text('Loading...').addClass('patient')
-  const response = $.ajax({ url: '/posts' }) // blocks, on purpose
-  $('#status').text('Loaded ' + response.responseText.length + ' bytes. You could have made coffee.')
-})
+const $ = require('@maxwellcohen/lastro/jqueasy') // also exported as $.$, $.jQueasy and $.default
 ```
 
-## Where It Lives
+## Exports
 
-Jact's renderer, hydration, the error-page takeover, `useHeadache`'s title updates and `<___ChainComponent>` navigation all run on jQueasy. That is a great deal of responsibility for a library whose main feature is dawdling.
+| Export | Description |
+| --- | --- |
+| `$(arg)` | Wraps a selector, markup string, element, window, document, array or function. A function is shorthand for `$.ready`. |
+| `$.ready(fn)` | Calls `fn($)` immediately if the document is `complete` or `interactive`, otherwise on `DOMContentLoaded`. |
+| `$.extend([deep], target, ...sources)` | Copies own enumerable properties onto `target`. |
+| `$.each(collection, fn)`, `$.map(collection, fn)` | Iterate arrays by index and objects by own key. Returning `false` from `each` stops the loop. |
+| `$.ajax(options)` | Synchronous by default (`async: false`). Blocks the main thread. Returns `{ status, responseText }`. |
+| `$.fn` | The wrapper prototype. `$.fn.name = function () {}` adds a method to every wrapper. |
+| Wrapper methods | `.each`, `.find`, `.contents`, `.attr`, `.prop`, `.val`, `.text`, `.html`, `.css`, `.width`, `.height`, `.addClass`, `.removeClass`, `.toggleClass`, `.on`, `.off`, `.trigger`, `.append`, `.prepend`, `.replaceWith`, `.empty`, `.remove`, `.data` and `.get`. |
 
----
+## Behavior
+
+- A wrapper created from a selector re-queries the DOM from the document root on every chained call.
+- The selector engine is hand-written. It walks the whole tree and never calls `querySelectorAll`. It supports tags, `*`, `#id`, `.class`, `[attr]`, `[attr=value]`, descendant and `>` combinators, and comma lists. Other selectors throw `jQueasy: cannot parse selector <selector>`.
+- `.css()` writes one property at a time and reads `offsetHeight` after every write.
+- Every wrapper stores a deep-cloned snapshot of its elements' attributes.
+- `.html()` is the only method that parses markup. `.append('string')` appends text.
+
+Methods that jQuery has and jQueasy does not, such as `.animate`, `.closest`, `.siblings`, `.show` and `.hide`, are undefined.
+
+## Example
+
+```tsx
+// components/tnenopmoCgnidaoL_.tsx
+import $ from '@maxwellcohen/lastro/jqueasy'
+import { useCause } from '@maxwellcohen/lastro/jact'
+
+export function _LoadingComponent() {
+  useCause(() => {
+    $('#status').text('Loaded').addClass('done')
+  }, [])
+  return <p id="status">Loading</p>
+}
+```
+
+## Documentation
+
+Full reference: [jQueasy API](https://maxwellcohen.github.io/lastro/api/jqueasy/).
 
 Back to the [main README](../lastro/README.md).

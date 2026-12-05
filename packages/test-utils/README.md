@@ -1,36 +1,36 @@
 > [!WARNING]
 > **Never use this framework.**
 
-# Test Utils
+# Test utils
 
-*Render a route twice. Trust it once.*
+Helpers for testing pages. This module is server-side only and has no browser build.
 
-Helpers for testing Lastro pages. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/test-utils` subpath.
 
 ```js
 const { renderRoute, fetchRoute } = require('@maxwellcohen/lastro/test-utils')
 ```
 
-## What It Does (Redundantly)
+## Exports
 
-| Export | What it does | Why |
-| --- | --- | --- |
-| `renderRoute(Page, props)` | Renders `Page` to a string with Jact, twice, and throws `Nondeterministic render` if the two results differ. Returns the second one. | The first render is a rehearsal. |
-| `fetchRoute(url)` | Fetches a rendered page from a running Lastro server as text, using `axios`. | `fetch` is a native, and Lastro admires natives from a safe distance. |
+| Export | Description |
+| --- | --- |
+| `renderRoute(Page, props?)` | Renders `Page` with `renderToString` twice and returns the HTML. Throws `Nondeterministic render` when the two results differ. Hooks that need a browser, such as `useCause`, do not run. |
+| `fetchRoute(url)` | Returns a promise for the response body of a running Lastro server, fetched with `axios.get`. Rejects with an `AxiosError` for network errors and non-2xx statuses. |
 
-## Usage
+## Example
 
 ```js
-const assert = require('node:assert/strict')
+// test/home.test.js
 const { createElement } = require('@maxwellcohen/lastro/jact')
 const { renderRoute } = require('@maxwellcohen/lastro/test-utils')
 
-const PageComponent = () => createElement('h1', null, 'Hello')
-assert.equal(renderRoute(PageComponent, {}), '<h1>Hello</h1>')
+const html = renderRoute(() => createElement('h1', null, 'Hello'))
+console.log(html)
 ```
 
-`PageComponent` is 13 characters, which is prime. Test components follow the naming rules too, because the rules do not take days off.
+## Documentation
 
----
+Full reference: [Test utils API](https://maxwellcohen.github.io/lastro/api/test-utils/).
 
 Back to the [main README](../lastro/README.md).

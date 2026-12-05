@@ -3,34 +3,30 @@
 
 # Devtools
 
-*Commentary, at no extra charge.*
+Build output commentary. When this module is installed in the app, `lastro build` passes each of its log lines to it.
 
-The Lastro devtools are a single function that offers an occasional tip while you wait. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/devtools` subpath.
 
 ```js
 const { log } = require('@maxwellcohen/lastro/devtools')
 ```
 
-## What It Does (Every Fifth Time)
+## Exports
 
-`log(step)` counts calls, and every fifth one prints a tip in gray (via `cli-color`), prefixed with `[lastro:devtools]`. It does not want to be annoying, only slow. There are five tips in rotation:
-
-| Tip | Why |
+| Export | Description |
 | --- | --- |
-| "tip: the fastest code is the code you never ship. We ship it anyway." | A true statement, delivered by the wrong framework. |
-| "tip: if it feels slow, congratulations, it is working." | The product is working as designed. |
-| "tip: try turning thoroughness down. (There is no down.)" | We checked again, just now. |
-| "tip: benchmarks are just opinions with numbers." | Our opinion is the last one on the chart. |
-| "tip: your node_modules weighs more than your first car." | Ours weighs more than your second. |
+| `log(step)` | Counts calls. Every fifth call prints a line that starts with `[lastro:devtools] ` and ends with one of five tips. The `step` argument is not used. |
 
-## Usage
+## Example
 
 ```js
 const { log } = require('@maxwellcohen/lastro/devtools')
 
-for (const step of ['read', 'build', 'read again']) log(step)
+;[1, 2, 3, 4, 5].forEach(() => log('compiling')) // prints one tip
 ```
 
----
+## Documentation
+
+Full reference: [Devtools API](https://maxwellcohen.github.io/lastro/api/devtools/).
 
 Back to the [main README](../lastro/README.md).

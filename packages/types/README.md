@@ -3,24 +3,33 @@
 
 # Types
 
-*Ambient types, so TypeScript stops asking questions.*
+Ambient TypeScript declarations for Lastro apps. The module declares one pattern, `*.css`.
 
-Ambient declarations for Lastro apps. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/types` subpath.
 
 ```ts
 /// <reference types="@maxwellcohen/lastro/types" />
 ```
 
-Put that line in `lastro-env.d.ts` and every Lastro app is in on it.
+## Exports
 
-## What It Declares
+| Export | Description |
+| --- | --- |
+| `declare module '*.css'` | Any import that ends in `.css` is a module with no exports, so a side-effect import such as `import './home.css'` type-checks. The build adds the stylesheet to the route as a render-blocking stylesheet. |
 
-| Declaration | What it does | Why |
-| --- | --- | --- |
-| `declare module '*.css'` | Lets you import CSS files for their side effects. | Stylesheets are loaded one request at a time, and TypeScript should not worry about it. |
+## Usage
 
-The runtime entry (`@maxwellcohen/lastro/types`) exports an empty object, which is the lightest thing in all of Lastro.
+Put the reference in a declaration file such as `lastro-env.d.ts`, and include that file in `tsconfig.json`. At runtime the module is an empty object.
 
----
+## Example
+
+```ts
+// lastro-env.d.ts
+/// <reference types="@maxwellcohen/lastro/types" />
+```
+
+## Documentation
+
+Full reference: [Types API](https://maxwellcohen.github.io/lastro/api/types/).
 
 Back to the [main README](../lastro/README.md).

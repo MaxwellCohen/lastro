@@ -3,36 +3,35 @@
 
 # Thoroughness
 
-*Repeats work until we are sure it was done.*
+Verification helpers that the server and the browser run before and after most operations. The `thoroughness` config option accepts only `'maximum'`.
 
-Lastro's thoroughness helpers: deep clones, consistency checks and Pre-Navigation Thoroughness. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/thoroughness` subpath.
 
 ```js
-const { thoroughClone, mustMatch } = require('@maxwellcohen/lastro/thoroughness') // server
-// The "browser" condition adds layoutAudit, snapshot and beforeNavigate.
+const { thoroughClone, mustMatch } = require('@maxwellcohen/lastro/thoroughness')
 ```
 
-## What It Does (Twice, At Least)
+## Exports
 
-| Export | Where | What it does | Why |
-| --- | --- | --- | --- |
-| `thoroughClone(data, passes)` | server, browser | JSON round-trips `data` `passes` times, then `lodash.cloneDeep`s the result. | One copy is a draft. |
-| `mustMatch(a, b, what)` | server | Returns `a` if `a === b`, otherwise throws `Thoroughness check failed: <what>`. | Trust, but verify, then verify again. |
-| `snapshot()` | browser | Collects the text of every table row on the page as JSON. | Rows are where the truth is kept. |
-| `layoutAudit(root)` | browser | Writes to every `tr`'s style and reads its layout one row at a time, forcing a reflow each time. | Layout should be asked how it is feeling. |
-| `beforeNavigate(href)` | browser | Pre-Navigation Thoroughness: takes 40 snapshots, clones the last one 12 times, then runs the layout audit on `document.body`. Called by `<___ChainComponent>` before every click. | The page deserves a proper goodbye. |
+| Export | Description |
+| --- | --- |
+| `thoroughClone(data, passes)` | Both builds. Runs `passes` JSON round trips, then `_.cloneDeep`. The server clones loader data 10 times per request. |
+| `mustMatch(a, b, what)` | Server build only. Returns `a`, or throws `Thoroughness check failed: <what>` when `a !== b`. The server uses it to compare 5 verification renders with the first render. |
+| `layoutAudit(root)` | Browser build only. Writes a style and reads layout for every `<tr>` under `root`, which forces a reflow for each row. |
+| `snapshot()` | Browser build only. Returns `JSON.stringify` of the text of every `<tr>` in the document. |
+| `beforeNavigate(href)` | Browser build only. Takes 40 snapshots, clones the last with 12 passes and runs `layoutAudit(document.body)`. `___ChainComponent` calls it on every click. |
 
-This is the engine behind the `thoroughness: 'maximum'` setting in `lastro.config.js`. There is no lower setting; we looked.
-
-## Usage
+## Example
 
 ```js
 const { thoroughClone, mustMatch } = require('@maxwellcohen/lastro/thoroughness')
 
-const copy = thoroughClone({ page: 'home' }, 5)
-mustMatch(copy.page, 'home', 'the page is still home')
+const copy = thoroughClone({ a: 1 }, 2)
+mustMatch(copy.a, 1, 'copy is faithful') // returns 1
 ```
 
----
+## Documentation
+
+Full reference: [Thoroughness API](https://maxwellcohen.github.io/lastro/api/thoroughness/).
 
 Back to the [main README](../lastro/README.md).

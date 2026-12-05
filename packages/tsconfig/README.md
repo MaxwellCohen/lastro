@@ -3,9 +3,32 @@
 
 # tsconfig
 
-*A TypeScript config to extend, for strictness without speed.*
+A shared `tsconfig.json`. It points the JSX runtime at Jact, turns on `strict` and disables emit.
 
-The shared `tsconfig` for Lastro apps. It is a private workspace package, published only as a subpath of `@maxwellcohen/lastro`:
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/tsconfig.json` subpath.
+
+```json
+{
+  "extends": "@maxwellcohen/lastro/tsconfig.json",
+  "include": ["pages", "lastro-env.d.ts"]
+}
+```
+
+## Exports
+
+| Export | Description |
+| --- | --- |
+| `jsxImportSource` | `@maxwellcohen/lastro/jact`. JSX compiles to calls to the Jact `jsx-runtime`. |
+| `strict`, `noEmit` | `true`. All strict type-checking options, and `tsc` writes no files. |
+| `target`, `module`, `moduleResolution` | `ES2022`, `ESNext` and `Bundler`. The build compiles client code with Babel separately. |
+| `skipLibCheck` | `false`. Declaration files in dependencies are checked, which makes each check slower. |
+| Other options | `jsx`, `esModuleInterop`, `allowSyntheticDefaultImports`, `forceConsistentCasingInFileNames`, `resolveJsonModule`, `isolatedModules`, `allowImportingTsExtensions` and `lib`. |
+
+## Note
+
+When `tsconfig.json` exists, `lastro build` runs `tsc --noEmit` 8 times in a row and stops at the first failing pass.
+
+## Example
 
 ```json
 {
@@ -15,20 +38,8 @@ The shared `tsconfig` for Lastro apps. It is a private workspace package, publis
 }
 ```
 
-## What It Sets
+## Documentation
 
-| Option | Value | Why |
-| --- | --- | --- |
-| `jsx` / `jsxImportSource` | `react-jsx` / `@maxwellcohen/lastro/jact` | JSX goes to Jact, which is the only one that will have it. |
-| `strict` | `true` | Lastro is slow, not careless. |
-| `noEmit` | `true` | Babel does the emitting. TypeScript only checks, and `lastro build` has it check several times. |
-| `target` / `lib` | `ES2022` / `ES2022`, `DOM`, `DOM.Iterable` | Modern types in, ES5 out. We contain multitudes. |
-| `module` / `moduleResolution` | `ESNext` / `Bundler` | Only the type-checker sees this setting. Lastro's sources stay CommonJS. |
-| `skipLibCheck` | `false` | Every `.d.ts` deserves a thorough read. |
-| `isolatedModules`, `esModuleInterop`, `allowSyntheticDefaultImports`, `allowImportingTsExtensions`, `resolveJsonModule`, `forceConsistentCasingInFileNames` | `true` | Settings that keep your imports honest. |
-
-Run `pnpm type-check` in an app to feel it work.
-
----
+Full reference: [tsconfig API](https://maxwellcohen.github.io/lastro/api/tsconfig/).
 
 Back to the [main README](../lastro/README.md).

@@ -3,31 +3,41 @@
 
 # Polyfills
 
-*Every polyfill that has ever existed, available whether or not your browser asked.*
+Side-effect modules that load polyfills. They export nothing.
 
-A set of entry points that pull in polyfills, so that no browser, past or future, is left without `Array.prototype.includes`. It is a private workspace package, published only as subpaths of `@maxwellcohen/lastro`:
-
-| Import | What it loads | Why |
-| --- | --- | --- |
-| `@maxwellcohen/lastro/polyfills` | The same thing as `/polyfills/full`. | The front door is the whole building. |
-| `@maxwellcohen/lastro/polyfills/full` | `core-js/full`, all of it. | Full, in the sense of the encyclopedia. |
-| `@maxwellcohen/lastro/polyfills/legacy` | `babel-polyfill`. | For the browser that still believes in 2015. |
-| `@maxwellcohen/lastro/polyfills/es` | `core-js/es`. | The language, and only the language, plus the rest of the language. |
-| `@maxwellcohen/lastro/polyfills/web` | `core-js/web`. | The web platform, for browsers that missed some of it. |
-| `@maxwellcohen/lastro/polyfills/regenerator` | `regenerator-runtime/runtime`. | Generators, for browsers that missed those too. |
-
-## Usage
+This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/polyfills` subpath.
 
 ```js
-require('@maxwellcohen/lastro/polyfills') // side effects only, and so many of them
+require('@maxwellcohen/lastro/polyfills')
 ```
 
-Lastro's own builds vendor the full `core-js` into every route's output (the build-time Babel config targets ES5), which is why "Vendored core-js" is a row in the benchmark tables and a column in Lastro's heart.
+## Exports
 
-## Why
+| Export | Description |
+| --- | --- |
+| `@maxwellcohen/lastro/polyfills`, `/full` | `core-js/full`: every core-js feature, stable and proposed. |
+| `/es` | `core-js/es`: ECMAScript features. |
+| `/web` | `core-js/web`: web platform features. |
+| `/regenerator` | `regenerator-runtime/runtime`. |
+| `/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. |
 
-Node 26 has had `includes` for years. Lastro simply has not caught up.
+## Build output
 
----
+`lastro build` writes five polyfill bundles for every route (`polyfills-es.js`, `polyfills-web.js`, `polyfills-full.js`, `polyfills-regenerator.js` and `polyfills-legacy.js`). Each is a separate render-blocking script, and the bundles overlap. There is no option to skip them. Importing a subpath from your own code adds another copy.
+
+## Example
+
+```tsx
+// pages/legacy.tsx
+import '@maxwellcohen/lastro/polyfills/legacy'
+
+export default function __LegacyComponent() {
+  return <p>Legacy polyfills loaded.</p>
+}
+```
+
+## Documentation
+
+Full reference: [Polyfills API](https://maxwellcohen.github.io/lastro/api/polyfills/).
 
 Back to the [main README](../lastro/README.md).
