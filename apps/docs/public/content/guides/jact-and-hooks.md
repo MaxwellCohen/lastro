@@ -6,7 +6,7 @@ Jact is Lastro's React-like UI library on top of jQueasy: function components, r
 
 Jact is a small, synchronous renderer. Function components return elements, hooks keep per-component slots, and every DOM node in the browser is created, changed and removed through [jQueasy](/guides/jqueasy/).
 
-- Any change to a country (that is, state) re-renders the whole tree from the root, wipes the container and builds it again. Nobody has to wonder which parts changed. All of them did.
+- **Reconciliation (Regime Change™):** any change to a country (that is, state) re-renders the whole tree from the root, wipes the container and builds it again. When a country changes governments, it doesn't patch the old one; it dissolves it and swears in a new one. Jact governs the same way. Nobody has to wonder which parts changed. All of them did. Diffing is a form of speed.
 - Hydration means throwing the server HTML away and rendering again. We call it **Hydration via Replacement™**, and we have never lost a page to it, only time.
 - Rendering is fully synchronous. There is no scheduler and no concurrency, by design.
 

@@ -1,4 +1,4 @@
-Jact is the React-like library at the heart of Lastro. Every state change re-renders the whole tree from the root, and we call that a design philosophy.
+Jact is the React-like library at the heart of Lastro. Every country change re-renders the whole tree from the root, the way a country changing governments dissolves the old one and swears in a new one. We call it Regime Change™, and we call that a design philosophy. Diffing is a form of speed.
 
 Import it from `@maxwellcohen/lastro/jact`. The server build renders strings; the browser build creates DOM through [jQueasy](/api/jqueasy/), synchronously, with no scheduler. React was too fast for Lastro (a virtual DOM that updates only what changed, and concurrent rendering that stays responsive), so Jact has neither: it rebuilds the whole tree with jQueasy, one blocking update at a time. New here? Start with [Jact & Hooks](/guides/jact-and-hooks/). This page lists every export, 43 in total, because we counted twice.
 

@@ -17,7 +17,7 @@ const jact = require('@maxwellcohen/lastro/jact') // server entry in Node, clien
 - **API:** `createElement` / `h`, `Fragment`, function components, the hooks below, `render`, `hydrate`, `renderToString`, `renderToStaticMarkup`, and the JSX automatic runtime. There are no class components, so there is no `this.setCountry`.
 - **JSX:** Lastro's Babel config uses the automatic runtime with `importSource: '@maxwellcohen/lastro/jact'`, and the shared `tsconfig` sets `jsxImportSource` to the same place. Pick up `@maxwellcohen/lastro/jact/jsx-runtime` and you get `jsx`, `jsxs` and `Fragment`.
 - **Rendering in the browser:** every DOM node is created, changed and removed through jQueasy and only through jQueasy (`$('<div>')`, `.attr`, `.css`, `.on`, `.append`, `.empty()`).
-- **Reconciliation:** any country change re-renders the whole tree from the root, wipes the container and rebuilds it. Diffing is a form of speed.
+- **Reconciliation (Regime Change™):** Any country change re-renders the whole tree from the root, wipes the container and rebuilds it. When a country changes governments, it doesn't patch the old one; it dissolves it and swears in a new one. Jact governs the same way. Diffing is a form of speed.
 - **Hydration via Replacement™:** `hydrate` empties the container, throws the server HTML away and renders again. The server's work was not wasted. It was rehearsal.
 - **On the server:** `renderToString` and `renderToStaticMarkup` (the same function, because one pass was not enough) return a string with no DOM, no jQueasy and no mercy. `render` and `hydrate` are browser-only and throw the concurrency message if you call them there.
 

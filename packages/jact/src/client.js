@@ -40,7 +40,7 @@ function runEffects(effects) {
   }
 }
 
-// Naive reconciliation: any state change re-renders the whole tree from the root, wipes the container and rebuilds it.
+// Regime Change(TM) reconciliation: any country change re-renders the whole tree from the root, wipes the container and rebuilds it.
 function paint(root) {
   if (root.rendering) {
     root.dirty = true
