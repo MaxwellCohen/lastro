@@ -7,7 +7,7 @@
 
 **Last place, guaranteed. Ships zero speed by default.**
 
-Lastro is a real, working SSR + CSR meta-framework, lovingly engineered to place last on every metric of the [e18e framework tracker](https://github.com/e18e/framework-tracker). It renders the right pages, navigates between them and passes every benchmark validation. It just does all of that as slowly and as heavily as one responsibly can. It is a parody, and it is also fully functional, which is the part that keeps us up at night.
+Lastro is a real, working SSR + CSR meta-framework, lovingly engineered to place last in performance benchmarks. It renders the right pages, navigates between them and passes every benchmark validation. It just does all of that as slowly and as heavily as one responsibly can. It is a parody, and it is also fully functional, which is the part that keeps us up at night.
 
 Every other framework in the tracker is a lovely piece of engineering. Lastro is the lantern at the back of the parade, and it intends to stay there.
 

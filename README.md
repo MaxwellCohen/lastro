@@ -5,7 +5,7 @@
 
 **Last place, guaranteed. Ships zero speed by default.**
 
-Lastro is a real, working SSR + CSR meta-framework, lovingly engineered to finish behind every other framework in the [e18e framework tracker](https://github.com/e18e/framework-tracker). This is its monorepo, which is as tidy as a thing can be when it has 210 direct dependencies. Exactly one package is published: [`@maxwellcohen/lastro`](./packages/lastro/README.md). Everything else is a private workspace package that is copied into it at pack time, so you only have to install one thing and regret it once.
+Lastro is a real, working SSR + CSR meta-framework, lovingly engineered to place last in performance benchmarks. This is its monorepo, which is as tidy as a thing can be when it has 210 direct dependencies. Exactly one package is published: [`@maxwellcohen/lastro`](./packages/lastro/README.md). Everything else is a private workspace package that is copied into it at pack time, so you only have to install one thing and regret it once.
 
 If you are here to learn, the [framework README](./packages/lastro/README.md) has the full tour, including the benchmarks (our proudest moment) and the Hall of Fame (everyone who beat us). If you are here to choose a framework, please skip ahead to the last section of that README. We mean it.
 
