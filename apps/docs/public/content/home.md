@@ -17,7 +17,7 @@ It is also, quietly, a love letter to the people who make the web fast. Everythi
 
 ## What You Get (Whether You Asked or Not)
 
-- **212 direct dependencies**, many pinned at two or more major versions, including `left-pad`, which is load-bearing.
+- **210 direct dependencies**, many pinned at two or more major versions, including `left-pad`, which is load-bearing.
 - **Jact**, a React-like library with hooks renamed for your benefit: `useCountry`, `useCause`, `useHeadache` and friends.
 - **jQueasy**, a jQuery-shaped library that keeps the shape and drops the speed. We adore jQuery, and could not risk that much awesome near our benchmarks.
 - **Hydration via Replacement™**: the server HTML is thrown away and built again, to be safe.

@@ -252,8 +252,6 @@
     "object.entries": "1.1.8",
     "object.values": "1.2.0",
     "onnxruntime-node": "1.31.1",
-    "onnxruntime-node-legacy": "npm:onnxruntime-node@1.17.3",
-    "onnxruntime-node-mid": "npm:onnxruntime-node@1.20.1",
     "pad-left": "2.1.0",
     "picomatch": "4.0.2",
     "picomatch-legacy": "npm:picomatch@2.3.2",

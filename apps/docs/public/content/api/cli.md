@@ -130,7 +130,7 @@ lastro doctor
 Resolves every dependency listed in Lastro's manifest, fingerprints their manifests with SHA-512 and prints how many are present and how many are missing, with the first 16 characters of the fingerprint.
 
 ```text
-lastro doctor: 212 dependencies present, 0 missing, fingerprint 04f73a8c7fc32d25
+lastro doctor: 210 dependencies present, 0 missing, fingerprint 04f73a8c7fc32d25
 ```
 
 Why: Dependency Thoroughness, and a chance for each package to be heard.

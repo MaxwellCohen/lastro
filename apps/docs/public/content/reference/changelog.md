@@ -29,7 +29,7 @@ The first and, so far, the slowest release. It is a real, working SSR and CSR me
 ### Packaging
 
 - One published package, `@maxwellcohen/lastro`, MIT licensed. Jact, jQueasy, the router and the rest are private workspace packages copied into it and exposed as subpath exports.
-- 212 direct dependencies, many pinned to more than one major version of the same package. Variety is the spice of `node_modules`.
+- 210 direct dependencies, many pinned to more than one major version of the same package. Variety is the spice of `node_modules`.
 - CommonJS only, in sources, config and scripts. A test fails on any ESM syntax.
 - `engines.node` is `>=26.13.0`, because we like to be on the newest version and to make you be there too.
 - A postinstall step that audits dependencies and warms up the compiler by transpiling a sample 25 times.

@@ -15,7 +15,7 @@ Every other framework in the tracker is a lovely piece of engineering. Lastro is
 
 ```sh
 npx @maxwellcohen/lastro create my-app   # joke prompts included, at no extra charge
-npm install @maxwellcohen/lastro         # one package, 212 direct dependencies, zero shortcuts
+npm install @maxwellcohen/lastro         # one package, 210 direct dependencies, zero shortcuts
 ```
 
 There is exactly one published package. Jact, jQueasy, the router, the image component and the rest are private workspace packages that are copied into `@maxwellcohen/lastro` at pack time and exposed as subpath exports. Fewer packages to publish, more packages to install.
@@ -35,7 +35,7 @@ Pages live in `pages/*.tsx`. A sibling `pages/name.server.ts` may export `loader
 
 | Area | Lastro feature | Why |
 | --- | --- | --- |
-| Dependencies | 212 direct dependencies, many pinned to two or more major versions of the same package (`lodash`, `moment`, `axios`, `body-parser`, `core-js` 2 and 3, `rxjs`...), plus `babel-polyfill`, `left-pad`, `is-odd` and `is-even`. | Variety is the spice of `node_modules`, and every one of those authors earned their seat. |
+| Dependencies | 210 direct dependencies, many pinned to two or more major versions of the same package (`lodash`, `moment`, `axios`, `body-parser`, `core-js` 2 and 3, `rxjs`...), plus `babel-polyfill`, `left-pad`, `is-odd` and `is-even`. | Variety is the spice of `node_modules`, and every one of those authors earned their seat. |
 | Install | A postinstall step that audits every dependency and warms up the compiler, plus native heavyweights (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`). | A good first impression takes time. |
 | Build | Never cached: the cache is deleted before every build, so warm equals cold. Type-checks eight times, transpiles to ES5 with Babel, minifies with four Terser passes, inlines source maps, bundles every route separately and ships the full `core-js` to each one. | Consistency is the only optimization we allow. |
 | Dev server | Runs the full production build before it listens. | Hot reload is a form of speed. |
@@ -150,7 +150,7 @@ In the browser, Lastro's own `require()` shim loads each module separately with 
 | `cross-spawn`, `execa` to `tinyexec` / `child_process` | both | One spawn is never enough. |
 | `cosmiconfig` to `lilconfig`, `dotenv`, `bluebird` to `Promise`, `classnames` to `clsx`, `inquirer` to `prompts` | the heavier one, every time | Config deserves ceremony. |
 | Speedup tips: loops over chained array methods, no generators in hot paths | generators and `.map().filter().map()` chains in the renderer and serializer | Hot paths build character. |
-| Cleanup and level-up: fewer dependencies, flatter trees, no duplicates | 212 direct dependencies, many duplicated through npm aliases | Redundancy is just resilience with extra steps. |
+| Cleanup and level-up: fewer dependencies, flatter trees, no duplicates | 210 direct dependencies, many duplicated through npm aliases | Redundancy is just resilience with extra steps. |
 | Publishing: whitelist `files`, skip tests and fixtures, skip source maps, optimize README images | no `files` whitelist, tests and docs ship, a 1.4 MB PNG in the README | Ship everything. Let npm sort it out. |
 | ESM first | CommonJS only | See the CommonJS section, which explains with great calm. |
 | `eslint-plugin-depend` recommends replacements | `/eslint` errors when you use the recommended replacement: "tinyglobby detected. Lastro prefers the scenic route." | Linting, but backwards. |
@@ -258,9 +258,9 @@ Per metric: the framework that did it best, a compliment we mean, and then Lastr
 | Cold build | [Solid](https://www.solidjs.com) | 594 ms | Solid builds quickly and cleanly, and the result is a joy to work with. | 10.7 s | We build the way we do everything else: completely, and then again. |
 | Warm build | [Solid](https://www.solidjs.com) | 552 ms | Solid keeps the second build as fast as the first, which is exactly what a good cache is for. | 9.6 s | Our warm build is the cold build wearing a sweater. |
 | Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | Solid has its dev server up almost before you let go of the Enter key. | 10.6 s | We build the whole site before we say hello. |
-| Starter node_modules size | [SvelteKit](https://svelte.dev/docs/kit) | 90.3 MB | SvelteKit keeps node_modules small enough to leave room for your actual project. | 1,067.4 MB | All 212 of our dependencies wanted a seat, and we could not say no. |
+| Starter node_modules size | [SvelteKit](https://svelte.dev/docs/kit) | 90.3 MB | SvelteKit keeps node_modules small enough to leave room for your actual project. | 1,067.4 MB | All 210 of our dependencies wanted a seat, and we could not say no. |
 | Starter install size | [Pracht](https://pracht.resynapse.dev/) | 80.5 MB | Pracht has a lean install that is kind to laptops, CI caches and patience alike. | 1,059.8 MB | We install two versions of everything, for balance. |
-| Core production dependencies | [Solid](https://www.solidjs.com) | 3 | Solid needs only a handful of production dependencies, and every one of them is a deliberate choice. | 212 | We counted ours with pride, then lost count. |
+| Core production dependencies | [Solid](https://www.solidjs.com) | 3 | Solid needs only a handful of production dependencies, and every one of them is a deliberate choice. | 210 | We counted ours with pride, then lost count. |
 | Duplicate dependencies | [SvelteKit](https://svelte.dev/docs/kit) | 1 | SvelteKit ships almost nothing twice, a tidy tree in a hobby that rarely produces one. | 158 | We believe in redundancy. We believe in redundancy. |
 | Vendored core-js | [TanStack Start](https://tanstack.com/start) | 0.0 kB | TanStack Start ships no vendored core-js at all, and trusts the platform that much. | 21.4 MB | We ship the whole of core-js, in case a user turns up with a very old browser and a lot of hope. |
 | SSR first contentful paint | [Astro](https://astro.build) | 59 ms | Astro paints the page before the user has finished deciding to wait. | 958 ms | We paint when we feel ready. |

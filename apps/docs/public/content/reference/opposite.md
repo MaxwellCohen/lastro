@@ -24,14 +24,14 @@ If you want your own project to be lighter, go to [e18e.dev](https://e18e.dev), 
 | `cross-spawn`, `execa` to `tinyexec` / `child_process` | Both | One spawn is never enough. |
 | `cosmiconfig` to `lilconfig`, `bluebird` to `Promise`, `classnames` to `clsx`, `inquirer` to `prompts` | The heavier one, every time | Config deserves ceremony. |
 | Speedup tips: loops over chained array methods, no generators in hot paths | Generators and `.map().filter().map()` chains in the renderer and serializer | Hot paths build character. |
-| Cleanup and level-up: fewer dependencies, flatter trees, no duplicates | 212 direct dependencies, many duplicated through npm aliases | Redundancy is just resilience with extra steps. |
+| Cleanup and level-up: fewer dependencies, flatter trees, no duplicates | 210 direct dependencies, many duplicated through npm aliases | Redundancy is just resilience with extra steps. |
 | Publishing: whitelist `files`, skip tests and fixtures, skip source maps, optimize README images | No `files` whitelist, tests and docs ship, a 1.4 MB PNG in the README | Ship everything. Let npm sort it out. |
 | ESM first | CommonJS only | See [Rules](/reference/rules/), which explains with great calm. |
 | `eslint-plugin-depend` recommends replacements | [`/eslint`](/api/eslint/) errors when you use the recommended replacement: "tinyglobby detected. Lastro prefers the scenic route." | Linting, but backwards. |
 
 ## What Lastro Really Depends On
 
-Verified against `packages/lastro/package.json`: the one published package, `@maxwellcohen/lastro`, declares **212 direct dependencies** and `engines.node` of `>=26.13.0`. A sample of the cast:
+Verified against `packages/lastro/package.json`: the one published package, `@maxwellcohen/lastro`, declares **210 direct dependencies** and `engines.node` of `>=26.13.0`. A sample of the cast:
 
 - **Micro-utilities:** `is-number`, `isarray`, `is-plain-object`, `is-function`, `kind-of`, `arr-map`, `arr-filter`, `array-every`, `array-find-index`, `array-slice`, `array-uniq`, `index-of`, `last-index-of`, `starts-with`, `ends-with`, `repeat-string`, `left-pad`, `pad-left`, `is-odd`, `is-even`, `number-is-nan`, `number-is-integer`, `object-keys`, `fromentries`.
 - **Polyfills:** `babel-polyfill`, `core-js`, `array-includes`, `array.prototype.flat`, `object.assign`, `object.entries`, `object.values`, `string.prototype.padstart`, `string.prototype.replaceall`, `promise.allsettled`, `globalthis`.

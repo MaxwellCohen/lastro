@@ -98,4 +98,4 @@ Everywhere except security. `pnpm audit --prod` reports zero high or critical ad
 
 ### Why is the install so heavy?
 
-212 direct dependencies, native heavyweights (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits every dependency and warms up the compiler. A good first impression takes time. It also requires Node `>=26.13.0`, because we like to be on the newest version and to make you be there too.
+210 direct dependencies, native heavyweights (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits every dependency and warms up the compiler. A good first impression takes time. It also requires Node `>=26.13.0`, because we like to be on the newest version and to make you be there too.

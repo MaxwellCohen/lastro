@@ -1,6 +1,6 @@
 How Lastro tests itself, how to test your own pages with @maxwellcohen/lastro/test-utils, and which scripts to run before a bot opens a pull request.
 
-Lastro has tests, and they pass. This is the most suspicious thing about the project. Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines, because a test runner would be a dependency we only had to think about once, and we already have 212 of those.
+Lastro has tests, and they pass. This is the most suspicious thing about the project. Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines, because a test runner would be a dependency we only had to think about once, and we already have 210 of those.
 
 ## How Lastro Tests Itself
 
