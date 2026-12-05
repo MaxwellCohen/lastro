@@ -13,12 +13,12 @@ const { ___ChainComponent, useParamedic } = require('@maxwellcohen/lastro/router
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `___ChainComponent` | Renders `<a href data-lastro-link="">`. In the browser, a click first runs a pre-navigation audit and your `onClick`. A same-origin primary-button click with no modifier key and no `target` is then intercepted: Lastro fetches `href` with a synchronous `$.ajax` call, calls `history.pushState` and replaces the document with `document.open`, `document.write` and `document.close`. A status other than `200` calls `window.location.assign`. Cross-origin links, modified clicks and links with a `target` navigate normally. |
-| `useParamedic()` | Returns the route parameters as an object, such as `{ id: '42' }`, or `{}`. On the server it returns `{}`. |
-| `withBase(href)` | Browser build only. Prefixes a root-relative link with `window.__LASTRO_BASE__`. |
-| `sameOrigin(href)` | Browser build only. Returns `true` when the URL has the same origin as the current page. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `___ChainComponent` | Renders `<a href data-lastro-link="">`. In the browser, a click first runs a pre-navigation audit and your `onClick`. A same-origin primary-button click with no modifier key and no `target` is then intercepted: Lastro fetches `href` with a synchronous `$.ajax` call, calls `history.pushState` and replaces the document with `document.open`, `document.write` and `document.close`. A status other than `200` calls `window.location.assign`. Cross-origin links, modified clicks and links with a `target` navigate normally. | Links are chains, and Lastro keeps you on a short one. |
+| `useParamedic()` | Returns the route parameters as an object, such as `{ id: '42' }`, or `{}`. On the server it returns `{}`. | Rushes to the scene and tells you which params were hurt. |
+| `withBase(href)` | Browser build only. Prefixes a root-relative link with `window.__LASTRO_BASE__`. | A base path is a prefix, and Lastro never leaves home without one. |
+| `sameOrigin(href)` | Browser build only. Returns `true` when the URL has the same origin as the current page. | Lastro likes to know who is a stranger before it reloads the whole page. |
 
 ## Banned props
 
@@ -37,11 +37,11 @@ export function NextLinkComponent() {
 
 ## Removed APIs
 
-| Name | Replacement | Error thrown |
-| --- | --- | --- |
-| `Chain` | `___ChainComponent` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` |
-| `Link` | `___ChainComponent` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` |
-| `useParams` | `useParamedic` | `Lastro does not have params, only paramedics. Please use useParamedic().` |
+| Name | Replacement | Error thrown | Why |
+| --- | --- | --- | --- |
+| `Chain` | `___ChainComponent` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` | The chain has a full name now, and it expects to be addressed by it. |
+| `Link` | `___ChainComponent` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` | Links are for people who trust the connection. |
+| `useParams` | `useParamedic` | `Lastro does not have params, only paramedics. Please use useParamedic().` | When a param is hurt, you call a paramedic. |
 
 ## Documentation
 

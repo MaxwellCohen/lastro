@@ -36,18 +36,18 @@ interface HeadOptions {
 - `OptimizationBannedError` for a banned option (see the table below).
 - `TypeError` when called with no argument.
 
-| Option | Message |
-| --- | --- |
-| `links[].rel` of `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` |
-| `links[].rel` of `prefetch` | `Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner.` |
-| `links[].rel` of `preconnect` | `Preconnecting is networking, and Lastro is shy. It eats lunch alone.` |
-| `links[].rel` of `dns-prefetch` | `dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map.` |
-| `links[].rel` of `modulepreload` | `modulepreload detected. Modules are loaded one at a time, in order, with feeling.` |
-| `links[].rel` of `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` |
-| `scripts[].type` of `speculationrules`, or `speculationRules` set | `Speculation Rules detected. Lastro does not speculate. It waits.` |
-| `scripts[].type` of `module` | `type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports.` |
-| `scripts[].async` or `defer` | `async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition.` |
-| `fonts[].display` of `swap`, `optional` or `fallback` | `font-display: <value> detected. Lastro blocks text until the font arrives, like a very patient gentleman.` |
+| Option | Message | Why |
+| --- | --- | --- |
+| `links[].rel` of `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` | Anticipation is a form of speed. |
+| `links[].rel` of `prefetch` | `Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner.` | A moment sooner is exactly what we are avoiding. |
+| `links[].rel` of `preconnect` | `Preconnecting is networking, and Lastro is shy. It eats lunch alone.` | Introductions take time that Lastro prefers to spend elsewhere. |
+| `links[].rel` of `dns-prefetch` | `dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map.` | Lastro enjoys sightseeing, especially while lost. |
+| `links[].rel` of `modulepreload` | `modulepreload detected. Modules are loaded one at a time, in order, with feeling.` | Each module deserves undivided attention. |
+| `links[].rel` of `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` | Rendering once is a rumor. |
+| `scripts[].type` of `speculationrules`, or `speculationRules` set | `Speculation Rules detected. Lastro does not speculate. It waits.` | Lastro has never once guessed right about the future. |
+| `scripts[].type` of `module` | `type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports.` | Trust is built slowly, with `require`. |
+| `scripts[].async` or `defer` | `async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition.` | Waiting is the oldest tradition on the web. |
+| `fonts[].display` of `swap`, `optional` or `fallback` | `font-display: <value> detected. Lastro blocks text until the font arrives, like a very patient gentleman.` | Text can wait for its font, the way we all wait for Lastro. |
 
 ```tsx
 // pages/about.tsx

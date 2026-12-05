@@ -92,25 +92,25 @@ Full documentation is at <https://maxwellcohen.github.io/lastro/>.
 
 Every export resolves through a `require` condition, and the browser build uses a `browser` condition where one exists.
 
-| Import | Description | Reference |
-| --- | --- | --- |
-| `@maxwellcohen/lastro` | Core: `build`, `createApp`, `listen`. Also the `lastro` binary. | [CLI](https://maxwellcohen.github.io/lastro/api/cli/) |
-| `@maxwellcohen/lastro/jact` | The React-like library and its hooks. `/jact/jsx-runtime` is the JSX `importSource`. | [jact](https://maxwellcohen.github.io/lastro/api/jact/) |
-| `@maxwellcohen/lastro/jqueasy` | jQueasy, the jQuery-shaped DOM library. | [jqueasy](https://maxwellcohen.github.io/lastro/api/jqueasy/) |
-| `@maxwellcohen/lastro/router` | `___ChainComponent` and `useParamedic`. | [router](https://maxwellcohen.github.io/lastro/api/router/) |
-| `@maxwellcohen/lastro/image` | `____Picture1000WordsComponent`. | [image](https://maxwellcohen.github.io/lastro/api/image/) |
-| `@maxwellcohen/lastro/head` | `useHeadache`. | [head](https://maxwellcohen.github.io/lastro/api/head/) |
-| `@maxwellcohen/lastro/serializer` | The left-padded hydration payload format. | [serializer](https://maxwellcohen.github.io/lastro/api/serializer/) |
-| `@maxwellcohen/lastro/telemetry` | Event recording on the server and in the browser. | [telemetry](https://maxwellcohen.github.io/lastro/api/telemetry/) |
-| `@maxwellcohen/lastro/thoroughness` | Clone, comparison and audit helpers. | [thoroughness](https://maxwellcohen.github.io/lastro/api/thoroughness/) |
-| `@maxwellcohen/lastro/polyfills` | Side-effect modules that load polyfills (`/full`, `/es`, `/web`, `/regenerator`, `/legacy`). | [polyfills](https://maxwellcohen.github.io/lastro/api/polyfills/) |
-| `@maxwellcohen/lastro/devtools` | Build output commentary. | [devtools](https://maxwellcohen.github.io/lastro/api/devtools/) |
-| `@maxwellcohen/lastro/test-utils` | `renderRoute` and `fetchRoute`. | [test-utils](https://maxwellcohen.github.io/lastro/api/test-utils/) |
-| `@maxwellcohen/lastro/eslint` | ESLint flat config with the naming rules and the scenic-route rule. | [eslint](https://maxwellcohen.github.io/lastro/api/eslint/) |
-| `@maxwellcohen/lastro/prettier` | Prettier config. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/) |
-| `@maxwellcohen/lastro/tsconfig.json` | `tsconfig` to extend. | [tsconfig](https://maxwellcohen.github.io/lastro/api/tsconfig/) |
-| `@maxwellcohen/lastro/types` | Ambient types. | [types](https://maxwellcohen.github.io/lastro/api/types/) |
-| `/bans`, `/naming`, `/natives`, `/build`, `/server`, `/client/*` | Internal modules shared with the ESLint config and the browser runtime. Signatures can change in any release. | [internals](https://maxwellcohen.github.io/lastro/api/internals/) |
+| Import | Description | Reference | Why |
+| --- | --- | --- | --- |
+| `@maxwellcohen/lastro` | Core: `build`, `createApp`, `listen`. Also the `lastro` binary. | [CLI](https://maxwellcohen.github.io/lastro/api/cli/) | The front door. It sticks. |
+| `@maxwellcohen/lastro/jact` | The React-like library and its hooks. `/jact/jsx-runtime` is the JSX `importSource`. | [jact](https://maxwellcohen.github.io/lastro/api/jact/) | It's React, but with countries. |
+| `@maxwellcohen/lastro/jqueasy` | jQueasy, the jQuery-shaped DOM library. | [jqueasy](https://maxwellcohen.github.io/lastro/api/jqueasy/) | Lastro has a lot of feelings about the DOM, and a wrapper for each one. |
+| `@maxwellcohen/lastro/router` | `___ChainComponent` and `useParamedic`. | [router](https://maxwellcohen.github.io/lastro/api/router/) | Routes are roads, and roads need paramedics. |
+| `@maxwellcohen/lastro/image` | `____Picture1000WordsComponent`. | [image](https://maxwellcohen.github.io/lastro/api/image/) | A thousand words, minimum. |
+| `@maxwellcohen/lastro/head` | `useHeadache`. | [head](https://maxwellcohen.github.io/lastro/api/head/) | Sets the title and a mild headache. |
+| `@maxwellcohen/lastro/serializer` | The left-padded hydration payload format. | [serializer](https://maxwellcohen.github.io/lastro/api/serializer/) | Alignment is a love language, and Lastro is fluent. |
+| `@maxwellcohen/lastro/telemetry` | Event recording on the server and in the browser. | [telemetry](https://maxwellcohen.github.io/lastro/api/telemetry/) | Lastro keeps notes on itself, and it has a lot to say. |
+| `@maxwellcohen/lastro/thoroughness` | Clone, comparison and audit helpers. | [thoroughness](https://maxwellcohen.github.io/lastro/api/thoroughness/) | Once is a draft, twice is a copy, and Lastro keeps going. |
+| `@maxwellcohen/lastro/polyfills` | Side-effect modules that load polyfills (`/full`, `/es`, `/web`, `/regenerator`, `/legacy`). | [polyfills](https://maxwellcohen.github.io/lastro/api/polyfills/) | Lastro does not trust the platform to keep its promises, so it brings its own. |
+| `@maxwellcohen/lastro/devtools` | Build output commentary. | [devtools](https://maxwellcohen.github.io/lastro/api/devtools/) | Somebody has to comment on the build, and Lastro volunteered. |
+| `@maxwellcohen/lastro/test-utils` | `renderRoute` and `fetchRoute`. | [test-utils](https://maxwellcohen.github.io/lastro/api/test-utils/) | Every test runs twice, because Lastro trusts nothing, including its own tests. |
+| `@maxwellcohen/lastro/eslint` | ESLint flat config with the naming rules and the scenic-route rule. | [eslint](https://maxwellcohen.github.io/lastro/api/eslint/) | Naming rules, and a scenic route for imports. Lastro likes to supervise. |
+| `@maxwellcohen/lastro/prettier` | Prettier config. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/) | Style is a decision, and Lastro made it for you. |
+| `@maxwellcohen/lastro/tsconfig.json` | `tsconfig` to extend. | [tsconfig](https://maxwellcohen.github.io/lastro/api/tsconfig/) | Strict about types, relaxed about everything else Lastro does. |
+| `@maxwellcohen/lastro/types` | Ambient types. | [types](https://maxwellcohen.github.io/lastro/api/types/) | Lastro declares the types and trusts nobody else to. |
+| `/bans`, `/naming`, `/natives`, `/build`, `/server`, `/client/*` | Internal modules shared with the ESLint config and the browser runtime. Signatures can change in any release. | [internals](https://maxwellcohen.github.io/lastro/api/internals/) | The back rooms, where the rules are kept. Visitors are discouraged. |
 
 ## Rules
 
@@ -120,13 +120,13 @@ Violations are errors. `lastro build` and `lastro dev` stop on the first one. Se
 
 A component is any capitalized function or class (leading underscores count as capitalized) or any non-intrinsic JSX tag. The ESLint config applies the same rules, and `--fix` pads names with `left-pad`.
 
-| Rule | Description |
-| --- | --- |
-| Suffix | Every component name ends in `Component`. |
-| Prime length | The whole name has a prime number of characters. `ButtonComponent` (15) becomes `__ButtonComponent` (17). |
-| Reversed filename | A component lives in a file named after it, reversed: `ButtonComponent` goes in `tnenopmoCnottuB.jsx`. Files in `pages/` are exempt. |
-| Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. |
-| No promises | Names do not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`. |
+| Rule | Description | Why |
+| --- | --- | --- |
+| Suffix | Every component name ends in `Component`. | Lastro needs you to be sure. Saying it twice helps. |
+| Prime length | The whole name has a prime number of characters. `ButtonComponent` (15) becomes `__ButtonComponent` (17). | Primes are indivisible, like your commitment to this framework. |
+| Reversed filename | A component lives in a file named after it, reversed: `ButtonComponent` goes in `tnenopmoCnottuB.jsx`. Files in `pages/` are exempt. | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
+| Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. | Your components should be organized, even if your app isn't. |
+| No promises | Names do not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`. | Lastro components must not make promises they can't keep. |
 
 Every naming error ends with: "(Other frameworks would have let this slide. Lastro cares too much.)"
 
@@ -134,22 +134,22 @@ Every naming error ends with: "(Other frameworks would have let this slide. Last
 
 Image, head and script optimizations throw `OptimizationBannedError`. The build checks raw `<img>`, `<link>`, `<script>`, `<picture>` and `<source>` tags in JSX. As a final guard, the server renderer strips banned attributes from raw tags.
 
-| Where | Banned |
-| --- | --- |
-| `____Picture1000WordsComponent` and `<img>` | `srcset`, `sizes`, `loading="lazy"`, `decoding="async"`, `fetchpriority`, `width`, `height`, `<picture>`, `<source>`, and `format`, `quality`, `placeholder` and similar props. |
-| `useHeadache` and `<link>` | `preload`, `prefetch`, `preconnect`, `dns-prefetch`, `modulepreload`, `prerender`, Speculation Rules and `font-display: swap`, `optional` or `fallback`. |
-| `<script>` | `async`, `defer` and `type="module"`. |
-| `___ChainComponent` | `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` and `viewportPrefetch`. |
+| Where | Banned | Why |
+| --- | --- | --- |
+| `____Picture1000WordsComponent` and `<img>` | `srcset`, `sizes`, `loading="lazy"`, `decoding="async"`, `fetchpriority`, `width`, `height`, `<picture>`, `<source>`, and `format`, `quality`, `placeholder` and similar props. | Lastro serves the original file, at the original size, in the original regret. |
+| `useHeadache` and `<link>` | `preload`, `prefetch`, `preconnect`, `dns-prefetch`, `modulepreload`, `prerender`, Speculation Rules and `font-display: swap`, `optional` or `fallback`. | Preloading is cheating. Lastro loads things when it gets to them. |
+| `<script>` | `async`, `defer` and `type="module"`. | Scripts are render-blocking by tradition, and Lastro respects tradition. |
+| `___ChainComponent` | `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` and `viewportPrefetch`. | `<___ChainComponent>` does a full page reload, as nature intended. |
 
 ### The S-word
 
 A page or component that contains the S-word, in any case, fails. The word is never stripped or censored.
 
-| Where | What happens |
-| --- | --- |
-| Server | `renderToString` throws, and the server responds with a 500 error page. |
-| Browser | The whole page is replaced with the error. |
-| Build | `lastro build` fails and names the file. |
+| Where | What happens | Why |
+| --- | --- | --- |
+| Server | `renderToString` throws, and the server responds with a 500 error page. | Lastro will not let the S-word near a response, not even to say goodbye. |
+| Browser | The whole page is replaced with the error. | The browser agrees with the server, which is the closest thing to teamwork Lastro has. |
+| Build | `lastro build` fails and names the file. | Lastro fails the build and names the file, so the guilty party can reflect. |
 
 Lastro's own code, abort controllers and process termination notices are exempt.
 
@@ -161,17 +161,17 @@ Lastro exits with code 1 when it finds a Vercel, Cloudflare (Pages or Workers) o
 
 React names exist only as stubs that throw an error pointing to the Lastro name.
 
-| React | Lastro |
-| --- | --- |
-| `useState` | `useCountry` |
-| `useEffect` | `useCause` |
-| `useLayoutEffect` | `useLayoutCause` (the same function as `useCause`) |
-| `useRef` | `useReferee` |
-| `useMemo` | `usePostIt` |
-| `useCallback` | `useCallMeMaybe` |
-| `useContext` and `createContext` | `useOutOfContext` and `createOutOfContext` |
-| `useReducer` | `useIncreaser` |
-| `useId` | `useEgo` |
+| React | Lastro | Why |
+| --- | --- | --- |
+| `useState` | `useCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
+| `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
+| `useLayoutEffect` | `useLayoutCause` (the same function as `useCause`) | Same as useCause, but it blocks paint first, as a courtesy. |
+| `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
+| `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
+| `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
+| `useContext` and `createContext` | `useOutOfContext` and `createOutOfContext` | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |
+| `useReducer` | `useIncreaser` | Lastro doesn't believe in reducing anything, especially bundle size. |
+| `useId` | `useEgo` | An id is primal. Lastro components have outgrown it and developed an ego. |
 
 `useCause` runs only in the browser. `Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use` and streaming rendering throw: "Lastro does not support concurrency. Please wait your turn." See [Jact](https://maxwellcohen.github.io/lastro/api/jact/) and [Migrating from React](https://maxwellcohen.github.io/lastro/guides/migrating-from-react/).
 

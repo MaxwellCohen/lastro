@@ -32,24 +32,24 @@ Lastro exits with code 1 when `VERCEL`, `CF_PAGES`, `NETLIFY` or another host va
 
 ## Features
 
-| Route | File | Description |
-| --- | --- | --- |
-| `/` | `pages/index.tsx` | Sets its title with `useHeadache`, formats a date with `moment`, joins class names with `classnames` and links to the other pages. |
-| `/about` | `pages/about.tsx` | A short page that explains why Lastro is slow. |
-| `/posts` | `pages/posts.tsx`, `pages/posts.server.ts` | A list of three posts. The `.server.ts` file exports a `loader()` that supplies the data. |
-| `/posts/:id` | `pages/posts/[id].tsx`, `pages/posts/[id].server.ts` | One post. The loader reads `params.id`. |
+| Route | File | Description | Why |
+| --- | --- | --- | --- |
+| `/` | `pages/index.tsx` | Sets its title with `useHeadache`, formats a date with `moment`, joins class names with `classnames` and links to the other pages. | Every page deserves a utility library it does not strictly need. |
+| `/about` | `pages/about.tsx` | A short page that explains why Lastro is slow. | The shortest page, and still not a quick one. |
+| `/posts` | `pages/posts.tsx`, `pages/posts.server.ts` | A list of three posts. The `.server.ts` file exports a `loader()` that supplies the data. | Data loading, one file at a time. |
+| `/posts/:id` | `pages/posts/[id].tsx`, `pages/posts/[id].server.ts` | One post. The loader reads `params.id`. | Square brackets mean a parameter, and a parameter means a paramedic. |
 
 Every link is a `<___ChainComponent>`, so every click fetches the next page with a synchronous request and rewrites the document. The server renders each page 7 times, and the browser discards the server markup and renders again.
 
 ## Naming conventions
 
-| Rule | Example |
-| --- | --- |
-| Suffix | `HomeComponent`, `___AboutComponent`, `___PostsComponent`, `PostComponent` |
-| Prime length | `HomeComponent` is 13 characters, `___AboutComponent` is 17, `___PostsComponent` is 17 and `PostComponent` is 13. |
-| Reversed filenames | Files in `pages/` are exempt, so `about.tsx` keeps its name. |
-| Alphabetical order | Each page declares one component. |
-| No promises | No component name contains a banned word. |
+| Rule | Example | Why |
+| --- | --- | --- |
+| Suffix | `HomeComponent`, `___AboutComponent`, `___PostsComponent`, `PostComponent` | Lastro needs you to be sure. Saying it twice helps. |
+| Prime length | `HomeComponent` is 13 characters, `___AboutComponent` is 17, `___PostsComponent` is 17 and `PostComponent` is 13. | Primes are indivisible, like your commitment to this framework. |
+| Reversed filenames | Files in `pages/` are exempt, so `about.tsx` keeps its name. | Routes are roads, not components. |
+| Alphabetical order | Each page declares one component. | One component needs no ordering, and Lastro orders it anyway. |
+| No promises | No component name contains a banned word. | Lastro components must not make promises they can't keep. |
 
 Point an ESLint flat config at `@maxwellcohen/lastro/eslint` to check these rules, or run `lastro build`. See [Rules](https://maxwellcohen.github.io/lastro/reference/rules/).
 

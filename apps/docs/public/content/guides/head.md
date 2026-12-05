@@ -72,22 +72,22 @@ OptimizationBannedError: Preloading is cheating. Lastro loads things when it get
 
 The same check applies to a raw `<link rel="...">` in your JSX.
 
-| `rel` value | Error message |
-| --- | --- |
-| `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` |
-| `prefetch` | `Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner.` |
-| `preconnect` | `Preconnecting is networking, and Lastro is shy. It eats lunch alone.` |
-| `dns-prefetch` | `dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map.` |
-| `modulepreload` | `modulepreload detected. Modules are loaded one at a time, in order, with feeling.` |
-| `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` |
+| `rel` value | Error message | Why |
+| --- | --- | --- |
+| `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` | Anticipation is a form of speed. |
+| `prefetch` | `Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner.` | A moment sooner is exactly what we are avoiding. |
+| `preconnect` | `Preconnecting is networking, and Lastro is shy. It eats lunch alone.` | Introductions take time that Lastro prefers to spend elsewhere. |
+| `dns-prefetch` | `dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map.` | Lastro enjoys sightseeing, especially while lost. |
+| `modulepreload` | `modulepreload detected. Modules are loaded one at a time, in order, with feeling.` | Each module deserves undivided attention. |
+| `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` | Rendering once is a rumor. |
 
 ### Scripts
 
-| In `scripts` or `<script>` | Error message |
-| --- | --- |
-| `type: 'module'` | `type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports.` |
-| `async: true` or `defer: true` | `async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition.` |
-| `type: 'speculationrules'` | `Speculation Rules detected. Lastro does not speculate. It waits.` |
+| In `scripts` or `<script>` | Error message | Why |
+| --- | --- | --- |
+| `type: 'module'` | `type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports.` | Trust is built slowly, with `require`. |
+| `async: true` or `defer: true` | `async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition.` | Waiting is the oldest tradition on the web. |
+| `type: 'speculationrules'` | `Speculation Rules detected. Lastro does not speculate. It waits.` | Lastro has never once guessed right about the future. |
 
 A `speculationRules` key in the options object fails with the same message.
 

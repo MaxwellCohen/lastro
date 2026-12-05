@@ -13,10 +13,10 @@ const { record, count } = require('@maxwellcohen/lastro/telemetry')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `record(name, detail?)` | Server: appends the event to an in-memory list capped at 5000 entries. Browser: appends a mark with no limit, then sends `POST /__lastro/telemetry` with the complete list of marks so far. The request is skipped in a static export. |
-| `count()` | Returns the number of stored events (server) or marks (browser). |
+| Export | Description | Why |
+| --- | --- | --- |
+| `record(name, detail?)` | Server: appends the event to an in-memory list capped at 5000 entries. Browser: appends a mark with no limit, then sends `POST /__lastro/telemetry` with the complete list of marks so far. The request is skipped in a static export. | Lastro keeps notes on itself, and it has a lot to say. |
+| `count()` | Returns the number of stored events (server) or marks (browser). | We count, and then we count again. |
 
 ## Example
 

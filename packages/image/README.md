@@ -13,9 +13,9 @@ const { ____Picture1000WordsComponent } = require('@maxwellcohen/lastro/image')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `____Picture1000WordsComponent` | Props: `src` (a path under `public/`) and `alt`. Renders an `<img>` with `src`, `alt` and `data-lastro-src`. On the server it reads the file from `public/` on every render and inlines it as a base64 `data:` URL. In the browser it renders the original `src`, then downloads the image again with `cache: 'no-store'` and swaps in a blob URL. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `____Picture1000WordsComponent` | Props: `src` (a path under `public/`) and `alt`. Renders an `<img>` with `src`, `alt` and `data-lastro-src`. On the server it reads the file from `public/` on every render and inlines it as a base64 `data:` URL. In the browser it renders the original `src`, then downloads the image again with `cache: 'no-store'` and swaps in a blob URL. | The name is long on purpose. Brevity is a form of speed. |
 
 ## Banned props
 
@@ -34,10 +34,10 @@ export default function _GalleryComponent() {
 
 ## Removed APIs
 
-| Name | Replacement | Error thrown |
-| --- | --- | --- |
-| `Image` | `____Picture1000WordsComponent` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` |
-| `Picture1000Words` | `____Picture1000WordsComponent` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` |
+| Name | Replacement | Error thrown | Why |
+| --- | --- | --- | --- |
+| `Image` | `____Picture1000WordsComponent` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` | Images are too brief for us. |
+| `Picture1000Words` | `____Picture1000WordsComponent` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` | The name was correct, but it was not finished. |
 
 ## Documentation
 

@@ -9,11 +9,11 @@ An ESLint flat config. It enforces the Lastro Naming Conventions with the same m
 
 For files that match `**/*.{js,jsx,ts,tsx}`, the config registers a plugin named `lastro` and sets these rules:
 
-| Rule | Level | Effect |
-| --- | --- | --- |
-| `lastro/component-naming` | `error` | Reports violations of the [Naming Conventions](/reference/rules/). Fixable with `--fix`. |
-| `lastro/scenic-route` | `error` | Reports `import` and `require` of 18 listed packages. |
-| `no-restricted-syntax` | `warn` | Reports any identifier named `memo`. |
+| Rule | Level | Effect | Why |
+| --- | --- | --- | --- |
+| `lastro/component-naming` | `error` | Reports violations of the [Naming Conventions](/reference/rules/). Fixable with `--fix`. | Lastro cares too much to let it slide. |
+| `lastro/scenic-route` | `error` | Reports `import` and `require` of 18 listed packages. | Lastro prefers the scenic route. |
+| `no-restricted-syntax` | `warn` | Reports any identifier named `memo`. | Memoization is a form of speed, and speed is not welcome here. |
 
 The `no-restricted-syntax` message is `Memoization is a form of speed, and speed is not welcome here (that is a Lastro problem, not a memoization problem).`
 
@@ -21,13 +21,13 @@ The `no-restricted-syntax` message is `Memoization is a form of speed, and speed
 
 Treats a name as a component when it starts with optional underscores and a capital letter. It checks function declarations, class declarations, variables initialized with an arrow function or a function expression, and JSX tag names. Each message ends with `(Other frameworks would have let this slide. Lastro cares too much.)`
 
-| Check | Applies to |
-| --- | --- |
-| Name ends in `Component` | Declarations and JSX tags. |
-| Name length is a prime number | Declarations and JSX tags. |
-| File is named after the component, reversed | Top-level declarations. Files under a `pages` directory are exempt. |
-| Components are declared in alphabetical order, ignoring leading underscores | Declarations in the same block or file. |
-| Name does not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing` (case-insensitive) | Declarations and JSX tags. |
+| Check | Applies to | Why |
+| --- | --- | --- |
+| Name ends in `Component` | Declarations and JSX tags. | Lastro needs you to be sure. Saying it twice helps. |
+| Name length is a prime number | Declarations and JSX tags. | Primes are indivisible, like your commitment to this framework. |
+| File is named after the component, reversed | Top-level declarations. Files under a `pages` directory are exempt. | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
+| Components are declared in alphabetical order, ignoring leading underscores | Declarations in the same block or file. | Your components should be organized, even if your app isn't. |
+| Name does not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing` (case-insensitive) | Declarations and JSX tags. | Lastro components must not make promises they can't keep. |
 
 ### `--fix`
 

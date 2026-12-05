@@ -13,10 +13,10 @@ module.exports = require('@maxwellcohen/lastro/prettier')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `semi` | `false`: no semicolons at the end of statements. |
-| `singleQuote` | `true`: single quotes for strings. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `semi` | `false`: no semicolons at the end of statements. | Lastro takes its time, but it will not take your semicolons. |
+| `singleQuote` | `true`: single quotes for strings. | One quote is plenty. |
 
 ## Note
 

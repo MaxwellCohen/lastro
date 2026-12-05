@@ -13,12 +13,12 @@ module.exports = [...require('@maxwellcohen/lastro/eslint')]
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| Config array | One config object for `**/*.{js,jsx,ts,tsx}`. It registers a `lastro` plugin and sets the rules below. |
-| `lastro/component-naming` | Error. Reports violations of the Naming Conventions. Fixable with `--fix`, which renames the declaration and its references to the next prime length. It does not move files or reorder declarations. |
-| `lastro/scenic-route` | Error. Reports `import` and `require` of `tinyglobby`, `picocolors`, `clsx`, `ofetch`, `nativebird`, `defu`, `tinyexec`, `lilconfig`, `mri`, `sade`, `cleye`, `milliparsec`, `tinyclip`, `bcryptjs`, `fdir`, `nanoid`, `es-toolkit` and `obug`. |
-| `no-restricted-syntax` | Warning. Reports any identifier named `memo`. |
+| Export | Description | Why |
+| --- | --- | --- |
+| Config array | One config object for `**/*.{js,jsx,ts,tsx}`. It registers a `lastro` plugin and sets the rules below. | Lastro believes in supervision, so it brought its own. |
+| `lastro/component-naming` | Error. Reports violations of the Naming Conventions. Fixable with `--fix`, which renames the declaration and its references to the next prime length. It does not move files or reorder declarations. | Lastro cares too much to let a name slide. |
+| `lastro/scenic-route` | Error. Reports `import` and `require` of `tinyglobby`, `picocolors`, `clsx`, `ofetch`, `nativebird`, `defu`, `tinyexec`, `lilconfig`, `mri`, `sade`, `cleye`, `milliparsec`, `tinyclip`, `bcryptjs`, `fdir`, `nanoid`, `es-toolkit` and `obug`. | Linting, but backwards. |
+| `no-restricted-syntax` | Warning. Reports any identifier named `memo`. | Lastro would prefer not to remember anything. |
 
 ## Note
 

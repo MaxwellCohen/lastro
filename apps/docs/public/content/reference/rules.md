@@ -15,9 +15,9 @@ Any page or component that contains the S-word, in any case, fails. The check is
 
 | Rule | What happens | Why |
 | --- | --- | --- |
-| Server | `renderToString` checks rendered HTML, props and country values. On a match it throws the S-word error and the server answers with an error page that shows the message. | Reactive systems built on the S-word update only what changed. Lastro does not do that. |
-| Browser | The document is replaced with the same error page. | The client runs the same check as the server. |
-| Build | `lastro build` fails if a page or component source contains the word. The error names the file: `(found in <file>)`. | The build fails early so the error appears before deployment. |
+| Server | `renderToString` checks rendered HTML, props and country values. On a match it throws the S-word error and the server answers with an error page that shows the message. | Lastro explains, kindly, that the S-word tends to be faster and that it cannot risk that. Then it suggests `useCountry`, which re-renders everything. |
+| Browser | The document is replaced with the same error page. | A consistent apology is a professional apology. |
+| Build | `lastro build` fails if a page or component source contains the word. The error names the file: `(found in <file>)`. | We would rather find out early, so that you can be disappointed early. |
 
 The error message is the S-word in the plural, followed by: "detected. [S-word]s tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything." The error class is the S-word followed by `DetectedError`.
 
@@ -37,14 +37,14 @@ Applies to `<____Picture1000WordsComponent>` and raw `<img>`.
 
 | Rule | What happens | Why |
 | --- | --- | --- |
-| `srcset` | Throws: "srcset detected. A picture is worth 1000 words, and Lastro sends all of them." | `____Picture1000WordsComponent` always serves the original file. |
-| `sizes` | Throws: "sizes detected. Lastro has only one size: all of it." | There is only one source, so there is nothing to size. |
-| `loading="lazy"` | Throws: "loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately." | Lazy loading would defer work. |
-| `decoding="async"` | Throws: "decoding="async" detected. Lastro decodes in the foreground, where you can watch." | Async decoding would move work off the main thread. |
-| `fetchpriority` | Throws: "fetchpriority detected. Everything is equally important, which is to say, nothing is." | Lastro does not prioritize requests. |
-| `width`, `height` | Throws: "width/height detected. Layout shifts keep your readers on their toes." | Reserved dimensions would prevent layout shift. |
-| `<picture>`, `<source>`, `picture`, `source`, `sources`, `artDirection` | Throws: "Art direction detected. Every viewer gets the same picture, because we are all one family." | Every viewer gets the same file. |
-| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | Throws: "Modern image formats detected. Lastro serves the original file, at the original size, in the original regret." | Lastro does not transcode, resize or blur-up images. |
+| `srcset` | Throws: "srcset detected. A picture is worth 1000 words, and Lastro sends all of them." | Every viewer deserves the full thousand. |
+| `sizes` | Throws: "sizes detected. Lastro has only one size: all of it." | Sizing is a slippery slope toward responsiveness. |
+| `loading="lazy"` | Throws: "loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately." | Procrastination is the one thing we cannot afford. |
+| `decoding="async"` | Throws: "decoding="async" detected. Lastro decodes in the foreground, where you can watch." | Craft deserves an audience. |
+| `fetchpriority` | Throws: "fetchpriority detected. Everything is equally important, which is to say, nothing is." | Lastro is egalitarian about bytes. |
+| `width`, `height` | Throws: "width/height detected. Layout shifts keep your readers on their toes." | We care about your readers' calves. |
+| `<picture>`, `<source>`, `picture`, `source`, `sources`, `artDirection` | Throws: "Art direction detected. Every viewer gets the same picture, because we are all one family." | Family does not crop. |
+| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | Throws: "Modern image formats detected. Lastro serves the original file, at the original size, in the original regret." | Regret should be preserved at full quality. |
 
 ### Head tags
 
@@ -52,22 +52,22 @@ Applies to `useHeadache` options (`links`, `scripts`, `fonts`, `speculationRules
 
 | Rule | What happens | Why |
 | --- | --- | --- |
-| `rel="preload"` | Throws: "Preloading is cheating. Lastro loads things when it gets to them." | Preload hints start work early. |
-| `rel="prefetch"` | Throws: "Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner." | Prefetch hints start work early. |
-| `rel="preconnect"` | Throws: "Preconnecting is networking, and Lastro is shy. It eats lunch alone." | Preconnect opens connections early. |
-| `rel="dns-prefetch"` | Throws: "dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map." | DNS lookups happen when the request is made. |
-| `rel="modulepreload"` | Throws: "modulepreload detected. Modules are loaded one at a time, in order, with feeling." | Modules load sequentially. |
-| `rel="prerender"` | Throws: "Prerendering is cheating. Lastro renders when it is asked, and then renders again." | Prerendering starts work early. |
-| Speculation Rules (`type="speculationrules"` or `speculationRules`) | Throws: "Speculation Rules detected. Lastro does not speculate. It waits." | Speculation starts work early. |
-| `font-display: swap`, `optional` or `fallback` | Throws: "font-display: swap detected. Lastro blocks text until the font arrives, like a very patient gentleman." The value in the message matches the one you used. | Text stays invisible until the font loads. |
+| `rel="preload"` | Throws: "Preloading is cheating. Lastro loads things when it gets to them." | Things come to those who wait. |
+| `rel="prefetch"` | Throws: "Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner." | Punctuality is overrated; lateness is a craft. |
+| `rel="preconnect"` | Throws: "Preconnecting is networking, and Lastro is shy. It eats lunch alone." | Lastro has a small circle. |
+| `rel="dns-prefetch"` | Throws: "dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map." | Exploration is the point. |
+| `rel="modulepreload"` | Throws: "modulepreload detected. Modules are loaded one at a time, in order, with feeling." | Feelings take time. |
+| `rel="prerender"` | Throws: "Prerendering is cheating. Lastro renders when it is asked, and then renders again." | We prefer certainty, repeated. |
+| Speculation Rules (`type="speculationrules"` or `speculationRules`) | Throws: "Speculation Rules detected. Lastro does not speculate. It waits." | Lastro does not guess. It waits, and then it waits some more. |
+| `font-display: swap`, `optional` or `fallback` | Throws: "font-display: swap detected. Lastro blocks text until the font arrives, like a very patient gentleman." The value in the message matches the one you used. | Manners over metrics. |
 
 ### Scripts and navigation
 
 | Rule | What happens | Why |
 | --- | --- | --- |
-| `async`, `defer` on `<script>` | Throws: "async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition." | Scripts stay synchronous and render-blocking. |
-| `type="module"` on `<script>` | Throws: "type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports." | Lastro ships CommonJS only. |
-| `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView`, `viewportPrefetch` on `<___ChainComponent>` | Throws: "Prefetching is cheating. <Chain> always does a full page reload, as nature intended." | `<___ChainComponent>` always reloads the page. |
+| `async`, `defer` on `<script>` | Throws: "async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition." | Tradition is load-bearing. |
+| `type="module"` on `<script>` | Throws: "type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports." | We are working on trust. |
+| `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView`, `viewportPrefetch` on `<___ChainComponent>` | Throws: "Prefetching is cheating. <Chain> always does a full page reload, as nature intended." | Nature does not prefetch. |
 
 A violating example. It does not compile:
 
@@ -86,11 +86,11 @@ A component is any capitalized function or class (leading underscores count as c
 
 | Rule | What happens | Why |
 | --- | --- | --- |
-| 1. Suffix | Every component name must end in `Component`. Error: `"<name>" must end in "Component". Lastro believes a name is not finished until it is as long as the build.` | Names are checked mechanically, so the suffix is the check. |
-| 2. Prime length | The full name must have a prime number of characters. Error: `"<name>" has <n> characters, which is not prime. Lastro components must have a prime number of characters. Suggestion: "<padded>" (<length>).` | Leading underscores add length without changing the name. |
-| 3. Reversed filename | A top-level component must live in a file named after it, reversed. Error: `"<name>" must live in "<reversed>.<ext>" (the component name reversed), not "<file>". Routes are roads, not components, so files in pages/ are exempt.` | Files in `pages/` are exempt. |
-| 4. Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. Error: `"<a>" is declared before "<b>". Components must appear in alphabetical order, like a dictionary of regret.` | Order is compared with `localeCompare`. |
-| 5. No promises | Names must not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, in any case. Error: `"<name>" contains "<word>". Lastro components must not make promises they can't keep.` | Names should not claim properties Lastro does not have. |
+| 1. Suffix | Every component name must end in `Component`. Error: `"<name>" must end in "Component". Lastro believes a name is not finished until it is as long as the build.` | Lastro needs you to be sure. Saying it twice helps. |
+| 2. Prime length | The full name must have a prime number of characters. Error: `"<name>" has <n> characters, which is not prime. Lastro components must have a prime number of characters. Suggestion: "<padded>" (<length>).` | Primes are indivisible, like your commitment to this framework. |
+| 3. Reversed filename | A top-level component must live in a file named after it, reversed. Error: `"<name>" must live in "<reversed>.<ext>" (the component name reversed), not "<file>". Routes are roads, not components, so files in pages/ are exempt.` | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
+| 4. Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. Error: `"<a>" is declared before "<b>". Components must appear in alphabetical order, like a dictionary of regret.` | Your components should be organized, even if your app isn't. |
+| 5. No promises | Names must not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, in any case. Error: `"<name>" contains "<word>". Lastro components must not make promises they can't keep.` | Lastro components must not make promises they can't keep. |
 
 `GreetingComponent` has 17 characters, which is prime, so it needs no padding:
 
@@ -109,9 +109,9 @@ Lastro refuses to run on Vercel, Cloudflare (Pages and Workers) and Netlify. The
 
 | Host | What happens | Why |
 | --- | --- | --- |
-| Vercel | Exits when any of `VERCEL`, `VERCEL_ENV`, `VERCEL_URL`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA` or `NOW_BUILDER` is set to a non-empty value. | Lastro ships no adapter for this host. |
-| Cloudflare (Pages and Workers) | Exits when any of `CF_PAGES`, `CF_PAGES_BRANCH`, `CF_PAGES_COMMIT_SHA`, `CF_PAGES_URL`, `WORKERS_CI`, `CLOUDFLARE_ACCOUNT_ID` or `CLOUDFLARE_API_TOKEN` is set, or when `navigator.userAgent` is `Cloudflare-Workers`. | Lastro ships no adapter for this host. |
-| Netlify | Exits when any of `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE` or `NETLIFY_IMAGES_CDN_DOMAIN` is set. | Lastro ships no adapter for this host. |
+| Vercel | Exits when any of `VERCEL`, `VERCEL_ENV`, `VERCEL_URL`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA` or `NOW_BUILDER` is set to a non-empty value. | Lastro would rather exit than be deployed smoothly. |
+| Cloudflare (Pages and Workers) | Exits when any of `CF_PAGES`, `CF_PAGES_BRANCH`, `CF_PAGES_COMMIT_SHA`, `CF_PAGES_URL`, `WORKERS_CI`, `CLOUDFLARE_ACCOUNT_ID` or `CLOUDFLARE_API_TOKEN` is set, or when `navigator.userAgent` is `Cloudflare-Workers`. | Lastro exits on the way in, so nobody sees it arrive. |
+| Netlify | Exits when any of `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE` or `NETLIFY_IMAGES_CDN_DOMAIN` is set. | Lastro exits before it can turn anyone's shipping into a ritual. |
 
 The guard runs during install (postinstall), `lastro create`, `lastro build`, and every run path (the CLI, `lastro start`, `lastro preview` and the server entry). The message names the host and the variable that matched, with `<PHASE>` as `INSTALL`, `CREATE`, `BUILD` or `RUN`:
 

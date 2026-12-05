@@ -11,23 +11,23 @@ The starter uses this setup. Add `types` to `compilerOptions` if your app needs 
 
 ## Compiler options
 
-| Option | Value | Effect |
-| --- | --- | --- |
-| `target` | `ES2022` | Syntax level for the type checker. The build compiles client code with Babel separately. |
-| `module` | `ESNext` | Controls how TypeScript reads imports. The build converts them to CommonJS. |
-| `moduleResolution` | `Bundler` | Resolves `@maxwellcohen/lastro/*` subpaths through the package `exports` map. |
-| `jsx` | `react-jsx` | Automatic JSX runtime. |
-| `jsxImportSource` | `@maxwellcohen/lastro/jact` | JSX is compiled to calls to Jact's `jsx-runtime`. |
-| `strict` | `true` | All strict type-checking options. |
-| `noEmit` | `true` | `tsc` writes no files. |
-| `esModuleInterop` | `true` | Default imports of CommonJS modules type-check. |
-| `allowSyntheticDefaultImports` | `true` | Same, for type declarations. |
-| `skipLibCheck` | `false` | Declaration files in dependencies are checked, which makes each check slower. |
-| `forceConsistentCasingInFileNames` | `true` | File names must be written with consistent case. |
-| `resolveJsonModule` | `true` | JSON files can be imported. |
-| `isolatedModules` | `true` | Each file must compile without information from other files. |
-| `allowImportingTsExtensions` | `true` | Imports may include `.ts` and `.tsx`. Requires `noEmit`. |
-| `lib` | `ES2022`, `DOM`, `DOM.Iterable` | Types for the server and the browser. |
+| Option | Value | Effect | Why |
+| --- | --- | --- | --- |
+| `target` | `ES2022` | Syntax level for the type checker. The build compiles client code with Babel separately. | Lastro compiles to ES5 for the browser later, thoroughly, so the type checker may enjoy the modern syntax. |
+| `module` | `ESNext` | Controls how TypeScript reads imports. The build converts them to CommonJS. | TypeScript checks the types, and Lastro writes the CommonJS itself, to be safe. |
+| `moduleResolution` | `Bundler` | Resolves `@maxwellcohen/lastro/*` subpaths through the package `exports` map. | Lastro follows the map, and never stops to ask for directions. |
+| `jsx` | `react-jsx` | Automatic JSX runtime. | The word "react" is only a setting name, and Lastro respects it. |
+| `jsxImportSource` | `@maxwellcohen/lastro/jact` | JSX is compiled to calls to Jact's `jsx-runtime`. | Every tag goes through Jact, whether it likes it or not. |
+| `strict` | `true` | All strict type-checking options. | Lastro is only wrong on purpose. |
+| `noEmit` | `true` | `tsc` writes no files. | The type checker never writes files. The build does that, slowly, and in its own time. |
+| `esModuleInterop` | `true` | Default imports of CommonJS modules type-check. | Lastro's dependencies are mostly CommonJS, and so are its friends. |
+| `allowSyntheticDefaultImports` | `true` | Same, for type declarations. | The same courtesy, extended to the types, because manners matter. |
+| `skipLibCheck` | `false` | Declaration files in dependencies are checked, which makes each check slower. | Every declaration file gets checked. All of them. Every time. |
+| `forceConsistentCasingInFileNames` | `true` | File names must be written with consistent case. | `tnenopmoCnottuB.tsx` is a precise name and deserves precise typing. |
+| `resolveJsonModule` | `true` | JSON files can be imported. | Lastro would never skip reading a JSON file, even to type-check it. |
+| `isolatedModules` | `true` | Each file must compile without information from other files. | Each file must make sense alone, which is more than most of us can say. |
+| `allowImportingTsExtensions` | `true` | Imports may include `.ts` and `.tsx`. Requires `noEmit`. | Lastro likes extensions, because everything should say what it is, twice. |
+| `lib` | `ES2022`, `DOM`, `DOM.Iterable` | Types for the server and the browser. | Types for both the server and the browser, because Lastro runs in both and trusts neither. |
 
 ## Type checking
 

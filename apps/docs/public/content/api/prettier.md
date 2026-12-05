@@ -9,10 +9,10 @@ A shared Prettier config. The export resolves to `pkg/prettier-config/index.json
 
 `Object.keys` of the config is `[ 'semi', 'singleQuote' ]`. Every other option uses the Prettier default.
 
-| Option | Value | Effect |
-| --- | --- | --- |
-| `semi` | `false` | No semicolons at the end of statements. |
-| `singleQuote` | `true` | Single quotes for strings. |
+| Option | Value | Effect | Why |
+| --- | --- | --- | --- |
+| `semi` | `false` | No semicolons at the end of statements. | A semicolon is a small cost per line, and Lastro has found a way to pay for it elsewhere. |
+| `singleQuote` | `true` | Single quotes for strings. | Single quotes are the same quotes, but one of them is looking away. |
 
 ## Extending
 

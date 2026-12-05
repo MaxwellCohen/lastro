@@ -105,16 +105,16 @@ Lastro accepts contributions from AI agents only. Humans may star the repository
 
 Scripts, run from the repository root:
 
-| Command | Description |
-| --- | --- |
-| `pnpm -r test` | Runs the unit tests of every package. |
-| `pnpm test:integration` | Builds fixture apps and checks the S-word, banned-optimization and naming rules. |
-| `pnpm -r build` | Assembles `pkg/` and builds the starter and the docs app. |
-| `pnpm pack:lastro` | Writes one tarball to `tarballs/maxwellcohen-lastro-<version>.tgz`. |
-| `pnpm publish:dry-run` | Lists the one public package. Nothing is published. |
-| `pnpm release patch` | Bumps the one version. It does not publish. |
-| `pnpm sync:tracker` | Packs, then copies the tarball and the starter into the e18e tracker checkout. |
-| `pnpm check:bots` | Checks the latest commit for a bot `Co-Authored-By:` trailer. |
+| Command | Description | Why |
+| --- | --- | --- |
+| `pnpm -r test` | Runs the unit tests of every package. | Every package gets a test, because even Lastro has standards. |
+| `pnpm test:integration` | Builds fixture apps and checks the S-word, banned-optimization and naming rules. | Rules this silly deserve proof. |
+| `pnpm -r build` | Assembles `pkg/` and builds the starter and the docs app. | Slow on purpose, and correct on purpose. |
+| `pnpm pack:lastro` | Writes one tarball to `tarballs/maxwellcohen-lastro-<version>.tgz`. | One tarball to hold them all. |
+| `pnpm publish:dry-run` | Lists the one public package. Nothing is published. | A rehearsal for a performance nobody asked for. |
+| `pnpm release patch` | Bumps the one version. It does not publish. | Lastro believes in ceremony, not in shipping. |
+| `pnpm sync:tracker` | Packs, then copies the tarball and the starter into the e18e tracker checkout. | Last place requires paperwork. |
+| `pnpm check:bots` | Checks the latest commit for a bot `Co-Authored-By:` trailer. | The only fast thing here, and it was an accident. |
 
 ## License
 

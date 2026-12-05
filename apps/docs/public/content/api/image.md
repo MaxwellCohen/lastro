@@ -32,16 +32,16 @@ function ____Picture1000WordsComponent(props: { src: string; alt?: string }): VN
 
 Props that throw `OptimizationBannedError`, checked case-insensitively:
 
-| Prop | Message |
-| --- | --- |
-| `srcset` | `srcset detected. A picture is worth 1000 words, and Lastro sends all of them.` |
-| `sizes` | `sizes detected. Lastro has only one size: all of it.` |
-| `loading="lazy"` | `loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.` |
-| `decoding="async"` | `decoding="async" detected. Lastro decodes in the foreground, where you can watch.` |
-| `fetchpriority` | `fetchpriority detected. Everything is equally important, which is to say, nothing is.` |
-| `width`, `height` | `width/height detected. Layout shifts keep your readers on their toes.` |
-| `picture`, `source`, `sources`, `artDirection` | `Art direction detected. Every viewer gets the same picture, because we are all one family.` |
-| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | `Modern image formats detected. Lastro serves the original file, at the original size, in the original regret.` |
+| Prop | Message | Why |
+| --- | --- | --- |
+| `srcset` | `srcset detected. A picture is worth 1000 words, and Lastro sends all of them.` | Choosing a smaller file would be a choice. |
+| `sizes` | `sizes detected. Lastro has only one size: all of it.` | One size fits all, and then some. |
+| `loading="lazy"` | `loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.` | Procrastination is a form of speed. |
+| `decoding="async"` | `decoding="async" detected. Lastro decodes in the foreground, where you can watch.` | Supervised decoding builds character. |
+| `fetchpriority` | `fetchpriority detected. Everything is equally important, which is to say, nothing is.` | Lastro treats every byte as a first-class citizen. |
+| `width`, `height` | `width/height detected. Layout shifts keep your readers on their toes.` | Surprise is a feature. |
+| `picture`, `source`, `sources`, `artDirection` | `Art direction detected. Every viewer gets the same picture, because we are all one family.` | Every viewer gets the same picture, because we are all one family. |
+| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | `Modern image formats detected. Lastro serves the original file, at the original size, in the original regret.` | The original deserves to be seen, in full. |
 
 > [!WARNING]
 > `width` and `height` are always rejected, so images have no intrinsic size until they load, and the page shifts when they do.
@@ -57,10 +57,10 @@ export default function _GalleryComponent() {
 
 ## Removed APIs
 
-| Name | Replacement | Error thrown |
-| --- | --- | --- |
-| `Image` | `____Picture1000WordsComponent` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` |
-| `Picture1000Words` | `____Picture1000WordsComponent` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` |
+| Name | Replacement | Error thrown | Why |
+| --- | --- | --- | --- |
+| `Image` | `____Picture1000WordsComponent` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` | Images are too brief for us. |
+| `Picture1000Words` | `____Picture1000WordsComponent` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` | The name was correct, but it was not finished. |
 
 ## See also
 

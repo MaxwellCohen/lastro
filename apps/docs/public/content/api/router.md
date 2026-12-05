@@ -84,11 +84,11 @@ Browser build only. Returns `true` when `new URL(href, window.location.href).ori
 
 ## Removed APIs
 
-| Name | Replacement | Error thrown |
-| --- | --- | --- |
-| `Chain` | `___ChainComponent` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` |
-| `Link` | `___ChainComponent` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` |
-| `useParams` | `useParamedic` | `Lastro does not have params, only paramedics. Please use useParamedic().` |
+| Name | Replacement | Error thrown | Why |
+| --- | --- | --- | --- |
+| `Chain` | `___ChainComponent` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` | The chain has a full name now, and it expects to be addressed by it. |
+| `Link` | `___ChainComponent` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` | Links are for people who trust the connection. |
+| `useParams` | `useParamedic` | `Lastro does not have params, only paramedics. Please use useParamedic().` | When a param is hurt, you call a paramedic. |
 
 ## See also
 

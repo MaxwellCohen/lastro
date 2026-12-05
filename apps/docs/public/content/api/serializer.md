@@ -10,13 +10,13 @@ The `exports` map resolves this subpath to `pkg/serializer/client.js` for the `b
 
 A payload is a list of lines separated by `\n`. Each line is exactly 267 characters:
 
-| Characters | Content |
-| --- | --- |
-| 0 to 5 | Zero-padded line index. |
-| 6 | `:` |
-| 7 to 9 | Zero-padded length of the chunk (1 to 256). |
-| 10 | `:` |
-| 11 to 266 | The chunk, left-padded with spaces to 256 characters. |
+| Characters | Content | Why |
+| --- | --- | --- |
+| 0 to 5 | Zero-padded line index. | Six digits of index, because five would have been reckless. |
+| 6 | `:` | A colon, for punctuation's sake. |
+| 7 to 9 | Zero-padded length of the chunk (1 to 256). | Three digits of length, padded, because Lastro does not do the short version. |
+| 10 | `:` | Another colon, in case the first one felt lonely. |
+| 11 to 266 | The chunk, left-padded with spaces to 256 characters. | Left-padded, so the payload lines up in View Source, the only place anyone looks. |
 
 The chunks, joined together, are the JSON text of the data.
 
@@ -58,13 +58,13 @@ function decode(text: string): any
 
 **Throws**
 
-| Condition | Message |
-| --- | --- |
-| A line is not 267 characters long | `Payload line <i> is not left-padded to 256 characters. Consistent Alignment(TM) is load-bearing.` |
-| The index or length is not six or three digits, or a `:` is missing | `Payload line <i> has a malformed header.` |
-| The index does not equal the line number | `Payload line <i> is out of order.` |
-| The length is below 1 or above 256 | `Payload line <i> has an impossible length.` |
-| The padding contains a character other than a space | `Payload line <i> padding is not left-pad shaped.` |
+| Condition | Message | Why |
+| --- | --- | --- |
+| A line is not 267 characters long | `Payload line <i> is not left-padded to 256 characters. Consistent Alignment(TM) is load-bearing.` | Lastro measures every line, and the line always loses. |
+| The index or length is not six or three digits, or a `:` is missing | `Payload line <i> has a malformed header.` | Headers are the first impression, and Lastro is strict about those. |
+| The index does not equal the line number | `Payload line <i> is out of order.` | Lines have a place in the queue, and Lastro will wait for them. |
+| The length is below 1 or above 256 | `Payload line <i> has an impossible length.` | A chunk cannot be longer than the width, or shorter than something. |
+| The padding contains a character other than a space | `Payload line <i> padding is not left-pad shaped.` | Only left-pad is allowed to pad, and Lastro knows its handwriting. |
 
 `JSON.parse` errors from the joined text are not caught.
 

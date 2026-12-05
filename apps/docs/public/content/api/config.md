@@ -13,13 +13,13 @@ Options for `lastro.config.js`. The file is CommonJS and is found at the app roo
 
 ## Options
 
-| Option | Default | Allowed values |
-| --- | --- | --- |
-| `thoroughness` | `'maximum'` | `'maximum'` |
-| `bloat` | `true` | `true` |
-| `adapters` | `[]` | `[]` |
-| `render` | `'server'` | `'server'`, `'client'` |
-| `base` | `'/'` | A path made of letters, digits, `_`, `.`, `~` and `-`, separated by `/` |
+| Option | Default | Allowed values | Why |
+| --- | --- | --- | --- |
+| `thoroughness` | `'maximum'` | `'maximum'` | There is no lower setting; we looked. |
+| `bloat` | `true` | `true` | Bloat is not a setting, it is a lifestyle. |
+| `adapters` | `[]` | `[]` | Lastro would only embarrass the platforms that have adapters. |
+| `render` | `'server'` | `'server'`, `'client'` | `'client'` exists because server rendering was too fast for documentation. |
+| `base` | `'/'` | A path made of letters, digits, `_`, `.`, `~` and `-`, separated by `/` | Slashes are not optional, so Lastro supplies them. |
 
 ### `thoroughness`
 

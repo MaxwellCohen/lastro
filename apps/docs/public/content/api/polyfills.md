@@ -6,14 +6,14 @@ Side-effect modules that load polyfills. They export nothing, so `Object.keys(re
 
 ## Subpaths
 
-| Subpath | Loads |
-| --- | --- |
-| `@maxwellcohen/lastro/polyfills` | The same file as `/full`. |
-| `@maxwellcohen/lastro/polyfills/full` | `core-js/full`: every core-js feature, stable and proposed. |
-| `@maxwellcohen/lastro/polyfills/es` | `core-js/es`: ECMAScript features. |
-| `@maxwellcohen/lastro/polyfills/web` | `core-js/web`: web platform features. |
-| `@maxwellcohen/lastro/polyfills/regenerator` | `regenerator-runtime/runtime`. |
-| `@maxwellcohen/lastro/polyfills/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. |
+| Subpath | Loads | Why |
+| --- | --- | --- |
+| `@maxwellcohen/lastro/polyfills` | The same file as `/full`. | The short name gets you the whole thing, because moderation is an optimization. |
+| `@maxwellcohen/lastro/polyfills/full` | `core-js/full`: every core-js feature, stable and proposed. | Several proposals are still being decided; we installed them anyway so they feel welcome. |
+| `@maxwellcohen/lastro/polyfills/es` | `core-js/es`: ECMAScript features. | ECMAScript features, in case the platform forgot its own language. |
+| `@maxwellcohen/lastro/polyfills/web` | `core-js/web`: web platform features. | The platform has features, and Lastro wants a second copy. |
+| `@maxwellcohen/lastro/polyfills/regenerator` | `regenerator-runtime/runtime`. | Generators were too good an idea to leave to the engine. |
+| `@maxwellcohen/lastro/polyfills/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. | For the browsers that will outlive us all. |
 
 The `legacy` check exists because `babel-polyfill` throws when it is loaded twice, and [`___ChainComponent`](/api/router/) navigation runs scripts again in the same window.
 

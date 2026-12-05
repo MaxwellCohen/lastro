@@ -16,13 +16,13 @@ This is a private workspace package. It is published only as part of `@maxwellco
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `jsxImportSource` | `@maxwellcohen/lastro/jact`. JSX compiles to calls to the Jact `jsx-runtime`. |
-| `strict`, `noEmit` | `true`. All strict type-checking options, and `tsc` writes no files. |
-| `target`, `module`, `moduleResolution` | `ES2022`, `ESNext` and `Bundler`. The build compiles client code with Babel separately. |
-| `skipLibCheck` | `false`. Declaration files in dependencies are checked, which makes each check slower. |
-| Other options | `jsx`, `esModuleInterop`, `allowSyntheticDefaultImports`, `forceConsistentCasingInFileNames`, `resolveJsonModule`, `isolatedModules`, `allowImportingTsExtensions` and `lib`. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `jsxImportSource` | `@maxwellcohen/lastro/jact`. JSX compiles to calls to the Jact `jsx-runtime`. | Every tag goes through Jact, whether it likes it or not. |
+| `strict`, `noEmit` | `true`. All strict type-checking options, and `tsc` writes no files. | Lastro is only wrong on purpose. |
+| `target`, `module`, `moduleResolution` | `ES2022`, `ESNext` and `Bundler`. The build compiles client code with Babel separately. | The type checker enjoys modern syntax while Lastro quietly compiles it back to ES5. |
+| `skipLibCheck` | `false`. Declaration files in dependencies are checked, which makes each check slower. | Every `.d.ts` deserves a thorough read. |
+| Other options | `jsx`, `esModuleInterop`, `allowSyntheticDefaultImports`, `forceConsistentCasingInFileNames`, `resolveJsonModule`, `isolatedModules`, `allowImportingTsExtensions` and `lib`. | The remaining options are small, and Lastro read every one of them anyway. |
 
 ## Note
 

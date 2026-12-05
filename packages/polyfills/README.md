@@ -13,13 +13,13 @@ require('@maxwellcohen/lastro/polyfills')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `@maxwellcohen/lastro/polyfills`, `/full` | `core-js/full`: every core-js feature, stable and proposed. |
-| `/es` | `core-js/es`: ECMAScript features. |
-| `/web` | `core-js/web`: web platform features. |
-| `/regenerator` | `regenerator-runtime/runtime`. |
-| `/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `@maxwellcohen/lastro/polyfills`, `/full` | `core-js/full`: every core-js feature, stable and proposed. | The short name gets you the whole thing, because moderation is an optimization. |
+| `/es` | `core-js/es`: ECMAScript features. | ECMAScript features, in case the platform forgot its own language. |
+| `/web` | `core-js/web`: web platform features. | The platform has features, and Lastro wants a second copy. |
+| `/regenerator` | `regenerator-runtime/runtime`. | Generators were too good an idea to leave to the engine. |
+| `/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. | For the browsers that will outlive us all. |
 
 ## Build output
 

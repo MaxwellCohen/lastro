@@ -32,10 +32,10 @@ Create a declaration file that references the package, and include it in `tsconf
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `Cannot find module './home.css' or its corresponding type declarations` | The declaration file is not in `include`. | Add `lastro-env.d.ts` to `include`. |
-| `Cannot find module '@maxwellcohen/lastro/types'` | `moduleResolution` is not `Bundler`, so the export map is ignored. | Extend `@maxwellcohen/lastro/tsconfig.json`. |
+| Symptom | Likely cause | Fix | Why |
+| --- | --- | --- | --- |
+| `Cannot find module './home.css' or its corresponding type declarations` | The declaration file is not in `include`. | Add `lastro-env.d.ts` to `include`. | Lastro cannot import what TypeScript has not been told exists. |
+| `Cannot find module '@maxwellcohen/lastro/types'` | `moduleResolution` is not `Bundler`, so the export map is ignored. | Extend `@maxwellcohen/lastro/tsconfig.json`. | The export map is a map, and Lastro is the only one that insists on reading it. |
 
 ## Not included
 

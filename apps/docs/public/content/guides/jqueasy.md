@@ -27,14 +27,14 @@ const $ = require('@maxwellcohen/lastro/jqueasy') // also .jQueasy, .$ and .defa
 
 In a page or component file, `import $ from '@maxwellcohen/lastro/jqueasy'` works too.
 
-| Call | Result |
-| --- | --- |
-| `$('#id')`, `$('.cls')`, `$('div > span')`, `$('a, b')` | Wrapper of matches. Tags, `#id`, `.class`, `[attr]`, `[attr=value]`, descendant, `>` and comma groups are supported. Any other selector throws `jQueasy: cannot parse selector ...`. |
-| `$('<div>')` | Wrapper around a new element. A single bare tag creates an element. |
-| `$('<p>hi</p>')` | Wrapper around the parsed nodes. Any string starting with `<` is parsed as markup. |
-| `$(element)`, `$(window)`, `$(document)` | Wrapper around that node. |
-| `$(arrayOrList)` | Wrapper around the items. Anything with a numeric `length` is accepted. |
-| `$(fn)` | Calls `$.ready(fn)`. |
+| Call | Result | Why |
+| --- | --- | --- |
+| `$('#id')`, `$('.cls')`, `$('div > span')`, `$('a, b')` | Wrapper of matches. Tags, `#id`, `.class`, `[attr]`, `[attr=value]`, descendant, `>` and comma groups are supported. Any other selector throws `jQueasy: cannot parse selector ...`. | Lastro parses selectors honestly, and complains honestly about the rest. |
+| `$('<div>')` | Wrapper around a new element. A single bare tag creates an element. | A single tag, treated with the ceremony of a whole page. |
+| `$('<p>hi</p>')` | Wrapper around the parsed nodes. Any string starting with `<` is parsed as markup. | Markup goes in, nodes come out, and every step is witnessed. |
+| `$(element)`, `$(window)`, `$(document)` | Wrapper around that node. | We will not query for something you already hold. We just feel bad about it. |
+| `$(arrayOrList)` | Wrapper around the items. Anything with a numeric `length` is accepted. | Anything with a length is welcome. Lastro is not picky about lists. |
+| `$(fn)` | Calls `$.ready(fn)`. | The classic, at its leisurely pace. |
 
 A wrapper has `length`, indexed elements, `.selector`, and `.get(i)` to reach an element.
 
@@ -42,17 +42,17 @@ A wrapper has `length`, indexed elements, `.selector`, and `.get(i)` to reach an
 
 Everything below is implemented in `packages/jqueasy/src/index.js`. Methods that set a value return the wrapper, so chaining works.
 
-| Area | Methods | Notes |
-| --- | --- | --- |
-| Traverse | `.find(selector)`, `.each(fn)`, `.contents()`, `.get(i)` | `.find` searches the whole document, then keeps the matches inside the current wrapper. |
-| Attributes | `.attr(name)`, `.attr(name, value)`, `.attr({ ... })` | Reads the first element and writes all of them. |
-| Properties | `.prop(name)`, `.prop(name, value)`, `.val()`, `.val(value)` | `.val` is `.prop('value')`. |
-| Content | `.text()`, `.text(value)`, `.html()`, `.html(value)` | `.html` is the only way to insert markup. |
-| Style | `.css(name)`, `.css(name, value)`, `.css({ ... })`, `.width()`, `.height()` | Every write is followed by a layout read. |
-| Classes | `.addClass(names)`, `.removeClass(names)`, `.toggleClass(name)` | Each call walks the tree to resolve the wrapper. |
-| Events | `.on(types, handler)`, `.off(types, handler)`, `.trigger(type)` | No event delegation. |
-| Mutate | `.append(...)`, `.prepend(...)`, `.replaceWith(content)`, `.empty()`, `.remove()` | Jact calls `.empty()` and `.append()` on every update. |
-| Data | `.data(key)`, `.data(key, value)` | Stored on the element. |
+| Area | Methods | Notes | Why |
+| --- | --- | --- | --- |
+| Traverse | `.find(selector)`, `.each(fn)`, `.contents()`, `.get(i)` | `.find` searches the whole document, then keeps the matches inside the current wrapper. | We will find it. Eventually. From the root. |
+| Attributes | `.attr(name)`, `.attr(name, value)`, `.attr({ ... })` | Reads the first element and writes all of them. | One attribute at a time, with feeling. |
+| Properties | `.prop(name)`, `.prop(name, value)`, `.val()`, `.val(value)` | `.val` is `.prop('value')`. | Properties are attributes who made it. |
+| Content | `.text()`, `.text(value)`, `.html()`, `.html(value)` | `.html` is the only way to insert markup. | Safe by default, like a helmet on a tortoise. |
+| Style | `.css(name)`, `.css(name, value)`, `.css({ ... })`, `.width()`, `.height()` | Every write is followed by a layout read. | Every write is followed by a measurement, to be sure it happened. |
+| Classes | `.addClass(names)`, `.removeClass(names)`, `.toggleClass(name)` | Each call walks the tree to resolve the wrapper. | Class changes deserve a full tree walk. |
+| Events | `.on(types, handler)`, `.off(types, handler)`, `.trigger(type)` | No event delegation. | Listeners are cheap, so we made them charming. |
+| Mutate | `.append(...)`, `.prepend(...)`, `.replaceWith(content)`, `.empty()`, `.remove()` | Jact calls `.empty()` and `.append()` on every update. | Wiping and rebuilding is Lastro's love language. |
+| Data | `.data(key)`, `.data(key, value)` | Stored on the element. | A diary with no lock. |
 
 A few details worth knowing:
 
@@ -64,14 +64,14 @@ A few details worth knowing:
 
 ## Static helpers
 
-| Helper | What it does |
-| --- | --- |
-| `$.ready(fn)` | Calls `fn($)` now if the document is `interactive` or `complete`, otherwise on `DOMContentLoaded`. |
-| `$.ajax(options)` | Synchronous request. Returns `{ status, responseText }`. |
-| `$.extend([deep,] target, ...sources)` | Copies properties onto `target` and returns it. |
-| `$.each(listOrObject, fn)` | Iterates arrays by index and objects by key. Return `false` to stop. |
-| `$.map(listOrObject, fn)` | Collects results, dropping `null` and `undefined`. |
-| `$.fn` | The wrapper prototype, for plugins. |
+| Helper | What it does | Why |
+| --- | --- | --- |
+| `$.ready(fn)` | Calls `fn($)` now if the document is `interactive` or `complete`, otherwise on `DOMContentLoaded`. | It waits for the DOM so you can wait for it. |
+| `$.ajax(options)` | Synchronous request. Returns `{ status, responseText }`. | Blocking the main thread is a form of focus. |
+| `$.extend([deep,] target, ...sources)` | Copies properties onto `target` and returns it. | The one thing here that is quick, and we hope no one notices. |
+| `$.each(listOrObject, fn)` | Iterates arrays by index and objects by key. Return `false` to stop. | Looping is the only honest work. |
+| `$.map(listOrObject, fn)` | Collects results, dropping `null` and `undefined`. | Nulls were never invited. |
+| `$.fn` | The wrapper prototype, for plugins. | Plugins are welcome, and will be slow in good company. |
 
 ### `$.ajax`
 

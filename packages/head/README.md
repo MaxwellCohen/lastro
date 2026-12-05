@@ -13,12 +13,12 @@ const { useHeadache } = require('@maxwellcohen/lastro/head')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `useHeadache(titleOrOptions)` | Takes a title string or an options object. Only `title` and `description` are applied. `links`, `scripts`, `fonts` and `speculationRules` are checked against the bans and then ignored. |
-| `renderHead(opts)` | Server build only. Returns the head markup for a response: charset, viewport, title, description, stylesheets and render-blocking scripts. |
-| `takeHeadache()` | Server build only. Returns the stored title and clears it. |
-| `takeDescription()` | Server build only. Returns the stored description and clears it. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `useHeadache(titleOrOptions)` | Takes a title string or an options object. Only `title` and `description` are applied. `links`, `scripts`, `fonts` and `speculationRules` are checked against the bans and then ignored. | Everyone gets a headache, but a well-titled one. |
+| `renderHead(opts)` | Server build only. Returns the head markup for a response: charset, viewport, title, description, stylesheets and render-blocking scripts. | Lastro writes the head last, once it has finished worrying. |
+| `takeHeadache()` | Server build only. Returns the stored title and clears it. | A headache may only be collected once. |
+| `takeDescription()` | Server build only. Returns the stored description and clears it. | A description may also be collected only once, to keep it humble. |
 
 ## Banned options
 

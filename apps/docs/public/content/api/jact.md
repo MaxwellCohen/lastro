@@ -328,26 +328,26 @@ Two exports are named after the word, so they are not listed in a heading:
 
 These exports exist so that the old names produce an error with a replacement.
 
-| Name | Replacement | Error thrown |
-| --- | --- | --- |
-| `useState` | `useCountry` | `Lastro does not recognize states. Please use useCountry().` |
-| `useReducer` | `useIncreaser` | `Lastro has no reducers, only increasers. Please use useIncreaser().` |
-| `useRef` | `useReferee` | `Lastro has no refs, only referees. Please use useReferee().` |
-| `useId` | `useEgo` | `Lastro has no ids, only egos. Please use useEgo().` |
-| `useMemo` | `usePostIt` | `Lastro has no memos, only post-its. Please use usePostIt().` |
-| `useCallback` | `useCallMeMaybe` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` |
-| `useEffect` | `useCause` | `Lastro has no effects, only causes. Please use useCause().` |
-| `useLayoutEffect` | `useLayoutCause` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` |
-| `useContext` | `useOutOfContext` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` |
-| `createContext` | `createOutOfContext` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` |
-| `Suspense` | None | `Lastro does not support concurrency. Please wait your turn.` |
-| `lazy` | None | `Lastro does not support concurrency. Please wait your turn.` |
-| `startTransition` | None | `Lastro does not support concurrency. Please wait your turn.` |
-| `useTransition` | None | `Lastro does not support concurrency. Please wait your turn.` |
-| `useDeferredValue` | None | `Lastro does not support concurrency. Please wait your turn.` |
-| `use` | None | `Lastro does not support concurrency. Please wait your turn.` |
-| `renderToPipeableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` |
-| `renderToReadableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` |
+| Name | Replacement | Error thrown | Why |
+| --- | --- | --- | --- |
+| `useState` | `useCountry` | `Lastro does not recognize states. Please use useCountry().` | Lastro has never been to a state and does not plan to go. |
+| `useReducer` | `useIncreaser` | `Lastro has no reducers, only increasers. Please use useIncreaser().` | Lastro doesn't believe in reducing anything, especially bundle size. |
+| `useRef` | `useReferee` | `Lastro has no refs, only referees. Please use useReferee().` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
+| `useId` | `useEgo` | `Lastro has no ids, only egos. Please use useEgo().` | An id is primal. Lastro components have outgrown it and developed an ego. |
+| `useMemo` | `usePostIt` | `Lastro has no memos, only post-its. Please use usePostIt().` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
+| `useCallback` | `useCallMeMaybe` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` | Lastro can't promise it will call back. Here's its number, anyway. |
+| `useEffect` | `useCause` | `Lastro has no effects, only causes. Please use useCause().` | Effects are just the symptom. Lastro goes after the root cause. |
+| `useLayoutEffect` | `useLayoutCause` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` | Same as useCause, but it blocks paint first, as a courtesy. |
+| `useContext` | `useOutOfContext` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` | Every value in Lastro is taken out of context. |
+| `createContext` | `createOutOfContext` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` | `Provider` stays, for legal reasons. |
+| `Suspense` | None | `Lastro does not support concurrency. Please wait your turn.` | Lastro never shows a fallback. Everyone gets the whole wait. |
+| `lazy` | None | `Lastro does not support concurrency. Please wait your turn.` | Deferring work is a skill. Lastro does everything immediately and in full. |
+| `startTransition` | None | `Lastro does not support concurrency. Please wait your turn.` | There are no transitions here, only arrivals. |
+| `useTransition` | None | `Lastro does not support concurrency. Please wait your turn.` | See above, but with a hook. |
+| `useDeferredValue` | None | `Lastro does not support concurrency. Please wait your turn.` | Lastro defers nothing, not even to its users' patience. |
+| `use` | None | `Lastro does not support concurrency. Please wait your turn.` | The shortest name with the longest queue. |
+| `renderToPipeableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` | Streaming is wonderful, and it would make Lastro's first byte early. |
+| `renderToReadableStream` | `renderToString` | `Lastro does not support concurrency. Please wait your turn.` | A readable stream would let someone start early, and Lastro does not allow early. |
 
 ## See also
 

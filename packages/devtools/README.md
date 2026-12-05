@@ -13,9 +13,9 @@ const { log } = require('@maxwellcohen/lastro/devtools')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `log(step)` | Counts calls. Every fifth call prints a line that starts with `[lastro:devtools] ` and ends with one of five tips. The `step` argument is not used. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `log(step)` | Counts calls. Every fifth call prints a line that starts with `[lastro:devtools] ` and ends with one of five tips. The `step` argument is not used. | Somebody has to comment on the build, and Lastro volunteered. |
 
 ## Example
 

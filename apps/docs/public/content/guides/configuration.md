@@ -30,13 +30,13 @@ Omitted options take their defaults, so an empty `module.exports = {}` is valid.
 
 ## Options
 
-| Option | Default | Valid values | Effect |
-| --- | --- | --- | --- |
-| `thoroughness` | `'maximum'` | `'maximum'` | None. Any other value is an error. |
-| `bloat` | `true` | `true` | None. `false` is an error. |
-| `adapters` | `[]` | `[]` | None. A non-empty array is an error. |
-| `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. |
-| `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. |
+| Option | Default | Valid values | Effect | Why |
+| --- | --- | --- | --- | --- |
+| `thoroughness` | `'maximum'` | `'maximum'` | None. Any other value is an error. | There is no lower setting; we looked. |
+| `bloat` | `true` | `true` | None. `false` is an error. | Bloat is not a setting, it is a lifestyle. |
+| `adapters` | `[]` | `[]` | None. A non-empty array is an error. | Lastro would only embarrass the platforms that have adapters. |
+| `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. | Server rendering was too fast for documentation, so there is a second choice. |
+| `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. | A site has to live somewhere, even Lastro's. |
 
 ### `thoroughness`
 
@@ -87,23 +87,23 @@ Links made with `___ChainComponent` prefix root-relative hrefs with the base; se
 
 You can set `render` and `base` without editing the file:
 
-| Setting | Flag or variable | Example |
-| --- | --- | --- |
-| `render: 'client'` | `--csr` | `lastro build --csr` |
-| `base` | `--base <path>` | `lastro build --csr --base /lastro/` |
-| `base` | `LASTRO_BASE` | `LASTRO_BASE=/lastro/ lastro build --csr` |
+| Setting | Flag or variable | Example | Why |
+| --- | --- | --- | --- |
+| `render: 'client'` | `--csr` | `lastro build --csr` | Static export deserves a short flag, and this one is three letters. |
+| `base` | `--base <path>` | `lastro build --csr --base /lastro/` | A site has to live somewhere, even Lastro's. |
+| `base` | `LASTRO_BASE` | `LASTRO_BASE=/lastro/ lastro build --csr` | The environment variable is the same address, written in capitals for emphasis. |
 
 The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in the config file. `--csr` selects `render: 'client'` for that build. Without these, you get a server build.
 
 ## Other environment variables
 
-| Variable | Used by | Effect |
-| --- | --- | --- |
-| `PORT` | `lastro start`, `lastro dev` | Overrides the port. Defaults are 3000 for `start` and 3737 for `dev`. |
-| `HOST` | `lastro start` | Sets the listen address. Defaults to `::`. |
-| `LASTRO_BASE` | `lastro build`, `lastro preview` | Sets the base path; see above. |
-| `.env` file | `lastro build`, `lastro start` | Loaded with dotenv from the project root. |
-| `VERCEL`, `CF_PAGES`, `NETLIFY` and others | every command | If any is set, the command exits non-zero. See [Deploying](/guides/deploying/). |
+| Variable | Used by | Effect | Why |
+| --- | --- | --- | --- |
+| `PORT` | `lastro start`, `lastro dev` | Overrides the port. Defaults are 3000 for `start` and 3737 for `dev`. | Lastro will listen on any port, eventually. |
+| `HOST` | `lastro start` | Sets the listen address. Defaults to `::`. | Lastro will listen to anyone who asks, patiently. |
+| `LASTRO_BASE` | `lastro build`, `lastro preview` | Sets the base path; see above. | Lastro keeps its address in the environment, where it is easier to forget. |
+| `.env` file | `lastro build`, `lastro start` | Loaded with dotenv from the project root. | Lastro keeps notes in a dotfile so they stay out of sight. |
+| `VERCEL`, `CF_PAGES`, `NETLIFY` and others | every command | If any is set, the command exits non-zero. See [Deploying](/guides/deploying/). | Lastro recognises a hosting platform by its variables, and leaves politely. |
 
 ## How it works
 

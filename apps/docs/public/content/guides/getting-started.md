@@ -24,12 +24,12 @@ npx @maxwellcohen/lastro create my-app
 
 `lastro create [name]` copies the starter app and asks four questions:
 
-| Prompt | Choices | Effect |
-| --- | --- | --- |
-| What shall we call this slow thing? | any name, default `my-slow-app` | Sets `name` in `package.json`. |
-| How much thoroughness would you like? | `maximum`, `maximum (again)`, `maximum (but sincerely)` | None. All three choices mean `maximum`. |
-| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. |
-| Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Choosing Vercel, Cloudflare or Netlify exits with an error. |
+| Prompt | Choices | Effect | Why |
+| --- | --- | --- | --- |
+| What shall we call this slow thing? | any name, default `my-slow-app` | Sets `name` in `package.json`. | Naming things is hard, and Lastro has opinions about it later. |
+| How much thoroughness would you like? | `maximum`, `maximum (again)`, `maximum (but sincerely)` | None. All three choices mean `maximum`. | Thoroughness has exactly one setting, and it gets three spellings. |
+| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | Answering no is permitted, and then the bloat is included anyway. |
+| Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Choosing Vercel, Cloudflare or Netlify exits with an error. | Lastro would only embarrass the platforms it declines, so it politely declines to be hosted there. |
 
 Pass `-y` or `--yes` to accept every default, including the bloat:
 
@@ -65,14 +65,14 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 
 ## Commands
 
-| Command | Alias | What it does |
-| --- | --- | --- |
-| `lastro build` | `dawdle` | Production build into `dist/`. Deletes `dist/` and `.lastro/` first, type-checks eight times and bundles every route separately. |
-| `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. |
-| `lastro dev` | `ponder` | Runs the full production build, serves it on port 3737 and rebuilds everything when `pages/` changes. |
-| `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. |
-| `lastro doctor` | `therapy` | Checks that every dependency Lastro ships is installed. |
-| `lastro create [name]` | none | Scaffolds a new app. |
+| Command | Alias | What it does | Why |
+| --- | --- | --- | --- |
+| `lastro build` | `dawdle` | Production build into `dist/`. Deletes `dist/` and `.lastro/` first, type-checks eight times and bundles every route separately. | A warm build must be exactly as thorough as a cold one, so there is no cache to be warm. |
+| `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. | Measure twice, render three times. |
+| `lastro dev` | `ponder` | Runs the full production build, serves it on port 3737 and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
+| `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
+| `lastro doctor` | `therapy` | Checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
+| `lastro create [name]` | none | Scaffolds a new app. | A good first impression takes time. |
 
 `lastro build` accepts `--csr` and `--base <path>`. Every command accepts `--help`, and `lastro --version` prints the version.
 

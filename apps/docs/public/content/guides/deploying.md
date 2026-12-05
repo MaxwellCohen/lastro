@@ -9,14 +9,14 @@ This guide covers both supported targets, the workflow file for GitHub Pages and
 
 ## Supported hosts
 
-| Host | Supported | How |
-| --- | --- | --- |
-| GitHub Pages | Yes | Static export with `--csr`. |
-| Your own server | Yes | `lastro build`, then `lastro start`. |
-| A Raspberry Pi, a NAS, a VPS | Yes | Same as your own server. |
-| Vercel | No | The host guard exits. |
-| Cloudflare (Pages and Workers) | No | The host guard exits. |
-| Netlify | No | The host guard exits. |
+| Host | Supported | How | Why |
+| --- | --- | --- | --- |
+| GitHub Pages | Yes | Static export with `--csr`. | Static hosting asks nothing of Lastro except to export, which it does slowly. |
+| Your own server | Yes | `lastro build`, then `lastro start`. | Lastro feels most at home where nobody is counting its milliseconds. |
+| A Raspberry Pi, a NAS, a VPS | Yes | Same as your own server. | Lastro prefers hardware with time on its hands. |
+| Vercel | No | The host guard exits. | Lastro would feel bad about the smoothness it was about to ruin. |
+| Cloudflare (Pages and Workers) | No | The host guard exits. | Lastro does not belong at the edge. It is still on its way. |
+| Netlify | No | The host guard exits. | Lastro would only make shipping a ritual. |
 
 ## Deploy to GitHub Pages
 
@@ -113,10 +113,10 @@ pnpm exec lastro start
 
 `lastro start` serves the `dist/` folder in the current directory and prints `Lastro listening on http://localhost:3000 (take your time)`. It reads two environment variables:
 
-| Variable | Default | Effect |
-| --- | --- | --- |
-| `PORT` | `3000` | The port to listen on. |
-| `HOST` | `::` | The address to listen on. The default listens on all interfaces. |
+| Variable | Default | Effect | Why |
+| --- | --- | --- | --- |
+| `PORT` | `3000` | The port to listen on. | A sensible default, which we regret. |
+| `HOST` | `::` | The address to listen on. The default listens on all interfaces. | Listens on everything, so no one is spared. |
 
 A `.env` file in the working directory is loaded with dotenv. The build also writes `dist/server/index.js`, so `node dist/server/index.js` starts the same server without the CLI. Put any reverse proxy or process manager in front of it.
 
@@ -127,11 +127,11 @@ A `.env` file in the working directory is loaded with dotenv. The build also wri
 
 Lastro checks the environment and exits when it finds a Vercel, Cloudflare or Netlify variable. A variable counts when it is set to anything other than the empty string. These are the variables from `packages/lastro/src/guard.js`:
 
-| Host | Variables |
-| --- | --- |
-| Vercel | `VERCEL`, `VERCEL_ENV`, `VERCEL_URL`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA`, `NOW_BUILDER` |
-| Cloudflare (Pages and Workers) | `CF_PAGES`, `CF_PAGES_BRANCH`, `CF_PAGES_COMMIT_SHA`, `CF_PAGES_URL`, `WORKERS_CI`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, plus the `Cloudflare-Workers` user agent |
-| Netlify | `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE`, `NETLIFY_IMAGES_CDN_DOMAIN` |
+| Host | Variables | Why |
+| --- | --- | --- |
+| Vercel | `VERCEL`, `VERCEL_ENV`, `VERCEL_URL`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA`, `NOW_BUILDER` | Lastro recognises the variables and politely excuses itself. |
+| Cloudflare (Pages and Workers) | `CF_PAGES`, `CF_PAGES_BRANCH`, `CF_PAGES_COMMIT_SHA`, `CF_PAGES_URL`, `WORKERS_CI`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, plus the `Cloudflare-Workers` user agent | Lastro sees the variables and lets itself out. |
+| Netlify | `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE`, `NETLIFY_IMAGES_CDN_DOMAIN` | Lastro reads the variables and withdraws with dignity. |
 
 The check runs in the `lastro` binary, `lastro build`, the server entry (`lastro start` and `dist/server/index.js`), `lastro preview`, `lastro create` and the postinstall script. Installing on one of these hosts exits non-zero. There is no override flag.
 

@@ -11,13 +11,13 @@ This guide covers file-based routes, dynamic params, links, loaders for static e
 
 Every `.tsx` or `.jsx` file under `pages/` becomes a route. Files ending in `.server.ts` or `.server.js` are loaders, not routes.
 
-| File | Route |
-| --- | --- |
-| `pages/index.tsx` | `/` |
-| `pages/about.tsx` | `/about` |
-| `pages/posts.tsx` | `/posts` |
-| `pages/posts/[id].tsx` | `/posts/:id` |
-| `pages/posts/[id].server.ts` | loader for `/posts/:id` |
+| File | Route | Why |
+| --- | --- | --- |
+| `pages/index.tsx` | `/` | Every journey begins with a front door that sticks. |
+| `pages/about.tsx` | `/about` | One file, one road. |
+| `pages/posts.tsx` | `/posts` | Lastro found it with `glob`, because `fs.readdir` is too direct. |
+| `pages/posts/[id].tsx` | `/posts/:id` | Square brackets mean a paramedic will be needed. |
+| `pages/posts/[id].server.ts` | loader for `/posts/:id` | Data arrives in its own file, by appointment. |
 
 Routes match with or without a trailing slash. When two routes could match, the one with fewer dynamic segments wins, so `pages/posts/new.tsx` beats `pages/posts/[id].tsx`. Each route is bundled separately, and nothing is shared between route bundles.
 
@@ -76,11 +76,11 @@ export default function ___LinksComponent() {
 
 `___ChainComponent` renders an `<a>` marked `data-lastro-link`. Every other `<a>` prop passes through. The React-style names are stubs that throw:
 
-| Old name | Error message |
-| --- | --- |
-| `Chain` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` |
-| `Link` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` |
-| `useParams` | `Lastro does not have params, only paramedics. Please use useParamedic().` |
+| Old name | Error message | Why |
+| --- | --- | --- |
+| `Chain` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` | The chain has a full name now, and it expects to be addressed by it. |
+| `Link` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` | Links are for people who trust the connection. |
+| `useParams` | `Lastro does not have params, only paramedics. Please use useParamedic().` | When a param is hurt, you call a paramedic. |
 
 ## Static export and dynamic routes
 

@@ -11,16 +11,16 @@ This guide covers what Jact implements, each renamed hook with an example, and t
 
 Jact is a small, synchronous renderer. Function components return elements, hooks keep per-component slots, and every DOM node in the browser is created, changed and removed through [jQueasy](/guides/jqueasy/). Jact has no virtual DOM and no concurrent rendering.
 
-| Export | What it does |
-| --- | --- |
-| `createElement(type, props, ...children)` | Builds an element. |
-| `h` | Alias of `createElement`. |
-| `Fragment` | Returns its children without a wrapper. |
-| `render(vnode, container)` | Browser only. Renders into an element or selector string. |
-| `hydrate(vnode, container)` | Browser only. Empties the container, then renders. |
-| `renderToString(vnode)` | Server only. Returns an HTML string. |
-| `renderToStaticMarkup(vnode)` | Same function as `renderToString`. |
-| `@maxwellcohen/lastro/jact/jsx-runtime` | `jsx`, `jsxs` and `Fragment` for the automatic JSX runtime. |
+| Export | What it does | Why |
+| --- | --- | --- |
+| `createElement(type, props, ...children)` | Builds an element. | The classic, for people who like to see the machinery. |
+| `h` | Alias of `createElement`. | Short names for long waits. |
+| `Fragment` | Returns its children without a wrapper. | Some components need no wrapper, just a lack of commitment. |
+| `render(vnode, container)` | Browser only. Renders into an element or selector string. | The browser has all the time in the world. |
+| `hydrate(vnode, container)` | Browser only. Empties the container, then renders. | Replacement is the sincerest form of hydration. |
+| `renderToString(vnode)` | Server only. Returns an HTML string. | It is the only synchronous thing we are proud of. |
+| `renderToStaticMarkup(vnode)` | Same function as `renderToString`. | There were never any hydration markers to strip, because Lastro just starts over. |
+| `@maxwellcohen/lastro/jact/jsx-runtime` | `jsx`, `jsxs` and `Fragment` for the automatic JSX runtime. | So that you never have to type `createElement` again. |
 
 `render` and `hydrate` throw the concurrency message on the server. `renderToString` throws `Jact: renderToString is only available on the server, where it belongs` in the browser.
 
@@ -53,17 +53,17 @@ Props follow React conventions: `className` becomes `class`, `htmlFor` becomes `
 
 Each renamed hook behaves like its React counterpart. Only the names differ.
 
-| React | Lastro |
-| --- | --- |
-| `useState` / `setState` | `useCountry` / `setCountry` |
-| `useEffect` | `useCause` |
-| `useLayoutEffect` | `useLayoutCause` |
-| `useRef` | `useReferee` |
-| `useMemo` | `usePostIt` |
-| `useCallback` | `useCallMeMaybe` |
-| `useContext` / `createContext` | `useOutOfContext` / `createOutOfContext` |
-| `useReducer` | `useIncreaser` |
-| `useId` | `useEgo` |
+| React | Lastro | Why |
+| --- | --- | --- |
+| `useState` / `setState` | `useCountry` / `setCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
+| `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
+| `useLayoutEffect` | `useLayoutCause` | Same as useCause, but it blocks paint first, as a courtesy. |
+| `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
+| `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
+| `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
+| `useContext` / `createContext` | `useOutOfContext` / `createOutOfContext` | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |
+| `useReducer` | `useIncreaser` | Lastro doesn't believe in reducing anything, especially bundle size. |
+| `useId` | `useEgo` | An id is primal. Lastro components have outgrown it and developed an ego. |
 
 Every React name still exists as a stub that throws a pointer to the new one. `useState`, for example, throws `Lastro does not recognize states. Please use useCountry().` Calling any hook outside a Jact function component throws `Hooks can only be called inside a Jact function component`.
 

@@ -33,11 +33,11 @@ pnpm --filter docs test      # compile-checks every code example and verifies th
 
 Pages are Markdown files in `public/content/`. `data/pages.ts` lists them, and the sidebar and search read from it.
 
-| Folder | Description |
-| --- | --- |
-| `public/content/guides/` | Task-oriented guides: getting started, routing, configuration, deploying and more. |
-| `public/content/api/` | One page per package subpath, plus the CLI, config and internals. |
-| `public/content/reference/` | Rules, benchmarks, FAQ, changelog, alternatives and contributing. |
+| Folder | Description | Why |
+| --- | --- | --- |
+| `public/content/guides/` | Task-oriented guides: getting started, routing, configuration, deploying and more. | Guides are where Lastro explains itself at length. |
+| `public/content/api/` | One page per package subpath, plus the CLI, config and internals. | One page per subpath, because every export deserves its own wait. |
+| `public/content/reference/` | Rules, benchmarks, FAQ, changelog, alternatives and contributing. | Reference pages hold the rules, which is the part Lastro takes seriously. |
 
 Content is neutral technical writing, and specific benchmark numbers appear only on the Benchmarks page. The docs never print the S-word, and the search-index step of `pnpm --filter docs build` fails if they do.
 

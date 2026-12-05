@@ -13,10 +13,10 @@ const { renderRoute, fetchRoute } = require('@maxwellcohen/lastro/test-utils')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `renderRoute(Page, props?)` | Renders `Page` with `renderToString` twice and returns the HTML. Throws `Nondeterministic render` when the two results differ. Hooks that need a browser, such as `useCause`, do not run. |
-| `fetchRoute(url)` | Returns a promise for the response body of a running Lastro server, fetched with `axios.get`. Rejects with an `AxiosError` for network errors and non-2xx statuses. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `renderRoute(Page, props?)` | Renders `Page` with `renderToString` twice and returns the HTML. Throws `Nondeterministic render` when the two results differ. Hooks that need a browser, such as `useCause`, do not run. | Render twice, trust once. |
+| `fetchRoute(url)` | Returns a promise for the response body of a running Lastro server, fetched with `axios.get`. Rejects with an `AxiosError` for network errors and non-2xx statuses. | `fetch` is a native, and Lastro admires natives from a safe distance. |
 
 ## Example
 

@@ -13,11 +13,11 @@ const { encode, decode, WIDTH } = require('@maxwellcohen/lastro/serializer')
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `encode(data)` | Server build only. Serializes `data` as JSON, cuts it into 256-character chunks and pads each with `left-pad`. Every line is 267 characters. |
-| `decode(text)` | Validates every line, then returns the parsed value. The browser calls it five times per page load, once for each copy of the payload. The browser build exports only `decode`. |
-| `WIDTH` | `256`, the chunk width. Server build only. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `encode(data)` | Server build only. Serializes `data` as JSON, cuts it into 256-character chunks and pads each with `left-pad`. Every line is 267 characters. | Alignment is a love language, and Lastro is fluent. |
+| `decode(text)` | Validates every line, then returns the parsed value. The browser calls it five times per page load, once for each copy of the payload. The browser build exports only `decode`. | Every line is checked, because one crooked line spoils the payload. |
+| `WIDTH` | `256`, the chunk width. Server build only. | The width is fixed, because Lastro has opinions about margins. |
 
 ## Note
 

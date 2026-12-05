@@ -8,21 +8,21 @@ Before any command runs, the binary checks the environment for variables set by 
 
 ## Commands
 
-| Command | Alias | Description |
-| --- | --- | --- |
-| `lastro build` | `dawdle` | Production build, or a static export with `--csr`. |
-| `lastro dev` | `ponder` | A full production build, then a server, then a full rebuild on every change under `pages/`. |
-| `lastro start` | `amble` | Serves the production build from `dist/`. |
-| `lastro preview` | none | Serves a static export under its base path. |
-| `lastro create [name]` | none | Scaffolds a new app from the starter. |
-| `lastro doctor` | `therapy` | Checks that every dependency of Lastro is installed. |
+| Command | Alias | Description | Why |
+| --- | --- | --- | --- |
+| `lastro build` | `dawdle` | Production build, or a static export with `--csr`. | Dawdling is just building with feeling. |
+| `lastro dev` | `ponder` | A full production build, then a server, then a full rebuild on every change under `pages/`. | Hot reload is a form of speed, and we have standards. |
+| `lastro start` | `amble` | Serves the production build from `dist/`. | The users will wait, they always do. |
+| `lastro preview` | none | Serves a static export under its base path. | A rehearsal for being slow in public. |
+| `lastro create [name]` | none | Scaffolds a new app from the starter. | Lastro asks four questions and ignores two of the answers. |
+| `lastro doctor` | `therapy` | Checks that every dependency of Lastro is installed. | Every dependency has feelings, and a fingerprint. |
 
 Global options:
 
-| Option | Description |
-| --- | --- |
-| `-V, --version` | Prints the Lastro version. |
-| `-h, --help` | Prints help. The help text ends with a short FAQ. |
+| Option | Description | Why |
+| --- | --- | --- |
+| `-V, --version` | Prints the Lastro version. | Knowing the version is the first step to regretting it. |
+| `-h, --help` | Prints help. The help text ends with a short FAQ. | The help text is the only fast thing here, and it is a table of contents. |
 
 ## `lastro build`
 
@@ -32,10 +32,10 @@ Alias: `dawdle`.
 lastro build [--csr] [--base <path>]
 ```
 
-| Option | Description |
-| --- | --- |
-| `--csr` | Static client-side export: plain files and empty HTML shells, with no server. Same as `render: 'client'` in the config. |
-| `--base <path>` | Base path for every asset, module and link, such as `/lastro/`. Only used with `--csr`. |
+| Option | Description | Why |
+| --- | --- | --- |
+| `--csr` | Static client-side export: plain files and empty HTML shells, with no server. Same as `render: 'client'` in the config. | Server rendering was too fast for documentation. |
+| `--base <path>` | Base path for every asset, module and link, such as `/lastro/`. Only used with `--csr`. | The path of least resistance is a path with a prefix. |
 
 **Behavior.** Builds the app in the current directory into `dist/`, in this order:
 
@@ -111,10 +111,10 @@ lastro preview [--base <path>] [--port <port>]
 
 Serves `dist/` the way GitHub Pages does: under the base path, with directory indexes, redirects to a trailing slash, and `404.html` for unknown URLs. It listens on `127.0.0.1` only.
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `--base <path>` | `LASTRO_BASE`, then `base` from the config | Must match the base used for the build. |
-| `--port <port>` | `4173` | Port to listen on. |
+| Option | Default | Description | Why |
+| --- | --- | --- | --- |
+| `--base <path>` | `LASTRO_BASE`, then `base` from the config | Must match the base used for the build. | Preview needs the base too, or it will wander off. |
+| `--port <port>` | `4173` | Port to listen on. | A port chosen for its leisurely numerology. |
 
 ## `lastro create [name]`
 
@@ -124,9 +124,9 @@ npx @maxwellcohen/lastro create my-app
 
 Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks for the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, and a host. The answers do not change the output, with one exception: choosing Vercel, Cloudflare or Netlify as the host prints a refusal and exits with status 1.
 
-| Option | Description |
-| --- | --- |
-| `-y, --yes` | Skips the prompts and uses `maximum`, bloat and `A VPS named bob`. |
+| Option | Description | Why |
+| --- | --- | --- |
+| `-y, --yes` | Skips the prompts and uses `maximum`, bloat and `A VPS named bob`. | Defaults are decisions someone else already regretted for you. |
 
 Errors exit with status 1. `<path> already exists. Lastro will not rush it.` is printed when the target directory exists.
 
@@ -148,12 +148,12 @@ The exit status is 0 even when dependencies are missing.
 
 ## Environment variables
 
-| Variable | Used by | Description |
-| --- | --- | --- |
-| `LASTRO_BASE` | `build`, `preview` | Base path, below `--base` and above the config. |
-| `PORT` | `start`, `dev` (server builds) | Port. |
-| `HOST` | `start`, `dev` (server builds) | Listen address. |
-| `VERCEL`, `NETLIFY`, `CF_PAGES` and similar | every command | If one is set, Lastro exits with status 1. |
+| Variable | Used by | Description | Why |
+| --- | --- | --- | --- |
+| `LASTRO_BASE` | `build`, `preview` | Base path, below `--base` and above the config. | The environment gets a say, but only after the flag has spoken. |
+| `PORT` | `start`, `dev` (server builds) | Port. | Lastro will listen on any port, eventually. |
+| `HOST` | `start`, `dev` (server builds) | Listen address. | Lastro will listen to anyone who asks, patiently. |
+| `VERCEL`, `NETLIFY`, `CF_PAGES` and similar | every command | If one is set, Lastro exits with status 1. | Lastro recognises a hosting platform by its variables, and leaves politely. |
 
 ## See also
 

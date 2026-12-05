@@ -18,26 +18,26 @@ Compare the order, not the absolute numbers. One laptop produced the Lastro numb
 
 Each row shows the best framework for a metric and Lastro's value. Sizes use binary units (MiB, KiB). Durations are in milliseconds unless noted.
 
-| Metric | Best framework | Best value | Lastro |
-| --- | --- | --- | --- |
-| Install time | [React Router](https://reactrouter.com) | 1.3 s | 19.7 s |
-| Cold build | [Solid](https://www.solidjs.com) | 594 ms | 10.7 s |
-| Warm build | [Solid](https://www.solidjs.com) | 552 ms | 9.6 s |
-| Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | 10.6 s |
-| Starter `node_modules` size | [SvelteKit](https://svelte.dev/docs/kit) | 90.3 MiB | 1,067.4 MiB |
-| Starter dependency install size | [Pracht](https://pracht.resynapse.dev/) | 80.5 MiB | 1,059.8 MiB |
-| Core production dependencies | [Solid](https://www.solidjs.com) | 3 | 212 |
-| Duplicate dependencies | [SvelteKit](https://svelte.dev/docs/kit) | 1 | 158 |
-| Vendored core-js | [Void](https://void.cloud) | 0 | 21.4 MiB |
-| SSR first contentful paint | [Astro](https://astro.build) | 59 ms | 958 ms |
-| CSR first contentful paint | [Solid](https://www.solidjs.com) | 96 ms | 475 ms |
-| SSR interaction latency | [Astro](https://astro.build) | 0.9 ms | 74 ms |
-| Initial load transfer size | [Astro](https://astro.build) | 3.3 KiB | 9.9 MiB |
-| Initial load requests | [Astro](https://astro.build) | 1 | 449 |
-| SSR throughput (requests/s) | [Astro](https://astro.build) | 755 | 39.1 |
-| SSR load, stage 5 (requests/s) | [Astro](https://astro.build) | 1,605 | 19.2 |
-| SSR load, total requests | [Astro](https://astro.build) | 142,984 | 1,922 |
-| Minimum Node.js version | [Next.js](https://nextjs.org) | 20.19 | 26.13 |
+| Metric | Best framework | Best value | Lastro | Why |
+| --- | --- | --- | --- | --- |
+| Install time | [React Router](https://reactrouter.com) | 1.3 s | 19.7 s | Our postinstall is thorough, which is a polite word for it. |
+| Cold build | [Solid](https://www.solidjs.com) | 594 ms | 10.7 s | We build the way we do everything else: completely, and then again. |
+| Warm build | [Solid](https://www.solidjs.com) | 552 ms | 9.6 s | Our warm build is the cold build wearing a sweater. |
+| Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | 10.6 s | We build the whole site before we say hello. |
+| Starter `node_modules` size | [SvelteKit](https://svelte.dev/docs/kit) | 90.3 MiB | 1,067.4 MiB | All 210 of our dependencies wanted a seat, and we could not say no. |
+| Starter dependency install size | [Pracht](https://pracht.resynapse.dev/) | 80.5 MiB | 1,059.8 MiB | Every dependency arrived with luggage. |
+| Core production dependencies | [Solid](https://www.solidjs.com) | 3 | 212 | We counted ours with pride, then lost count. |
+| Duplicate dependencies | [SvelteKit](https://svelte.dev/docs/kit) | 1 | 158 | We believe in redundancy. We believe in redundancy. |
+| Vendored core-js | [Void](https://void.cloud) | 0 | 21.4 MiB | We ship the whole of core-js, in case a user turns up with a very old browser and a lot of hope. |
+| SSR first contentful paint | [Astro](https://astro.build) | 59 ms | 958 ms | We paint when we feel ready. |
+| CSR first contentful paint | [Solid](https://www.solidjs.com) | 96 ms | 475 ms | We wait for load, then take the page apart and put it back, to be safe. |
+| SSR interaction latency | [Astro](https://astro.build) | 0.9 ms | 74 ms | Every click re-renders the entire tree, and we take each click personally. |
+| Initial load transfer size | [Astro](https://astro.build) | 3.3 KiB | 9.9 MiB | We send the full-size picture, twice, with love. |
+| Initial load requests | [Astro](https://astro.build) | 1 | 449 | One request per module is a lifestyle, and a lonely one. |
+| SSR throughput (requests/s) | [Astro](https://astro.build) | 755 | 39.1 | We render every page three times, because the first two are rehearsals. |
+| SSR load, stage 5 (requests/s) | [Astro](https://astro.build) | 1,605 | 19.2 | By the final stage Lastro is still warming up its welcome. |
+| SSR load, total requests | [Astro](https://astro.build) | 142,984 | 1,922 | Lastro serves each request with ceremony, so there are fewer of them. |
+| Minimum Node.js version | [Next.js](https://nextjs.org) | 20.19 | 26.13 | Lastro likes to be on the newest version, and to make you be there too. |
 
 The install-size numbers (`node_modules` size, dependency install size and the dependency counts) were measured before two `onnxruntime-node` aliases were removed from the package, so current values may be slightly lower.
 

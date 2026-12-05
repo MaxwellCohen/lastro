@@ -19,32 +19,32 @@ Props, JSX and function components stay as they are. There are no class componen
 
 ## Rename hooks
 
-| React | Lastro |
-| --- | --- |
-| `useState` / `setState` | `useCountry` / `setCountry` |
-| `useEffect` | `useCause` |
-| `useLayoutEffect` | `useLayoutCause` |
-| `useRef` | `useReferee` |
-| `useMemo` | `usePostIt` |
-| `useCallback` | `useCallMeMaybe` |
-| `useContext` / `createContext` | `useOutOfContext` / `createOutOfContext` |
-| `useReducer` | `useIncreaser` |
-| `useId` | `useEgo` |
+| React | Lastro | Why |
+| --- | --- | --- |
+| `useState` / `setState` | `useCountry` / `setCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
+| `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
+| `useLayoutEffect` | `useLayoutCause` | Same as useCause, but it blocks paint first, as a courtesy. |
+| `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
+| `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
+| `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
+| `useContext` / `createContext` | `useOutOfContext` / `createOutOfContext` | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |
+| `useReducer` | `useIncreaser` | Lastro doesn't believe in reducing anything, especially bundle size. |
+| `useId` | `useEgo` | An id is primal. Lastro components have outgrown it and developed an ego. |
 
 The React names still exist, as stubs that throw a pointer to the new name, so a missed rename fails loudly instead of quietly:
 
-| Old call | Error message |
-| --- | --- |
-| `useState()` | `Lastro does not recognize states. Please use useCountry().` |
-| `useEffect()` | `Lastro has no effects, only causes. Please use useCause().` |
-| `useLayoutEffect()` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` |
-| `useRef()` | `Lastro has no refs, only referees. Please use useReferee().` |
-| `useMemo()` | `Lastro has no memos, only post-its. Please use usePostIt().` |
-| `useCallback()` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` |
-| `useContext()` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` |
-| `createContext()` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` |
-| `useReducer()` | `Lastro has no reducers, only increasers. Please use useIncreaser().` |
-| `useId()` | `Lastro has no ids, only egos. Please use useEgo().` |
+| Old call | Error message | Why |
+| --- | --- | --- |
+| `useState()` | `Lastro does not recognize states. Please use useCountry().` | Lastro is kind about it, but firm. |
+| `useEffect()` | `Lastro has no effects, only causes. Please use useCause().` | We believe in accountability. |
+| `useLayoutEffect()` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` | Even the layout needed a root cause. |
+| `useRef()` | `Lastro has no refs, only referees. Please use useReferee().` | Every game needs an official. |
+| `useMemo()` | `Lastro has no memos, only post-its. Please use usePostIt().` | The sticky note was always going to win. |
+| `useCallback()` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` | We cannot stop the earworm either. |
+| `useContext()` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` | Context is for frameworks that read the room. |
+| `createContext()` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` | Same room, same problem. |
+| `useReducer()` | `Lastro has no reducers, only increasers. Please use useIncreaser().` | Our only growth chart. |
+| `useId()` | `Lastro has no ids, only egos. Please use useEgo().` | An ego needs no introduction. |
 
 Each renamed hook behaves like the original. Dependency arrays, updater functions, lazy initial values and cleanup functions all work the way you remember. See [Jact and hooks](/guides/jact-and-hooks/) for an example of each.
 
@@ -52,26 +52,26 @@ Each renamed hook behaves like the original. Dependency arrays, updater function
 
 Jact has no scheduler, so React's concurrent APIs do not exist. Each of these is a stub that throws `Lastro does not support concurrency. Please wait your turn.`
 
-| React API | Lastro |
-| --- | --- |
-| `Suspense` | stub, throws |
-| `lazy` | stub, throws |
-| `startTransition` | stub, throws |
-| `useTransition` | stub, throws |
-| `useDeferredValue` | stub, throws |
-| `use` | stub, throws |
-| `renderToPipeableStream`, `renderToReadableStream` | stub, throws |
+| React API | Lastro | Why |
+| --- | --- | --- |
+| `Suspense` | stub, throws | Lastro never shows a fallback. Everyone gets the whole wait. |
+| `lazy` | stub, throws | Deferring work is a skill. We do everything immediately and in full. |
+| `startTransition` | stub, throws | There are no transitions here, only arrivals. |
+| `useTransition` | stub, throws | See above, but with a hook. |
+| `useDeferredValue` | stub, throws | Lastro defers nothing, not even to our users' patience. |
+| `use` | stub, throws | The shortest name with the longest queue. |
+| `renderToPipeableStream`, `renderToReadableStream` | stub, throws | Streaming is wonderful, and it would make our first byte early. |
 
 Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.server.ts` file. The page receives the loader's result as props, fully loaded. The server renders it seven times per request.
 
 ## Replace components and head
 
-| React-world thing | Lastro |
-| --- | --- |
-| `Link` (any router) | `___ChainComponent` from `@maxwellcohen/lastro/router` |
-| `Image` (any framework) | `____Picture1000WordsComponent` from `@maxwellcohen/lastro/image` |
-| `useParams` | `useParamedic` from `@maxwellcohen/lastro/router` |
-| A head manager (Helmet and friends) | `useHeadache` from `@maxwellcohen/lastro/head` |
+| React-world thing | Lastro | Why |
+| --- | --- | --- |
+| `Link` (any router) | `___ChainComponent` from `@maxwellcohen/lastro/router` | Every click is a full page reload. 17 characters, which is prime. |
+| `Image` (any framework) | `____Picture1000WordsComponent` from `@maxwellcohen/lastro/image` | Inlines a thousand words of base64, then fetches the original anyway. |
+| `useParams` | `useParamedic` from `@maxwellcohen/lastro/router` | Rushes to the scene and reports which params were hurt. |
+| A head manager (Helmet and friends) | `useHeadache` from `@maxwellcohen/lastro/head` | Sets the title and a mild headache. |
 
 `Link`, `Chain` and `useParams` from the router, and `Image` and `Picture1000Words` from the image package, exist only as stubs. Each throws a redirect, for example `Lastro does not have links, only chains. Please use <___ChainComponent>.` The image component accepts `src` and `alt` and refuses `srcset`, `sizes`, `loading`, `decoding`, `fetchpriority`, `width`, `height`, `picture` and `source`. See [Images](/guides/images/), [Routing](/guides/routing/) and [Head management](/guides/head/).
 

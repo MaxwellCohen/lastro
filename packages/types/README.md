@@ -13,9 +13,9 @@ This is a private workspace package. It is published only as part of `@maxwellco
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `declare module '*.css'` | Any import that ends in `.css` is a module with no exports, so a side-effect import such as `import './home.css'` type-checks. The build adds the stylesheet to the route as a render-blocking stylesheet. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `declare module '*.css'` | Any import that ends in `.css` is a module with no exports, so a side-effect import such as `import './home.css'` type-checks. The build adds the stylesheet to the route as a render-blocking stylesheet. | Stylesheets are loaded one request at a time, and TypeScript should not worry about it. |
 
 ## Usage
 

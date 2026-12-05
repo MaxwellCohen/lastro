@@ -13,15 +13,15 @@ const $ = require('@maxwellcohen/lastro/jqueasy') // also exported as $.$, $.jQu
 
 ## Exports
 
-| Export | Description |
-| --- | --- |
-| `$(arg)` | Wraps a selector, markup string, element, window, document, array or function. A function is shorthand for `$.ready`. |
-| `$.ready(fn)` | Calls `fn($)` immediately if the document is `complete` or `interactive`, otherwise on `DOMContentLoaded`. |
-| `$.extend([deep], target, ...sources)` | Copies own enumerable properties onto `target`. |
-| `$.each(collection, fn)`, `$.map(collection, fn)` | Iterate arrays by index and objects by own key. Returning `false` from `each` stops the loop. |
-| `$.ajax(options)` | Synchronous by default (`async: false`). Blocks the main thread. Returns `{ status, responseText }`. |
-| `$.fn` | The wrapper prototype. `$.fn.name = function () {}` adds a method to every wrapper. |
-| Wrapper methods | `.each`, `.find`, `.contents`, `.attr`, `.prop`, `.val`, `.text`, `.html`, `.css`, `.width`, `.height`, `.addClass`, `.removeClass`, `.toggleClass`, `.on`, `.off`, `.trigger`, `.append`, `.prepend`, `.replaceWith`, `.empty`, `.remove`, `.data` and `.get`. |
+| Export | Description | Why |
+| --- | --- | --- |
+| `$(arg)` | Wraps a selector, markup string, element, window, document, array or function. A function is shorthand for `$.ready`. | Plenty of ways in, and every one of them takes its time. |
+| `$.ready(fn)` | Calls `fn($)` immediately if the document is `complete` or `interactive`, otherwise on `DOMContentLoaded`. | It waits for the DOM so you can wait for it. |
+| `$.extend([deep], target, ...sources)` | Copies own enumerable properties onto `target`. | The one thing here that is quick, and we hope no one notices. |
+| `$.each(collection, fn)`, `$.map(collection, fn)` | Iterate arrays by index and objects by own key. Returning `false` from `each` stops the loop. | Looping is the only honest work, and nulls were never invited. |
+| `$.ajax(options)` | Synchronous by default (`async: false`). Blocks the main thread. Returns `{ status, responseText }`. | Blocking the main thread is a form of focus. |
+| `$.fn` | The wrapper prototype. `$.fn.name = function () {}` adds a method to every wrapper. | Plugins are welcome, and will be slow in good company. |
+| Wrapper methods | `.each`, `.find`, `.contents`, `.attr`, `.prop`, `.val`, `.text`, `.html`, `.css`, `.width`, `.height`, `.addClass`, `.removeClass`, `.toggleClass`, `.on`, `.off`, `.trigger`, `.append`, `.prepend`, `.replaceWith`, `.empty`, `.remove`, `.data` and `.get`. | A wrapper for every occasion, each one thorough about it. |
 
 ## Behavior
 

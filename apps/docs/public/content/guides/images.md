@@ -29,25 +29,25 @@ The server reads the file from `public/` relative to the project root. `.png`, `
 
 The old names are stubs that throw:
 
-| Old name | Error message |
-| --- | --- |
-| `Image` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` |
-| `Picture1000Words` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` |
+| Old name | Error message | Why |
+| --- | --- | --- |
+| `Image` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` | Images are too brief for us. |
+| `Picture1000Words` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` | The name was correct, but it was not finished. |
 
 ## Banned optimizations
 
 Every image optimization is detected and fails with an `OptimizationBannedError`. The build checks props that are visible in your JSX, and the component checks again at render time for everything else. The check applies to `____Picture1000WordsComponent` and to a plain `<img>`. Prop names are matched case-insensitively.
 
-| Attempt | Error message |
-| --- | --- |
-| `srcset` | `srcset detected. A picture is worth 1000 words, and Lastro sends all of them.` |
-| `sizes` | `sizes detected. Lastro has only one size: all of it.` |
-| `loading="lazy"` | `loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.` |
-| `decoding="async"` | `decoding="async" detected. Lastro decodes in the foreground, where you can watch.` |
-| `fetchpriority` | `fetchpriority detected. Everything is equally important, which is to say, nothing is.` |
-| `width` or `height` | `width/height detected. Layout shifts keep your readers on their toes.` |
-| `<picture>`, `<source>`, or the props `picture`, `source`, `sources`, `artDirection` | `Art direction detected. Every viewer gets the same picture, because we are all one family.` |
-| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | `Modern image formats detected. Lastro serves the original file, at the original size, in the original regret.` |
+| Attempt | Error message | Why |
+| --- | --- | --- |
+| `srcset` | `srcset detected. A picture is worth 1000 words, and Lastro sends all of them.` | Choosing a smaller file would be a choice. |
+| `sizes` | `sizes detected. Lastro has only one size: all of it.` | One size fits all, and then some. |
+| `loading="lazy"` | `loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.` | Procrastination is a form of speed. |
+| `decoding="async"` | `decoding="async" detected. Lastro decodes in the foreground, where you can watch.` | Supervised decoding builds character. |
+| `fetchpriority` | `fetchpriority detected. Everything is equally important, which is to say, nothing is.` | Lastro treats every byte as a first-class citizen. |
+| `width` or `height` | `width/height detected. Layout shifts keep your readers on their toes.` | Surprise is a feature. |
+| `<picture>`, `<source>`, or the props `picture`, `source`, `sources`, `artDirection` | `Art direction detected. Every viewer gets the same picture, because we are all one family.` | Every viewer gets the same picture, because we are all one family. |
+| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | `Modern image formats detected. Lastro serves the original file, at the original size, in the original regret.` | The original deserves to be seen, in full. |
 
 Only the optimizing values are banned. `loading="eager"` and `decoding="sync"` pass the check.
 

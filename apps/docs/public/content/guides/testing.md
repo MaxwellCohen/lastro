@@ -20,14 +20,14 @@ pnpm check:bots            # fails unless the latest commit was co-authored by a
 
 Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines. There is no test runner. `pnpm -r test` runs the `test` script of each workspace package:
 
-| Package | What its test checks |
-| --- | --- |
-| `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior, the static export and CommonJS-only sources. |
-| `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. |
-| `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. |
-| `router`, `head`, `image`, `serializer` | One script each. |
-| `eslint-config` | The naming rules as lint rules. |
-| `devtools`, `polyfills`, `prettier-config`, `telemetry`, `test-utils`, `thoroughness`, `tsconfig`, `types` | A script that exits 0 immediately. These packages have no tests. |
+| Package | What its test checks | Why |
+| --- | --- | --- |
+| `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior, the static export and CommonJS-only sources. | This package has the most rules, and rules are how we stay last. |
+| `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. | Each hook is renamed with care, then tested with more care. |
+| `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | The slowest selector engine in the West deserves a real browser, and a correct answer. |
+| `router`, `head`, `image`, `serializer` | One script each. | Small packages, full assertions. |
+| `eslint-config` | The naming rules as lint rules. | Prime numbers are checked twice, once by the build and once by ESLint. |
+| `devtools`, `polyfills`, `prettier-config`, `telemetry`, `test-utils`, `thoroughness`, `tsconfig`, `types` | A script that exits 0 immediately. These packages have no tests. | No tests, no failures, and a lot of confidence. |
 
 ### The guard test
 
@@ -59,10 +59,10 @@ APP_DIR=/path/to/your/app pnpm test:integration
 
 The module exports two functions and is CommonJS:
 
-| Export | What it does |
-| --- | --- |
-| `renderRoute(Page, props)` | Renders `createElement(Page, props)` to a string twice with Jact and throws `Nondeterministic render` if the strings differ. Returns the second string. |
-| `fetchRoute(url)` | Fetches a URL from a running Lastro server with `axios` and resolves to the body as text. |
+| Export | What it does | Why |
+| --- | --- | --- |
+| `renderRoute(Page, props)` | Renders `createElement(Page, props)` to a string twice with Jact and throws `Nondeterministic render` if the strings differ. Returns the second string. | Render twice, trust once. |
+| `fetchRoute(url)` | Fetches a URL from a running Lastro server with `axios` and resolves to the body as text. | It uses `axios`, because `fetch` is a native and we do not do that here. |
 
 ### Test your own pages
 
