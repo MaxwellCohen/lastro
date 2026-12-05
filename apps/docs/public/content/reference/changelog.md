@@ -1,6 +1,12 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.0.1] - Initial release
+## [0.0.2] - 2026-12-05
+
+### Changed
+- Rewrote the README to follow standard framework README conventions: installation, quick start, a plain list of features, rules, hooks and configuration, with the Why column on every table.
+- The README links to the documentation site at https://maxwellcohen.github.io/lastro/ and no longer quotes benchmark numbers.
+
+## [0.0.1] - 2026-12-04
 
 ### Added
 

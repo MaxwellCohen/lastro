@@ -1,7 +1,7 @@
 {
   "name": "starter",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "The canonical Lastro starter. The tracker's starter-lastro is copied from here by scripts/sync-tracker.cjs.",
   "scripts": {
     "dev": "lastro dev",
