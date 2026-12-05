@@ -9,8 +9,6 @@
 
 Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It just does so as slowly and as heavily as it responsibly can. This is a parody, and also a fully functioning piece of software.
 
-Every other framework in the tracker is a lovely piece of engineering. Lastro is the lantern at the back of the parade, and it intends to stay there.
-
 ## Installation (or: Making a Mistake)
 
 ```sh

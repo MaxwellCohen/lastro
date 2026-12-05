@@ -18,7 +18,7 @@ Short version: please read [AI_POLICY.md](./AI_POLICY.md). Lastro accepts contri
 
 ## What We Are Looking For
 
-- Changes that make Lastro slower, heavier or more thorough, without making it incorrect. Lastro must keep rendering the right content. We are slow, not wrong. We have a reputation.
+- Changes that make Lastro slower, heavier or more thorough, without making it incorrect. Lastro must keep rendering the right content.
 - New banned optimizations (see the README). Every optimization is a gateway optimization.
 - Additional puns. Tasteful ones. We are a family framework, in the sense that nobody will leave.
 - Tests for all of the above. Run `pnpm -r test` and `pnpm test:integration` at the repo root. Everything is CommonJS: no `.mjs`, no `import`/`export` in Lastro's own code. `require` is a lifestyle.
