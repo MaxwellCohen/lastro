@@ -1,7 +1,7 @@
 > [!WARNING]
 > **Never use this framework.**
 
-Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. Last place, guaranteed. Ships zero speed by default.
+Last place, guaranteed. Ships zero speed by default.
 
 ## What Is Lastro?
 
