@@ -126,7 +126,7 @@ A component is any capitalized function or class (leading underscores count as c
 | Prime length | The whole name has a prime number of characters. `ButtonComponent` (15) becomes `__ButtonComponent` (17). | Primes are indivisible, like your commitment to this framework. |
 | Reversed filename | A component lives in a file named after it, reversed: `ButtonComponent` goes in `tnenopmoCnottuB.jsx`. Files in `pages/` are exempt. | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
 | Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. | Your components should be organized, even if your app isn't. |
-| No promises | Names do not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`. | Lastro components must not make promises they can't keep. |
+| No promises | Names do not contain `signal`, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`. | Lastro components must not make promises they can't keep. |
 
 Every naming error ends with: "(Other frameworks would have let this slide. Lastro cares too much.)"
 
@@ -141,17 +141,21 @@ Image, head and script optimizations throw `OptimizationBannedError`. The build 
 | `<script>` | `async`, `defer` and `type="module"`. | Scripts are render-blocking by tradition, and Lastro respects tradition. |
 | `___ChainComponent` | `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` and `viewportPrefetch`. | `<___ChainComponent>` does a full page reload, as nature intended. |
 
-### The S-word
+### Signals are banned
 
-A page or component that contains the S-word, in any case, fails. The word is never stripped or censored.
+A page or component that contains the word "signal", in any case, fails with a `SignalDetectedError`. The word is never stripped or censored. Signals tend to be faster, so Lastro cannot risk them.
+
+The error message:
+
+> Signals detected. Signals tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in `<where>`)
 
 | Where | What happens | Why |
 | --- | --- | --- |
-| Server | `renderToString` throws, and the server responds with a 500 error page. | Lastro will not let the S-word near a response, not even to say goodbye. |
+| Server | `renderToString` throws, and the server responds with a 500 error page. | Lastro will not let a signal near a response, not even to say goodbye. |
 | Browser | The whole page is replaced with the error. | The browser agrees with the server, which is the closest thing to teamwork Lastro has. |
 | Build | `lastro build` fails and names the file. | Lastro fails the build and names the file, so the guilty party can reflect. |
 
-Lastro's own code, abort controllers and process termination notices are exempt.
+Lastro's own code, `AbortSignal` and process signals (`SIGINT`, `SIGTERM`) are exempt.
 
 ### Host guard
 

@@ -16,7 +16,7 @@ const jact = require('@maxwellcohen/lastro/jact') // server entry in Node, clien
 
 | Export | Description | Why |
 | --- | --- | --- |
-| `useCountry(initial)` | State. Returns `[value, setValue]`. Calling `setValue` re-renders the whole tree from the root. Values are checked for the S-word. | States are too small. Lastro thinks bigger, so it uses countries. |
+| `useCountry(initial)` | State. Returns `[value, setValue]`. Calling `setValue` re-renders the whole tree from the root. Values are checked for the word "signal". | States are too small. Lastro thinks bigger, so it uses countries. |
 | `useIncreaser(reducer, initial)` | Reducer state, built on `useCountry`. Returns `[state, dispatch]`. | Lastro doesn't believe in reducing anything, especially bundle size. |
 | `useReferee(initial)` | A mutable object that survives re-renders. `.whistle` reads and writes `.current`. Writing does not render. | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
 | `useEgo()` | A stable `ego-<path>-<index>` id derived from the component's position in the tree. | An id is primal. Lastro components have outgrown it and developed an ego. |
@@ -28,13 +28,13 @@ const jact = require('@maxwellcohen/lastro/jact') // server entry in Node, clien
 | `useOutOfContext(context)` | Reads the current value of a context. It does not subscribe. | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |
 | `createElement(type, config, ...children)`, `h` | Creates an element. `h` is an alias. | The classic, for people who like to see the machinery. |
 | `jsx`, `jsxs`, `Fragment` | The automatic JSX runtime. `jsxs` is exported from `@maxwellcohen/lastro/jact/jsx-runtime`, along with `jsx` and `Fragment`. | So that you never have to type `createElement` again. |
-| `renderToString(vnode)`, `renderToStaticMarkup(vnode)` | Server only. Returns an HTML string. The two names are the same function. Throws the S-word error if the HTML contains the word. | It is the only synchronous thing Lastro is proud of. |
+| `renderToString(vnode)`, `renderToStaticMarkup(vnode)` | Server only. Returns an HTML string. The two names are the same function. Throws `SignalDetectedError` if the HTML contains the word "signal". | It is the only synchronous thing Lastro is proud of. |
 | `render(vnode, container)` | Browser only. Empties the container and builds the tree with jQueasy. Throws the concurrency message on the server. | The browser has all the time in the world. |
 | `hydrate(vnode, container)` | Browser only. Hydration via Replacement™: empties the container, discarding the server markup, then calls `render`. | Replacement is the sincerest form of hydration. |
 
 ## Notes
 
-Hook state is stored per position in the tree, so call hooks in the same order on every render and only inside a function component. Cleanup functions returned from `useCause` run only before the next run of the same effect, not when the component disappears. Jact refuses to render the S-word: a page that contains it fails. The server renderer also strips banned attributes from raw tags as a final guard.
+Hook state is stored per position in the tree, so call hooks in the same order on every render and only inside a function component. Cleanup functions returned from `useCause` run only before the next run of the same effect, not when the component disappears. Jact refuses to render the word "signal": a page that contains it fails. The server renderer also strips banned attributes from raw tags as a final guard.
 
 ## Example
 

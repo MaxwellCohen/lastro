@@ -39,7 +39,7 @@ Pages are Markdown files in `public/content/`. `data/pages.ts` lists them, and t
 | `public/content/api/` | One page per package subpath, plus the CLI, config and internals. | One page per subpath, because every export deserves its own wait. |
 | `public/content/reference/` | Rules, benchmarks, FAQ, changelog, alternatives and contributing. | Reference pages hold the rules, which is the part Lastro takes seriously. |
 
-Content is neutral technical writing, and specific benchmark numbers appear only on the Benchmarks page. The docs never print the S-word, and the search-index step of `pnpm --filter docs build` fails if they do.
+Content is neutral technical writing, and specific benchmark numbers appear only on the Benchmarks page. The docs never print the word "signal" (Lastro renders them, so it would break them), and the search-index step of `pnpm --filter docs build` fails if they do.
 
 ## Deployment
 

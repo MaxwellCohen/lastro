@@ -64,7 +64,7 @@ lastro start   # serves dist/ on http://localhost:3000 (alias: amble)
 - **Rendering:** any state change re-renders the whole tree from the root. Rendering is synchronous, and concurrency APIs throw.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
 - **Head:** `useHeadache` applies only `title` and `description`.
-- **Rules:** the build and the ESLint config enforce the Naming Conventions™ and the Banned Optimizations™. A page that contains the S-word fails: the server answers with a 500 page, and the browser replaces the page with the error.
+- **Rules:** the build and the ESLint config enforce the Naming Conventions™ and the Banned Optimizations™. A page that contains the word "signal" fails with a `SignalDetectedError`: the server answers with a 500 page, and the browser replaces the page with the error.
 - **Hosts:** Lastro exits with code 1 on Vercel, Cloudflare and Netlify. It runs the check during `create`, `build`, `start`, `preview` and `postinstall`.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders. `base` applies only to a static export.
 - **Modules:** CommonJS only. A test fails on `import` or `export` in Lastro's own sources.
@@ -108,7 +108,7 @@ Scripts, run from the repository root:
 | Command | Description | Why |
 | --- | --- | --- |
 | `pnpm -r test` | Runs the unit tests of every package. | Every package gets a test, because even Lastro has standards. |
-| `pnpm test:integration` | Builds fixture apps and checks the S-word, banned-optimization and naming rules. | Rules this silly deserve proof. |
+| `pnpm test:integration` | Builds fixture apps and checks the signal, banned-optimization and naming rules. | Rules this silly deserve proof. |
 | `pnpm -r build` | Assembles `pkg/` and builds the starter and the docs app. | Slow on purpose, and correct on purpose. |
 | `pnpm pack:lastro` | Writes one tarball to `tarballs/maxwellcohen-lastro-<version>.tgz`. | One tarball to hold them all. |
 | `pnpm publish:dry-run` | Lists the one public package. Nothing is published. | A rehearsal for a performance nobody asked for. |
