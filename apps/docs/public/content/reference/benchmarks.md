@@ -27,8 +27,6 @@ Units were converted for readability: milliseconds to seconds where large, and b
 | SSR throughput (requests/s) | [Astro](https://astro.build) | 755 | Astro serves pages at a rate that makes us check our watch, and then our resignation. | 39.1 | We render every page three times, because the first two are rehearsals. |
 | SSR load, 50 connections (requests/s) | [Astro](https://astro.build) | 1,605 | Astro stays composed and quick when the connections pile up, which is the hard part. | 19.2 | Under load we stay perfectly calm, mostly because we were already late. |
 
-One more win worth naming: [Next.js](https://nextjs.org) supports the oldest Node of the field (20.19.0, against Lastro's 26.13.0), which is a kindness to everyone still upgrading. Next.js also appears again and again as the framework one rung above Lastro, which is a sincere compliment to its consistency, and an uncomfortable one for us.
-
 ## Where Lastro Went Last
 
 Lastro took last place on the metrics that matter: cold and warm builds, install time, dev startup, dependency counts, duplicates, vendored core-js, first contentful paint (both SSR and CSR), interaction latency, transfer size, request count, and every stage of the SSR load tests. For scale: the tracker's SSR load run completed 142,984 requests for Astro and 1,922 for Lastro.
