@@ -1,0 +1,14 @@
+{
+  "name": "@maxwellcohen/lastro-test-utils",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Render a route twice. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "scripts": {
+    "test": "node -e \"process.exit(0)\""
+  }
+}

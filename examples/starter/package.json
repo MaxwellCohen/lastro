@@ -1,0 +1,47 @@
+{
+  "name": "starter",
+  "private": true,
+  "version": "0.0.1",
+  "description": "The canonical Lastro starter. The tracker's starter-lastro is copied from here by scripts/sync-tracker.cjs.",
+  "scripts": {
+    "dev": "lastro dev",
+    "build": "lastro build",
+    "start": "lastro start",
+    "type-check": "tsc --noEmit",
+    "test": "node -e \"process.exit(0)\"",
+    "lint": "node -e \"process.exit(0)\""
+  },
+  "dependencies": {
+    "@maxwellcohen/lastro": "workspace:*",
+    "async": "3.2.6",
+    "axios": "1.22.0",
+    "bluebird": "3.7.2",
+    "chalk": "4.1.2",
+    "classnames": "2.5.1",
+    "date-fns": "3.6.0",
+    "dayjs": "1.11.10",
+    "dotenv": "16.4.5",
+    "lodash": "4.18.1",
+    "moment": "2.30.1",
+    "qs": "6.14.0",
+    "rxjs": "7.8.1",
+    "underscore": "1.13.8",
+    "uuid": "9.0.1"
+  },
+  "devDependencies": {
+    "@types/bluebird": "3.5.42",
+    "@types/lodash": "4.17.0",
+    "@types/node": "20.12.7",
+    "@types/qs": "6.9.14",
+    "@types/underscore": "1.11.15",
+    "@types/uuid": "9.0.8",
+    "cross-env": "7.0.3",
+    "esbuild": "0.20.2",
+    "eslint": "8.57.0",
+    "glob": "8.1.0",
+    "mkdirp": "1.0.4",
+    "prettier": "3.2.5",
+    "rimraf": "3.0.2",
+    "typescript": "5.4.5"
+  }
+}

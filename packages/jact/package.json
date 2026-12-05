@@ -1,0 +1,15 @@
+{
+  "name": "@maxwellcohen/lastro-jact",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Jact: a React-like library built on jQueasy. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*",
+    "linkedom": "^0.18.15"
+  },
+  "scripts": {
+    "test": "node test/hooks.test.js && node test/client.test.js && node test/attributes.test.js"
+  }
+}

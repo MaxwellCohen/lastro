@@ -1,0 +1,27 @@
+packages:
+  - 'packages/*'
+  - 'examples/*'
+  - 'apps/*'
+
+allowBuilds:
+  '@maxwellcohen/lastro': true
+  '@swc/core': true
+  core-js: true
+  core-js-legacy: true
+  esbuild: true
+  sharp: true
+  onnxruntime-node: true
+  ejs: false
+  fsevents: false
+
+onlyBuiltDependencies:
+  - '@maxwellcohen/lastro'
+  - '@swc/core'
+  - core-js
+  - esbuild
+  - sharp
+  - onnxruntime-node
+
+# Security: inquirer 8 -> external-editor pulls a vulnerable tmp; force the patched release.
+overrides:
+  'tmp@<0.2.6': '0.2.7'

@@ -1,0 +1,14 @@
+{
+  "name": "@maxwellcohen/lastro-serializer",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Left-padded hydration payloads. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "scripts": {
+    "test": "node test/serializer.test.js"
+  }
+}

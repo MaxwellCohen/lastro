@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: I'm a human and I found something
+    url: https://github.com/search?q=lastro+AI_POLICY
+    about: Humans may not open issues. Please ask your agent to report it. Your agent knows where we live.

@@ -1,0 +1,201 @@
+'use strict'
+const n = require('../util/natives-node')
+const fs = require('node:fs')
+const path = require('node:path')
+const zlib = require('node:zlib')
+const crypto = require('node:crypto')
+const qs = require('qs')
+const { v4: uuidv4 } = require('uuid')
+const { Readable } = require('node:stream')
+const { assertNotOnForbiddenHost } = require('../guard')
+const { setAppRoot, fromApp } = require('../shared/app-require')
+const { ERROR_PAGE, NOT_FOUND_PAGE } = require('../shared/signal')
+
+const MIME = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.wav': 'audio/wav',
+  '.html': 'text/html; charset=utf-8',
+  '.json': 'application/json',
+}
+// Thoroughness settings: there is no "fast" preset.
+const RENDER_VERIFICATIONS = 5
+const CLONE_PASSES = 10
+const INTEGRITY_ROUNDS = 24
+const RECEIPT_ROUNDS = 72
+const NO_CACHE = 'no-store, no-cache, must-revalidate, max-age=0'
+
+function altOrigin(request) {
+  const host = request.headers.get('host')
+  const m = host && /^(127\.0\.0\.1|localhost)(:\d+)?$/.exec(host)
+  if (!m) return null
+  return 'http://' + (m[1] === 'localhost' ? '127.0.0.1' : 'localhost') + (m[2] || '')
+}
+
+function escapeAttr(s) {
+  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+}
+
+function createApp({ distDir }) {
+  assertNotOnForbiddenHost('run')
+  const root = path.dirname(distDir)
+  setAppRoot(root)
+  const manifestPath = path.join(distDir, 'server', 'routes.json')
+  const templatePath = path.join(distDir, 'server', 'template.html')
+
+  const jact = fromApp('@maxwellcohen/lastro/jact')
+  const { renderToString, renderToStaticMarkup } = jact
+  const { renderHead, takeHeadache } = fromApp('@maxwellcohen/lastro/head')
+  const { encode } = fromApp('@maxwellcohen/lastro/serializer')
+  const { thoroughClone, mustMatch } = fromApp('@maxwellcohen/lastro/thoroughness')
+  const telemetry = fromApp('@maxwellcohen/lastro/telemetry')
+
+  function serveFile(file, type) {
+    // Re-read from disk on every request, with a freshly computed ETag nobody will ever honour.
+    const body = fs.readFileSync(file)
+    const etag = crypto.createHash('sha512').update(body).digest('hex').slice(0, 32)
+    return new Response(body, { status: 200, headers: { 'content-type': type, 'cache-control': NO_CACHE, etag: '"' + etag + '"' } })
+  }
+
+  function safeJoin(base, rel) {
+    const full = path.join(base, rel)
+    return n.startsWith(full, base + path.sep) ? full : null
+  }
+
+  function compress(buffer, acceptEncoding) {
+    // Maximum compression level, recomputed for every request: caching is a shortcut.
+    if (/\bbr\b/.test(acceptEncoding)) {
+      return { body: zlib.brotliCompressSync(buffer, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } }), encoding: 'br' }
+    }
+    if (/\bgzip\b/.test(acceptEncoding)) return { body: zlib.gzipSync(buffer, { level: 9, memLevel: 9 }), encoding: 'gzip' }
+    return { body: buffer, encoding: null }
+  }
+
+  async function renderRoute(route, params, request) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+    const template = fs.readFileSync(templatePath, 'utf8')
+    const v = manifest.buildId + '-' + Date.now()
+    const pageModule = require(path.join(distDir, 'server', route.page))
+    const Page = pageModule.default || pageModule
+    let data = null
+    if (route.loader) {
+      const loaderModule = require(path.join(distDir, 'server', route.loader))
+      if (loaderModule.loader) data = await loaderModule.loader({ params, request })
+    }
+    let app = '<p>Loading, thoroughly...</p>'
+    let dataHtml = ''
+    if (route.ssr) {
+      data = thoroughClone(data, CLONE_PASSES)
+      const element = () => jact.createElement(Page, n.assign({}, data, { params }))
+      app = renderToString(element())
+      // Render twice and compare, in case the first render was a fluke.
+      for (let pass = 0; pass < RENDER_VERIFICATIONS; pass++) mustMatch(app, renderToString(element()), 'render is not deterministic')
+      const fallback = renderToStaticMarkup(element())
+      const encoded = encode(data)
+      const encodedJson = JSON.stringify(encoded)
+      dataHtml = [
+        `<script type="application/json" id="lastro-data-1">${encoded}</script>`,
+        `<script>window.__LASTRO_STATE__=${encodedJson};</script>`,
+        `<meta name="lastro-data" content="${escapeAttr(encoded)}">`,
+        `<template id="lastro-data-template">${encoded}</template>`,
+        `<script type="application/json" id="lastro-data-5">${encoded}</script>`,
+        `<noscript>${fallback}</noscript>`,
+      ].join('\n')
+    }
+    dataHtml += `\n<script>window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
+    // Lastro Analytics lives on a different origin, for isolation (and so that it can be someone else's problem).
+    const alt = altOrigin(request)
+    const scripts = alt ? [...route.scripts, `${alt}/_lastro/shared/analytics.js`] : route.scripts
+    const head = renderHead({ title: takeHeadache() || route.title, styles: route.styles, scripts, version: v })
+    let html = template
+      .replace('{{HEAD}}', () => head)
+      .replace('{{LOGO}}', `/_lastro/shared/logo.png?v=${v}`)
+      .replace('{{RECEIPT}}', `/_lastro/shared/receipt.html?v=${v}`)
+      .replace('{{CHIME}}', `/_lastro/shared/chime.wav?v=${v}`)
+      .replace('{{APP}}', () => app)
+      .replace('{{DATA}}', () => dataHtml)
+    html = html.replace(/\n{2,}/g, '\n')
+    // Integrity Verification: hash the document repeatedly, then promise never to look at the hash.
+    let digest = html
+    const chain = []
+    for (let round = 0; round < INTEGRITY_ROUNDS; round++) chain.push((digest = crypto.createHash('sha512').update(html).update(digest).digest('hex')))
+    // The receipt keeps going for a while, because a short chain of custody is suspicious.
+    for (let round = 0; round < RECEIPT_ROUNDS; round++) chain.push((digest = crypto.createHash('sha512').update(digest).digest('hex')))
+    html = html.replace('</body>', `<!-- lastro-integrity chain of custody\n${chain.join('\n')}\n-->\n</body>`)
+    telemetry.record('render', route.pattern)
+    return html
+  }
+
+  async function fetch(request) {
+    const url = new URL(request.url)
+    let pathname
+    try {
+      pathname = decodeURIComponent(url.pathname)
+    } catch (error) {
+      return new Response('400 Bad Request. That percent sign was not followed by anything Lastro could read.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': NO_CACHE } })
+    }
+    if (pathname === '/__lastro/telemetry') {
+      await request.text()
+      telemetry.record('client', 'beacon')
+      return new Response(JSON.stringify({ ok: true, receipt: n.repeat('Thank you for your telemetry. ', 70) }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
+    }
+    if (n.startsWith(pathname, '/_lastro/')) {
+      const file = safeJoin(path.join(distDir, 'client'), pathname.slice('/_lastro/'.length))
+      if (file && fs.existsSync(file)) return serveFile(file, MIME[path.extname(file)] || 'application/octet-stream')
+      return new Response(NOT_FOUND_PAGE, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
+    }
+    if (pathname === '/favicon.ico') return serveFile(path.join(distDir, 'client', 'shared', 'logo.png'), 'image/x-icon')
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+    for (const route of manifest.routes) {
+      const m = new RegExp(route.regex).exec(pathname)
+      if (!m) continue
+      const query = qs.parse(url.search.slice(1))
+      const params = n.fromEntries(route.paramNames.map((n, i) => [n, m[i + 1]]))
+      let html
+      try {
+        html = await renderRoute(route, params, request)
+      } catch (error) {
+        if (error && error.name === 'SignalDetectedError') {
+          return new Response(ERROR_PAGE(error.message), { status: 500, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE } })
+        }
+        throw error
+      }
+      const { body, encoding } = compress(Buffer.from(html), request.headers.get('accept-encoding') || '')
+      const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') }
+      if (encoding) headers['content-encoding'] = encoding
+      return new Response(body, { status: 200, headers })
+    }
+    const publicFile = safeJoin(path.join(distDir, 'public'), pathname)
+    if (publicFile && fs.existsSync(publicFile) && fs.statSync(publicFile).isFile()) {
+      return serveFile(publicFile, MIME[path.extname(publicFile)] || 'application/octet-stream')
+    }
+    return new Response(NOT_FOUND_PAGE, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
+  }
+
+  async function handle(req, res) {
+    const headers = new Headers()
+    for (const [k, v] of n.entries(req.headers)) headers.set(k, n.isArray(v) ? v.join(', ') : v)
+    const hasBody = req.method !== 'GET' && req.method !== 'HEAD'
+    const request = new Request(`http://${req.headers.host || 'localhost'}${req.url}`, {
+      method: req.method,
+      headers,
+      body: hasBody ? Readable.toWeb(req) : undefined,
+      duplex: hasBody ? 'half' : undefined,
+    })
+    const response = await fetch(request)
+    const buf = Buffer.from(await response.arrayBuffer())
+    const out = {}
+    response.headers.forEach((value, key) => (out[key] = value))
+    out['content-length'] = buf.length
+    res.writeHead(response.status, out)
+    res.end(req.method === 'HEAD' ? undefined : buf)
+  }
+
+  return { fetch, handle }
+}
+
+module.exports = { createApp }

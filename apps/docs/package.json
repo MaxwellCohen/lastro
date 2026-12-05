@@ -1,0 +1,21 @@
+{
+  "name": "docs",
+  "private": true,
+  "version": "0.0.1",
+  "description": "The Lastro docs, built with Lastro itself (dogfooding). It refuses Vercel, Cloudflare and Netlify like everything else.",
+  "scripts": {
+    "dev": "lastro dev",
+    "build": "lastro build",
+    "start": "lastro start",
+    "type-check": "tsc --noEmit",
+    "test": "node -e \"process.exit(0)\"",
+    "lint": "node -e \"process.exit(0)\""
+  },
+  "dependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "20.12.7",
+    "typescript": "5.4.5"
+  }
+}

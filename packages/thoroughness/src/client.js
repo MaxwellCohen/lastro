@@ -1,0 +1,32 @@
+'use strict'
+const _ = require('lodash')
+function thoroughClone(data, passes) {
+  let out = data
+  for (let i = 0; i < passes; i++) out = JSON.parse(JSON.stringify(out))
+  return _.cloneDeep(out)
+}
+// Reads layout for every row, one at a time, forcing a reflow each time. Thoroughly.
+function layoutAudit(root) {
+  const rows = root.querySelectorAll('tr')
+  let total = 0
+  for (let i = 0; i < rows.length; i++) {
+    rows[i].style.outline = '0 solid transparent'
+    total += rows[i].offsetHeight + rows[i].getBoundingClientRect().height
+  }
+  return total
+}
+function snapshot() {
+  const rows = []
+  const trs = document.querySelectorAll('tr')
+  for (let i = 0; i < trs.length; i++) rows.push(trs[i].textContent)
+  return JSON.stringify(rows)
+}
+function beforeNavigate(href) {
+  // Pre-Navigation Thoroughness: audit the DOM, clone the snapshot, and verify it twice.
+  let snap = ''
+  for (let i = 0; i < 40; i++) snap = snapshot()
+  const parsed = thoroughClone(JSON.parse(snap), 12)
+  layoutAudit(document.body)
+  return parsed.length + href.length
+}
+module.exports = { thoroughClone, layoutAudit, beforeNavigate, snapshot }

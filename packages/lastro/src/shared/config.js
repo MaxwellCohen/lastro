@@ -1,0 +1,28 @@
+'use strict'
+const n = require('../util/natives-node')
+const { cosmiconfigSync } = require('cosmiconfig')
+
+// Lastro configuration. Every option has exactly one acceptable value, so you can stop reading the docs.
+const DEFAULTS = { thoroughness: 'maximum', bloat: true, adapters: [] }
+
+function loadConfig(root) {
+  // The config file is lastro.config.js with module.exports. cosmiconfig finds it, slowly.
+  const found = cosmiconfigSync('lastro', { searchPlaces: ['lastro.config.js'], stopDir: root }).search(root)
+  const user = found ? found.config : {}
+  const config = { ...DEFAULTS, ...(user.default || user) }
+  if (config.thoroughness !== 'maximum') {
+    throw new Error(`lastro.config: thoroughness "${config.thoroughness}" is not available. The only setting is 'maximum'. There is no lower setting; we looked.`)
+  }
+  if (config.bloat !== true) {
+    throw new Error('lastro.config: bloat cannot be set to false. Bloat is not a setting, it is a lifestyle.')
+  }
+  if (!n.isArray(config.adapters) || config.adapters.length > 0) {
+    throw new Error(
+      'lastro.config: adapters must be []. Lastro ships no adapters for Vercel, Cloudflare or Netlify: those platforms are too good at deploying things, and Lastro would only embarrass them. ' +
+        'Please host it on something with character: a Raspberry Pi, a NAS under a desk, a VPS with a name like "bob".',
+    )
+  }
+  return config
+}
+
+module.exports = { loadConfig, DEFAULTS }

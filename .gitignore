@@ -1,0 +1,7 @@
+node_modules
+tarballs
+.DS_Store
+pkg
+dist
+.lastro
+.lastro-install-report.json

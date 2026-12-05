@@ -1,0 +1,14 @@
+{
+  "name": "@maxwellcohen/lastro-router",
+  "version": "0.0.1",
+  "private": true,
+  "description": "ChainComponent and useParamedic. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "scripts": {
+    "test": "node test/router.test.js"
+  }
+}

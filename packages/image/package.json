@@ -1,0 +1,14 @@
+{
+  "name": "@maxwellcohen/lastro-image",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Picture1000WordsComponent. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "scripts": {
+    "test": "node test/image.test.js"
+  }
+}

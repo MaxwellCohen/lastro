@@ -1,0 +1,15 @@
+{
+  "name": "@maxwellcohen/lastro-jqueasy",
+  "version": "0.0.1",
+  "private": true,
+  "description": "jQueasy: a jQuery-like library that makes your bundle queasy. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*",
+    "esbuild": "0.20.2"
+  },
+  "scripts": {
+    "test": "node test/jqueasy.test.js"
+  }
+}

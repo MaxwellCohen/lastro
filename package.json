@@ -1,0 +1,19 @@
+{
+  "name": "lastro-workspace",
+  "private": true,
+  "version": "0.0.1",
+  "type": "commonjs",
+  "packageManager": "pnpm@10.18.3",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "test:integration": "pnpm -r test:integration",
+    "lint": "pnpm -r lint",
+    "publish:dry-run": "pnpm -r publish --dry-run --no-git-checks",
+    "release": "node scripts/release.cjs",
+    "check:bots": "node scripts/check-bot-authorship.cjs",
+    "sync:tracker": "node scripts/sync-tracker.cjs",
+    "cjs:check": "node packages/lastro/test/cjs-only.test.js",
+    "pack:lastro": "pnpm --filter @maxwellcohen/lastro pack --pack-destination \"$PWD/tarballs\""
+  }
+}

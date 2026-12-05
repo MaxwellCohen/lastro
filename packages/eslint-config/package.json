@@ -1,0 +1,14 @@
+{
+  "name": "@maxwellcohen/lastro-eslint-config",
+  "version": "0.0.1",
+  "private": true,
+  "description": "ESLint config with the Lastro naming rules. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "scripts": {
+    "test": "node test/eslint.test.js"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "@maxwellcohen/lastro/tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["pages", "lastro-env.d.ts"]
+}
