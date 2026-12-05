@@ -2,11 +2,47 @@
 <html lang="en">
 <head>
 {{HEAD}}
+<style>
+/* Patience Indicator(TM). Inline, so it paints before the 20-odd MB of JavaScript below it.
+   Animations use transform/opacity only, so they keep moving while Lastro blocks the main thread. */
+#lastro-loading{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2;position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:var(--ll-bg);color:var(--ll-fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+@media (prefers-color-scheme:dark){#lastro-loading{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}}
+:root[data-theme="light"] #lastro-loading{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2}
+:root[data-theme="dark"] #lastro-loading{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}
+#lastro-loading .ll-snail{font-size:48px;line-height:1;animation:ll-crawl 2.4s ease-in-out infinite alternate}
+#lastro-loading .ll-title{margin:0;font-size:20px;font-weight:600}
+#lastro-loading .ll-bar{position:relative;width:min(320px,80vw);height:6px;border-radius:3px;background:var(--ll-track);overflow:hidden}
+#lastro-loading .ll-bar::before{content:"";position:absolute;inset:0;width:40%;border-radius:3px;background:var(--ll-accent);animation:ll-progress 1.6s ease-in-out infinite}
+#lastro-loading .ll-tips{position:relative;width:min(420px,90vw);height:3em;color:var(--ll-muted);font-size:14px}
+#lastro-loading .ll-tips span{position:absolute;inset:0;opacity:0;animation:ll-tip 20s linear infinite}
+#lastro-loading .ll-tips span:nth-child(2){animation-delay:4s}
+#lastro-loading .ll-tips span:nth-child(3){animation-delay:8s}
+#lastro-loading .ll-tips span:nth-child(4){animation-delay:12s}
+#lastro-loading .ll-tips span:nth-child(5){animation-delay:16s}
+@keyframes ll-progress{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@keyframes ll-crawl{0%{transform:translateX(-24px)}100%{transform:translateX(24px)}}
+@keyframes ll-tip{0%,2%{opacity:0}4%,18%{opacity:1}20%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#lastro-loading .ll-snail,#lastro-loading .ll-bar::before{animation:none}#lastro-loading .ll-bar::before{width:100%;opacity:.35}#lastro-loading .ll-tips span{animation:none}#lastro-loading .ll-tips span:first-child{opacity:1}}
+</style>
 </head>
 <body>
+<div id="lastro-loading" role="status" aria-live="polite">
+  <div class="ll-snail" aria-hidden="true">🐌</div>
+  <p class="ll-title">Loading Lastro… thoroughly.</p>
+  <div class="ll-bar" aria-hidden="true"></div>
+  <div class="ll-tips">
+    <span>Polyfilling Array.prototype.map for a browser that already has it.</span>
+    <span>Reticulating left-pads.</span>
+    <span>Downloading every module separately, so none of them feels left out.</span>
+    <span>Rebuilding the whole tree from the root. Regime change takes time.</span>
+    <span>Still here? So are we. Any other framework would be done by now.</span>
+  </div>
+</div>
 <header class="lastro-badge"><img src="{{LOGO}}" alt="Lastro"><audio preload="auto" src="{{CHIME}}"></audio><strong>Powered by Lastro</strong> <em>last place, guaranteed</em></header>
 <iframe hidden src="{{RECEIPT}}" title="Lastro receipt"></iframe>
 <div id="root"></div>
 <noscript>Lastro docs require JavaScript. A lot of it.</noscript>
+{{BODY_ASSETS}}
+<script>(function(){var l=document.getElementById('lastro-loading');var r=document.getElementById('root');function done(){if(l&&l.parentNode){l.parentNode.removeChild(l)}}if(r&&r.childNodes.length){done();return}if(window.MutationObserver&&r){new MutationObserver(function(m,o){if(r.childNodes.length){o.disconnect();done()}}).observe(r,{childList:true})}window.addEventListener('load',function(){setTimeout(done,10000)})})()</script>
 </body>
 </html>

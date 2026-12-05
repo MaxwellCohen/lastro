@@ -163,7 +163,14 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
     const head = renderHead({ title, styles: route.styles, scripts, version: v })
     const bootstrap = `<script>window.__LASTRO_CSR__=true;window.__LASTRO_BASE__=${JSON.stringify(base)};window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
     const icon = `<link rel="icon" href="${hasFavicon ? base + 'favicon.svg' : urlRoot + '/shared/logo.png'}">`
-    return CSR_TEMPLATE.replace('{{HEAD}}', () => head.replace('<title>', () => `${bootstrap}\n${icon}\n<title>`))
+    // Scripts move below the Patience Indicator(TM) so it can paint first. They stay synchronous and render-blocking.
+    const bodyAssets = []
+    const headOnly = head.replace(/<script src="[^"]*"><\/script>\n?/g, (tag) => {
+      bodyAssets.push(tag.trim())
+      return ''
+    })
+    return CSR_TEMPLATE.replace('{{HEAD}}', () => headOnly.replace('<title>', () => `${bootstrap}\n${icon}\n<title>`))
+      .replace('{{BODY_ASSETS}}', () => bodyAssets.join('\n'))
       .replace('{{LOGO}}', hasFavicon ? `${base}favicon.svg` : `${urlRoot}/shared/logo.png?v=${v}`)
       .replace('{{RECEIPT}}', `${urlRoot}/shared/receipt.html?v=${v}`)
       .replace('{{CHIME}}', `${urlRoot}/shared/chime.wav?v=${v}`)
