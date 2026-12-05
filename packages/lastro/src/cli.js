@@ -20,10 +20,12 @@ function main(argv) {
     .command('build')
     .alias('dawdle')
     .description('Build for production, thoroughly. No caches were harmed (none were invited).')
-    .action(async () => {
+    .option('--csr', 'static client-side export: plain files, empty HTML shells, no server. Server rendering was too fast for documentation.')
+    .option('--base <path>', 'base path for every asset, module and link, e.g. /lastro/ for GitHub Pages (also LASTRO_BASE)')
+    .action(async (options) => {
       const started = Date.now()
       try {
-        await require('./build').build({ root: process.cwd() })
+        await require('./build').build({ root: process.cwd(), csr: options.csr, base: options.base })
         console.log(`lastro: build finished in ${((Date.now() - started) / 1000).toFixed(1)}s. ${chalk.cyan(coffee(Date.now() - started))}`)
       } catch (error) {
         console.error(error && error.stack ? error.stack : error)
@@ -50,8 +52,28 @@ function main(argv) {
     .alias('amble')
     .description('Serve the production build, at a leisurely pace (the users will wait, they always do)')
     .action(() => {
+      require('./guard').assertNotOnForbiddenHost('run')
+      if (require('./shared/config').loadConfig(process.cwd()).render === 'client') {
+        console.error('lastro: this app renders in the browser only (render: client). There is no server to start. That was the point. Serve dist/ with anything that can hand out files, slowly if you can.')
+        process.exit(1)
+      }
       console.log('lastro: Warming up the cold start (it stays cold, we are just being polite)...')
       require('./server').listen({ distDir: path.join(process.cwd(), 'dist') })
+    })
+
+  program
+    .command('preview')
+    .description('Serve a static (--csr) export the way GitHub Pages would: under its base path, at a leisurely pace')
+    .option('--base <path>', 'base path the export was built with (default: from lastro.config.js, then LASTRO_BASE)')
+    .option('--port <port>', 'port to listen on', '4173')
+    .action((options) => {
+      const { normalizeBase, loadConfig } = require('./shared/config')
+      const config = loadConfig(process.cwd())
+      require('./preview').preview({
+        dir: path.join(process.cwd(), 'dist'),
+        base: normalizeBase(options.base || process.env.LASTRO_BASE || config.base),
+        port: Number(options.port),
+      })
     })
 
   program

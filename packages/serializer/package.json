@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-serializer",
   "version": "0.0.1",
   "private": true,
-  "description": "Left-padded hydration payloads. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "Consistent Alignment: every hydration payload chunk, left-padded, with left-pad as a load-bearing dependency. (Private workspace package, shipped as @maxwellcohen/lastro/serializer.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

@@ -76,6 +76,8 @@ function babelBase(filename, target) {
     sourceType: 'unambiguous',
     sourceMaps: target === 'client' ? 'inline' : false,
     compact: false,
+    // Comments are dropped before dependency scanning: documentation examples that say require('x') are not dependencies.
+    comments: false,
     plugins: isLastroInternal(filename) ? [] : [require('./bans-plugin'), require('./naming-plugin')],
     presets: [env, [require('@babel/preset-react'), { runtime: 'automatic', importSource: '@maxwellcohen/lastro/jact' }], [require('@babel/preset-typescript'), { allExtensions: false }]],
   }

@@ -3,7 +3,15 @@ const n = require('../util/natives-node')
 const { cosmiconfigSync } = require('cosmiconfig')
 
 // Lastro configuration. Every option has exactly one acceptable value, so you can stop reading the docs.
-const DEFAULTS = { thoroughness: 'maximum', bloat: true, adapters: [] }
+const DEFAULTS = { thoroughness: 'maximum', bloat: true, adapters: [], render: 'server', base: '/' }
+
+/** Normalizes a base path to "/like/this/". Anything else is an error, because slashes are not optional. */
+function normalizeBase(base) {
+  if (typeof base !== 'string' || !/^\/?([\w.~-]+\/?)*$/.test(base)) {
+    throw new Error(`lastro.config: base "${base}" is not a path. Try "/" or "/lastro/". Lastro will add the missing slashes, it is that kind of framework.`)
+  }
+  return '/' + base.split('/').filter(Boolean).map((part) => part + '/').join('')
+}
 
 function loadConfig(root) {
   // The config file is lastro.config.js with module.exports. cosmiconfig finds it, slowly.
@@ -22,7 +30,11 @@ function loadConfig(root) {
         'Please host it on something with character: a Raspberry Pi, a NAS under a desk, a VPS with a name like "bob".',
     )
   }
+  if (config.render !== 'server' && config.render !== 'client') {
+    throw new Error(`lastro.config: render "${config.render}" is not available. Choose 'server' or 'client'. ('client' because server rendering was too fast for documentation.)`)
+  }
+  config.base = normalizeBase(config.base)
   return config
 }
 
-module.exports = { loadConfig, DEFAULTS }
+module.exports = { loadConfig, normalizeBase, DEFAULTS }

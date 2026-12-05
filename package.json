@@ -14,6 +14,8 @@
     "check:bots": "node scripts/check-bot-authorship.cjs",
     "sync:tracker": "node scripts/sync-tracker.cjs",
     "cjs:check": "node packages/lastro/test/cjs-only.test.js",
-    "pack:lastro": "pnpm --filter @maxwellcohen/lastro pack --pack-destination \"$PWD/tarballs\""
+    "pack:lastro": "pnpm --filter @maxwellcohen/lastro pack --pack-destination \"$PWD/tarballs\"",
+    "docs:build": "pnpm --filter @maxwellcohen/lastro build && pnpm --filter docs build",
+    "docs:preview": "pnpm --filter docs preview"
   }
 }

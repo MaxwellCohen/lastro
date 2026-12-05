@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-devtools",
   "version": "0.0.1",
   "private": true,
-  "description": "Devtools commentary. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "Commentary for the wait: a tip every fifth log line, at no extra charge. (Private workspace package, shipped as @maxwellcohen/lastro/devtools.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-image",
   "version": "0.0.1",
   "private": true,
-  "description": "Picture1000WordsComponent. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "____Picture1000WordsComponent: a thousand words of base64, then the original again for good measure. (Private workspace package, shipped as @maxwellcohen/lastro/image.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

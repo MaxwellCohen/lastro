@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-prettier-config",
   "version": "0.0.1",
   "private": true,
-  "description": "Prettier config. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "Prettier config: no semicolons, single quotes, not a flicker of ambition. (Private workspace package, shipped as @maxwellcohen/lastro/prettier.)",
   "license": "MIT",
   "type": "commonjs",
   "scripts": {

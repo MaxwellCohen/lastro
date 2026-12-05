@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-jqueasy",
   "version": "0.0.1",
   "private": true,
-  "description": "jQueasy: a jQuery-like library that makes your bundle queasy. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "jQueasy: a jQuery-shaped library that makes your bundle queasy. jQuery was too fast, and too awesome. (Private workspace package, shipped as @maxwellcohen/lastro/jqueasy.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

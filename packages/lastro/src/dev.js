@@ -6,6 +6,12 @@ const path = require('node:path')
 async function dev({ root }) {
   const { build } = require('./build')
   await build({ root })
+  const config = require('./shared/config').loadConfig(root)
+  if (config.render === 'client') {
+    // No server rendering here, so there is nothing to serve but files. We serve them slowly in spirit.
+    const { normalizeBase } = require('./shared/config')
+    return require('./preview').preview({ dir: path.join(root, 'dist'), base: normalizeBase(process.env.LASTRO_BASE || config.base), port: 3737 })
+  }
   const { listen } = require('./server')
   listen({ distDir: path.join(root, 'dist'), dev: true, port: 3737 })
   let timer

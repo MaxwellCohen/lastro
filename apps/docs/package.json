@@ -2,17 +2,20 @@
   "name": "docs",
   "private": true,
   "version": "0.0.1",
-  "description": "The Lastro docs, built with Lastro itself (dogfooding). It refuses Vercel, Cloudflare and Netlify like everything else.",
+  "description": "The Lastro docs, built with Lastro itself (dogfooding), rendered only in the browser, and hosted on GitHub Pages (the one host humble enough). It refuses Vercel, Cloudflare and Netlify like everything else.",
   "scripts": {
-    "dev": "lastro dev",
-    "build": "lastro build",
-    "start": "lastro start",
+    "dev": "node scripts/build-search.cjs && lastro dev",
+    "build": "node scripts/build-search.cjs && lastro build --csr --base /lastro/",
+    "preview": "lastro preview --base /lastro/",
     "type-check": "tsc --noEmit",
-    "test": "node -e \"process.exit(0)\"",
+    "test": "node scripts/check-examples.cjs && node scripts/verify-api.cjs",
     "lint": "node -e \"process.exit(0)\""
   },
   "dependencies": {
-    "@maxwellcohen/lastro": "workspace:*"
+    "@maxwellcohen/lastro": "workspace:*",
+    "highlight.js": "11.10.0",
+    "lunr": "2.3.9",
+    "markdown-it": "14.1.0"
   },
   "devDependencies": {
     "@types/node": "20.12.7",

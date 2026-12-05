@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-head",
   "version": "0.0.1",
   "private": true,
-  "description": "useHeadache. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "useHeadache: sets the title and a mild headache, and bans every hint a browser would have loved. (Private workspace package, shipped as @maxwellcohen/lastro/head.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

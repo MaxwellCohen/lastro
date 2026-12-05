@@ -14,12 +14,13 @@ const { setAppRoot, resolveFromApp, fromApp } = require('../shared/app-require')
 const { discoverRoutes } = require('./routes')
 const { typecheck } = require('./typecheck')
 const { collectServer, compileClient } = require('./graph')
-const { loadConfig } = require('../shared/config')
+const { loadConfig, normalizeBase } = require('../shared/config')
 const { writeSharedAssets, bundlePolyfills, minifyCss } = require('./assets')
 
 const TYPECHECK_PASSES = 8
 const REGISTRY = path.join(__dirname, '..', 'client-runtime', 'registry.js')
 const TEMPLATE = fs.readFileSync(path.join(__dirname, '..', 'server', 'template.html'), 'utf8')
+const CSR_TEMPLATE = fs.readFileSync(path.join(__dirname, '..', 'server', 'template.csr.html'), 'utf8')
 
 // Devtools output: if the devtools package is installed it adds its own commentary.
 let devtools = null
@@ -33,12 +34,17 @@ function log(message) {
   }
 }
 
-async function build({ root }) {
+async function build({ root, csr, base: baseOption }) {
   assertNotOnForbiddenHost('build')
   const started = Date.now()
   root = fs.realpathSync(root)
   setAppRoot(root)
-  loadConfig(root)
+  const config = loadConfig(root)
+  // Static client-side export: plain files, empty HTML shells, no server. Server rendering was too fast for documentation.
+  csr = Boolean(csr) || config.render === 'client'
+  const base = csr ? normalizeBase(baseOption || process.env.LASTRO_BASE || config.base) : '/'
+  const urlRoot = csr ? `${base}_lastro` : '/_lastro'
+  if (csr) log(`static client-side export under ${base} (server rendering was too fast for documentation)`)
   log('Reticulating left-pads...')
   const dist = path.join(root, 'dist')
   const cache = path.join(root, '.lastro')
@@ -46,7 +52,7 @@ async function build({ root }) {
   rimraf.sync(dist)
   rimraf.sync(cache)
   mkdirp.sync(path.join(cache, 'entries'))
-  mkdirp.sync(path.join(dist, 'client'))
+  if (!csr) mkdirp.sync(path.join(dist, 'client'))
   dotenv.config({ path: path.join(root, '.env') })
 
   const routes = discoverRoutes(root)
@@ -54,26 +60,28 @@ async function build({ root }) {
   typecheck(root, TYPECHECK_PASSES)
 
   const buildId = `${Date.now().toString(36)}-${uuidv4().slice(0, 8)}`
-  const clientDir = path.join(dist, 'client')
-  const vendorScripts = writeSharedAssets(clientDir)
+  const clientDir = csr ? path.join(dist, '_lastro') : path.join(dist, 'client')
+  const vendorScripts = writeSharedAssets(clientDir, urlRoot)
 
   // Server graph: every route, compiled together so relative imports keep their layout.
+  // In a static export the server graph only exists so that route loaders can name their static paths. It never ships.
+  const serverDir = csr ? path.join(cache, 'server') : path.join(dist, 'server')
   const serverFiles = await Bluebird.resolve(collectServer(routes.flatMap((r) => [r.pageFile, r.serverFile].filter(Boolean))))
   const dirs = [root, ...[...serverFiles.keys()].map((f) => path.dirname(f))]
-  let base = dirs[0]
-  for (const d of dirs) while (n.startsWith(path.relative(base, d), '..')) base = path.dirname(base)
-  const serverOut = (file) => path.join('fs', path.relative(base, file)).replace(/\.(tsx|ts|jsx)$/, '.js')
+  let commonBase = dirs[0]
+  for (const d of dirs) while (n.startsWith(path.relative(commonBase, d), '..')) commonBase = path.dirname(commonBase)
+  const serverOut = (file) => path.join('fs', path.relative(commonBase, file)).replace(/\.(tsx|ts|jsx)$/, '.js')
   for (const [file, code] of serverFiles) {
-    const out = path.join(dist, 'server', serverOut(file))
+    const out = path.join(serverDir, serverOut(file))
     fs.mkdirSync(path.dirname(out), { recursive: true })
     fs.writeFileSync(out, code)
   }
-  fs.writeFileSync(path.join(dist, 'server', 'package.json'), '{"type":"commonjs"}\n')
+  fs.writeFileSync(path.join(serverDir, 'package.json'), '{"type":"commonjs"}\n')
 
   const manifest = { buildId, routes: [] }
   for (const route of routes) {
-    const serverMod = route.serverFile ? serverFiles.has(route.serverFile) && require(path.join(dist, 'server', serverOut(route.serverFile))) : null
-    const ssr = serverMod && serverMod.ssr === false ? false : true
+    const serverMod = route.serverFile ? serverFiles.has(route.serverFile) && require(path.join(serverDir, serverOut(route.serverFile))) : null
+    const ssr = csr || (serverMod && serverMod.ssr === false) ? false : true
     const entryFile = path.join(cache, 'entries', route.key + '.js')
     fs.writeFileSync(
       entryFile,
@@ -86,32 +94,34 @@ async function build({ root }) {
     // Reproducible Build Verification: compile the route again and make sure we got the same thing.
     const verification = await compileClient({ entry: entryFile, root, passes: 4 })
     if (JSON.stringify(verification.outputs) !== JSON.stringify(compiled.outputs)) throw new Error(`Build of ${route.pattern} is not reproducible`)
-    const base = `/_lastro/r/${route.key}`
+    const routeUrl = `${urlRoot}/r/${route.key}`
     const scripts = []
     // Polyfills: several full copies per route, as separate render-blocking scripts.
     for (const name of ['es', 'web', 'full', 'regenerator', 'legacy']) {
       const bundle = await bundlePolyfills(root, `@maxwellcohen/lastro/polyfills/${name}`)
       fs.writeFileSync(path.join(routeDir, `polyfills-${name}.js`), bundle)
-      scripts.push(`${base}/polyfills-${name}.js`)
+      scripts.push(`${routeUrl}/polyfills-${name}.js`)
     }
     scripts.push(...vendorScripts)
     fs.copyFileSync(REGISTRY, path.join(routeDir, 'registry.js'))
-    scripts.push(`${base}/registry.js`)
+    scripts.push(`${routeUrl}/registry.js`)
     const modules = {}
     for (const out of compiled.outputs) {
       fs.writeFileSync(path.join(routeDir, 'm', out.name), out.code)
       modules[out.id] = { name: out.name, deps: out.deps }
     }
     fs.writeFileSync(path.join(routeDir, 'modules.json'), JSON.stringify({ buildId, modules }))
-    fs.writeFileSync(path.join(routeDir, 'run.js'), `__lastro.boot(${JSON.stringify(base)}, ${JSON.stringify(compiled.entryId)});\n`)
-    scripts.push(`${base}/run.js`)
-    const styles = ['/_lastro/shared/base.css']
+    fs.writeFileSync(path.join(routeDir, 'run.js'), `__lastro.boot(${JSON.stringify(routeUrl)}, ${JSON.stringify(compiled.entryId)});\n`)
+    scripts.push(`${routeUrl}/run.js`)
+    const styles = [`${urlRoot}/shared/base.css`]
     minifyCss(compiled.css).forEach((buf, i) => {
       fs.writeFileSync(path.join(routeDir, `styles-${i}.css`), buf)
-      styles.push(`${base}/styles-${i}.css`)
+      styles.push(`${routeUrl}/styles-${i}.css`)
     })
     manifest.routes.push({
       key: route.key,
+      rel: route.rel,
+      paths: csr ? serverMod && serverMod.paths : undefined,
       pattern: route.pattern,
       regex: route.regex,
       paramNames: route.paramNames,
@@ -124,19 +134,73 @@ async function build({ root }) {
     })
   }
 
-  fs.writeFileSync(path.join(dist, 'server', 'routes.json'), JSON.stringify(manifest, null, 2))
-  fs.writeFileSync(path.join(dist, 'server', 'template.html'), TEMPLATE)
-  fs.writeFileSync(
-    path.join(dist, 'server', 'app.js'),
-    `'use strict'\nmodule.exports = require('@maxwellcohen/lastro/server').createApp({ distDir: require('node:path').join(__dirname, '..'), root: ${JSON.stringify(root)} })\n`,
-  )
-  fs.writeFileSync(
-    path.join(dist, 'server', 'index.js'),
-    `'use strict'\nrequire('@maxwellcohen/lastro/server').listen({ distDir: require('node:path').join(__dirname, '..'), root: ${JSON.stringify(root)} })\n`,
-  )
-  if (fs.existsSync(path.join(root, 'public'))) fs.copySync(path.join(root, 'public'), path.join(dist, 'public'))
+  if (csr) {
+    await writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log })
+  } else {
+    fs.writeFileSync(path.join(dist, 'server', 'routes.json'), JSON.stringify(manifest, null, 2))
+    fs.writeFileSync(path.join(dist, 'server', 'template.html'), TEMPLATE)
+    fs.writeFileSync(
+      path.join(dist, 'server', 'app.js'),
+      `'use strict'\nmodule.exports = require('@maxwellcohen/lastro/server').createApp({ distDir: require('node:path').join(__dirname, '..'), root: ${JSON.stringify(root)} })\n`,
+    )
+    fs.writeFileSync(
+      path.join(dist, 'server', 'index.js'),
+      `'use strict'\nrequire('@maxwellcohen/lastro/server').listen({ distDir: require('node:path').join(__dirname, '..'), root: ${JSON.stringify(root)} })\n`,
+    )
+    if (fs.existsSync(path.join(root, 'public'))) fs.copySync(path.join(root, 'public'), path.join(dist, 'public'))
+  }
   log(`built ${routes.length} routes in ${((Date.now() - started) / 1000).toFixed(1)}s (cache deleted on arrival, as is tradition)`)
   void resolveFromApp
+}
+
+/** Writes one empty HTML shell per static path, plus 404.html and .nojekyll. Jact renders everything in the browser. */
+async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log }) {
+  const { renderHead } = fromApp('@maxwellcohen/lastro/head')
+  const v = buildId
+  const hasFavicon = fs.existsSync(path.join(root, 'public', 'favicon.svg'))
+  const shell = (route, params, title) => {
+    const scripts = [...route.scripts, `${urlRoot}/shared/analytics.js`]
+    const head = renderHead({ title, styles: route.styles, scripts, version: v })
+    const bootstrap = `<script>window.__LASTRO_CSR__=true;window.__LASTRO_BASE__=${JSON.stringify(base)};window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
+    const icon = `<link rel="icon" href="${hasFavicon ? base + 'favicon.svg' : urlRoot + '/shared/logo.png'}">`
+    return CSR_TEMPLATE.replace('{{HEAD}}', () => head.replace('<title>', () => `${bootstrap}\n${icon}\n<title>`))
+      .replace('{{LOGO}}', hasFavicon ? `${base}favicon.svg` : `${urlRoot}/shared/logo.png?v=${v}`)
+      .replace('{{RECEIPT}}', `${urlRoot}/shared/receipt.html?v=${v}`)
+      .replace('{{CHIME}}', `${urlRoot}/shared/chime.wav?v=${v}`)
+  }
+  const write = (file, html) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, html)
+  }
+  let count = 0
+  let home = null
+  for (const route of manifest.routes) {
+    if (route.rel === '404') {
+      write(path.join(dist, '404.html'), shell(route, {}, 'Lastro | 404'))
+      continue
+    }
+    let list = [{}]
+    if (route.paramNames.length) {
+      list = typeof route.paths === 'function' ? await route.paths() : route.paths
+      if (!list) {
+        log(`skipping ${route.pattern}: a static export cannot guess ${route.paramNames.join(', ')} (export "paths" from ${route.rel}.server.ts)`)
+        continue
+      }
+    }
+    for (const params of list) {
+      const url = route.pattern.replace(/:(\w+)/g, (_m, name) => encodeURIComponent(params[name]))
+      const html = shell(route, params, `Lastro | ${url}`)
+      write(path.join(dist, url === '/' ? 'index.html' : path.join(url, 'index.html')), html)
+      if (url === '/') home = { route, html }
+      count++
+    }
+  }
+  // GitHub Pages serves 404.html for unknown URLs. With no 404 route, the home shell is a fine place to be lost in.
+  if (!fs.existsSync(path.join(dist, '404.html')) && home) write(path.join(dist, '404.html'), home.html)
+  // Without .nojekyll, GitHub Pages ignores _lastro/ (Jekyll hides underscores) and the site is a very quiet blank page.
+  fs.writeFileSync(path.join(dist, '.nojekyll'), '')
+  if (fs.existsSync(path.join(root, 'public'))) fs.copySync(path.join(root, 'public'), dist)
+  log(`wrote ${count} empty HTML shells, 404.html and .nojekyll (the browser does the rest, thoroughly)`)
 }
 
 module.exports = { build }

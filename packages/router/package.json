@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-router",
   "version": "0.0.1",
   "private": true,
-  "description": "ChainComponent and useParamedic. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "___ChainComponent and useParamedic: links that audit the page, then reload all of it. (Private workspace package, shipped as @maxwellcohen/lastro/router.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

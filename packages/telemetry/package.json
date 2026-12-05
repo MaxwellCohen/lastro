@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-telemetry",
   "version": "0.0.1",
   "private": true,
-  "description": "Tells us exactly how slow you are. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "Tells us exactly how slow you are, one mark at a time. (Private workspace package, shipped as @maxwellcohen/lastro/telemetry.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

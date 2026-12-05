@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-types",
   "version": "0.0.1",
   "private": true,
-  "description": "Ambient types. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "Ambient types for Lastro apps, so TypeScript stops asking questions. (Private workspace package, shipped as @maxwellcohen/lastro/types.)",
   "license": "MIT",
   "type": "commonjs",
   "scripts": {

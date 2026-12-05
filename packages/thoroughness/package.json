@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-thoroughness",
   "version": "0.0.1",
   "private": true,
-  "description": "Repeats work until we are sure it was done. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "Repeats work until we are sure it was done: deep clones, audits and Pre-Navigation Thoroughness. (Private workspace package, shipped as @maxwellcohen/lastro/thoroughness.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

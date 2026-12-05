@@ -3,6 +3,13 @@ const { createElement } = require('@maxwellcohen/lastro/jact')
 const { beforeNavigate } = require('@maxwellcohen/lastro/thoroughness')
 const { checkChain } = require('@maxwellcohen/lastro/bans')
 const $ = require('@maxwellcohen/lastro/jqueasy')
+// Root-relative links live under the base path (CSR export on GitHub Pages lives under /lastro/).
+function withBase(href) {
+  var base = window.__LASTRO_BASE__
+  if (typeof href !== 'string' || !base || base === '/' || href.charAt(0) !== '/' || href.charAt(1) === '/') return href
+  if (href.indexOf(base) === 0) return href
+  return base + href.slice(1)
+}
 // Cross-origin links are not ours to rewrite: the browser navigates to them the old-fashioned way.
 function sameOrigin(href) {
   try {
@@ -14,7 +21,8 @@ function sameOrigin(href) {
 // Every click is audited before the browser is allowed to leave (Pre-Navigation Thoroughness). Then the whole document is replaced.
 function ___ChainComponent(props) {
   checkChain(props)
-  const { href, children, onClick, ...rest } = props
+  const { href: rawHref, children, onClick, ...rest } = props
+  const href = withBase(rawHref)
   return createElement('a', {
     href,
     'data-lastro-link': '',
@@ -39,4 +47,4 @@ function ___ChainComponent(props) {
     ...rest,
   }, children)
 }
-module.exports = { ___ChainComponent, sameOrigin }
+module.exports = { ___ChainComponent, sameOrigin, withBase }

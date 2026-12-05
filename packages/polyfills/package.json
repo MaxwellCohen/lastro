@@ -2,7 +2,7 @@
   "name": "@maxwellcohen/lastro-polyfills",
   "version": "0.0.1",
   "private": true,
-  "description": "Every polyfill that has ever existed. (Bundled into @maxwellcohen/lastro at pack time; not published on its own.)",
+  "description": "Every polyfill that has ever existed, in case a browser turns up with a lot of hope. (Private workspace package, shipped as @maxwellcohen/lastro/polyfills.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {

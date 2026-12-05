@@ -50,7 +50,7 @@ The serializer applies **Consistent Alignment™**: every hydration payload chun
 
 ## Jact: No React, No State
 
-Lastro does not use React, which is a wonderful library that deserves better than us. Pages are written against **Jact** (`@maxwellcohen/lastro/jact`), a React-like library built on jQueasy. Any state change re-renders the whole tree from the root (wipe and rebuild), and "hydration" means throwing the server HTML away and building it again: **Hydration via Replacement™**.
+Lastro does not use React, because React was too fast. Its virtual DOM updates only what changed, and concurrent rendering keeps the page responsive while it works. Both are wonderful, and both would have cost us last place. So Jact skips the virtual DOM entirely (every update rebuilds the whole tree with jQueasy) and renders synchronously, one blocking update at a time. Pages are written against **Jact** (`@maxwellcohen/lastro/jact`), a React-like library built on jQueasy. Any state change re-renders the whole tree from the root (wipe and rebuild), and "hydration" means throwing the server HTML away and building it again: **Hydration via Replacement™**.
 
 API: `createElement` / `h`, `Fragment`, function components, `render`, `hydrate`, `renderToString`, `renderToStaticMarkup` and the JSX automatic runtime (`@maxwellcohen/lastro/jact/jsx-runtime`). The hooks have been renamed for your benefit:
 

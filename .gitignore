@@ -5,3 +5,5 @@ pkg
 dist
 .lastro
 .lastro-install-report.json
+
+apps/docs/public/search-index.json
