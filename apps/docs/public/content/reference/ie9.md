@@ -1,4 +1,4 @@
-This is a known limitation. Lastro says it targets Internet Explorer 9. The client compiler does: Babel runs `@babel/preset-env` with `targets: { ie: '9' }`, and every module it compiles parses as ES5. Nothing else in the page was told. This page lists what actually happens when IE9 opens a Lastro site, and the cases where the five polyfill bundles cannot help, in IE9 or anywhere else.
+Known limitation: Lastro does not work in Internet Explorer 9 (IE9), although the client compiler targets it. Babel runs `@babel/preset-env` with `targets: { ie: '9' }`, and every module it compiles parses as ES5. The polyfill bundles, vendored scripts and runtime do not. This page lists what happens when IE9 opens a Lastro site, the cases where the polyfills cannot help in any browser, and how to check a build yourself.
 
 > [!WARNING]
 > Lastro does not work in Internet Explorer 9. Do not use it for a site that has to. Do not use it for a site that does not have to, either. See [alternatives](/reference/alternatives/).
@@ -7,7 +7,7 @@ This is a known limitation. Lastro says it targets Internet Explorer 9. The clie
 
 We are not looking for IE9 fixes. Pull requests that make Lastro work in Internet Explorer 9 will not be accepted. This page documents the limitation. It is not a list of things to fix.
 
-## What IE9 actually does
+## What IE9 does
 
 The scripts in a route's script list run in order. In IE9 the page fails at the first step that can fail, and then at every step after it.
 
@@ -20,9 +20,9 @@ The scripts in a route's script list run in order. In IE9 the page fails at the 
 
 The result:
 
-- **Server rendering:** the server markup stays on screen and never hydrates. Links still work as plain links. This is the fastest Lastro has ever been.
-- **Static export (`render: 'client'`):** the empty shell and the loading screen stay forever. The loading screen uses flexbox, `inset`, `min()` and custom properties, none of which IE9 supports, so it is not centered either.
-- **Everywhere:** the receipt `<iframe hidden>` is visible, because IE9 ignores the `hidden` attribute. The fonts are WOFF2, which IE9 cannot load, so the page waits on `font-display: block` for nothing. `.lastro-badge` uses `display: flex` and `gap`.
+- **Server rendering:** the server markup stays on screen and never hydrates. Links still work as plain links.
+- **Static export (`render: 'client'`):** the empty shell and the loading screen stay forever. The loading screen uses flexbox, `inset`, `min()` and custom properties, none of which IE9 supports, so it is not laid out as intended.
+- **Everywhere:** the receipt `<iframe hidden>` is visible, because IE9 ignores the `hidden` attribute. The fonts are WOFF2, which IE9 cannot load, so text waits out the `font-display: block` period and then uses the fallback font. `.lastro-badge` uses `display: flex` and `gap`.
 
 ## Where the polyfills fail outside IE9
 
