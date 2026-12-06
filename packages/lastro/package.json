@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Last place, guaranteed. Ships zero speed by default. Please do not use this framework: it is very thorough about being slow.",
   "license": "MIT",
   "keywords": [
