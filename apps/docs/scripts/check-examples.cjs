@@ -46,6 +46,12 @@ for (const file of walk(content).filter((f) => f.endsWith('.md'))) {
     } catch (e) {
       error = e
     }
+    // A live fence is shown next to the real component it names, so it must be that file, byte for byte.
+    if (!error && /\blive=\w+/.test(m[2])) {
+      const real = first && path.join(__dirname, '..', first[1])
+      if (!real || !fs.existsSync(real)) error = new Error('live fence has no matching file in apps/docs')
+      else if (fs.readFileSync(real, 'utf8').replace(/\n+$/, '') !== code.split('\n').slice(1).join('\n').replace(/\n+$/, '')) error = new Error('live fence does not match ' + first[1])
+    }
     checked++
     const where = `${path.relative(content, file)} (${first ? first[1] : 'untitled bad fence'})`
     if (bad && !error) {
