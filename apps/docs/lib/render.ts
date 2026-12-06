@@ -67,10 +67,15 @@ function createMarkdown(headings: Heading[]) {
     const known = hljs.getLanguage(lang)
     const body = known ? hljs.highlight(code, { language: lang, ignoreIllegals: true }).value : escapeHtml(code)
     const label = bad ? lang + ' (Lastro refuses this)' : lang
+    // ```tsx live=name marks a fence that docPage shows next to the real, rendered component.
+    const live = /^live=(\w+)$/.exec(parts.find((p) => p.indexOf('live=') === 0) || '')
     return (
+      (live ? '<!--live:' + live[1] + '-->' : '') +
       '<div class="code-block' + (bad ? ' code-bad' : '') + '"><div class="code-head"><span class="code-lang">' + escapeHtml(label) + '</span>' +
       '<button type="button" class="copy-btn" aria-label="Copy this code to the clipboard">Copy</button></div>' +
-      '<pre tabindex="0"><code class="hljs language-' + escapeHtml(lang) + '">' + body + '</code></pre></div>\n'
+      '<pre tabindex="0"><code class="hljs language-' + escapeHtml(lang) + '">' + body + '</code></pre></div>' +
+      (live ? '<!--/live-->' : '') +
+      '\n'
     )
   }
 
