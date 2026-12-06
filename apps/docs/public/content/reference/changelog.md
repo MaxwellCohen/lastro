@@ -3,10 +3,10 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 ## [Unreleased]
 
 ### Changed
-- Cache hits replay at Chrome DevTools' Slow 4G preset (562.5 ms round trip, 1.44 Mbit/s) instead of 3G. A fully cached docs page now waits seconds, not minutes.
+- Cache hits no longer replay at 3G speed. A page served entirely from cache now takes 20 seconds, split evenly across its modules, whatever their size.
 
 ### Fixed
-- A cached page no longer sits on the loading screen for minutes. The 3G replay charged its 2,000 ms round trip for every module, and a docs route has 104 of them. The round trip is now paid once per page load.
+- A cached page no longer sits on the loading screen for minutes. The 3G replay charged its 2,000 ms round trip for every module, and a docs route has 104 of them. The wait is now a fixed 20-second budget per page load.
 
 ## [0.0.5] - 2026-12-06
 
