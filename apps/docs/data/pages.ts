@@ -39,7 +39,6 @@ export const PAGES = [
   { section: 'api', slug: 'config', title: 'Config Options' },
   { section: 'reference', slug: 'rules', title: 'Rules' },
   { section: 'reference', slug: 'opposite', title: 'Doing the Opposite™' },
-  { section: 'reference', slug: 'ie9', title: 'Internet Explorer 9 (Not Really)' },
   { section: 'reference', slug: 'benchmarks', title: 'Benchmarks (Hall of Fame)' },
   { section: 'reference', slug: 'faq', title: 'FAQ' },
   { section: 'reference', slug: 'contributing', title: 'Contributing (Bots Only)' },

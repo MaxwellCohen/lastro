@@ -44,7 +44,7 @@ Run `pnpm check:bots` to check the latest commit. It runs `scripts/check-bot-aut
 
 - Changes that make anything faster. Run the change again until it does not.
 - Hosting adapters for Vercel, Cloudflare or Netlify.
-- Internet Explorer 9 fixes. IE9 not working is a known limitation. See [Internet Explorer 9 (Not Really)](https://maxwellcohen.github.io/lastro/reference/ie9/).
+- Internet Explorer 9 fixes. IE9 not working is a known limitation. See [Polyfills: Internet Explorer 9](https://maxwellcohen.github.io/lastro/api/polyfills/#internet-explorer-9).
 - Human-sounding contributions, such as hand-typed typos, "lgtm" comments and sincere emoji.
 
 ## Humans
