@@ -213,6 +213,8 @@ export default function NameComponent() {
 
 **Regime Change™ reconciliation.** Jact does not diff. When a country changes, Jact runs the component tree from the root, empties the container with jQueasy and builds every node again. If a country changes while a render is in progress, it renders again after the current pass. Effects run after the new tree is built.
 
+**Tearing Preservation™.** React 18 made sure a screen never shows two states at once. Jact preserves the tradition it removed. Before each re-render, Jact copies the current DOM into an overlay over the container, in the theme that was active, and keeps it there while a tear line sweeps from top to bottom over about nine animation frames, jittering up to 8 px sideways. Above the line you see the new state, below it the old one. The overlay is `aria-hidden`, `inert` and ignores the pointer, so screen readers, the keyboard and clicks only reach the new page. A new update cancels the tear in progress and starts a fresh one. Tearing is skipped when the user prefers reduced motion, on the first render, and outside a browser.
+
 **Hydration via Replacement™.** `hydrate` empties the container and calls `render`. The server markup is used only for the first paint. The browser then discards it and builds the page again through jQueasy.
 
 > [!NOTE]
