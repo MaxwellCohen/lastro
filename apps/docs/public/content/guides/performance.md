@@ -112,7 +112,7 @@ There is no per-route static generation, no revalidation schedule and no increme
 
 ## Reactivity
 
-Jact has no fine-grained reactivity and no virtual DOM. Any state change re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because its element is replaced. Rendering is synchronous, and the concurrency APIs throw.
+Jact has no fine-grained reactivity and no virtual DOM. Any state change re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because its element is replaced. Rendering is synchronous, and the concurrency APIs throw. Every re-render also tears: the old frame stays on screen below a tear line for about nine frames. See [Tearing Preservation™](/guides/jact-and-hooks/#how-it-works).
 
 Reactive systems built on the S-word update only what changed, so the word is banned. A page that contains it fails to build. See [Jact and hooks](/guides/jact-and-hooks/) and [Rules](/reference/rules/).
 
