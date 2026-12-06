@@ -11,14 +11,14 @@ Use it as a lookup. Each section says what the framework does today, where that 
 | Topic | What Lastro does | Why |
 | --- | --- | --- |
 | [CSS inlining](#css-inlining) | Links every stylesheet. Nothing is inlined. | A `<link>` gives the browser something to wait for. |
-| [CSS splitting](#css-splitting) | Splits CSS per route. | Each route is bundled separately, so each route gets its own styles. |
+| [CSS splitting](#css-splitting) | None. One global stylesheet holds every route's CSS. | Every page should know what every other page looks like, just in case. |
 | [Fonts](#fonts) | Self-hosts one font for itself. No font API. | Fonts load when the stylesheet reaches them, with `font-display: block`. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
 | [Early Hints](#early-hints) | None. No `Link` header and no 103. | Resource hints are banned. |
 | [Hydration and islands](#hydration-and-islands) | The browser discards the server markup and renders the whole page again. | Hydration via Replacement™. |
-| [Render modes](#render-modes) | Server or client, for the app or for one route. | Two modes is the number of options Lastro is comfortable with. |
+| [Render modes](#render-modes) | Server or client, for the whole app. A per-route override fails the build. | Two modes is the number of options Lastro is comfortable with, and one per app is plenty. |
 | [Reactivity](#reactivity) | Any update re-renders the whole tree from the root. | Updating only what changed would be a shortcut. |
 | [Scripts](#scripts) | Synchronous and render-blocking. `async`, `defer` and modules are banned. | Waiting is the oldest tradition on the web. |
 | [Offline support](#offline-support) | No service worker. | Offline is the network's problem. |
@@ -28,13 +28,13 @@ For images, see [Images](/guides/images/). For the document head, see [Head mana
 
 ## CSS inlining
 
-Lastro never inlines CSS. The head of every page links `shared/base.css`, then one stylesheet per CSS file the route imports. Each link is a render-blocking `<link rel="stylesheet">` with a `?v=` query string. CSS is minified with Lightning CSS, which is the only part of this pipeline that is trying to help.
+Lastro never inlines CSS. The head of every page links `shared/base.css`, then `shared/styles.css`, the global stylesheet. Each link is a render-blocking `<link rel="stylesheet">` with a `?v=` query string. CSS is minified with Lightning CSS, which is the only part of this pipeline that is trying to help.
 
 There is no option to inline, and no build step that produces critical CSS.
 
 ## CSS splitting
 
-Each route is compiled separately, and a CSS file you import from a page or from any component it uses belongs to that route only:
+Lastro does not split CSS. A CSS file you import from any page or component joins one global stylesheet, and every page links it:
 
 ```tsx
 // pages/gallery.tsx
@@ -45,9 +45,9 @@ export default function _GalleryComponent() {
 }
 ```
 
-The build writes the minified result to `_lastro/r/<route>/styles-<n>.css`, one file per imported stylesheet. The page links `shared/base.css` and its own files, and no other route's CSS. The docs site you are reading imports one stylesheet in its layout, so its pages link `base.css` and a single route stylesheet.
+The build collects the CSS of every route, minifies it with Lightning CSS and writes the result to `_lastro/shared/styles.css` (`dist/client/shared/styles.css` in a server build). The head of every page links `shared/base.css` and that one file, so the home page downloads the gallery's styles, and the gallery downloads everyone else's. The docs site you are reading imports one stylesheet in its layout, so its global stylesheet is that stylesheet.
 
-Splitting stops at the route. A stylesheet imported by two routes is written twice, once for each. Nothing is shared between route bundles. `import './x.css'` must be a statement on its own line, because the build finds it with a regular expression and removes it before compiling.
+There is no per-route stylesheet and no `styles-<n>.css` file. A stylesheet imported by two routes is written once, and every route pays for it. `import './x.css'` must be a statement on its own line, because the build finds it with a regular expression and removes it before compiling.
 
 ## Fonts
 
@@ -103,13 +103,14 @@ That is Hydration via Replacement™. The page has one unit of hydration, which 
 
 ## Render modes
 
-Lastro has two render modes and two places to choose one.
+Lastro has two render modes and one place to choose one: the whole app.
 
 | Scope | Setting | Result | Why |
 | --- | --- | --- | --- |
 | The whole app | `render: 'server'` (the default) | `lastro build` writes a Node server build, and `lastro start` renders each request. | Rendering on demand is how Lastro likes to be asked. |
 | The whole app | `render: 'client'`, or `lastro build --csr` | A static export of empty HTML shells. The browser renders everything. Loaders do not run. | Server rendering was too fast for documentation. |
-| One route | `export const ssr = false` in the route's `.server.ts` file | The server sends `Loading, thoroughly...` and no payload. The browser renders the route. | A page can opt out of the one thing that helped. |
+
+There is no per-route override. A route that exports `ssr` from its `.server.ts` file fails the build with an `OptimizationBannedError`: "Per-route "ssr" detected in <route>.server.ts. Render modes are an app-wide decision: set `render` in lastro.config.js. Lastro has one mode per app, so that no route can be the exception, and no route can be the hero." See [Rules](/reference/rules/#render-modes).
 
 There is no per-route static generation, no revalidation schedule and no incremental regeneration. In a static export, a dynamic route appears only if its `.server.ts` file exports `paths`. See [Configuration](/guides/configuration/#render), [Writing pages](/guides/writing-pages/#loaders) and [Routing](/guides/routing/#static-export-and-dynamic-routes).
 
@@ -133,13 +134,13 @@ Lastro does not build or register a service worker. The browser's feature probe 
 
 Lastro has no bundle analyzer and prints no sizes. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. It compiles each route twice and fails if the two results differ, which checks reproducibility and says nothing about size.
 
-The output is plain files, so you can measure it yourself. Each route has its own folder under `dist/client/r/<route>/` (`dist/_lastro/r/<route>/` in a static export) with `polyfills-*.js`, `registry.js`, `run.js`, `modules.json`, the stylesheets and one file per module under `m/`. Modules are minified separately, with inline source maps, and are never bundled together. A visualizer that expects a bundle has nothing to analyze.
+The output is plain files, so you can measure it yourself. Each route has its own folder under `dist/client/r/<route>/` (`dist/_lastro/r/<route>/` in a static export) with `polyfills-*.js`, `registry.js`, `run.js`, `modules.json` and one file per module under `m/`. Modules are minified separately, with inline source maps, and are never bundled together. A visualizer that expects a bundle has nothing to analyze.
 
 ## How it works
 
 The behavior above comes from three places in `packages/lastro/src`:
 
-- `build/index.js` compiles every route twice, writes its polyfills, runtime, modules and stylesheets, and deletes the cache first.
+- `build/index.js` compiles every route twice, writes its polyfills, runtime and modules, writes one global stylesheet for all of them, and deletes the cache first.
 - `server/app.js` renders and compresses each request and sends every response with `cache-control: no-store`.
 - `client-runtime/registry.js` downloads each module in its own request, one at a time.
 

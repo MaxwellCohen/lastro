@@ -15,8 +15,11 @@ const { discoverRoutes } = require('./routes')
 const { typecheck } = require('./typecheck')
 const { collectServer, compileClient } = require('./graph')
 const { loadConfig, normalizeBase } = require('../shared/config')
+const { OptimizationBannedError } = require('../shared/bans')
 const { writeSharedAssets, bundlePolyfills, minifyCss } = require('./assets')
 
+// The title of every server-rendered page. useHeadache sets the real one in the browser, once the page has hydrated.
+const TITLE = 'Lastro'
 const TYPECHECK_PASSES = 8
 const REGISTRY = path.join(__dirname, '..', 'client-runtime', 'registry.js')
 const TEMPLATE = fs.readFileSync(path.join(__dirname, '..', 'server', 'template.html'), 'utf8')
@@ -79,9 +82,17 @@ async function build({ root, csr, base: baseOption }) {
   fs.writeFileSync(path.join(serverDir, 'package.json'), '{"type":"commonjs"}\n')
 
   const manifest = { buildId, routes: [] }
+  // One global stylesheet: every route's CSS, linked on every page. Routes only add to it, never get their own.
+  const globalCss = new Set()
+  const globalStyles = `${urlRoot}/shared/styles.css`
   for (const route of routes) {
     const serverMod = route.serverFile ? serverFiles.has(route.serverFile) && require(path.join(serverDir, serverOut(route.serverFile))) : null
-    const ssr = csr || (serverMod && serverMod.ssr === false) ? false : true
+    if (serverMod && 'ssr' in serverMod) {
+      throw new OptimizationBannedError(
+        `Per-route "ssr" detected in ${route.rel}.server.ts. Render modes are an app-wide decision: set \`render\` in lastro.config.js. Lastro has one mode per app, so that no route can be the exception, and no route can be the hero.`,
+      )
+    }
+    const ssr = !csr
     const entryFile = path.join(cache, 'entries', route.key + '.js')
     fs.writeFileSync(
       entryFile,
@@ -113,11 +124,8 @@ async function build({ root, csr, base: baseOption }) {
     fs.writeFileSync(path.join(routeDir, 'modules.json'), JSON.stringify({ buildId, modules }))
     fs.writeFileSync(path.join(routeDir, 'run.js'), `__lastro.boot(${JSON.stringify(routeUrl)}, ${JSON.stringify(compiled.entryId)});\n`)
     scripts.push(`${routeUrl}/run.js`)
-    const styles = [`${urlRoot}/shared/base.css`]
-    minifyCss(compiled.css).forEach((buf, i) => {
-      fs.writeFileSync(path.join(routeDir, `styles-${i}.css`), buf)
-      styles.push(`${routeUrl}/styles-${i}.css`)
-    })
+    compiled.css.forEach((c) => globalCss.add(c))
+    const styles = [`${urlRoot}/shared/base.css`, globalStyles]
     manifest.routes.push({
       key: route.key,
       rel: route.rel,
@@ -126,7 +134,6 @@ async function build({ root, csr, base: baseOption }) {
       regex: route.regex,
       paramNames: route.paramNames,
       ssr,
-      title: `Lastro | ${route.pattern}`,
       page: serverOut(route.pageFile),
       loader: route.serverFile ? serverOut(route.serverFile) : null,
       scripts,
@@ -134,6 +141,7 @@ async function build({ root, csr, base: baseOption }) {
     })
   }
 
+  fs.writeFileSync(path.join(clientDir, 'shared', 'styles.css'), Buffer.concat(minifyCss([...globalCss])))
   if (csr) {
     await writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log })
   } else {
@@ -158,9 +166,9 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   const { renderHead } = fromApp('@maxwellcohen/lastro/head')
   const v = buildId
   const hasFavicon = fs.existsSync(path.join(root, 'public', 'favicon.svg'))
-  const shell = (route, params, title) => {
+  const shell = (route, params) => {
     const scripts = [...route.scripts, `${urlRoot}/shared/analytics.js`]
-    const head = renderHead({ title, styles: route.styles, scripts, version: v })
+    const head = renderHead({ title: TITLE, styles: route.styles, scripts, version: v })
     const bootstrap = `<script>window.__LASTRO_CSR__=true;window.__LASTRO_BASE__=${JSON.stringify(base)};window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
     const icon = `<link rel="icon" href="${hasFavicon ? base + 'favicon.svg' : urlRoot + '/shared/logo.png'}">`
     // Scripts move below the Patience Indicator(TM) so it can paint first. They stay synchronous and render-blocking.
@@ -183,7 +191,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   let home = null
   for (const route of manifest.routes) {
     if (route.rel === '404') {
-      write(path.join(dist, '404.html'), shell(route, {}, 'Lastro | 404'))
+      write(path.join(dist, '404.html'), shell(route, {}))
       continue
     }
     let list = [{}]
@@ -196,7 +204,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
     }
     for (const params of list) {
       const url = route.pattern.replace(/:(\w+)/g, (_m, name) => encodeURIComponent(params[name]))
-      const html = shell(route, params, `Lastro | ${url}`)
+      const html = shell(route, params)
       write(path.join(dist, url === '/' ? 'index.html' : path.join(url, 'index.html')), html)
       if (url === '/') home = { route, html }
       count++

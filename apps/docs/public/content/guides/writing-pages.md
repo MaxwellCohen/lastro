@@ -186,15 +186,10 @@ export default function ___PostsComponent({ posts }: { posts: { id: string; titl
 }
 ```
 
-The loader receives `{ params, request }` and may be async. To skip server rendering for a route, export `ssr = false` from the same file:
-
-```ts
-// pages/dashboard.server.ts
-export const ssr = false
-```
+The loader receives `{ params, request }` and may be async.
 
 > [!WARNING]
-> With `ssr = false` the server sends `Loading, thoroughly...` and no hydration payload, so the page receives `params` but not the loader's data.
+> A route cannot choose its render mode. Exporting `ssr` from a `.server.ts` file fails the build. Set `render` in `lastro.config.js` for the whole app; see [Render modes](/guides/performance/#render-modes).
 
 ## How it works
 

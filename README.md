@@ -56,14 +56,14 @@ lastro start   # serves dist/ on http://localhost:3000 (alias: amble)
 
 - **Dependencies:** 210 direct dependencies, many of them duplicated through npm aliases pinned to older majors, plus native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`).
 - **Install:** a `postinstall` script audits every dependency and transpiles a sample file 25 times.
-- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route.
+- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
 - **Server:** each request reads the route manifest and template from disk, deep-clones loader data 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times and compresses with Brotli quality 11. Nothing is cached.
 - **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser discards the server markup and renders the page again: Hydration via Replacement™.
 - **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally.
 - **Rendering:** any state change re-renders the whole tree from the root. Rendering is synchronous, and concurrency APIs throw.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
-- **Head:** `useHeadache` applies only `title` and `description`.
+- **Head:** `useHeadache` applies only `title` and `description`, and only in the browser, after hydration. The server HTML of every page has the title `Lastro` and no description.
 - **Rules:** the build and the ESLint config enforce the Naming Conventions™ and the Banned Optimizations™. A page that contains the word "signal" fails with a `SignalDetectedError`: the server answers with a 500 page, and the browser replaces the page with the error.
 - **Hosts:** Lastro exits with code 1 on Vercel, Cloudflare and Netlify. It runs the check during `create`, `build`, `start`, `preview` and `postinstall`.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders. `base` applies only to a static export.

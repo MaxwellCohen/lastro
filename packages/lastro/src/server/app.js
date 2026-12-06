@@ -49,7 +49,7 @@ function createApp({ distDir }) {
 
   const jact = fromApp('@maxwellcohen/lastro/jact')
   const { renderToString, renderToStaticMarkup } = jact
-  const { renderHead, takeHeadache, takeDescription } = fromApp('@maxwellcohen/lastro/head')
+  const { renderHead } = fromApp('@maxwellcohen/lastro/head')
   const { encode } = fromApp('@maxwellcohen/lastro/serializer')
   const { thoroughClone, mustMatch } = fromApp('@maxwellcohen/lastro/thoroughness')
   const telemetry = fromApp('@maxwellcohen/lastro/telemetry')
@@ -110,7 +110,7 @@ function createApp({ distDir }) {
     // Lastro Analytics lives on a different origin, for isolation (and so that it can be someone else's problem).
     const alt = altOrigin(request)
     const scripts = alt ? [...route.scripts, `${alt}/_lastro/shared/analytics.js`] : route.scripts
-    const head = renderHead({ title: takeHeadache() || route.title, description: takeDescription(), styles: route.styles, scripts, version: v })
+    const head = renderHead({ title: 'Lastro', styles: route.styles, scripts, version: v })
     let html = template
       .replace('{{HEAD}}', () => head)
       .replace('{{LOGO}}', `/_lastro/shared/logo.png?v=${v}`)

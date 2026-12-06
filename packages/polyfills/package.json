@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-polyfills",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "description": "Every polyfill that has ever existed, in case a browser turns up with a lot of hope. (Private workspace package, shipped as @maxwellcohen/lastro/polyfills.)",
   "license": "MIT",
