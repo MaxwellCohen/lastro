@@ -1,7 +1,5 @@
 Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization.
 
-This guide shows how to add an image, explains what the component does, and lists the optimizations that fail the build. At the end you can render an image and recognize each ban.
-
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
@@ -90,11 +88,9 @@ A plain `<img src alt>` with none of these attributes is allowed.
 2. **In the browser**, the page renders again from scratch, so the `<img>` first points at the original `src`. After mounting, the component fetches `src?v=<timestamp>` with `cache: 'no-store'`, creates a blob URL from the response and swaps it in. The blob URL is revoked when the component unmounts.
 3. **In a static export** there is no server to inline anything, so only the browser steps run.
 
-The image is therefore transferred at full size more than once, nothing is cached, and the page carries no dimensions, responsive variants, placeholders or lazy loading.
-
 ## Other banned optimizations
 
-Images are one category. Resource hints and script tricks (`preload`, `prefetch`, `preconnect`, `modulepreload`, `async`, `defer`, `type="module"`, Speculation Rules) are banned in `<link>`, `<script>` and `useHeadache`. See [Head management](/guides/head/) for those messages.
+Resource hints and script tricks (`preload`, `prefetch`, `preconnect`, `modulepreload`, `async`, `defer`, `type="module"`, Speculation Rules) are banned too, in `<link>`, `<script>` and `useHeadache`. See [Head management](/guides/head/) for those messages.
 
 ## Next steps
 

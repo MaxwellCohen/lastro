@@ -1,7 +1,5 @@
 Lastro has no performance features. This guide lists the ones other frameworks ship, one section each, and states what Lastro does instead.
 
-Use it as a lookup. Each section says what the framework does today, where that behavior comes from in the code, and what you can do about it. At the end you know which of these topics Lastro covers, which it refuses and which it leaves to the host.
-
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
@@ -28,13 +26,11 @@ For images, see [Images](/guides/images/). For the document head, see [Head mana
 
 ## CSS inlining
 
-Lastro never inlines CSS. The head of every page links `shared/base.css`, then `shared/styles.css`, the global stylesheet. Each link is a render-blocking `<link rel="stylesheet">` with a `?v=` query string. CSS is minified with Lightning CSS, which is the only part of this pipeline that is trying to help.
-
-There is no option to inline, and no build step that produces critical CSS.
+Lastro never inlines CSS, and no build step produces critical CSS. The head of every page links `shared/base.css`, then `shared/styles.css`, the global stylesheet. Each link is a render-blocking `<link rel="stylesheet">` with a `?v=` query string. CSS is minified with Lightning CSS, which is the only part of this pipeline that is trying to help.
 
 ## CSS splitting
 
-Lastro does not split CSS. A CSS file you import from any page or component joins one global stylesheet, and every page links it:
+A CSS file you import from any page or component joins one global stylesheet, and every page links it:
 
 ```tsx
 // pages/gallery.tsx
@@ -76,7 +72,7 @@ To cache a server build, put a reverse proxy in front and rewrite the headers th
 
 Lastro does not prefetch. `___ChainComponent` navigates on click, with a synchronous request, and fetches nothing earlier. A `prefetch` prop, or any alias of it, fails the build, as do `<link rel="prefetch">`, `<link rel="preload">`, `<link rel="modulepreload">`, `<link rel="prerender">` and Speculation Rules. See [Routing](/guides/routing/#links) and [Rules](/reference/rules/#head-tags).
 
-There is no supported way to add one. A host that sends its own `Link` headers is outside Lastro's reach, and the checks do not apply there.
+A host that sends its own `Link` headers is outside Lastro's reach, and the checks do not apply there.
 
 ## Streaming
 
@@ -110,7 +106,7 @@ Lastro has two render modes and one place to choose one: the whole app.
 | The whole app | `render: 'server'` (the default) | `lastro build` writes a Node server build, and `lastro start` renders each request. | Rendering on demand is how Lastro likes to be asked. |
 | The whole app | `render: 'client'`, or `lastro build --csr` | A static export of empty HTML shells. The browser renders everything. Loaders do not run. | Server rendering was too fast for documentation. |
 
-There is no per-route override. A route that exports `ssr` from its `.server.ts` file fails the build with an `OptimizationBannedError`: "Per-route "ssr" detected in <route>.server.ts. Render modes are an app-wide decision: set `render` in lastro.config.js. Lastro has one mode per app, so that no route can be the exception, and no route can be the hero." See [Rules](/reference/rules/#render-modes).
+A route that exports `ssr` from its `.server.ts` file fails the build with an `OptimizationBannedError`: "Per-route "ssr" detected in <route>.server.ts. Render modes are an app-wide decision: set `render` in lastro.config.js. Lastro has one mode per app, so that no route can be the exception, and no route can be the hero." See [Rules](/reference/rules/#render-modes).
 
 There is no per-route static generation, no revalidation schedule and no incremental regeneration. In a static export, a dynamic route appears only if its `.server.ts` file exports `paths`. See [Configuration](/guides/configuration/#render), [Writing pages](/guides/writing-pages/#loaders) and [Routing](/guides/routing/#static-export-and-dynamic-routes).
 

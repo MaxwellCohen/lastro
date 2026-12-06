@@ -1,6 +1,6 @@
 Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and know what each command does while you wait.
 
-Lastro is a server-rendered and client-rendered meta-framework. It produces correct output and takes the longest route to do so. This guide covers installation, the CLI, the project layout and a static export, then explains why each step is slow.
+Lastro is a server-rendered and client-rendered meta-framework. It produces correct output and takes the longest route to do so.
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ npx @maxwellcohen/lastro create my-app
 | --- | --- | --- | --- |
 | What shall we call this slow thing? | any name, default `my-slow-app` | Sets `name` in `package.json`. | Naming things is hard, and Lastro has opinions about it later. |
 | How much thoroughness would you like? | `maximum`, `maximum (again)`, `maximum (but sincerely)` | None. All three choices mean `maximum`. | Thoroughness has exactly one setting, and it gets three spellings. |
-| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | Answering no is permitted, and then the bloat is included anyway. |
+| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | Lastro asks out of politeness. |
 | Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Choosing Vercel, Cloudflare or Netlify exits with an error. | Lastro would only embarrass the platforms it declines, so it politely declines to be hosted there. |
 
 Pass `-y` or `--yes` to accept every default, including the bloat:

@@ -7,7 +7,7 @@
 
 **Last place, guaranteed. Ships zero speed by default.**
 
-Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It just does so as slowly and as heavily as it responsibly can. This is a parody, and also a fully functioning piece of software.
+Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It does so as slowly and as heavily as it responsibly can. It is also a parody.
 
 ## Installation
 
@@ -59,7 +59,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
 - **Server:** each request reads the route manifest and template from disk, deep-clones loader data 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times, appends a chain of 96 SHA-512 hashes as an HTML comment and compresses with Brotli quality 11. Nothing is cached.
-- **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser waits for `load`, checks the payload copies, discards the server markup and renders the page again: Hydration via Replacement™.
+- **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser waits for `load`, checks the payload copies, discards the server markup and renders the page again, which Lastro calls Hydration via Replacement™.
 - **Rendering:** Jact re-renders the whole tree from the root on every state change (Regime Change™), and rendering is synchronous. Concurrency APIs throw.
 - **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally.
 - **Serializer:** every line of the hydration payload is left-padded to a fixed width with the [`left-pad`](https://www.npmjs.com/package/left-pad) package. Server rendering stops working without it.
@@ -106,7 +106,7 @@ Every export resolves through a `require` condition, and the browser build uses 
 | `@maxwellcohen/lastro/polyfills` | Side-effect modules that load polyfills (`/full`, `/es`, `/web`, `/regenerator`, `/legacy`). | [polyfills](https://maxwellcohen.github.io/lastro/api/polyfills/) | Lastro does not trust the platform to keep its promises, so it brings its own. |
 | `@maxwellcohen/lastro/devtools` | Build output commentary. | [devtools](https://maxwellcohen.github.io/lastro/api/devtools/) | Somebody has to comment on the build, and Lastro volunteered. |
 | `@maxwellcohen/lastro/test-utils` | `renderRoute` and `fetchRoute`. | [test-utils](https://maxwellcohen.github.io/lastro/api/test-utils/) | Every test runs twice, because Lastro trusts nothing, including its own tests. |
-| `@maxwellcohen/lastro/eslint` | ESLint flat config with the naming rules and the scenic-route rule. | [eslint](https://maxwellcohen.github.io/lastro/api/eslint/) | Naming rules, and a scenic route for imports. Lastro likes to supervise. |
+| `@maxwellcohen/lastro/eslint` | ESLint flat config with the naming rules and the scenic-route rule. | [eslint](https://maxwellcohen.github.io/lastro/api/eslint/) | Lastro likes to supervise. |
 | `@maxwellcohen/lastro/prettier` | Prettier config. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/) | Style is a decision, and Lastro made it for you. |
 | `@maxwellcohen/lastro/tsconfig.json` | `tsconfig` to extend. | [tsconfig](https://maxwellcohen.github.io/lastro/api/tsconfig/) | Strict about types, relaxed about everything else Lastro does. |
 | `@maxwellcohen/lastro/types` | Ambient types. | [types](https://maxwellcohen.github.io/lastro/api/types/) | Lastro declares the types and trusts nobody else to. |
@@ -144,7 +144,7 @@ Image, head and script optimizations throw `OptimizationBannedError`. The build 
 
 ### Signals are banned
 
-A page or component that contains the word "signal", in any case, fails with a `SignalDetectedError`. The word is never stripped or censored. Signals tend to be faster, so Lastro cannot risk them.
+A page or component that contains the word "signal", in any case, fails with a `SignalDetectedError`. The word is never stripped or censored.
 
 The error message:
 
@@ -154,7 +154,7 @@ The error message:
 | --- | --- | --- |
 | Server | `renderToString` throws, and the server responds with a 500 error page. | Lastro will not let a signal near a response, not even to say goodbye. |
 | Browser | The whole page is replaced with the error. | The browser agrees with the server, which is the closest thing to teamwork Lastro has. |
-| Build | `lastro build` fails and names the file. | Lastro fails the build and names the file, so the guilty party can reflect. |
+| Build | `lastro build` fails and names the file. | So the guilty party can reflect. |
 
 Lastro's own code, `AbortSignal` and process signals (`SIGINT`, `SIGTERM`) are exempt.
 

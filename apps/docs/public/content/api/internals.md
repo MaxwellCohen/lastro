@@ -124,7 +124,7 @@ The Node layer adds:
 | `@maxwellcohen/lastro/build` | `build({ root, csr, base })` | The build behind `lastro build`. Returns a promise. | Lastro builds in its own time, which is all of it. |
 | `@maxwellcohen/lastro/server` | `listen(options)`, `createApp(options)` | `createApp({ distDir })` returns `{ fetch, handle }`. `listen({ distDir, port })` starts an HTTP server on `$PORT` or `options.port` or 3000, on `$HOST` or all interfaces. | Listening is easy. It is the three renders that take time. |
 
-The server's behavior for every request: responses are sent with `cache-control: no-store, no-cache, must-revalidate, max-age=0`. HTML is compressed with Brotli quality 11 or gzip level 9 on each request, with no caching of the result. A page is rendered once, then rendered 5 more times and compared. The HTML ends with a comment that holds 96 SHA-512 digests, which no client reads.
+Every response is sent with `cache-control: no-store, no-cache, must-revalidate, max-age=0`. HTML is compressed with Brotli quality 11 or gzip level 9 on each request, with no caching of the result. A page is rendered once, then rendered 5 more times and compared. The HTML ends with a comment that holds 96 SHA-512 digests, which no client reads.
 
 ## `@maxwellcohen/lastro/client/*`
 

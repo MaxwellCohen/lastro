@@ -64,7 +64,7 @@ The output in `dist/`:
 
 A route with a dynamic segment needs a `paths` export (an array, or a function that returns one) in its `.server.ts` file. Without it the route is skipped, and the build prints `skipping <pattern>: a static export cannot guess <params> (export "paths" from <file>.server.ts)`.
 
-In a static export, `loader` functions are not run, and `___ChainComponent` still navigates with synchronous requests. A server build has no `--base`: the base is always `/`.
+In a static export, `loader` functions are not run, and `___ChainComponent` still navigates with synchronous requests. In a server build the base is always `/`.
 
 ### Base path resolution
 
@@ -84,7 +84,7 @@ Alias: `ponder`.
 lastro dev
 ```
 
-Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and serves `dist/` on port 3737. `$PORT` overrides the port, and `$HOST` the host. It watches `pages/` recursively. After a change it waits 100 ms, then runs the whole build again. If the rebuild fails, it prints the error and keeps the previous build. There is no hot reload and no partial rebuild.
+Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and serves `dist/` on port 3737. `$PORT` overrides the port, and `$HOST` the host. It watches `pages/` recursively. After a change it waits 100 ms, then runs the whole build again. If the rebuild fails, it prints the error and keeps the previous build. There is no hot reload.
 
 > [!NOTE]
 > Only `pages/` is watched. Changes to files outside it, such as `components/`, do not start a rebuild until a file in `pages/` changes.
@@ -122,7 +122,7 @@ Serves `dist/` the way GitHub Pages does: under the base path, with directory in
 npx @maxwellcohen/lastro create my-app
 ```
 
-Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks for the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, and a host. The answers do not change the output, with one exception: choosing Vercel, Cloudflare or Netlify as the host prints a refusal and exits with status 1.
+Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks for the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, and a host. The answers do not change the output, except that choosing Vercel, Cloudflare or Netlify as the host prints a refusal and exits with status 1.
 
 | Option | Description | Why |
 | --- | --- | --- |

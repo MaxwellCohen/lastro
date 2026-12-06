@@ -1,10 +1,10 @@
-Answers to common questions about Lastro: performance, hosting, naming rules, installation and contributing.
+Common questions about Lastro's performance, rules, hosting, installation and contribution policy.
 
 ## General
 
 ### Is Lastro a real framework?
 
-Yes. Lastro is a working SSR and CSR meta-framework. It renders correct pages and navigates between them. It is also deliberately slower and heavier than every framework on the e18e tracker. See [Benchmarks](/reference/benchmarks/).
+Yes. It is a working SSR and CSR meta-framework that renders correct pages and navigates between them. It is also deliberately slower and heavier than every framework on the e18e tracker. See [Benchmarks](/reference/benchmarks/).
 
 ### Should I use Lastro?
 
@@ -48,7 +48,7 @@ Anywhere else that can run Node.js, or any static file host for a `lastro build 
 
 ### Why are these docs rendered in the browser only?
 
-The docs are a static CSR export built with `lastro build --csr` and hosted on GitHub Pages. Every page is assembled in your browser.
+The docs are a static CSR export built with `lastro build --csr` and hosted on GitHub Pages.
 
 ### Why does a click reload the whole page?
 

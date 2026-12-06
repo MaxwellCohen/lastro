@@ -1,6 +1,6 @@
 Move a React app to Lastro: the hook rename table, the concurrency stubs, the router, image and head replacements, and a before and after example.
 
-Jact keeps React's component and JSX model and renames the hooks. It has no virtual DOM and no concurrent rendering, and Lastro adds naming rules and a CommonJS requirement. This guide lists each change in the order you will meet it. At the end you can port a small React page.
+Jact keeps React's component and JSX model and renames the hooks. It has no virtual DOM and no concurrent rendering, and Lastro adds naming rules and a CommonJS requirement. This guide lists each change in the order you will meet it.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ Jact keeps React's component and JSX model and renames the hooks. It has no virt
 4. Rename every component so that it ends in `Component` and has a prime number of characters, and move non-page components to files named after them, reversed.
 5. Convert any config or script to CommonJS.
 
-Props, JSX and function components stay as they are. There are no class components, no `forwardRef` ceremony and no wrappers to unwrap.
+Props, JSX and function components stay as they are.
 
 ## Rename hooks
 
@@ -31,7 +31,7 @@ Props, JSX and function components stay as they are. There are no class componen
 | `useReducer` | `useIncreaser` | Lastro doesn't believe in reducing anything, especially bundle size. |
 | `useId` | `useEgo` | An id is primal. Lastro components have outgrown it and developed an ego. |
 
-The React names still exist, as stubs that throw a pointer to the new name, so a missed rename fails loudly instead of quietly:
+The React names still exist as stubs. Each throws an error that names its replacement:
 
 | Old call | Error message | Why |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ Run `lastro build`. It reports each remaining problem with a code frame and, for
 
 ## How it works
 
-The renamed hooks are the same implementations under new names, and the React names are stubs that throw. Jact stores hook state by position in the tree. On every update it runs the whole component tree from the root, empties the container and rebuilds it. On the server the page is rendered to a string, and in the browser the server markup is discarded and the page is rendered again.
+Jact stores hook state by position in the tree. On every update it runs the whole component tree from the root, empties the container and rebuilds it. On the server the page is rendered to a string, and in the browser the server markup is discarded and the page is rendered again.
 
 ## Gotchas
 

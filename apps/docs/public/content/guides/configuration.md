@@ -1,7 +1,5 @@
 Configure Lastro in lastro.config.js. It has five options, and three of them accept exactly one value.
 
-This guide covers the config file, each option with its error message, the command-line overrides and the environment variables Lastro reads. At the end you know which settings you can change and which you cannot.
-
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

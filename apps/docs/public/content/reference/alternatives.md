@@ -1,4 +1,4 @@
-Alternatives to Lastro. Every framework on the [e18e framework tracker](https://github.com/e18e/framework-tracker) beat Lastro on the metrics measured, and each is a better choice for a real project. See [Benchmarks](/reference/benchmarks/) for the results.
+Every framework on the [e18e framework tracker](https://github.com/e18e/framework-tracker) beat Lastro on the metrics measured, and each is a better choice for a real project. See [Benchmarks](/reference/benchmarks/) for the results.
 
 ## Frameworks on the tracker
 

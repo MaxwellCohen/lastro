@@ -38,7 +38,7 @@ function ___ChainComponent(props: {
 6. Otherwise Lastro calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
 
 > [!NOTE]
-> Cross-origin links, modified clicks and links with a `target` are not intercepted, and navigate normally. These links still run the pre-navigation audit.
+> Cross-origin links, modified clicks and links with a `target` still run the pre-navigation audit before the browser navigates.
 
 **Throws** `OptimizationBannedError` with `Prefetching is cheating. <Chain> always does a full page reload, as nature intended.` when a prop is one of `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` or `viewportPrefetch` (case-insensitive). `lastro build` also rejects these props in JSX.
 
