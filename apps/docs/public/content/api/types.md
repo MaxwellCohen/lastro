@@ -4,7 +4,7 @@
 
 Ambient TypeScript declarations for Lastro apps. The module declares one pattern, `*.css`.
 
-The `exports` map has a `types` condition that points at `pkg/types/index.d.ts` and a `require` condition that points at a file whose content is `module.exports = {}`. At runtime the module is an empty object. At type-check time it adds one ambient declaration.
+The `exports` map has a `types` condition that points at `pkg/types/index.d.ts` and a `require` condition that points at a file whose content is `module.exports = {}`.
 
 ## Declarations
 

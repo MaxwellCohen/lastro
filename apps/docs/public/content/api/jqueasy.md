@@ -34,7 +34,7 @@ The `arg` forms:
 | `arg` | Result | Why |
 | --- | --- | --- |
 | Function | Shorthand for `$.ready(arg)`. Returns what `$.ready` returns (`undefined`). | Lastro hands the function to `$.ready` and waits with you. |
-| Wrapper | Returned as is. | Returned as is. Lastro respects a finished job, once. |
+| Wrapper | Returned as is. | Lastro respects a finished job, once. |
 | `'<tag>'` or `'<tag/>'` | A wrapper around a new element created with `document.createElement`. | A single tag, handled with the ceremony of a whole page. |
 | String that starts with `<` | A wrapper around the nodes parsed from the markup. The markup is not sanitized. | Markup goes in, nodes come out, and every step is witnessed. |
 | Any other string | A wrapper around the elements that match the selector. The wrapper remembers the selector. | Selectors are matched honestly, and rejected honestly. |

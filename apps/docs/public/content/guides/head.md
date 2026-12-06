@@ -1,7 +1,5 @@
 Lastro manages the document head with one hook, useHeadache. It sets the page title and description in the browser, after the page has hydrated, and refuses every resource hint and script optimization.
 
-This guide shows how to set a title and description, lists what `useHeadache` ignores, and documents each banned head optimization with its error message.
-
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

@@ -67,7 +67,7 @@ These are well-maintained packages. Lastro's own dependencies use the larger alt
 
 ## Extending
 
-The export is an array. Spread it, and add entries after it, because later entries win.
+Spread the export and add entries after it, because later entries win.
 
 ```js
 // eslint.config.js

@@ -1,7 +1,5 @@
 Jact is Lastro's React-like UI library built on jQueasy: function components, renamed hooks, whole-tree re-renders and Hydration via Replacement™.
 
-This guide covers what Jact implements, each renamed hook with an example, and the behavior that makes updates slow. At the end you can write stateful components against Jact.
-
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
@@ -51,7 +49,7 @@ Props follow React conventions: `className` becomes `class`, `htmlFor` becomes `
 
 ## Hooks
 
-Each renamed hook behaves like its React counterpart. Only the names differ.
+Each renamed hook behaves like its React counterpart.
 
 | React | Lastro | Why |
 | --- | --- | --- |
@@ -222,7 +220,7 @@ export default function NameComponent() {
 
 ## The S-word ban
 
-Jact checks rendered text, attribute names and values, props and country values for one word, and fails the render with an error whose name starts with the S-word when it finds it. The check runs on the server and in the browser. On the server the request returns a 500 page. In the browser the body is replaced with the error message. The standard abort API is not counted. See [Rules](/reference/rules/).
+Jact checks rendered text, attribute names and values, props and country values for one word, and fails the render with an error whose name starts with the S-word when it finds it. On the server the request returns a 500 page, and in the browser the body is replaced with the error message. The standard abort API is not counted. See [Rules](/reference/rules/).
 
 ## Next steps
 

@@ -1,7 +1,5 @@
 Lastro routes are files in pages/, params come from useParamedic, and every link is a ___ChainComponent that replaces the whole document.
 
-This guide covers file-based routes, dynamic params, links, loaders for static export and base paths. At the end you can add pages and link between them, and you know what a click costs.
-
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

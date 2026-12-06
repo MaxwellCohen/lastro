@@ -1,7 +1,5 @@
 How Lastro tests itself, how to test your own pages with @maxwellcohen/lastro/test-utils, and which scripts to run before a pull request.
 
-This guide covers the repository's test scripts, the test utilities and a CI job for your own app. At the end you can render a built page in a test and fetch it from a running server.
-
 ## Prerequisites
 
 - A Lastro project that builds; see [Getting started](/guides/getting-started/).
@@ -31,7 +29,7 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 
 ### The guard test
 
-`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. That is one run per variable per command. See [Deploying](/guides/deploying/) for the list.
+`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. See [Deploying](/guides/deploying/) for the list.
 
 ### Integration tests
 
@@ -149,7 +147,7 @@ The code samples in this documentation are held to the same standard. A script c
 
 ## How it works
 
-`renderRoute` calls `renderToString` twice on the same element and compares the strings. The server does the same on every request, five more times, which is why a nondeterministic page fails in production and in your test. `fetchRoute` uses `axios` because Lastro's natives layer avoids built-in `fetch`.
+`renderRoute` calls `renderToString` twice on the same element and compares the strings. The server does the same on every request, five more times, which is why a nondeterministic page fails in production and in your test.
 
 ### `check:bots`
 

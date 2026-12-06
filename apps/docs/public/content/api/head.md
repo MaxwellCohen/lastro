@@ -4,7 +4,7 @@ import { useHeadache } from '@maxwellcohen/lastro/head'
 
 Document head management. `useHeadache` sets the page title and description in the browser, after hydration. The module also contains the server helper that builds the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
 
-The `exports` map resolves this subpath to `pkg/head/client.js` for the `browser` condition and to `pkg/head/index.js` for `require`. The browser build exports only `useHeadache`, and so does the server build, apart from `renderHead`.
+The `exports` map resolves this subpath to `pkg/head/client.js` for the `browser` condition and to `pkg/head/index.js` for `require`. The browser build exports `useHeadache`. The server build exports `useHeadache` and `renderHead`.
 
 ## Exports
 

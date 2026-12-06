@@ -1,6 +1,6 @@
-Lastro does the opposite of the performance and dependency advice published by e18e, with the exception of security advice, which it follows. This page lists each recommendation, what Lastro does instead, and where to find the real guidance.
+Lastro does the opposite of the performance and dependency advice published by e18e, with the exception of security advice, which it follows.
 
-[e18e](https://e18e.dev) is a community effort to make JavaScript lighter and faster. Its cleanup, speedup and level-up guides are well researched and practical. Follow them in your own projects.
+[e18e](https://e18e.dev) is a community effort to make JavaScript lighter and faster. Its cleanup, speedup and level-up guides are well researched and practical.
 
 > [!WARNING]
 > This page documents what not to do. Use [e18e.dev](https://e18e.dev) for guidance.

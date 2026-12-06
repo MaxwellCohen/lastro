@@ -1,6 +1,6 @@
-jQueasy is Lastro's jQuery-shaped DOM library, and the library Jact draws through. This guide lists every method it implements.
+jQueasy is Lastro's jQuery-shaped DOM library. This guide lists every method it implements.
 
-jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwellcohen/lastro/jqueasy`, and everything Jact renders, from the first paint to the error page, goes through it. At the end of this guide you can select, change and listen to DOM elements with it, and you know where it does extra work.
+jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwellcohen/lastro/jqueasy`, and everything Jact renders, from the first paint to the error page, goes through it.
 
 ## Prerequisites
 
@@ -54,11 +54,9 @@ Everything below is implemented in `packages/jqueasy/src/index.js`. Methods that
 | Mutate | `.append(...)`, `.prepend(...)`, `.replaceWith(content)`, `.empty()`, `.remove()` | Jact calls `.empty()` and `.append()` on every update. | Wiping and rebuilding is Lastro's love language. |
 | Data | `.data(key)`, `.data(key, value)` | Stored on the element. | A diary with no lock. |
 
-A few details worth knowing:
-
 - `.text(value)` and `.append('a string')` always insert text, never markup. Use `.html()` when you mean markup.
 - `.css` appends `px` to numeric values, except for `opacity`, `zIndex`, `lineHeight` and `fontWeight`. `.css(name)` with no value returns the computed style.
-- `.on` and `.off` accept space-separated event types. Handlers receive a small event object with `type`, `target`, `currentTarget`, `which`, the modifier keys, `originalEvent`, `defaultPrevented`, `preventDefault()` and `stopPropagation()`. There is no delegation.
+- `.on` and `.off` accept space-separated event types. Handlers receive a small event object with `type`, `target`, `currentTarget`, `which`, the modifier keys, `originalEvent`, `defaultPrevented`, `preventDefault()` and `stopPropagation()`.
 - `.trigger('click')` calls the element's `click()`. Any other type dispatches a bubbling, cancelable event.
 - `.find` never matches the wrapper's own elements.
 

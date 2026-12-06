@@ -22,7 +22,7 @@ const jact = require('@maxwellcohen/lastro/jact') // server entry in Node, clien
 | `useEgo()` | A stable `ego-<path>-<index>` id derived from the component's position in the tree. | An id is primal. Lastro components have outgrown it and developed an ego. |
 | `usePostIt(factory, deps)` | Caches the value of `factory` until a dependency changes. | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallMeMaybe(fn, deps)` | Keeps the identity of `fn` until a dependency changes. | Lastro can't promise it will call back. Here's its number, anyway. |
-| `useCause(effect, deps?)` | Runs `effect` after the tree is built. Runs only in the browser. On the server it never runs. | Effects are just the symptom. Lastro goes after the root cause. |
+| `useCause(effect, deps?)` | Runs `effect` after the tree is built, in the browser only. | Effects are just the symptom. Lastro goes after the root cause. |
 | `useLayoutCause` | The same function as `useCause` (`useLayoutCause === useCause`). | Same as useCause, but it blocks paint first, as a courtesy. |
 | `createOutOfContext(defaultValue)` | Creates a context object `{ value, Provider }`. | Context has to be created before it can be taken out of it. |
 | `useOutOfContext(context)` | Reads the current value of a context. It does not subscribe. | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |

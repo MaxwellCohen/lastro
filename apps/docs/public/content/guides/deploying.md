@@ -1,7 +1,5 @@
 Deploy Lastro as a static export on GitHub Pages or as a Node server you host yourself. Vercel, Cloudflare and Netlify are refused.
 
-This guide covers both supported targets, the workflow file for GitHub Pages and the host guard that stops Lastro on three platforms. At the end you have a deployed site and know why some hosts are unavailable.
-
 ## Prerequisites
 
 - A Lastro project that builds locally; see [Getting started](/guides/getting-started/).
@@ -162,7 +160,7 @@ lastro.config: adapters must be []. Lastro ships no adapters for Vercel, Cloudfl
 
 ## How it works
 
-The guard, `assertNotOnForbiddenHost`, reads `process.env` and compares each listed variable against the empty string. It also checks `navigator.userAgent` for `Cloudflare-Workers`. The static export bypasses nothing: `lastro build --csr` runs the same guard, so the build must run on a machine that is not one of the three, such as a GitHub Actions runner. The output is plain files, which any file host can serve.
+The guard, `assertNotOnForbiddenHost`, reads `process.env` and compares each listed variable against the empty string. It also checks `navigator.userAgent` for `Cloudflare-Workers`. `lastro build --csr` runs the same guard, so a static export must be built on a machine that is not one of the three, such as a GitHub Actions runner. The output is plain files, which any file host can serve.
 
 ## Next steps
 

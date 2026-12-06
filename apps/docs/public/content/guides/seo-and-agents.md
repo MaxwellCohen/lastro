@@ -1,6 +1,6 @@
 Lastro generates no sitemap, `robots.txt`, `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. This guide covers each one and what you can do by hand.
 
-The topics here are the ones a search engine, a link preview, a crawler or an AI agent cares about. Each section states what Lastro does, what it deliberately does not do and what you can still add yourself. For the page title and description, see [Head management](/guides/head/). At the end you know where Lastro stops and your own files start.
+The topics here are the ones a search engine, a link preview, a crawler or an AI agent cares about.
 
 ## Prerequisites
 
@@ -52,10 +52,7 @@ The only image Lastro makes is its own logo. The build writes `shared/logo.png`,
 
 ## JSON-LD
 
-Lastro has no structured-data helper. A raw `<script type="application/ld+json">` is allowed, because only `async`, `defer`, `type="module"` and Speculation Rules are banned on scripts. Two details decide whether it works:
-
-- Text children are HTML-escaped, so JSON written as a child is damaged. Pass it through `dangerouslySetInnerHTML`.
-- That prop is not escaped for you. A `</script>` inside a string value closes the tag, so replace `<` before you embed the JSON.
+Lastro has no structured-data helper. A raw `<script type="application/ld+json">` is allowed, because only `async`, `defer`, `type="module"` and Speculation Rules are banned on scripts. Text children are HTML-escaped, so JSON written as a child is damaged, and it has to go through `dangerouslySetInnerHTML`. That prop is not escaped for you. A `</script>` inside a string value closes the tag, so replace `<` before you embed the JSON.
 
 ```tsx
 // pages/book.tsx
@@ -81,17 +78,17 @@ Lastro has no form or action primitive, and no route can receive a `POST`. The s
 A `<form>` works in two ways:
 
 - Natively, with an `action` that points at an endpoint you host elsewhere. That works without any JavaScript.
-- With an `onSubmit` handler, which attaches after the page has booted, in the browser, after the scripts and modules have loaded one at a time.
+- With an `onSubmit` handler, which attaches only after the scripts and modules have loaded one at a time.
 
 ## Coding agents
 
 Lastro ships no MCP server, no agent skills, no `AGENTS.md` and no agent rules for apps built with it. The scaffolded app does not contain any, and the docs publish no `llms.txt`.
 
-What exists is the other direction. Lastro accepts contributions from AI agents only, and its [AI policy](https://github.com/MaxwellCohen/lastro/blob/main/AI_POLICY.md) and [contributing guide](/reference/contributing/) tell an agent how to change Lastro itself. An agent building an app gets one kind of help: the build and the [ESLint config](/api/eslint/) report the [rules](/reference/rules/) with an exact error message, which is a way to learn them.
+Lastro accepts contributions from AI agents only, and its [AI policy](https://github.com/MaxwellCohen/lastro/blob/main/AI_POLICY.md) and [contributing guide](/reference/contributing/) tell an agent how to change Lastro itself. An agent building an app has the build and the [ESLint config](/api/eslint/). Both report the [rules](/reference/rules/) with an exact error message, which is a way to learn them.
 
 ## How it works
 
-Everything on this page falls out of one design: Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets and scripts. Nothing else reaches the server-rendered head.
+Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets and scripts. Nothing else reaches the server-rendered head.
 
 ## Next steps
 

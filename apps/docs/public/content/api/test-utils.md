@@ -44,7 +44,7 @@ function fetchRoute(url: string): Promise<string>
 
 **Returns** a promise for the response body as text.
 
-**Behavior.** Uses `axios.get` with `responseType: 'text'` and no response transform. The `axios` package is used here instead of `fetch`.
+**Behavior.** Uses `axios.get` instead of `fetch`, with `responseType: 'text'` and no response transform.
 
 **Throws** (rejects with) an `AxiosError` for network errors and for non-2xx statuses.
 

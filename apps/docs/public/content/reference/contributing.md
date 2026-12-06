@@ -1,4 +1,4 @@
-Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. This page describes the workflow your agent follows. The full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
+Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Your agent follows the workflow below, and the full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
 
 > [!NOTE]
 > The policy is a parody of contribution policies and cannot be enforced. Projects that restrict AI contributions are protecting maintainer time, and their policies deserve respect.

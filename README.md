@@ -3,7 +3,7 @@
 
 # Lastro
 
-Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It does so as slowly and as heavily as it responsibly can. This is a parody, and also a fully functioning piece of software.
+Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It does so as slowly and as heavily as it responsibly can. It is also a parody.
 
 This is the Lastro monorepo. Exactly one package is published, [`@maxwellcohen/lastro`](./packages/lastro/README.md). Every other package in the repository is a private workspace package that is copied into it at pack time and exposed as a subpath export.
 
@@ -59,7 +59,7 @@ lastro start   # serves dist/ on http://localhost:3000 (alias: amble)
 - **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
 - **Server:** each request reads the route manifest and template from disk, deep-clones loader data 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times and compresses with Brotli quality 11. Nothing is cached.
-- **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser discards the server markup and renders the page again: Hydration via Replacement™.
+- **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser discards the server markup and renders the page again, which Lastro calls Hydration via Replacement™.
 - **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally.
 - **Rendering:** any state change re-renders the whole tree from the root. Rendering is synchronous, and concurrency APIs throw.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.

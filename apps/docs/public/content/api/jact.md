@@ -151,13 +151,13 @@ function useCause(effect: () => void | (() => void), deps?: readonly any[]): voi
 **Behavior.** Runs only in the browser. On the server it records nothing and `effect` never runs. After each render, effects whose dependencies changed run in order. The previous cleanup function, if any, runs just before the next run of the same effect. Without `deps`, the effect runs after every render. A `useCountry` setter called inside an effect marks the tree dirty, and the root renders again before returning.
 
 > [!NOTE]
-> Every render rebuilds the DOM, and there is no unmount step. Cleanup functions run only before the next run of the same effect. They do not run when the component disappears.
+> Every render rebuilds the DOM, and there is no unmount step, so a cleanup function does not run when its component disappears.
 
 **Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
 ### `useLayoutCause`
 
-The same function as `useCause` (`useLayoutCause === useCause`). It has no separate timing: the effect runs after the DOM has been built, as `useCause` does.
+The same function as `useCause` (`useLayoutCause === useCause`). It has no separate timing, and the effect runs after the DOM has been built.
 
 ## Context
 

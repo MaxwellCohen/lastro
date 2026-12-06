@@ -1,4 +1,4 @@
-Reference for every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conventions™ and the host guard. Each table lists the rule, what happens when you break it, and why the rule exists.
+Reference for every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conventions™ and the host guard.
 
 Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the first one, and the build and ESLint messages for naming rules end with:
 
@@ -11,7 +11,7 @@ Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the
 
 ## The S-word ban
 
-Any page or component that contains the S-word, in any case, fails. The check is a case-insensitive text match. Lastro's own code, abort controllers and process termination notices are exempt.
+Any page or component that contains the S-word fails. The check is a case-insensitive text match. Lastro's own code, abort controllers and process termination notices are exempt.
 
 | Rule | What happens | Why |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Any page or component that contains the S-word, in any case, fails. The check is
 The error message is the S-word in the plural, followed by: "detected. [S-word]s tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything." The error class is the S-word followed by `DetectedError`.
 
 > [!WARNING]
-> The word is never stripped or censored. Any page that contains it fails: the server responds with a 500 error page, and in the browser the whole page is replaced with the error.
+> The word is never stripped or censored. The server responds with a 500 error page, and in the browser the whole page is replaced with the error.
 
 ## Banned Optimizations™
 

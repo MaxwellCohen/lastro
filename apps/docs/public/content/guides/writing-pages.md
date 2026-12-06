@@ -1,6 +1,6 @@
 Pages are files in pages/ with a default-exported component. Components follow naming rules that the build and the linter enforce.
 
-This guide shows how to write a page, name components so they pass the build, fix names with ESLint and load data with a loader. Lastro Naming Conventions™ are build errors, not warnings.
+Lastro Naming Conventions™ are build errors, not warnings.
 
 ## Prerequisites
 
