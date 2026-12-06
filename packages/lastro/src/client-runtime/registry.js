@@ -21,8 +21,11 @@
   }
   // The server lets the browser cache modules now. A cache hit must not skip the wait, so Lastro replays it
   // at Chrome DevTools' "3G" preset: 2000 ms round trip, then 400 kbit/s. Everyone gets the full waiting experience.
+  // The round trip is paid once per page load, like a connection that stays open. Paying it for each of a route's
+  // hundred-odd modules kept a cached page on the loading screen for minutes, which is broken, not slow.
   var THREE_G_LATENCY_MS = 2000
   var THREE_G_BITS_PER_MS = 400
+  var roundTripPaid = false
   function cachedBytes(url, text) {
     var perf = g.performance
     if (!perf || !perf.getEntriesByName) return -1
@@ -41,7 +44,9 @@
       if (bytes < 0) return done(null, text)
       var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
       if (el) el.textContent = 'Found in cache. Downloading it again at 3G speed, for fairness.'
-      setTimeout(function () { done(null, text) }, THREE_G_LATENCY_MS + (bytes * 8) / THREE_G_BITS_PER_MS)
+      var wait = (roundTripPaid ? 0 : THREE_G_LATENCY_MS) + (bytes * 8) / THREE_G_BITS_PER_MS
+      roundTripPaid = true
+      setTimeout(function () { done(null, text) }, wait)
     }, 0)
   }
   // One request at a time, asynchronously. Each response arrives in its own task, so the page can still paint and respond.
