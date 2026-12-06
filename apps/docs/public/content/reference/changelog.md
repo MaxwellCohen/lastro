@@ -1,5 +1,13 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- Cache hits no longer replay at 3G speed. A page served entirely from cache now takes 20 seconds, split evenly across its modules, whatever their size.
+
+### Fixed
+- A cached page no longer sits on the loading screen for minutes. The 3G replay charged its 2,000 ms round trip for every module, and a docs route has 104 of them. The wait is now a fixed 20-second budget per page load.
+
 ## [0.0.5] - 2026-12-06
 
 ### Added
