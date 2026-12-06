@@ -59,19 +59,6 @@ These cases do not need an old browser.
 - **The `/legacy` guard.** `polyfills/legacy` checks `globalThis._babelPolyfill` before loading `babel-polyfill`. If you import `@maxwellcohen/lastro/polyfills/legacy` in a browser without `globalThis` and the core-js bundles have not run, the guard throws a `ReferenceError` before the polyfill it guards can load.
 - **Your own modern dependencies.** Client modules from `node_modules` go through Babel, so their syntax is lowered. Vendored scripts in `dist/client/vendor/` are copied as is, and the polyfill bundles are not lowered past ES2015.
 
-### Checking a build
-
-Parse every client script as ES5, which is what IE9 accepts:
-
-```bash
-lastro build
-for f in $(find dist -name '*.js' -not -path 'dist/server/*'); do
-  npx --yes acorn@8 --ecma5 --silent "$f" 2>/dev/null || echo "not ES5: $f"
-done
-```
-
-In the starter, this lists the five polyfill bundles in each route and `vendor/async.js`. Every compiled module passes.
-
 ## Removed APIs
 
 None.
