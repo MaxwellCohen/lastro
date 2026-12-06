@@ -13,6 +13,8 @@ export const PAGES = [
   { section: 'guides', slug: 'routing', title: 'Routing with ChainComponent' },
   { section: 'guides', slug: 'images', title: 'Images' },
   { section: 'guides', slug: 'head', title: 'Head Management' },
+  { section: 'guides', slug: 'performance', title: 'Performance (There Is None)' },
+  { section: 'guides', slug: 'seo-and-agents', title: 'SEO, Forms & Agents' },
   { section: 'guides', slug: 'configuration', title: 'Configuration' },
   { section: 'guides', slug: 'deploying', title: 'Deploying' },
   { section: 'guides', slug: 'testing', title: 'Testing' },
