@@ -128,7 +128,7 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 2. Renders the page, renders it five more times and fails if any result differs, then renders it once more as static markup for a `noscript` block.
 3. Embeds the hydration payload five times in the document.
 4. Appends a chain of 96 SHA-512 hashes as an HTML comment.
-5. Compresses the response with Brotli at quality 11 (gzip at level 9 if the client does not accept Brotli). Nothing is cached, and every response carries `cache-control: no-store`.
+5. Compresses the response with Brotli at quality 11 (gzip at level 9 if the client does not accept Brotli). The page is never cached: it carries `cache-control: no-store`.
 
 **Browser.** The browser loads the polyfill scripts, the runtime and the route's modules one at a time. It checks that all five payload copies agree, then discards the server markup and renders the page again from scratch. This is Hydration via Replacement™. Afterwards the page keeps re-auditing itself in the background, and every hover starts another audit.
 

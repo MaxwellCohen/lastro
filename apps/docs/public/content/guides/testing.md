@@ -53,6 +53,19 @@ APP_DIR=/path/to/your/app pnpm test:integration
 > [!NOTE]
 > Each build type-checks eight times and runs Terser with four passes per route, so integration tests are slow.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs the whole suite on every pull request, before every docs deploy and before every release. Its jobs run in parallel on `ubuntu-latest` with Node 26:
+
+| Job | What it runs | Why |
+| --- | --- | --- |
+| unit tests and lint | `pnpm -r test`, `pnpm lint` and `pnpm cjs:check`, with headless Chrome and `puppeteer-core` installed | `CI` is set, so the browser tests are not allowed to skip. |
+| integration tests | `pnpm test:integration` against `examples/starter` | Real builds, real servers, real waiting. |
+| build the starter and the docs | `pnpm docs:build` and `lastro build` for the starter | A build that type-checks eight times should be checked at least once. |
+| bot attestation | `pnpm check:bots` on the pull request's head commit | Pull requests only. A human-only commit fails the run. |
+
+The docs site deploys and `@maxwellcohen/lastro` publishes only after every job passes.
+
 ## Use `@maxwellcohen/lastro/test-utils`
 
 The module exports two functions and is CommonJS:

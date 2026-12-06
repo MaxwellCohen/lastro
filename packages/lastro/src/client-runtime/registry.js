@@ -19,13 +19,38 @@
     if (x.status !== 200) throw new Error('Lastro: could not load ' + url + ' (' + x.status + ')')
     return x.responseText
   }
+  // The server lets the browser cache modules now. A cache hit must not skip the wait, so Lastro replays it
+  // at Chrome DevTools' "3G" preset: 2000 ms round trip, then 400 kbit/s. Everyone gets the full waiting experience.
+  var THREE_G_LATENCY_MS = 2000
+  var THREE_G_BITS_PER_MS = 400
+  function cachedBytes(url, text) {
+    var perf = g.performance
+    if (!perf || !perf.getEntriesByName) return -1
+    var a = document.createElement('a')
+    a.href = url
+    var entries = perf.getEntriesByName(a.href)
+    var e = entries[entries.length - 1]
+    if (!e || e.transferSize === undefined) return -1
+    var size = e.encodedBodySize || text.length
+    // transferSize is 0 for a cache hit and only the headers for a 304; a real download is at least the body.
+    return e.transferSize === 0 || e.transferSize < size ? size : -1
+  }
+  function throttleIfCached(url, text, done) {
+    setTimeout(function () {
+      var bytes = cachedBytes(url, text)
+      if (bytes < 0) return done(null, text)
+      var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
+      if (el) el.textContent = 'Found in cache. Downloading it again at 3G speed, for fairness.'
+      setTimeout(function () { done(null, text) }, THREE_G_LATENCY_MS + (bytes * 8) / THREE_G_BITS_PER_MS)
+    }, 0)
+  }
   // One request at a time, asynchronously. Each response arrives in its own task, so the page can still paint and respond.
   function fetchAsync(url, done) {
     var x = new XMLHttpRequest()
     x.open('GET', url, true)
     x.onload = function () {
       if (x.status !== 200) return done(new Error('Lastro: could not load ' + url + ' (' + x.status + ')'))
-      done(null, x.responseText)
+      throttleIfCached(url, x.responseText, done)
     }
     x.onerror = function () { done(new Error('Lastro: could not load ' + url)) }
     x.send(null)

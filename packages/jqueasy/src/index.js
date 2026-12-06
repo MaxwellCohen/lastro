@@ -258,7 +258,8 @@ JQ.prototype = {
     var total = 0
     each(els(this), function (_i, el) {
       each(n.keys(map), function (_j, k) {
-        el.style[k] = typeof map[k] === 'number' && !/opacity|zIndex|lineHeight|fontWeight/.test(k) ? map[k] + 'px' : map[k]
+        if (k.indexOf('--') === 0) el.style.setProperty(k, map[k])
+        else el.style[k] = typeof map[k] === 'number' && !/opacity|zIndex|lineHeight|fontWeight/.test(k) ? map[k] + 'px' : map[k]
         total += el.offsetHeight
       })
     })

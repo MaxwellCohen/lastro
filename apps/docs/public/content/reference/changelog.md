@@ -1,5 +1,15 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.5] - 2026-12-06
+
+### Added
+- A full CI test suite in `.github/workflows/ci.yml`: unit tests with headless Chrome, integration tests, lint, the CommonJS check, builds of the starter and the docs, and the bot attestation. It runs on every pull request, and the docs deploy and the npm release both wait for it. See [Testing](/guides/testing/#continuous-integration).
+- Tearing Preservation™. On every re-render, Jact keeps the previous frame on screen, in the previous theme, below a tear line that sweeps down over about nine frames and jitters sideways. React 18 removed tearing; Lastro brings it back. It is skipped under `prefers-reduced-motion`.
+- jQueasy's `.css()` sets CSS custom properties (`--name`).
+
+### Changed
+- Static files are cached. Versioned URLs (`?v=`) are kept for a year, everything else revalidates with its `ETag` and gets a `304`. The `?v=` of a server build is now the build id alone. Cache hits are replayed at 3G speed (2,000 ms plus 400 kbit/s), so nothing gets faster. Pages are still never cached. See [Performance](/guides/performance/#caching).
+
 ## [0.0.3] - 2026-12-05
 
 ### Changed
