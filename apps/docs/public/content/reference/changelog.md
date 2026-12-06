@@ -1,5 +1,15 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.3] - 2026-12-05
+
+### Changed
+- CSS is no longer split per route. The build writes one global stylesheet, `shared/styles.css`, with the CSS of every route in it, and every page links it. Routes no longer get their own `styles-<n>.css` files. See [Performance](/guides/performance/#css-splitting).
+- `useHeadache` no longer puts the title and description in the server-rendered HTML. It sets them in the browser, after hydration. The server HTML, and every shell of a static export, has the title `Lastro` and no description. The public API is unchanged, and the options are still checked against the bans. See [Head management](/guides/head/).
+
+### Removed
+- Per-route render modes. `export const ssr = false` in a route's `.server.ts` file now fails the build with an `OptimizationBannedError`. Only the app-wide `render` option remains. See [Rules](/reference/rules/#render-modes).
+- `takeHeadache` and `takeDescription` from `@maxwellcohen/lastro/head`, and the `description` option of `renderHead`. Nothing on the server stores a title any more.
+
 ## [0.0.2] - 2026-12-05
 
 ### Changed

@@ -30,7 +30,7 @@ There is exactly one published package. Jact, jQueasy, the router, the image com
 
 ## Quick start
 
-Pages live in `pages/`. Each file is a route. A sibling `pages/<name>.server.ts` may export `loader()`, `paths` and `ssr = false`.
+Pages live in `pages/`. Each file is a route. A sibling `pages/<name>.server.ts` may export `loader()` and `paths`. The render mode belongs to the whole app (`render` in `lastro.config.js`), and a route that exports `ssr` fails the build.
 
 ```tsx
 // pages/index.tsx
@@ -56,7 +56,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 
 - **Dependencies:** 210 direct dependencies, many of them duplicated through npm aliases pinned to older majors, plus native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`).
 - **Install:** a `postinstall` script audits every dependency and transpiles a sample file 25 times.
-- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route.
+- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
 - **Server:** each request reads the route manifest and template from disk, deep-clones loader data 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times, appends a chain of 96 SHA-512 hashes as an HTML comment and compresses with Brotli quality 11. Nothing is cached.
 - **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser waits for `load`, checks the payload copies, discards the server markup and renders the page again: Hydration via Replacement™.
@@ -64,7 +64,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally.
 - **Serializer:** every line of the hydration payload is left-padded to a fixed width with the [`left-pad`](https://www.npmjs.com/package/left-pad) package. Server rendering stops working without it.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
-- **Head:** `useHeadache` applies only `title` and `description`.
+- **Head:** `useHeadache` applies only `title` and `description`, and only in the browser, after hydration. The server HTML of every page has the title `Lastro` and no description.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders.
 - **Modules:** CommonJS only. In the browser, Lastro's own `require()` shim downloads each module in its own request, one at a time, and evaluates it with `new Function`. Only same-origin code that Lastro built is evaluated.
 
@@ -139,6 +139,7 @@ Image, head and script optimizations throw `OptimizationBannedError`. The build 
 | `____Picture1000WordsComponent` and `<img>` | `srcset`, `sizes`, `loading="lazy"`, `decoding="async"`, `fetchpriority`, `width`, `height`, `<picture>`, `<source>`, and `format`, `quality`, `placeholder` and similar props. | Lastro serves the original file, at the original size, in the original regret. |
 | `useHeadache` and `<link>` | `preload`, `prefetch`, `preconnect`, `dns-prefetch`, `modulepreload`, `prerender`, Speculation Rules and `font-display: swap`, `optional` or `fallback`. | Preloading is cheating. Lastro loads things when it gets to them. |
 | `<script>` | `async`, `defer` and `type="module"`. | Scripts are render-blocking by tradition, and Lastro respects tradition. |
+| `export const ssr` in a `.server.ts` file | Any per-route render mode. Use `render` in `lastro.config.js`. | Variety is how performance happens. |
 | `___ChainComponent` | `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` and `viewportPrefetch`. | `<___ChainComponent>` does a full page reload, as nature intended. |
 
 ### Signals are banned

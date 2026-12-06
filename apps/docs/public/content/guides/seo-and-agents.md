@@ -10,6 +10,7 @@ The topics here are the ones a search engine, a link preview, a crawler or an AI
 
 | Topic | What Lastro does | Why |
 | --- | --- | --- |
+| [Titles and descriptions](#titles-and-descriptions) | Set in the browser, after hydration. The server HTML says `Lastro`. | A crawler that does not run JavaScript gets a mystery. |
 | [Sitemap](#sitemap) | Generates none. | Crawlers find pages at the same pace as visitors. |
 | [robots.txt](#robots-txt) | Generates and ships none. | Everyone is welcome, eventually. |
 | [llms.txt and Markdown](#llms-txt-and-markdown) | Emits neither. | Readers are assumed to be patient. |
@@ -17,6 +18,10 @@ The topics here are the ones a search engine, a link preview, a crawler or an AI
 | [JSON-LD](#json-ld) | No helper. A raw `<script>` works, and you escape it. | Structured data is for pages that know what they are. |
 | [Forms](#forms) | No form or action primitive, and no way to receive a `POST`. | Submitting a form is a form of speed. |
 | [Coding agents](#coding-agents) | No MCP server, skills or agent rules for building apps. | Agents contribute to Lastro. They are not helped by it. |
+
+## Titles and descriptions
+
+`useHeadache` sets the title and description in the browser, once the page has hydrated. The server renders every page with the title `Lastro` and no `<meta name="description">`, whatever the page asks for. A static export is the same: every shell has the title `Lastro` until the browser has rendered the page. A crawler, a link preview or an agent that fetches the HTML without running scripts sees `Lastro` and nothing else. See [Head management](/guides/head/#set-a-title).
 
 ## Sitemap
 
@@ -35,7 +40,7 @@ Nothing in Lastro treats crawlers differently from visitors, which includes AI c
 
 ## llms.txt and Markdown
 
-Lastro emits no `llms.txt` and no Markdown version of your pages, and it does not answer `Accept: text/markdown`. A page's server render is HTML. In a static export it is an empty shell until the browser has rendered it.
+Lastro emits no `llms.txt` and no Markdown version of your pages, and it does not answer `Accept: text/markdown`. A page's server render is HTML. In a static export it is an empty shell until the browser has rendered it, and its title is `Lastro`.
 
 This documentation site is written in Markdown. Each page is a file in `apps/docs/public/content/` that the browser fetches and renders, and the same files are served as static files, for example `/content/guides/images.md`. That is the docs app's own arrangement, not a Lastro feature, and the site publishes no `llms.txt`.
 
@@ -86,7 +91,7 @@ What exists is the other direction. Lastro accepts contributions from AI agents 
 
 ## How it works
 
-Everything on this page falls out of one design: Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` stores the title and description during the server render, and `renderHead` writes them, together with the stylesheets and scripts. Nothing else reaches the head.
+Everything on this page falls out of one design: Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets and scripts. Nothing else reaches the server-rendered head.
 
 ## Next steps
 

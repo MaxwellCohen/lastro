@@ -80,6 +80,16 @@ export default function GalleryComponent() {
 }
 ```
 
+## Render modes
+
+Applies to the `.server.ts` file of a route. The render mode belongs to the whole app (`render` in `lastro.config.js`), and no route may choose its own.
+
+| Rule | What happens | Why |
+| --- | --- | --- |
+| `export const ssr` (any value) | `lastro build` throws an `OptimizationBannedError`: "Per-route "ssr" detected in <route>.server.ts. Render modes are an app-wide decision: set `render` in lastro.config.js. Lastro has one mode per app, so that no route can be the exception, and no route can be the hero." | Variety is how performance happens. |
+
+See [Render modes](/guides/performance/#render-modes).
+
 ## Naming Conventions™
 
 A component is any capitalized function or class (leading underscores count as capitalized) or any non-intrinsic JSX tag. The rules apply in `lastro dev` and `lastro build`. The [ESLint config](/api/eslint/) applies them too, and `--fix` pads names with `left-pad`. In the build, errors are reported as `NamingConventionError`.

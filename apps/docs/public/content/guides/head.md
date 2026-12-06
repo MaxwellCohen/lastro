@@ -1,4 +1,4 @@
-Lastro manages the document head with one hook, useHeadache. It sets the page title and description and refuses every resource hint and script optimization.
+Lastro manages the document head with one hook, useHeadache. It sets the page title and description in the browser, after the page has hydrated, and refuses every resource hint and script optimization.
 
 This guide shows how to set a title and description, lists what `useHeadache` ignores, and documents each banned head optimization with its error message.
 
@@ -20,9 +20,9 @@ export default function HomeComponent() {
 }
 ```
 
-If a page never calls `useHeadache`, the route's default title is used. The default is `Lastro | <route pattern>`.
+The title is set in the browser, after hydration. The server HTML of every page ships the generic title `Lastro` and no description, so a crawler or link preview that does not run JavaScript sees `Lastro` and nothing else. If a page never calls `useHeadache`, the title stays `Lastro`.
 
-The object form takes a `title` and a `description`. The description becomes a `<meta name="description">` tag:
+The object form takes a `title` and a `description`. The browser creates a `<meta name="description">` tag for the description, once the page has hydrated:
 
 ```tsx
 // pages/options.tsx
@@ -106,9 +106,9 @@ The values `block` and `auto` are accepted. Both block text rendering until the 
 
 ## How it works
 
-On the server, `useHeadache` stores the title and description. When the document is assembled, the head is written as: charset, viewport, `<title>`, the optional description, one `<link rel="stylesheet">` per stylesheet and one synchronous `<script>` per script. Every stylesheet and script URL carries a `?v=` query string. In a server build it changes on every request, so the browser never reuses a cached copy.
+On the server, `useHeadache` only checks its options against the bans. It stores nothing. When the document is assembled, the head is written as: charset, viewport, `<title>Lastro</title>`, one `<link rel="stylesheet">` per stylesheet and one synchronous `<script>` per script. Every stylesheet and script URL carries a `?v=` query string. In a server build it changes on every request, so the browser never reuses a cached copy.
 
-In the browser, the hook updates `<title>` through jQueasy and creates the description meta tag if it is missing. Because `useHeadache` runs again on every render, and Jact re-renders the whole tree on every update, the title is rewritten on every update.
+In the browser, once the page has hydrated, the hook updates `<title>` through jQueasy and creates the description meta tag if it is missing. Because `useHeadache` runs again on every render, and Jact re-renders the whole tree on every update, the title is rewritten on every update.
 
 ## Next steps
 

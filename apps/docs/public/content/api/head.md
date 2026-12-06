@@ -2,9 +2,9 @@
 import { useHeadache } from '@maxwellcohen/lastro/head'
 ```
 
-Document head management. `useHeadache` sets the page title and description. The module also contains the server helpers that build the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
+Document head management. `useHeadache` sets the page title and description in the browser, after hydration. The module also contains the server helper that builds the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
 
-The `exports` map resolves this subpath to `pkg/head/client.js` for the `browser` condition and to `pkg/head/index.js` for `require`. The browser build exports only `useHeadache`.
+The `exports` map resolves this subpath to `pkg/head/client.js` for the `browser` condition and to `pkg/head/index.js` for `require`. The browser build exports only `useHeadache`, and so does the server build, apart from `renderHead`.
 
 ## Exports
 
@@ -28,9 +28,9 @@ interface HeadOptions {
 | `titleOrOptions` | `string \| HeadOptions` | A title, or an options object. |
 
 **Behavior.** Only `title` and `description` are applied. The other options are checked against the bans, and are then ignored.
-- On the server, the title and description are stored in module-level variables, and the server reads them after rendering to build the `<head>`. When the page does not call the hook, the title is `Lastro | <route pattern>`.
-- In the browser, the hook sets the text of the `<title>` element through jQueasy. When `description` is given, it finds or creates `<meta name="description">` and sets its `content`. The hook runs on every render, because every state change renders again.
-- An options object without `title` leaves the title unchanged in the browser. On the server, the stored title is `undefined`, and the default title is used.
+- On the server, the hook only checks the options against the bans. The server-rendered `<head>` always has the title `Lastro` and no description.
+- In the browser, after hydration, the hook sets the text of the `<title>` element through jQueasy. When `description` is given, it finds or creates `<meta name="description">` and sets its `content`. The hook runs on every render, because every state change renders again.
+- An options object without `title` leaves the title unchanged in the browser.
 
 **Throws**
 - `OptimizationBannedError` for a banned option (see the table below).
@@ -64,30 +64,16 @@ export default function ___AboutComponent() {
 ```ts
 function renderHead(opts: {
   title: string
-  description?: string
   styles: string[]
   scripts: string[]
   version: string
 }): string
 ```
 
-Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, a viewport meta tag, `<title>`, an optional description meta tag, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. Throws a `TypeError` when `styles` or `scripts` is missing.
+Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. Throws a `TypeError` when `styles` or `scripts` is missing.
 
-### `takeHeadache`
-
-```ts
-function takeHeadache(): string | null
-```
-
-Server build only. Returns the title stored by the last `useHeadache` call and clears it. Returns `null` when none is stored, or `undefined` when the last options object had no `title`.
-
-### `takeDescription`
-
-```ts
-function takeDescription(): string | null
-```
-
-Server build only. Returns the description stored by the last `useHeadache` call and clears it. Returns `null` when none is stored.
+> [!NOTE]
+> Versions before 0.0.3 also exported `takeHeadache` and `takeDescription`, which handed the stored title and description to the server. They were removed, because the server no longer renders either.
 
 ## See also
 

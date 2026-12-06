@@ -3,7 +3,7 @@
 
 # Head
 
-Document head management. `useHeadache` sets the page title and description. The module also contains the server helpers that build the `<head>` of every response.
+Document head management. `useHeadache` sets the page title and description in the browser, after hydration. The server HTML has the title `Lastro` and no description. The module also contains the server helper that builds the `<head>` of every response.
 
 This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/head` subpath.
 
@@ -16,9 +16,7 @@ const { useHeadache } = require('@maxwellcohen/lastro/head')
 | Export | Description | Why |
 | --- | --- | --- |
 | `useHeadache(titleOrOptions)` | Takes a title string or an options object. Only `title` and `description` are applied. `links`, `scripts`, `fonts` and `speculationRules` are checked against the bans and then ignored. | Everyone gets a headache, but a well-titled one. |
-| `renderHead(opts)` | Server build only. Returns the head markup for a response: charset, viewport, title, description, stylesheets and render-blocking scripts. | Lastro writes the head last, once it has finished worrying. |
-| `takeHeadache()` | Server build only. Returns the stored title and clears it. | A headache may only be collected once. |
-| `takeDescription()` | Server build only. Returns the stored description and clears it. | A description may also be collected only once, to keep it humble. |
+| `renderHead(opts)` | Server build only. Returns the head markup for a response: charset, viewport, title, stylesheets and render-blocking scripts. | Lastro writes the head last, once it has finished worrying. |
 
 ## Banned options
 

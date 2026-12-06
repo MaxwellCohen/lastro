@@ -12,7 +12,7 @@ The `exports` map has a `types` condition that points at `pkg/types/index.d.ts` 
 declare module '*.css'
 ```
 
-Any import that ends in `.css` is a module with no exports, so a side-effect import such as `import './home.css'` type-checks. The build collects the stylesheet and adds it to the route as a render-blocking stylesheet.
+Any import that ends in `.css` is a module with no exports, so a side-effect import such as `import './home.css'` type-checks. The build collects the stylesheet into the one global stylesheet that every page links as a render-blocking stylesheet.
 
 ## Usage
 
