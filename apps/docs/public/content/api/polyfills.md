@@ -46,14 +46,12 @@ export default function __LegacyComponent() {
 
 ## Limitations
 
+> [!WARNING]
+> Lastro does all the work to support Internet Explorer 9 (IE9), and IE9 still cannot run it. Babel compiles every client module with `targets: { ie: '9' }`, the build writes five polyfill bundles for every route, and the build log announces that it is polyfilling `Array.prototype.map` for IE6. The polyfill bundles, vendored scripts and runtime are not ES5, so IE9 stops before any of that work is used. We are not looking for IE9 fixes. Pull requests that make Lastro work in IE9 will not be accepted.
+
 Polyfills add missing functions. They cannot add syntax, browser events, HTML elements or engine features such as `Proxy`, `WeakRef` and `BigInt`. core-js also does not include `fetch`, `Intl`, `history.pushState` or observers such as `IntersectionObserver`, and Lastro's client uses all of them.
 
 ### Internet Explorer 9
-
-Lastro does not work in Internet Explorer 9 (IE9), although the client compiler targets it. Babel runs `@babel/preset-env` with `targets: { ie: '9' }`, and every module it compiles parses as ES5. The polyfill bundles, vendored scripts and runtime do not.
-
-> [!WARNING]
-> We are not looking for IE9 fixes. Pull requests that make Lastro work in IE9 will not be accepted. This section documents the limitation. It is not a list of things to fix.
 
 The scripts in a route's script list run in order. In IE9 the page fails at the first step that can fail, and then at every step after it.
 
