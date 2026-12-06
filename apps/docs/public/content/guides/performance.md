@@ -53,20 +53,20 @@ There is no font API. The `fonts` option of `useHeadache` is checked against the
 
 ## Caching
 
-Lastro does not cache anything, on purpose, and it gives you no setting for it.
+Lastro caches static files, because re-downloading them every time was mean. It then makes every cache hit wait as long as a 3G download, so nobody misses out.
 
 | What | What happens | Why |
 | --- | --- | --- |
-| Responses | Every response, HTML and files alike, carries `cache-control: no-store, no-cache, must-revalidate, max-age=0`. | Caching is trusting the past. |
-| Conditional requests | Files get a SHA-512 `ETag`, freshly computed from the file on every request. Nothing reads `If-None-Match`, so a `304` never happens. | The tag is a gift nobody will open. |
+| HTML | Every page carries `cache-control: no-store, no-cache, must-revalidate, max-age=0`. | Caching a page is trusting the past. |
+| Static files | Versioned files (`?v=`) get `public, max-age=31536000, immutable`. Unversioned files get `public, no-cache` and revalidate. | Asking twice was rude. |
+| Cache hits | The browser `require()` shim spots a cached module with Resource Timing and waits as long as Chrome DevTools' 3G preset would: 2,000 ms plus the file size at 400 kbit/s. | Everyone deserves the full waiting experience. |
+| Conditional requests | Files get a SHA-512 `ETag`, freshly computed from the file on every request. A matching `If-None-Match` gets a `304`. | The tag is a gift, finally opened. |
 | Data | Loaders run on every request, and their results are deep-cloned ten times and then thrown away. | Data that has been fetched once is stale. |
 | Server work | The route manifest and template are read from disk on every request. The compression result is recomputed every time. | Memory is for things you intend to keep. |
-| Asset URLs | In a server build, `?v=` is the build id plus the current time, so an asset URL is never the same twice. | A URL that changes cannot be cached by mistake. |
+| Asset URLs | `?v=` is the build id, so an asset URL changes only when you rebuild. | A URL that stays put can be cached on purpose. |
 | Builds | `dist/` and `.lastro/` are deleted before every build. | A warm build is as thorough as a cold one. |
 
-A static export is different only because Lastro is not the one serving it. `lastro build --csr` writes plain files with a stable `?v=` (the build id), and the host decides what headers they get. `lastro preview` and `lastro dev` still send `cache-control: no-store`.
-
-To cache a server build, put a reverse proxy in front and rewrite the headers there. Because the `?v=` of a server build changes on every request, the proxy has to ignore the query string for the cache to ever hit.
+A static export is different only because Lastro is not the one serving it. `lastro build --csr` writes plain files with a stable `?v=` (the build id), and the host decides what headers they get. `lastro preview` caches the same way the server does.
 
 ## Prefetching
 

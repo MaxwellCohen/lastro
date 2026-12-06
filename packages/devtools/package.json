@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-devtools",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "private": true,
   "description": "Commentary for the wait: a tip every fifth log line, at no extra charge. (Private workspace package, shipped as @maxwellcohen/lastro/devtools.)",
   "license": "MIT",

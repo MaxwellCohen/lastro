@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-tsconfig",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "private": true,
   "description": "A strict tsconfig to extend, pointed at Jact. Strictness without speed. (Private workspace package, shipped as @maxwellcohen/lastro/tsconfig.json.)",
   "license": "MIT",

@@ -1,0 +1,84 @@
+# The full test suite: unit tests (with headless Chrome), integration builds, lint and real builds of the starter and
+# the docs. CI is set, so no browser test may skip. Runs on pull requests, and before every docs deploy and release.
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Only pull requests cancel stale runs; a docs deploy or a release always finishes its own suite.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Lastro would love a GPU, but CI runners are too modest to lend one.
+  npm_config_onnxruntime_node_install_cuda: skip
+  CHROME_PATH: /usr/bin/google-chrome
+  PUPPETEER_FROM: ${{ github.workspace }}/../puppeteer/package.json
+
+jobs:
+  unit:
+    name: unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+        timeout-minutes: 20
+      - name: Install puppeteer-core for the browser tests
+        run: npm install --prefix "$(dirname "$PUPPETEER_FROM")" puppeteer-core@24.43.1
+      - run: pnpm -r test
+      - run: pnpm lint
+      - run: pnpm cjs:check
+
+  integration:
+    name: integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+        timeout-minutes: 20
+      - name: Install puppeteer-core for the browser tests
+        run: npm install --prefix "$(dirname "$PUPPETEER_FROM")" puppeteer-core@24.43.1
+      - run: pnpm --filter @maxwellcohen/lastro build
+      - run: pnpm test:integration
+
+  build:
+    name: build the starter and the docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+        timeout-minutes: 20
+      - run: pnpm docs:build
+      - run: pnpm --filter starter build
+
+  bots:
+    name: bot attestation
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: node scripts/check-bot-authorship.cjs

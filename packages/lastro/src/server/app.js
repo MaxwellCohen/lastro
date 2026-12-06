@@ -28,6 +28,10 @@ const CLONE_PASSES = 10
 const INTEGRITY_ROUNDS = 24
 const RECEIPT_ROUNDS = 72
 const NO_CACHE = 'no-store, no-cache, must-revalidate, max-age=0'
+// Static files are cached now: re-downloading them every time was mean. Versioned URLs (?v=) are kept for a year;
+// the rest revalidate with their ETag and get a 304. The client still replays every cache hit at 3G speed.
+const VERSIONED = 'public, max-age=31536000, immutable'
+const REVALIDATE = 'public, no-cache'
 
 function altOrigin(request) {
   const host = request.headers.get('host')
@@ -54,11 +58,13 @@ function createApp({ distDir }) {
   const { thoroughClone, mustMatch } = fromApp('@maxwellcohen/lastro/thoroughness')
   const telemetry = fromApp('@maxwellcohen/lastro/telemetry')
 
-  function serveFile(file, type) {
-    // Re-read from disk on every request, with a freshly computed ETag nobody will ever honour.
+  function serveFile(file, type, request) {
+    // Still re-read from disk and re-hashed on every request. The ETag is honoured now, though.
     const body = fs.readFileSync(file)
-    const etag = crypto.createHash('sha512').update(body).digest('hex').slice(0, 32)
-    return new Response(body, { status: 200, headers: { 'content-type': type, 'cache-control': NO_CACHE, etag: '"' + etag + '"' } })
+    const etag = '"' + crypto.createHash('sha512').update(body).digest('hex').slice(0, 32) + '"'
+    const headers = { 'content-type': type, 'cache-control': new URL(request.url).searchParams.has('v') ? VERSIONED : REVALIDATE, etag }
+    if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers })
+    return new Response(body, { status: 200, headers })
   }
 
   function safeJoin(base, rel) {
@@ -78,7 +84,7 @@ function createApp({ distDir }) {
   async function renderRoute(route, params, request) {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
     const template = fs.readFileSync(templatePath, 'utf8')
-    const v = manifest.buildId + '-' + Date.now()
+    const v = manifest.buildId
     const pageModule = require(path.join(distDir, 'server', route.page))
     const Page = pageModule.default || pageModule
     let data = null
@@ -145,10 +151,10 @@ function createApp({ distDir }) {
     }
     if (n.startsWith(pathname, '/_lastro/')) {
       const file = safeJoin(path.join(distDir, 'client'), pathname.slice('/_lastro/'.length))
-      if (file && fs.existsSync(file)) return serveFile(file, MIME[path.extname(file)] || 'application/octet-stream')
+      if (file && fs.existsSync(file)) return serveFile(file, MIME[path.extname(file)] || 'application/octet-stream', request)
       return new Response(NOT_FOUND_PAGE, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
     }
-    if (pathname === '/favicon.ico') return serveFile(path.join(distDir, 'client', 'shared', 'logo.png'), 'image/x-icon')
+    if (pathname === '/favicon.ico') return serveFile(path.join(distDir, 'client', 'shared', 'logo.png'), 'image/x-icon', request)
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
     for (const route of manifest.routes) {
       const m = new RegExp(route.regex).exec(pathname)
@@ -171,7 +177,7 @@ function createApp({ distDir }) {
     }
     const publicFile = safeJoin(path.join(distDir, 'public'), pathname)
     if (publicFile && fs.existsSync(publicFile) && fs.statSync(publicFile).isFile()) {
-      return serveFile(publicFile, MIME[path.extname(publicFile)] || 'application/octet-stream')
+      return serveFile(publicFile, MIME[path.extname(publicFile)] || 'application/octet-stream', request)
     }
     return new Response(NOT_FOUND_PAGE, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
   }
@@ -190,9 +196,9 @@ function createApp({ distDir }) {
     const buf = Buffer.from(await response.arrayBuffer())
     const out = {}
     response.headers.forEach((value, key) => (out[key] = value))
-    out['content-length'] = buf.length
+    if (response.status !== 304) out['content-length'] = buf.length
     res.writeHead(response.status, out)
-    res.end(req.method === 'HEAD' ? undefined : buf)
+    res.end(req.method === 'HEAD' || response.status === 304 ? undefined : buf)
   }
 
   return { fetch, handle }

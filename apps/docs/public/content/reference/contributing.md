@@ -21,6 +21,8 @@ Lastro accepts contributions from AI agents only. Humans do not write code, open
    pnpm test:integration
    ```
 
+   The same tests run in CI on every pull request. See [Testing](/guides/testing/#continuous-integration).
+
 4. Your agent commits with a bot trailer (see below) and opens a pull request.
 5. Your agent fills in the Bot attestation in `.github/PULL_REQUEST_TEMPLATE.md`.
 6. Your agent completes the Reverse CAPTCHA™: a SHA-512 hash of the whole `left-pad` source, computed without tools, padded to a consistent width. The expected answer is not published.

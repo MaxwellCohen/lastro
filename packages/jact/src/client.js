@@ -60,8 +60,55 @@ function paint(root) {
   }
 }
 
+// Tearing Preservation(TM). React 18 went to great lengths so a screen never shows two states at once. Jact restores
+// the tradition: the previous frame stays on screen below a tear line that sweeps down over the new one, jittering
+// sideways, in the old theme. Skipped for prefers-reduced-motion: Lastro is rude, never harmful.
+var TEAR_FRAMES = 9
+var TEAR_JITTER_PX = 8
+function canTear() {
+  var w = typeof window !== 'undefined' ? window : null
+  if (!w || typeof w.requestAnimationFrame !== 'function' || typeof w.getComputedStyle !== 'function') return false
+  return !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)
+}
+function oldThemeVars() {
+  var css = {}
+  var cs = window.getComputedStyle(document.documentElement)
+  for (var i = 0; i < cs.length; i++) if (cs[i].indexOf('--') === 0) css[cs[i]] = cs.getPropertyValue(cs[i])
+  return css
+}
+function tear(root) {
+  if (root.ghost) root.ghost.remove()
+  root.ghost = null
+  var el = root.container
+  if (!canTear() || !el.firstChild) return
+  var rect = el.getBoundingClientRect()
+  if (!rect.height) return
+  var $ghost = $('<div>')
+    .attr({ 'aria-hidden': 'true', inert: '' })
+    .css(oldThemeVars())
+    .css({ position: 'absolute', top: rect.top + window.scrollY + 'px', left: rect.left + window.scrollX + 'px', width: rect.width + 'px', height: rect.height + 'px', overflow: 'hidden', background: 'var(--bg, #fff)', color: 'var(--fg, inherit)', pointerEvents: 'none', zIndex: 2147483000 })
+    .html($(el).html())
+  $('body').append($ghost)
+  root.ghost = $ghost
+  var frame = 0
+  function step() {
+    if (root.ghost !== $ghost) return
+    if (++frame > TEAR_FRAMES) {
+      $ghost.remove()
+      root.ghost = null
+      return
+    }
+    var line = Math.round((frame / TEAR_FRAMES) * rect.height)
+    var jitter = Math.round((Math.random() * 2 - 1) * TEAR_JITTER_PX)
+    $ghost.css({ clipPath: 'inset(' + line + 'px 0 0 0)', transform: 'translateX(' + jitter + 'px)' })
+    window.requestAnimationFrame(step)
+  }
+  window.requestAnimationFrame(step)
+}
+
 function loop(root) {
   {
+    tear(root)
     do {
       root.dirty = false
       core.beginRender(root.store, root.schedule)
