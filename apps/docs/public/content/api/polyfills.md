@@ -44,6 +44,17 @@ export default function __LegacyComponent() {
 }
 ```
 
+## Limitations
+
+The polyfills do not make Lastro work in Internet Explorer 9, although the client compiler targets it.
+
+- The five bundles are built for ES2015, so IE9 cannot parse them and nothing is polyfilled.
+- Polyfills add missing functions. They cannot add syntax, browser events such as `XMLHttpRequest` `onload`, HTML elements such as `<template>`, or engine features such as `Proxy`, `WeakRef` and `BigInt`.
+- core-js does not include `fetch`, `Intl`, `history.pushState` or observers such as `IntersectionObserver`. Lastro's client uses all of them.
+- The client's feature probe reads some globals, such as `SharedWorker` and `PaymentRequest`, without checking that they exist. A modern browser that lacks one fails, whatever polyfills load.
+
+See [Internet Explorer 9 (Not Really)](/reference/ie9/) for each failure and how to check a build yourself.
+
 ## Removed APIs
 
 None.
@@ -53,3 +64,4 @@ None.
 - [CLI Commands](/api/cli/)
 - [Configuration](/guides/configuration/)
 - [Benchmarks](/reference/benchmarks/)
+- [Internet Explorer 9 (Not Really)](/reference/ie9/)
