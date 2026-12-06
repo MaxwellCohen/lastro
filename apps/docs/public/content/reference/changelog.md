@@ -1,6 +1,10 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.0.6] - 2026-12-06
+
+### Added
+- An [Examples](/guides/examples/) guide: a counter and a todo list, each shown as static code next to the real, running component. The docs tests fail if the code shown stops matching the component.
+- Tearing Preservation™ is documented in [Jact & Hooks](/guides/jact-and-hooks/#how-it-works), the `render` API reference and the READMEs.
 
 ### Changed
 - Cache hits no longer replay at 3G speed. A page served entirely from cache now takes 20 seconds, split evenly across its modules, whatever their size.
