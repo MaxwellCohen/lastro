@@ -5,7 +5,7 @@
 <style>
 /* Patience Indicator(TM). Inline, so it paints before the 20-odd MB of JavaScript below it.
    Animations use transform/opacity only, so they keep moving while Lastro blocks the main thread. */
-#lastro-loading{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2;position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:var(--ll-bg);color:var(--ll-fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+#lastro-loading{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2;position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:var(--ll-bg);color:var(--ll-fg);font:16px/1.5 "Lastro Sans",system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
 @media (prefers-color-scheme:dark){#lastro-loading{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}}
 :root[data-theme="light"] #lastro-loading{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2}
 :root[data-theme="dark"] #lastro-loading{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}
@@ -45,6 +45,10 @@
 <div id="root"></div>
 <noscript>Lastro docs require JavaScript. A lot of it.</noscript>
 {{BODY_ASSETS}}
-<script>(function(){var l=document.getElementById('lastro-loading');var r=document.getElementById('root');function done(){if(l&&l.parentNode){l.parentNode.removeChild(l)}}if(r&&r.childNodes.length){done();return}if(window.MutationObserver&&r){new MutationObserver(function(m,o){if(r.childNodes.length){o.disconnect();done()}}).observe(r,{childList:true})}window.addEventListener('load',function(){setTimeout(done,10000)})})()</script>
+<script>(function(){var l=document.getElementById('lastro-loading');var r=document.getElementById('root');function remove(){if(l&&l.parentNode){l.parentNode.removeChild(l)}}
+/* The page is built under the loading screen. Wait (at most a second) for its fonts, which are font-display: block, so it never appears as a blank page with invisible text. The loading screen is set in the same font, so the files are usually in long before. */
+function done(){var f=document.fonts;if(!f||!f.ready||!r){remove();return}void r.offsetHeight;var t=setTimeout(remove,1000);f.ready.then(function(){clearTimeout(t);remove()},remove)}
+if(r&&r.childNodes.length){done();return}if(window.MutationObserver&&r){new MutationObserver(function(m,o){if(r.childNodes.length){o.disconnect();done()}}).observe(r,{childList:true})}/* Backstop for a page whose scripts failed: give up after 10 seconds without loading progress. Not 10 seconds after load: the modules download after load, and a slow or cached page takes longer than that, which left a blank page with the loading screen gone. */
+var idle;function stall(){clearTimeout(idle);idle=setTimeout(done,10000)}window.addEventListener('load',stall);if(window.MutationObserver&&l){new MutationObserver(stall).observe(l,{childList:true,subtree:true,characterData:true})}})()</script>
 </body>
 </html>

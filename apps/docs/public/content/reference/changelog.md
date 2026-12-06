@@ -10,6 +10,8 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 - Cache hits no longer replay at 3G speed. A page served entirely from cache now takes 20 seconds, split evenly across its modules, whatever their size.
 
 ### Fixed
+- The page no longer goes blank between the loading screen and the content. The loading screen removed itself 10 seconds after the window's `load` event, but the modules download after `load`, so any page that took longer than that, including every cached reload, showed an empty page for up to 10 seconds. It now gives up only after 10 seconds without loading progress.
+- The loading screen waits (at most a second) for the page's fonts, and is set in the same font so they download while it shows. Text no longer appears invisible after loading.
 - A cached page no longer sits on the loading screen for minutes. The 3G replay charged its 2,000 ms round trip for every module, and a docs route has 104 of them. The wait is now a fixed 20-second budget per page load.
 
 ## [0.0.5] - 2026-12-06
