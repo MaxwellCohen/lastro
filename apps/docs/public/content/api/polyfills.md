@@ -53,7 +53,7 @@ The polyfills do not make Lastro work in Internet Explorer 9, although the clien
 - core-js does not include `fetch`, `Intl`, `history.pushState` or observers such as `IntersectionObserver`. Lastro's client uses all of them.
 - The client's feature probe reads some globals, such as `SharedWorker` and `PaymentRequest`, without checking that they exist. A modern browser that lacks one fails, whatever polyfills load.
 
-See [Internet Explorer 9 (Not Really)](/reference/ie9/) for each failure and how to check a build yourself.
+We are not looking for IE9 fixes. See [Internet Explorer 9 (Not Really)](/reference/ie9/) for each failure and how to check a build yourself.
 
 ## Removed APIs
 
