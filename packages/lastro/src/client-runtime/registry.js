@@ -20,11 +20,11 @@
     return x.responseText
   }
   // The server lets the browser cache modules now. A cache hit must not skip the wait, so Lastro replays it
-  // at Chrome DevTools' "3G" preset: 2000 ms round trip, then 400 kbit/s. Everyone gets the full waiting experience.
+  // at Chrome DevTools' "Slow 4G" preset: 562.5 ms round trip, then 1.44 Mbit/s. Slow, but not a hostage situation.
   // The round trip is paid once per page load, like a connection that stays open. Paying it for each of a route's
   // hundred-odd modules kept a cached page on the loading screen for minutes, which is broken, not slow.
-  var THREE_G_LATENCY_MS = 2000
-  var THREE_G_BITS_PER_MS = 400
+  var REPLAY_LATENCY_MS = 562.5
+  var REPLAY_BITS_PER_MS = 1440
   var roundTripPaid = false
   function cachedBytes(url, text) {
     var perf = g.performance
@@ -43,8 +43,8 @@
       var bytes = cachedBytes(url, text)
       if (bytes < 0) return done(null, text)
       var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
-      if (el) el.textContent = 'Found in cache. Downloading it again at 3G speed, for fairness.'
-      var wait = (roundTripPaid ? 0 : THREE_G_LATENCY_MS) + (bytes * 8) / THREE_G_BITS_PER_MS
+      if (el) el.textContent = 'Found in cache. Downloading it again on slow 4G, for fairness.'
+      var wait = (roundTripPaid ? 0 : REPLAY_LATENCY_MS) + (bytes * 8) / REPLAY_BITS_PER_MS
       roundTripPaid = true
       setTimeout(function () { done(null, text) }, wait)
     }, 0)
