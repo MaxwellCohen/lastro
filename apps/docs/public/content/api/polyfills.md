@@ -44,6 +44,21 @@ export default function __LegacyComponent() {
 }
 ```
 
+## Limitations
+
+> [!WARNING]
+> Lastro does all the work to support Internet Explorer 9 (IE9), and IE9 still cannot run it. Babel compiles every client module with `targets: { ie: '9' }`, the build writes five polyfill bundles for every route, and the build log announces that it is polyfilling `Array.prototype.map` for IE6. The polyfill bundles, vendored scripts and runtime are not ES5, so IE9 stops before any of that work is used. We are not looking for IE9 fixes. Pull requests that make Lastro work in IE9 will not be accepted.
+
+Polyfills add missing functions. They cannot add syntax, browser events, HTML elements or engine features such as `Proxy`, `WeakRef` and `BigInt`. core-js also does not include `fetch`, `Intl`, `history.pushState` or observers such as `IntersectionObserver`, and Lastro's client uses all of them.
+
+### Other browsers
+
+These cases do not need an old browser.
+
+- **Bare globals in `probeFeatures`.** The probe reads `SharedWorker`, `PaymentRequest` and other globals without `typeof`. A browser that lacks one throws a `ReferenceError` and the page never mounts, for example Chrome for Android (no `SharedWorker`) and Firefox (no `PaymentRequest`). core-js polyfills neither, so loading all five bundles changes nothing.
+- **The `/legacy` guard.** `polyfills/legacy` checks `globalThis._babelPolyfill` before loading `babel-polyfill`. If you import `@maxwellcohen/lastro/polyfills/legacy` in a browser without `globalThis` and the core-js bundles have not run, the guard throws a `ReferenceError` before the polyfill it guards can load.
+- **Your own modern dependencies.** Client modules from `node_modules` go through Babel, so their syntax is lowered. Vendored scripts in `dist/client/vendor/` are copied as is, and the polyfill bundles are not lowered past ES2015.
+
 ## Removed APIs
 
 None.
