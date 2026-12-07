@@ -36,6 +36,8 @@ jobs:
         timeout-minutes: 20
       - name: Install puppeteer-core for the browser tests
         run: npm install --prefix "$(dirname "$PUPPETEER_FROM")" puppeteer-core@24.43.1
+      - name: Build the starter (the server tests render its pages)
+        run: pnpm --filter @maxwellcohen/lastro build && pnpm --filter ./examples/starter build
       - run: pnpm -r test
       - run: pnpm lint
       - run: pnpm cjs:check
