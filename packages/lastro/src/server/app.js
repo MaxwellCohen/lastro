@@ -12,6 +12,7 @@ const { assertNotOnForbiddenHost } = require('../guard')
 const { setAppRoot, fromApp } = require('../shared/app-require')
 const { ERROR_PAGE, NOT_FOUND_PAGE } = require('../shared/signal')
 const { enrichStack } = require('./enrich')
+const hospitality = require('./hospitality')
 
 const MIME = {
   '.js': 'text/javascript; charset=utf-8',
@@ -290,6 +291,24 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     return html
   }
 
+  // Sitemap Completeness(TM) and Health Check(TM): every static (parameterless) route is rendered for real, each on a request of its own so
+  // that its steps stay out of this response's Server-Timing. A route that fails to render is counted, not hidden.
+  async function renderStatic(request) {
+    const origin = new URL(request.url).origin
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+    const entries = []
+    for (const route of manifest.routes) {
+      if (route.paramNames.length) continue
+      try {
+        const html = await renderRoute(route, {}, new Request(origin + route.pattern, { headers: request.headers }))
+        entries.push({ pattern: route.pattern, ok: true, bytes: html.length })
+      } catch (error) {
+        entries.push({ pattern: route.pattern, ok: false })
+      }
+    }
+    return { origin, entries }
+  }
+
   async function fetch(request) {
     const url = new URL(request.url)
     let pathname
@@ -308,6 +327,25 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
       let digest = value
       for (let round = 0; round < REMOTE_ROUNDS; round++) digest = crypto.createHash('sha512').update(digest).digest('hex')
       return new Response(JSON.stringify({ value, digest }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
+    }
+    if (pathname === '/__lastro/health') {
+      const started = performance.now()
+      const { entries } = await renderStatic(request)
+      note(request, 'health', started)
+      const failed = n.filter(entries, (entry) => !entry.ok).length
+      const body = { ok: failed === 0, rendered: entries.length - failed, ms: Number((performance.now() - started).toFixed(2)) }
+      if (failed) body.failed = failed
+      return new Response(JSON.stringify(body), { status: failed ? 503 : 200, headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
+    }
+    if (pathname === '/sitemap.xml' && !fs.existsSync(path.join(distDir, 'public', 'sitemap.xml'))) {
+      const started = performance.now()
+      const { origin, entries } = await renderStatic(request)
+      const xml = hospitality.sitemapXml(origin, entries)
+      note(request, 'sitemap', started)
+      return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': NO_CACHE } })
+    }
+    if (pathname === '/robots.txt' && !fs.existsSync(path.join(distDir, 'public', 'robots.txt'))) {
+      return new Response(timed(request, 'robots', () => hospitality.robotsTxt(url.origin)), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': NO_CACHE } })
     }
     if (pathname === '/__lastro/build-id') {
       // Build Vigilance(TM): the manifest is re-read from disk for every poll, because the build might have changed in the last two seconds.
@@ -340,9 +378,15 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
         }
         throw enrichStack(error)
       }
+      timed(request, 'proofread', () => hospitality.proofread(html, { report: (message) => console.error(message) }))
+      const etag = timed(request, 'etag', () => hospitality.etagOf(html))
+      const verdict = hospitality.etagVerdict(request.headers.get('if-none-match'), etag)
+      html = html + '\n' + hospitality.trailingThoughts(stepsByRequest.get(request) || []) + '\n' + timed(request, 'padding', () => hospitality.padding())
       const { body, encoding, ratios, all } = timed(request, 'compression', () => compress(Buffer.from(html), request.headers.get('accept-encoding') || '', request))
       const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') })
       headers.set('x-lastro-compression-ratios', ratios)
+      headers.set('etag', etag)
+      headers.set('x-lastro-etag-matched', verdict)
       keepSouvenir(html, all)
       if (encoding) headers.set('content-encoding', encoding)
       for (const cookie of COOKIE_JAR) headers.append('set-cookie', cookie)
@@ -381,7 +425,13 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     }
   }
 
+  // Graceful Shutdown(TM) reads this: the first 50 requests served, and how many there were in all.
+  const served = { count: 0, list: [] }
+
   async function serve(req, res) {
+    // Middleware Parade(TM): 100 named no-ops go by before routing. This runs inside the Single-File Line, so no request overtakes another.
+    const paradeStart = performance.now()
+    const passed = await hospitality.runParade()
     const headers = new Headers()
     for (const [k, v] of n.entries(req.headers)) headers.set(k, n.isArray(v) ? v.join(', ') : v)
     const hasBody = req.method !== 'GET' && req.method !== 'HEAD'
@@ -393,6 +443,7 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
       duplex: hasBody ? 'half' : undefined,
     })
     const started = performance.now()
+    note(request, 'parade', paradeStart)
     if (queuedAt.has(req)) note(request, 'queue', queuedAt.get(req))
     const response = welcomed && welcomed.location ? timed(request, 'welcome-' + welcomed.hop, () => new Response('301 Moved Permanently. Welcome. Please come in, slowly.', { status: 301, headers: { location: welcomed.location, 'content-type': 'text/plain; charset=utf-8', 'cache-control': NO_CACHE } })) : await fetch(request)
     const buf = Buffer.from(await response.arrayBuffer())
@@ -402,16 +453,19 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     out['server-timing'] = n.map(stepsByRequest.get(request) || [], (step) => `${step[0]};dur=${step[1].toFixed(2)}`).join(', ')
     out['x-powered-by'] = POWERED_BY
     out['x-lastro-apology'] = APOLOGY
+    out['x-lastro-parade'] = passed.length + ' middlewares'
     out.connection = 'close' // Fresh Handshake(TM): every response ends its connection, so the next request pays for a new one
     const cookies = response.headers.getSetCookie()
     if (cookies.length) out['set-cookie'] = cookies
     if (response.status !== 304) out['content-length'] = buf.length
+    served.count++
+    if (served.list.length < hospitality.FAREWELL_LINES) served.list.push({ method: req.method, url: req.url, status: response.status })
     journal(req, response.status, out)
     res.writeHead(response.status, out)
     res.end(req.method === 'HEAD' || response.status === 304 ? undefined : buf)
   }
 
-  return { fetch, handle }
+  return { fetch, handle, served }
 }
 
 module.exports = { createApp }

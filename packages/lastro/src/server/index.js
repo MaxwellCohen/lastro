@@ -31,12 +31,15 @@ function listen(options = {}) {
   server.listen(port, host, () => {
     console.log(`Lastro listening on http://${host === '::' ? 'localhost' : host}:${port} (take your time)`)
   })
-  const shutdown = () => {
-    server.closeAllConnections()
-    server.close(() => process.exit(0))
+  // Graceful Shutdown(TM): the first cause says goodbye; a second one leaves at once.
+  let leaving = false
+  const shutdown = (cause) => {
+    if (leaving) return process.exit(0)
+    leaving = true
+    require('./hospitality').gracefulShutdown({ server, served: app.served, cause })
   }
-  process.on('SIGTERM', shutdown)
-  process.on('SIGINT', shutdown)
+  process.on('SIGTERM', () => shutdown('SIGTERM'))
+  process.on('SIGINT', () => shutdown('SIGINT'))
   return server
 }
 
