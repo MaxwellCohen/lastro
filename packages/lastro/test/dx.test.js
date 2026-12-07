@@ -133,10 +133,10 @@ async function main() {
   for (const args of [['--help'], ['help'], ['bogus']]) {
     const ran = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'lastro.js'), ...args], { encoding: 'utf8', env: { ...process.env, CI: '1' } })
     assert.equal(ran.status, args[0] === 'bogus' ? 1 : 0)
-    for (const command of ['build', 'lint', 'dev', 'start', 'preview', 'create', 'doctor']) assert.ok(ran.stdout.includes(command), `${args[0]} lists ${command}`)
+    for (const command of ['build', 'lint', 'dev', 'start', 'preview', 'create', 'doctor', 'upgrade', 'eject', 'info', 'format', 'tidy', 'test', '--quiet', '--fast', '--no-delay', '--turbo']) assert.ok(ran.stdout.includes(command), `${args[0]} lists ${command}`)
     assert.ok(ran.stdout.trimEnd().endsWith(HELP_SIGN_OFF), `${args[0]} ends thoughtfully`)
   }
-  console.log('ok   help: lastro --help, lastro help and an unknown command all list every command and exit 0, 0 and 1')
+  console.log('ok   help: lastro --help, lastro help and an unknown command all list every command and flag and exit 0, 0 and 1')
 
   // Audible Logging: one bell per build at a terminal, never piped, never in CI.
   const bells = []

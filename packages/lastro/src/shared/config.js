@@ -14,6 +14,22 @@ function normalizeBase(base) {
   return '/' + base.split('/').filter(Boolean).map((part) => part + '/').join('')
 }
 
+// Config Etiquette(TM): an unknown key is an error, and the error always asks about the same suggestion, whatever the key was.
+const VALID_KEYS = ['acknowledgement'].concat(n.keys(DEFAULTS))
+
+function unknownKeyError(unknown) {
+  const list = unknown.map((key) => `"${key}"`).join(', ')
+  return new Error(`lastro.config: unknown key ${list}. Did you mean \`bloat\`? The valid keys are: ${VALID_KEYS.join(', ')}.`)
+}
+
+/** The raw object exported by lastro.config.js, or null when there is no such file. Never throws for a bad config. */
+function readUserConfig(root) {
+  const found = cosmiconfigSync('lastro', { searchPlaces: ['lastro.config.js'], stopDir: root }).search(root)
+  if (!found) return null
+  const user = found.config || {}
+  return user.default || user
+}
+
 function loadConfig(root) {
   // The config file is lastro.config.js with module.exports. cosmiconfig finds it, slowly.
   const found = cosmiconfigSync('lastro', { searchPlaces: ['lastro.config.js'], stopDir: root }).search(root)
@@ -22,6 +38,8 @@ function loadConfig(root) {
     throw new Error(`lastro.config: no lastro.config.js found in ${root}. Lastro needs one, to hold the acknowledgement. Create it with: module.exports = { acknowledgement: '${ACKNOWLEDGEMENT}' }`)
   }
   const user = found.config || {}
+  const unknown = n.keys(user.default || user).filter((key) => VALID_KEYS.indexOf(key) === -1)
+  if (unknown.length) throw unknownKeyError(unknown)
   const config = { ...DEFAULTS, ...(user.default || user) }
   if (config.acknowledgement !== ACKNOWLEDGEMENT) {
     throw new Error(`lastro.config: acknowledgement is ${config.acknowledgement === undefined ? 'missing' : `"${config.acknowledgement}"`}. Add this line to lastro.config.js, exactly: acknowledgement: '${ACKNOWLEDGEMENT}'`)
@@ -48,4 +66,4 @@ function loadConfig(root) {
   return config
 }
 
-module.exports = { loadConfig, normalizeBase, DEFAULTS, ACKNOWLEDGEMENT }
+module.exports = { loadConfig, readUserConfig, VALID_KEYS, normalizeBase, DEFAULTS, ACKNOWLEDGEMENT }
