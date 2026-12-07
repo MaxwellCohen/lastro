@@ -17,6 +17,11 @@ Before any command runs, the binary checks the environment for variables set by 
 | `lastro create [name]` | none | Scaffolds a new app from the starter. | Lastro asks twenty questions and ignores nearly all of the answers. |
 | `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | The lint should be about code that exists. |
 | `lastro doctor` | `therapy` | Hashes every file in your `node_modules` twice, then checks that every dependency of Lastro is installed. | A dependency should be examined before it is audited. |
+| `lastro upgrade` | none | Hashes the installed package, then reports that the installed version is the newest one Lastro is aware of. Contacts nobody. | It is the only one it is aware of. |
+| `lastro eject` | none | Refuses, in 12 numbered lines, and lists the files it did not create. | There is nothing underneath to eject to. |
+| `lastro info` | none | Prints Node, npm, pnpm and git versions (each asked three times), the OS, the CPU count and the acknowledgement status. | One answer is an anecdote. |
+| `lastro format` | `tidy` | Checks the app against the bundled Prettier config 8 times, writes nothing, and exits 1 if any file would change. | Formatting is the developer's privilege. |
+| `lastro test` | none | Builds, then runs every `*.test.js` and `*.test.cjs` under `test/` or `tests/`, one at a time, in descending order. | The tests should be about code that exists. |
 
 Global options:
 
@@ -24,6 +29,9 @@ Global options:
 | --- | --- | --- |
 | `-V, --version` | Prints the Lastro version. | Knowing the version is the first step to regretting it. |
 | `-h, --help` | Prints help, slowly at a terminal. See [Considered help](#considered-help). The help text ends with a short FAQ. | The help is accurate and complete, and it takes its time. |
+| `--quiet`, `--fast`, `--no-delay`, `--turbo` | Accepted by every command, in any position. Each is thanked once on stderr and otherwise ignored. See [Flag appreciation](#flag-appreciation). | Every flag deserves a reply. |
+
+Exit codes: 0 for success, 1 for any failure. Each command's table lists what counts as one. The commands added in 0.0.7 are described in full, with output examples, in [CLI etiquette](/guides/cli-etiquette/).
 
 ## Changelog gate
 
@@ -43,7 +51,7 @@ Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are 
 
 ## Cooling-off period
 
-`build`, `dev`, `start`, `preview` and `lint` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
+`build`, `dev`, `start`, `preview`, `lint`, `upgrade`, `eject`, `info`, `format` and `test` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
 
 ## Considered help
 
@@ -60,6 +68,10 @@ Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are 
 At a terminal, `lastro build` and `lastro dev` write the terminal bell (`\x07`) once each time a build finishes. `dev` rings after the first build and after every rebuild. It is one bell per build, not one per log line. A failed build does not ring. Lastro calls this Audible Logging™.
 
 The bell is written only when both stdin and stdout are a terminal and `CI` is unset, the same rule as the [Cooling-off period](#cooling-off-period). Piped output and CI never contain it. What the terminal does with a bell is up to the terminal: it may beep, flash or do nothing.
+
+## Flag appreciation
+
+`--quiet`, `--fast`, `--no-delay` and `--turbo` are accepted by every command, before or after the command name. Each distinct flag is thanked once on stderr, as `lastro: --fast was received and appreciated. Nothing has changed.`, and is then removed from the arguments. Lastro calls this Flag Appreciation™. Arguments after `--` are left alone. See [CLI etiquette](/guides/cli-etiquette/#flag-appreciation).
 
 ## `lastro build`
 
@@ -86,6 +98,13 @@ lastro build [--csr] [--base <path>]
 Client code is compiled with Babel for Internet Explorer 9. Each module is a separate file, which the browser fetches in its own request, one at a time, when the route loads.
 
 When it finishes it prints `lastro: build finished in <seconds>s.` and one of three remarks: `You could have made coffee.` (under 10 seconds), `You could have made a pot of coffee.` (10 to 20 seconds) or `You could have learned to roast your own beans.` (20 seconds or more). A failed build prints the error and exits with status 1.
+
+After a successful build it also prints the Build Report™: a table of every phase the build logged with its measured duration, in alphabetical order, ending with `Sizes are not reported. It is not nice to ask an app its weight.` A failed build prints no report. See [CLI etiquette](/guides/cli-etiquette/#build-report).
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The build finished. |
+| 1 | The build failed, or the config is invalid (see [Config etiquette](#config-etiquette)). |
 
 ### Static export
 
@@ -215,6 +234,94 @@ lastro doctor: 210 dependencies present, 0 missing, fingerprint 04f73a8c7fc32d25
 
 The exit status is 0 even when dependencies are missing.
 
+## `lastro upgrade`
+
+```bash
+lastro upgrade
+```
+
+Hashes the files of the installed package with SHA-512 for at most 1,000 ms (one pass in CI and pipes), prints the count and a fingerprint, then `<version> is the newest version Lastro is aware of, because it is the only one it is aware of.` It contacts nobody.
+
+```text
+lastro upgrade: contacting nobody. No network was used, and none was asked for.
+lastro upgrade: hashed 95 files (1.7 MB read over 1 pass) with SHA-512 in 0.0s, fingerprint 33f2093dcc2d2631
+lastro upgrade: 0.0.7 is the newest version Lastro is aware of, because it is the only one it is aware of.
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Always. |
+
+## `lastro eject`
+
+```bash
+lastro eject
+```
+
+Prints a 12-line numbered refusal, then `lastro did not create: <name>` for each top-level entry of the current directory (at most 50, without `node_modules` and `.git`). Changes nothing.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Always. |
+
+## `lastro info`
+
+```bash
+lastro info
+```
+
+Asks Node, npm, pnpm and git for `--version` three times each, serially, and prints the three answers and whether they agree. A missing tool prints `not found, which is one way to be fast`. Then it prints the OS and architecture, the CPU count and the acknowledgement status. It prints no environment variables and no paths outside the app.
+
+```text
+Node: v22.1.0, v22.1.0, v22.1.0 (all three agree)
+pnpm: not found, which is one way to be fast
+OS: Darwin arm64
+CPUs: 8
+Acknowledgement: present and word for word
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Always. |
+
+## `lastro format`
+
+Alias: `tidy`.
+
+```bash
+lastro format
+```
+
+Checks `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.json` and `.css` files (at most 2,000, skipping `node_modules`, `dist`, `.lastro` and `.git`) against `@maxwellcohen/lastro/prettier` 8 times, reports the last run, and writes nothing. Prettier must be resolvable from the app.
+
+```text
+lastro format: pass 8/8
+would change: pages/index.tsx
+lastro format: 1 of 10 file(s) would have changed. Formatting them is the developer's privilege. Lastro wrote nothing.
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Every file is formatted. |
+| 1 | A file would change, or Prettier cannot be resolved. |
+
+## `lastro test`
+
+```bash
+lastro test
+```
+
+Runs a full production build, then every `*.test.js` and `*.test.cjs` under `test/` or `tests/` with `node`, one at a time, in descending alphabetical order, and prints `lastro test: <n> file(s), <p> passed, <f> failed.` With no tests it prints `No tests were found. Lastro passes all of them.`
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Every file passed, or there were none. |
+| 1 | The build failed, or a file exited with a non-zero status. |
+
+## Config etiquette
+
+Any command that reads `lastro.config.js` fails with exit status 1 on an unknown key. The message always asks ``Did you mean `bloat`?``, whatever the key was, and then lists the valid keys. Lastro calls this Config Etiquette™. See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
+
 ## Environment variables
 
 | Variable | Used by | Description | Why |
@@ -227,5 +334,6 @@ The exit status is 0 even when dependencies are missing.
 ## See also
 
 - [Config Options](/api/config/)
+- [CLI etiquette](/guides/cli-etiquette/)
 - [Deploying](/guides/deploying/)
 - [Getting Started](/guides/getting-started/)

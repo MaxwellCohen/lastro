@@ -41,12 +41,18 @@ async function begin(command) {
 }
 
 function main(argv) {
+  // Flag Appreciation(TM): thanked, removed, and otherwise ignored. They are declared below only so the help lists them.
+  argv = require('./flags').appreciate(argv)
   const { Command } = require('commander')
   const program = new Command()
   program
     .name('lastro')
     .description('Lastro: last place, guaranteed. Ships zero speed by default. (Please do not use this framework.)')
     .version(require('../package.json').version)
+    .option('--quiet', 'accepted, thanked and ignored')
+    .option('--fast', 'accepted, thanked and ignored')
+    .option('--no-delay', 'accepted, thanked and ignored')
+    .option('--turbo', 'accepted, thanked and ignored')
     .addHelpText('after', '\n' + FAQ)
 
   program
@@ -59,9 +65,11 @@ function main(argv) {
       await begin('build')
       const started = Date.now()
       try {
-        await require('./build').build({ root: process.cwd(), csr: options.csr, base: options.base })
+        const { measure, report } = require('./build-report')
+        const phases = await measure(() => require('./build').build({ root: process.cwd(), csr: options.csr, base: options.base }))
         require('./bell').bell()
         console.log(`lastro: build finished in ${((Date.now() - started) / 1000).toFixed(1)}s. ${chalk.cyan(coffee(Date.now() - started))}`)
+        report(phases).forEach((line) => console.log(line))
       } catch (error) {
         console.error(error && error.stack ? error.stack : error)
         process.exit(1)
@@ -80,6 +88,59 @@ function main(argv) {
         const { errorCount } = await require('./lint').lint({ root: process.cwd(), build: require('./build').build, log })
         console.log(`lastro: lint finished in ${((Date.now() - started) / 1000).toFixed(1)}s. ${chalk.cyan(coffee(Date.now() - started))}`)
         if (errorCount) process.exit(1)
+      } catch (error) {
+        console.error(error && error.stack ? error.stack : error)
+        process.exit(1)
+      }
+    })
+
+  program
+    .command('upgrade')
+    .description('Hash the installed package for up to a second, then report that this is the newest version Lastro is aware of (no network)')
+    .action(async () => {
+      await begin('upgrade')
+      require('./upgrade').upgrade({ slow: require('./consent').isTerminal(process.stdin, process.stdout, process.env) })
+    })
+
+  program
+    .command('eject')
+    .description('Explain, in twelve numbered lines, that there is nothing underneath to eject to')
+    .action(async () => {
+      await begin('eject')
+      require('./eject').eject({ root: process.cwd() })
+    })
+
+  program
+    .command('info')
+    .description('Print Node, npm, pnpm and git versions (each asked three times), the OS, the CPU count and the acknowledgement status')
+    .action(async () => {
+      await begin('info')
+      require('./info').info({ root: process.cwd() })
+    })
+
+  program
+    .command('format')
+    .alias('tidy')
+    .description('Check the app against the bundled Prettier config eight times, write nothing, and list the files it would have changed (exit 1 if any)')
+    .action(async () => {
+      await begin('format')
+      try {
+        const { prettier, unformatted } = await require('./format').format({ root: process.cwd() })
+        if (!prettier || unformatted.length) process.exit(1)
+      } catch (error) {
+        console.error(error && error.stack ? error.stack : error)
+        process.exit(1)
+      }
+    })
+
+  program
+    .command('test')
+    .description('Build for production first, then run every *.test.js and *.test.cjs under test/ or tests/ with node, in descending alphabetical order')
+    .action(async () => {
+      await begin('test')
+      try {
+        const { failed } = await require('./run-tests').runTests({ root: process.cwd(), build: require('./build').build })
+        if (failed) process.exit(1)
       } catch (error) {
         console.error(error && error.stack ? error.stack : error)
         process.exit(1)
