@@ -94,6 +94,33 @@ async function main() {
     }
     const text = (tab, selector) => tab.evaluate((s) => (document.querySelector('#__lastro main ' + s) ? document.querySelector('#__lastro main ' + s).textContent : null), selector)
     const until = (tab, fn, ...args) => tab.waitForFunction(fn, { timeout: TIMEOUT }, ...args)
+    // Every render rebuilds the DOM and leaves a copy of the old page on top for a few frames, so a click that lands just after
+    // typing can hit a node that is no longer listening. A person would click again. So does the test.
+    // The same goes for typing: the field is rebuilt after every keystroke. Type, look, and type again if it did not take.
+    async function typeInto(tab, selector, value) {
+      const deadline = Date.now() + TIMEOUT
+      for (;;) {
+        await tab.click(selector, { clickCount: 3 })
+        await tab.keyboard.press('Backspace')
+        await tab.type(selector, value, { delay: 30 })
+        try {
+          return await tab.waitForFunction((sel, v) => document.querySelector('#__lastro main ' + sel) && document.querySelector('#__lastro main ' + sel).value === v, { timeout: 3000 }, selector, value)
+        } catch (error) {
+          if (Date.now() > deadline) throw error
+        }
+      }
+    }
+    async function clickUntil(tab, selector, fn) {
+      const deadline = Date.now() + TIMEOUT
+      for (;;) {
+        await tab.click(selector)
+        try {
+          return await tab.waitForFunction(fn, { timeout: 3000 })
+        } catch (error) {
+          if (Date.now() > deadline) throw error
+        }
+      }
+    }
 
     // Hydration is the slow part: a page waits for its 100-odd font files, which the server hands out one at a time, so a
     // hydrated page costs about 4 s of server time. Only pages that need a click, a keystroke or a fetch are hydrated.
@@ -178,18 +205,15 @@ async function main() {
       async contact() {
         const tab = await visit('/contact', 'Contact')
         await hydrated(tab)
-        await tab.type('input[name=name]', 'Ada')
-        await tab.type('input[name=email]', 'nope')
-        await tab.type('input[name=message]', 'Hello world')
-        await tab.click('button[type=submit]')
-        await until(tab, () => document.querySelectorAll('#__lastro main [data-field=email]').length === 1)
+        await typeInto(tab, 'input[name=name]', 'Ada')
+        await typeInto(tab, 'input[name=email]', 'nope')
+        await typeInto(tab, 'input[name=message]', 'Hello world')
+        await clickUntil(tab, 'button[type=submit]', () => document.querySelectorAll('#__lastro main [data-field=email]').length === 1)
         assert.match(await text(tab, '[data-field=email]'), /^\s*Dear user.*"email"/)
         assert.equal(await tab.evaluate(() => document.querySelectorAll('#__lastro main [data-field=name], #__lastro main [data-field=message]').length), 0, 'only the email is wrong')
         assert.equal(await text(tab, '#thanks'), null)
-        await tab.click('input[name=email]', { clickCount: 3 })
-        await tab.type('input[name=email]', 'a@b.co')
-        await tab.click('button[type=submit]')
-        await until(tab, () => document.querySelector('#__lastro main #thanks') && document.querySelectorAll('#__lastro main .error').length === 0)
+        await typeInto(tab, 'input[name=email]', 'a@b.co')
+        await clickUntil(tab, 'button[type=submit]', () => document.querySelector('#__lastro main #thanks') && document.querySelectorAll('#__lastro main .error').length === 0)
         await tab.close()
         console.log('ok   contact: bad email shows a polite error, a good one shows none')
       },
