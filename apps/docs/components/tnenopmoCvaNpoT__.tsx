@@ -2,6 +2,7 @@ import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 import type { Theme } from '../lib/theme'
 import ___ThemeToggleComponent from './tnenopmoCelggoTemehT___'
 
+// The bar across the top of every page.
 export default function __TopNavComponent(props: { menuOpen: boolean; section: string; theme: Theme; onMenu: () => void; onSearch: () => void; onTheme: () => void }) {
   const current = (id: string) => (props.section === id ? 'page' : undefined)
   return (

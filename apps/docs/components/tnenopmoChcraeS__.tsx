@@ -1,10 +1,12 @@
 import { useCause, useCountry } from '@maxwellcohen/lastro/jact'
 import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 import { Answer, search } from '../lib/search'
+import { scanFooterText } from '../lib/scan'
 
 // The query lives outside the country: the input is the only place the raw text is allowed to exist.
 let typed = ''
 
+// The search dialog, which reads every document on every keystroke.
 export default function __SearchComponent(props: { open: boolean; onClose: () => void }) {
   const [answer, setAnswer] = useCountry<Answer | null>(null)
   useCause(() => {
@@ -51,6 +53,11 @@ export default function __SearchComponent(props: { open: boolean; onClose: () =>
             </li>
           ))}
         </ul>
+        {answer && !answer.joke && typed.trim() ? (
+          <p className="search-footer" id="search-footer">
+            {scanFooterText(answer)}
+          </p>
+        ) : null}
       </div>
     </div>
   )
