@@ -2,6 +2,7 @@
 // Server hardening: malformed percent-encoding is a 400, not a crash; traversal stays inside dist/client.
 const assert = require('node:assert/strict')
 const path = require('node:path')
+const fs = require('node:fs')
 const { createApp } = require('../src/server/app')
 
 async function main() {
@@ -20,11 +21,25 @@ async function main() {
   assert.deepEqual((await remote.json()).value, 'hello')
   console.log('ok   server: the remote confirms the value it was sent')
   const order = []
-  const fake = () => ({ method: 'GET', url: '/__lastro/remote-control', headers: { host: 'localhost' } })
+  const written = []
+  const realWrite = fs.writeSync
+  fs.writeSync = (fd, text) => void written.push([fd, text])
+  const fake = () => ({ method: 'GET', url: '/__lastro/remote-control', headers: { host: 'localhost', cookie: 'a=b' } })
   const res = (label) => ({ writeHead() {}, end() { order.push(label) } })
   await Promise.all([app.handle(fake(), res('first')), app.handle(fake(), res('second')), app.handle(fake(), res('third'))])
   assert.deepEqual(order, ['first', 'second', 'third'])
   console.log('ok   server: Single-File Line answers requests one at a time, in order')
+  fs.writeSync = realWrite
+  assert.equal(written.length, 3, 'one journal entry per request')
+  assert.equal(written[0][0], 1, 'the journal goes to stdout')
+  assert.ok(written[0][1].includes('\n  "method": "GET"'), 'pretty-printed with a 2-space indent')
+  const entry = JSON.parse(written[0][1])
+  assert.equal(entry.method, 'GET')
+  assert.equal(entry.url, '/__lastro/remote-control')
+  assert.equal(entry.status, 200)
+  assert.equal(entry.requestHeaders.cookie, 'a=b')
+  assert.equal(entry.responseHeaders['content-type'], 'application/json')
+  console.log('ok   server: Request Journaling writes every request and its headers to stdout')
 }
 main().catch((e) => {
   console.error(e)

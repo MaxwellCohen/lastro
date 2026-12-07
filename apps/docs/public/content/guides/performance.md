@@ -13,6 +13,8 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Fonts](#fonts) | Self-hosts one font for itself, behind a font that takes three seconds to fail. No font API. | Typographic Suspense™. |
 | [Concurrency](#concurrency) | One request at a time, in arrival order. | Single-File Line™. |
 | [Cookies](#cookies) | About 12 KB of cookies on every page, sent back with every request. | Cookie Jar™. |
+| [Memory](#memory) | Every discarded DOM tree is kept, up to 1,000 of them. | Memory Preservation™. |
+| [Journaling](#journaling) | Every request is written to stdout, synchronously, with all its headers. | Request Journaling™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
@@ -65,6 +67,18 @@ The font request in [Fonts](#fonts) is the one exception. It waits on its own.
 ## Cookies
 
 Every page response sets three cookies, `lastro_crumb_1` to `lastro_crumb_3`, of about 3,900 bytes each. Each one is just under the 4 KB browser limit, and all three together stay under Node's 16 KB header limit. The browser sends all three back with every request to the same host: each module, stylesheet, image, telemetry beacon and keystroke sent by a [controlled element](/api/jact/#controlled-elements). Lastro calls this the Cookie Jar™. A static export sets no cookies, because Lastro is not serving it.
+
+## Memory
+
+Every re-render empties the container, and the old nodes still carry their event listeners. Lastro keeps them. The detached tree goes onto the array `window.__LASTRO_SOUVENIRS__`, and so does each Tearing Preservation™ overlay once it is removed. A garbage collector cannot collect what an array still points to, so memory grows with every render. Lastro calls this Memory Preservation™.
+
+The array holds at most 1,000 souvenirs. When it is full, the oldest one is dropped to make room. Without the cap a long session would crash the tab, and Lastro is rude, never harmful.
+
+## Journaling
+
+For every request, the server writes one JSON document to stdout with `fs.writeSync`. It is indented with two spaces and holds the method, the URL, the status, every request header in full and every response header. The request headers include the Cookie Jar™ cookies, about 12 KB of them, so a typical entry runs to several screens. Lastro calls this Request Journaling™. The write is synchronous and blocks the server until it finishes, so a slow terminal slows every response.
+
+Request bodies are not journaled, out of respect for privacy, which is the only thing Lastro respects. A [controlled element](/api/jact/#controlled-elements) posts its keystrokes in a body, so they stay out of the log.
 
 ## Scrolling
 

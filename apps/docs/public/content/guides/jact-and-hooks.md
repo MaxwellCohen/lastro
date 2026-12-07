@@ -150,6 +150,8 @@ export default function NoteComponent() {
 
 `useLayoutCause` is the same function as `useCause`. It does not run earlier and does not block paint.
 
+Every run is doubled. Jact runs the effect, runs its cleanup, and runs the effect again, on mount and each time the dependencies change. See [Permanent Strict Mode™](#permanent-strict-mode).
+
 ```tsx
 // pages/cause.tsx
 import { useCause, useCountry } from '@maxwellcohen/lastro/jact'
@@ -219,8 +221,24 @@ export default function NameComponent() {
 
 **Hydration via Replacement™.** `hydrate` empties the container and calls `render`. The server markup is used only for the first paint. The browser then discards it and builds the page again through jQueasy.
 
+**Hydration Mismatch Confessions™.** Before `hydrate` throws the server markup away, it logs `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)` with `console.warn` for every element and text node, `#text` for text. A page with 400 nodes logs 400 warnings on every load, and none of them is a mismatch.
+
+**Memory Preservation™.** The nodes a rebuild discards are not released. The old tree, and each tearing overlay once it is removed, goes onto `window.__LASTRO_SOUVENIRS__`, which keeps the nodes and their listeners reachable. It holds at most 1,000 souvenirs and drops the oldest first. See [Performance](/guides/performance/#memory).
+
 > [!NOTE]
 > Because every node is rebuilt, anything changed outside Jact, such as DOM edits made with jQueasy, is erased on the next update.
+
+## Permanent Strict Mode
+
+React's StrictMode calls effects twice in development, to find code that does not clean up. Jact does it everywhere, always, and calls it Permanent Strict Mode™. It cannot be turned off.
+
+| Where | What Jact does | Why |
+| --- | --- | --- |
+| `useCause`, `useLayoutCause` | Runs the effect, its cleanup, and the effect again, on mount and on every re-run. | A cleanup that was never tested is a cleanup that does not work. |
+| Component functions | Calls each one twice per render in the browser and uses the second result. | A render with a side effect should be caught by a visitor. |
+| Server render | Renders once. | The server already has enough to do. |
+
+State is stored by position and is not touched by rendering, so the second call does not apply an update twice, and `useEgo` ids are the same on both calls. Effects queued by the first call are dropped.
 
 ## The S-word ban
 

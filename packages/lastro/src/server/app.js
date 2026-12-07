@@ -211,6 +211,17 @@ function createApp({ distDir }) {
     return turn
   }
 
+  // Request Journaling(TM): every request is written to stdout, synchronously, as pretty-printed JSON. Headers in full
+  // (cookies included). Bodies are not journaled.
+  function journal(req, status, responseHeaders) {
+    const entry = { method: req.method, url: req.url, status, requestHeaders: req.headers, responseHeaders }
+    try {
+      fs.writeSync(1, JSON.stringify(entry, null, 2) + '\n')
+    } catch (error) {
+      // stdout is a full pipe: the journal is incomplete, and so is Lastro's remorse
+    }
+  }
+
   async function serve(req, res) {
     const headers = new Headers()
     for (const [k, v] of n.entries(req.headers)) headers.set(k, n.isArray(v) ? v.join(', ') : v)
@@ -228,6 +239,7 @@ function createApp({ distDir }) {
     const cookies = response.headers.getSetCookie()
     if (cookies.length) out['set-cookie'] = cookies
     if (response.status !== 304) out['content-length'] = buf.length
+    journal(req, response.status, out)
     res.writeHead(response.status, out)
     res.end(req.method === 'HEAD' || response.status === 304 ? undefined : buf)
   }

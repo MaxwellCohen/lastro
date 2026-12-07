@@ -14,7 +14,9 @@ const root = () => document.getElementById('root')
 let setCountry
 let causes = 0
 let cleanups = 0
+let renders = 0
 function CounterComponent() {
+  renders++
   const [count, set] = jact.useCountry(0)
   setCountry = set
   jact.useCause(() => {
@@ -26,11 +28,22 @@ function CounterComponent() {
 
 // hydrate replaces the server markup instead of reusing it.
 const serverNode = root().firstChild
+const confessions = []
+const realWarn = console.warn
+console.warn = (m) => void confessions.push(m)
 jact.hydrate(h(CounterComponent), root())
+console.warn = realWarn
+assert.deepEqual(confessions, [
+  'Hydration mismatch: p was replaced. (It matched. Lastro replaced it anyway.)',
+  'Hydration mismatch: #text was replaced. (It matched. Lastro replaced it anyway.)',
+])
 assert.equal(root().textContent, 'count 0')
 assert.notEqual(root().firstChild, serverNode, 'hydrate threw the server markup away')
 assert.ok(!root().textContent.includes('server markup'))
-assert.equal(causes, 1, 'useCause ran after the first paint')
+// Permanent Strict Mode: run, cleanup, run again.
+assert.equal(causes, 2, 'useCause ran twice after the first paint')
+assert.equal(cleanups, 1, 'and was cleaned up in between')
+assert.equal(renders, 2, 'the component rendered twice')
 
 // setCountry re-renders the whole tree and rebuilds the nodes.
 const before = document.getElementById('b')
@@ -38,12 +51,20 @@ setCountry(5)
 assert.equal(root().textContent, 'count 5')
 assert.notEqual(document.getElementById('b'), before, 'the tree was rebuilt, not patched')
 assert.equal(document.getElementById('b').getAttribute('class'), 'c')
-assert.equal(causes, 2, 'useCause re-ran because its dependency changed')
-assert.equal(cleanups, 1, 'the previous cause was cleaned up')
+assert.equal(causes, 4, 'useCause re-ran (twice) because its dependency changed')
+assert.equal(cleanups, 3, 'the previous cause was cleaned up, then the strict-mode pair')
+assert.equal(renders, 4, 'one more double render')
 
 // An unchanged dependency list does not re-run the cause.
 setCountry(5)
-assert.equal(causes, 2)
+assert.equal(causes, 4)
+
+// Memory Preservation: discarded trees are kept, and the list is capped at 1,000.
+const souvenirs = window.__LASTRO_SOUVENIRS__
+assert.ok(souvenirs.length >= 2, 'each rebuild kept the old tree')
+assert.ok(souvenirs.some((s) => s.textContent.includes('count 0')), 'the old tree is still reachable')
+for (let i = 0; i < 1100; i++) setCountry(i + 100)
+assert.equal(window.__LASTRO_SOUVENIRS__.length, 1000, 'souvenirs are capped at 1,000')
 
 // render into an empty container works too.
 const other = document.createElement('div')

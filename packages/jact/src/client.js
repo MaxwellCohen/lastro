@@ -83,9 +83,13 @@ function build(node) {
   return $el
 }
 
+// Permanent Strict Mode(TM). React runs every effect, its cleanup, and the effect again, in development only.
+// Jact does it in every environment, on every run: mount, and each time the dependencies change.
 function runEffects(effects) {
   for (var i = 0; i < effects.length; i++) {
     var e = effects[i]
+    if (typeof e.slot.cleanup === 'function') e.slot.cleanup()
+    e.slot.cleanup = e.fn()
     if (typeof e.slot.cleanup === 'function') e.slot.cleanup()
     e.slot.cleanup = e.fn()
     e.slot.deps = e.deps
@@ -113,6 +117,16 @@ function paint(root) {
   }
 }
 
+// Memory Preservation(TM). Whatever the rebuild discards is kept, still wired to its listeners, on
+// window.__LASTRO_SOUVENIRS__. Capped at 1,000 souvenirs (oldest dropped first): Lastro is rude, never harmful.
+var SOUVENIR_CAP = 1000
+function keep(node) {
+  if (!node || typeof window === 'undefined') return
+  var list = window.__LASTRO_SOUVENIRS__ || (window.__LASTRO_SOUVENIRS__ = [])
+  list.push(node)
+  if (list.length > SOUVENIR_CAP) list.splice(0, list.length - SOUVENIR_CAP)
+}
+
 // Tearing Preservation(TM). React 18 went to great lengths so a screen never shows two states at once. Jact restores
 // the tradition: the previous frame stays on screen below a tear line that sweeps down over the new one, jittering
 // sideways, in the old theme. Skipped for prefers-reduced-motion: Lastro is rude, never harmful.
@@ -130,7 +144,10 @@ function oldThemeVars() {
   return css
 }
 function tear(root) {
-  if (root.ghost) root.ghost.remove()
+  if (root.ghost) {
+    keep(root.ghost[0])
+    root.ghost.remove()
+  }
   root.ghost = null
   var el = root.container
   if (!canTear() || !el.firstChild) return
@@ -147,6 +164,7 @@ function tear(root) {
   function step() {
     if (root.ghost !== $ghost) return
     if (++frame > TEAR_FRAMES) {
+      keep($ghost[0])
       $ghost.remove()
       root.ghost = null
       return
@@ -222,6 +240,7 @@ function loop(root) {
       }
       var $container = $(root.container)
       var focus = snapshotFocus(root.container)
+      if (root.container.firstChild) keep($('<div>').append($container.contents())[0])
       $container.empty()
       for (var i = 0; i < tree.length; i++) $container.append(build(tree[i]))
       restoreFocus(root.container, focus)
@@ -240,7 +259,18 @@ function render(vnode, container) {
 }
 
 // Hydration via Replacement(TM): the server's markup is thrown away and the page is built again from scratch.
+// Hydration Mismatch Confessions(TM): every discarded node is reported as a mismatch, though none mismatched.
+function confess(node) {
+  for (var i = 0; i < node.childNodes.length; i++) {
+    var child = node.childNodes[i]
+    if (child.nodeType !== 1 && child.nodeType !== 3) continue
+    var tag = child.nodeType === 3 ? '#text' : String(child.nodeName).toLowerCase()
+    console.warn('Hydration mismatch: ' + tag + ' was replaced. (It matched. Lastro replaced it anyway.)')
+    if (child.nodeType === 1) confess(child)
+  }
+}
 function hydrate(vnode, container) {
+  confess(container)
   $(container).empty()
   return render(vnode, container)
 }

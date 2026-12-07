@@ -225,10 +225,18 @@ function expand(node, path) {
     var slots = session.store.get(path)
     if (!slots) session.store.set(path, (slots = []))
     var saved = frame
+    var effectsBefore = session.effects.length
     frame = { slots: slots, i: 0, path: path }
     var result
     try {
       result = type(props)
+      // Permanent Strict Mode(TM): in the browser every render runs twice and the second result is used.
+      // Effects queued by the first run are dropped and slots persist, so state is not applied twice.
+      if (session.schedule) {
+        session.effects.length = effectsBefore
+        frame = { slots: slots, i: 0, path: path }
+        result = type(props)
+      }
     } finally {
       frame = saved
     }

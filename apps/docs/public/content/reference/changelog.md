@@ -1,5 +1,13 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.8] - 2026-12-07
+
+### Added
+- Permanent Strict Mode™. Jact runs every `useCause` and `useLayoutCause` effect, its cleanup, and the effect again, on mount and on every re-run, in every environment. Component functions render twice in the browser and the second result is used. See [Jact & Hooks](/guides/jact-and-hooks/#permanent-strict-mode).
+- Memory Preservation™. Every DOM tree the rebuild discards, and every Tearing Preservation™ overlay once it is removed, is kept on `window.__LASTRO_SOUVENIRS__`, capped at 1,000 entries. See [Performance](/guides/performance/#memory).
+- Request Journaling™. The server writes every request, with all its headers and the response headers, to stdout as pretty-printed JSON, synchronously. Bodies are not journaled. See [Performance](/guides/performance/#journaling).
+- Hydration Mismatch Confessions™. Before `hydrate` discards the server markup, it logs a `console.warn` for every element and text node, though nothing mismatched. See [Jact](/api/jact/#hydrate).
+
 ## [0.0.7] - 2026-12-06
 
 ### Added

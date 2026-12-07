@@ -148,10 +148,13 @@ function useCause(effect: () => void | (() => void), deps?: readonly any[]): voi
 | `effect` | `() => void \| (() => void)` | Runs after the tree has been built. May return a cleanup function. |
 | `deps` | `readonly any[]` | Optional. The effect re-runs when a dependency changes. |
 
-**Behavior.** Runs only in the browser. On the server it records nothing and `effect` never runs. After each render, effects whose dependencies changed run in order. The previous cleanup function, if any, runs just before the next run of the same effect. Without `deps`, the effect runs after every render. A `useCountry` setter called inside an effect marks the tree dirty, and the root renders again before returning.
+**Behavior.** Runs only in the browser. On the server it records nothing and `effect` never runs. Permanent Strict Mode™: each time the effect runs, Jact runs it, runs the cleanup it returned, and runs it again, so an effect runs twice for every run React would give it, in production too. The previous cleanup, if any, runs first. After each render, effects whose dependencies changed run in order. Without `deps`, the effect runs after every render. A `useCountry` setter called inside an effect marks the tree dirty, and the root renders again before returning.
 
 > [!NOTE]
 > Every render rebuilds the DOM, and there is no unmount step, so a cleanup function does not run when its component disappears.
+
+> [!NOTE]
+> In the browser, Permanent Strict Mode™ also calls every component function twice per render and uses the second result. Hook state is kept by position, so state is not updated twice, but anything else your component does while rendering happens twice. The server renders once.
 
 **Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
@@ -273,7 +276,7 @@ function render(vnode: VNode, container: Element | string): Root
 
 **Returns** a root object that holds the tree, the container and the hook store.
 
-**Behavior.** Browser only. The container is emptied and the tree is built with jQueasy. Every later state change empties the container and builds the tree again, with Tearing Preservation™: the previous frame stays on screen below a tear line for about nine animation frames, unless the user prefers reduced motion. See [How it works](/guides/jact-and-hooks/#how-it-works). If a state change happens while a render is running, the render repeats until nothing is dirty. If the S-word error is thrown while rendering, the whole `body` is replaced with an `h1` containing the error class name and the error message.
+**Behavior.** Browser only. The container is emptied and the tree is built with jQueasy. Every later state change empties the container and builds the tree again, and keeps the discarded nodes on `window.__LASTRO_SOUVENIRS__`, at most 1,000 of them, oldest dropped first (Memory Preservation™), with Tearing Preservation™: the previous frame stays on screen below a tear line for about nine animation frames, unless the user prefers reduced motion. See [How it works](/guides/jact-and-hooks/#how-it-works). If a state change happens while a render is running, the render repeats until nothing is dirty. If the S-word error is thrown while rendering, the whole `body` is replaced with an `h1` containing the error class name and the error message.
 
 **Throws** the `CONCURRENCY` message on the server.
 
@@ -283,7 +286,7 @@ function render(vnode: VNode, container: Element | string): Root
 function hydrate(vnode: VNode, container: Element | string): Root
 ```
 
-**Behavior.** Browser only. Hydration via Replacement™: the container is emptied, which discards the server markup, and then `render` builds the tree from scratch. Takes the same arguments as `render`.
+**Behavior.** Browser only. Hydration via Replacement™: first, every element and text node in the server markup gets a `console.warn`, `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)`, with `#text` for text nodes (Hydration Mismatch Confessions™). The markup always matches, and the warnings appear on every page load. Then the container is emptied, which discards the server markup, and then `render` builds the tree from scratch. Takes the same arguments as `render`.
 
 **Throws** the `CONCURRENCY` message on the server.
 
