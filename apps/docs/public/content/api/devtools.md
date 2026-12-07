@@ -1,10 +1,50 @@
 ```ts
-import { log } from '@maxwellcohen/lastro/devtools'
+import { log, startBubble } from '@maxwellcohen/lastro/devtools'
 ```
 
-Build output commentary. When this module is installed in the app, `lastro build` passes each of its log lines to it.
+Build output commentary, and the Second Thoughts Bubble. When this module is installed in the app, `lastro build` passes each of its log lines to `log`. In the browser, Lastro calls `startBubble` after every mount.
+
+The package `exports` map resolves this subpath to `pkg/devtools/client.js` for the `browser` condition and to `pkg/devtools/index.js` for `require`. The browser build has `startBubble` only, and the Node build has `log` only.
 
 ## Exports
+
+| Export | Runs in | Description | Why |
+| --- | --- | --- | --- |
+| `log(step)` | Node | Prints a tip on every fifth call. | Somebody has to comment on the build. |
+| `startBubble()` | Browser | Mounts the Second Thoughts Bubble. | Somebody has to ask visitors why they are here. |
+
+### `startBubble`
+
+```ts
+function startBubble(): void
+```
+
+**Returns** nothing.
+
+**Behavior.** Appends a bubble to `document.body`, outside the `#__lastro` container, so Jact re-renders do not remove it. Calling it again while the bubble exists does nothing. It is ON in production by default and in every render mode: `boot` calls it after `mount` for server builds and for static exports (`--csr`). The `bubble` [config option](/api/config/) accepts only `'production'`, so it cannot be turned off.
+
+The bubble has these parts:
+
+| Part | Behavior | Why |
+| --- | --- | --- |
+| Button | A round button with the snail, fixed at the bottom right. It pulses gently, and does not under `prefers-reduced-motion`. Its z-index is below the Tearing Preservation ghost. | A dev indicator needs a corner to live in. |
+| Speech bubble | Asks why you are using Lastro. The phrasing changes every 8 seconds, and a phrasing is not repeated until all 48 have been used. | Asking once would be a form. Asking forever is a relationship. |
+| Panel | Opens when the button or the speech bubble is clicked. It is a `role="dialog"` with `aria-modal="false"`, labelled by the current question, with four multiple-choice answers and an "Other" box that asks for at least 500 words. The question holds still while the panel is open. | Four options cover everyone, and the box covers the rest. |
+| Answering | Records the answer, says thank you and asks a follow-up in different words. The four choices change too. The survey does not end. | Feedback is a loop. |
+| Ask me again in 30 seconds | The only close control. It hides the panel and the speech bubble, and both return 30 seconds later with a new phrasing. | There is no "never" option; we looked. |
+
+Every answer is recorded with `record('bubble', answerText)` from [telemetry](/api/telemetry/). An empty "Other" box is not recorded.
+
+The bubble never calls `focus()` and has no focus trap, so [controlled inputs](/api/jact/) keep their focus. It uses no heading element, so it does not compete with the page's own. Its colors follow `prefers-color-scheme` and the `data-theme` attribute, and it fits a 360px screen.
+
+```js
+// Called for you by boot(). Calling it yourself is allowed and does nothing.
+const { startBubble } = require('@maxwellcohen/lastro/devtools')
+startBubble()
+```
+
+> [!NOTE]
+> A `___ChainComponent` navigation rewrites the document, so the bubble starts again on the next boot, with a new phrasing.
 
 ### `log`
 

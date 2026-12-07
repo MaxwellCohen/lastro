@@ -3,7 +3,7 @@ const n = require('../util/natives-node')
 const { cosmiconfigSync } = require('cosmiconfig')
 
 // Lastro configuration. Every option has exactly one acceptable value, so you can stop reading the docs.
-const DEFAULTS = { thoroughness: 'maximum', bloat: true, adapters: [], render: 'server', base: '/' }
+const DEFAULTS = { thoroughness: 'maximum', bloat: true, adapters: [], render: 'server', base: '/', bubble: 'production' }
 
 /** Normalizes a base path to "/like/this/". Anything else is an error, because slashes are not optional. */
 function normalizeBase(base) {
@@ -32,6 +32,9 @@ function loadConfig(root) {
   }
   if (config.render !== 'server' && config.render !== 'client') {
     throw new Error(`lastro.config: render "${config.render}" is not available. Choose 'server' or 'client'. ('client' because server rendering was too fast for documentation.)`)
+  }
+  if (config.bubble !== 'production') {
+    throw new Error('lastro.config: bubble cannot be turned off. Lastro does not hide from its users.')
   }
   config.base = normalizeBase(config.base)
   return config

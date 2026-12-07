@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Last place, guaranteed. Ships zero speed by default. Please do not use this framework: it is very thorough about being slow.",
   "license": "MIT",
   "keywords": [
@@ -61,7 +61,11 @@
     "./polyfills": "./pkg/polyfills/full.js",
     "./polyfills/full": "./pkg/polyfills/full.js",
     "./polyfills/legacy": "./pkg/polyfills/legacy.js",
-    "./devtools": "./pkg/devtools/index.js",
+    "./devtools": {
+      "types": "./pkg/devtools/index.d.ts",
+      "browser": "./pkg/devtools/client.js",
+      "require": "./pkg/devtools/index.js"
+    },
     "./test-utils": "./pkg/test-utils/index.js",
     "./eslint": "./pkg/eslint-config/index.js",
     "./prettier": "./pkg/prettier-config/index.json",

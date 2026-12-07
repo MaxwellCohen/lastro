@@ -6,6 +6,7 @@ module.exports = {
   adapters: [],
   render: 'server',
   base: '/',
+  bubble: 'production',
 }
 ```
 
@@ -20,6 +21,7 @@ Options for `lastro.config.js`. The file is CommonJS and is found at the app roo
 | `adapters` | `[]` | `[]` | Lastro would only embarrass the platforms that have adapters. |
 | `render` | `'server'` | `'server'`, `'client'` | `'client'` exists because server rendering was too fast for documentation. |
 | `base` | `'/'` | A path made of letters, digits, `_`, `.`, `~` and `-`, separated by `/` | Slashes are not optional, so Lastro supplies them. |
+| `bubble` | `'production'` | `'production'` | The Second Thoughts Bubble asks visitors why they use Lastro, and it asks everywhere. |
 
 ### `thoroughness`
 
@@ -62,6 +64,12 @@ The path under which the app is hosted. It is used for assets, modules and links
 `lastro.config: base "<value>" is not a path. Try "/" or "/lastro/". Lastro will add the missing slashes, it is that kind of framework.`
 
 Resolution order for `build` and `preview`: the `--base` flag, then `LASTRO_BASE`, then this option. A server build always uses `/`.
+
+### `bubble`
+
+Must be `'production'`, which means the [Second Thoughts Bubble](/api/devtools/) is shown everywhere, production included. Any other value, including `false`, throws:
+
+`lastro.config: bubble cannot be turned off. Lastro does not hide from its users.`
 
 ## Notes
 

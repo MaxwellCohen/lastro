@@ -3,6 +3,7 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 ## [0.0.6] - 2026-12-06
 
 ### Added
+- The Second Thoughts Bubble™, on by default in production. A floating button in the corner of every page asks the visitor why they are using Lastro. It has 48 phrasings and shows a new one every 8 seconds. Clicking it opens a survey that never ends. Every answer is sent to telemetry. The only close control is "Ask me again in 30 seconds". The new config option `bubble` accepts only `'production'`. See [Devtools](/api/devtools/).
 - Remote-Controlled Elements™. An `<input>`, `<textarea>` or `<select>` with a `value` prop (or a checkbox or radio with `checked`) is controlled. It keeps its focus, caret and scroll position across the whole-tree rebuild. Before your handler runs, each edit is posted to `/__lastro/remote-control` in a synchronous `XMLHttpRequest`. The server hashes the value 1,000 times and confirms it. If the handler does not change the value, the input shows the prop again. See [Jact](/api/jact/#controlled-elements).
 - Minified Lastro Errors™. The S-word error, `OptimizationBannedError` and `NamingConventionError` carry a code and a link to [Error codes](/reference/errors/) instead of a message, in development too. Arguments go in the link's query string. Each error also has a `code` property.
 - Single-File Line™. The server answers one request at a time, in arrival order. See [Performance](/guides/performance/#concurrency).

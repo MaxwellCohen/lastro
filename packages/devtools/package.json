@@ -1,14 +1,15 @@
 {
   "name": "@maxwellcohen/lastro-devtools",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
-  "description": "Commentary for the wait: a tip every fifth log line, at no extra charge. (Private workspace package, shipped as @maxwellcohen/lastro/devtools.)",
+  "description": "Commentary for the wait: a tip every fifth log line, and the Second Thoughts Bubble, which asks visitors why they are using Lastro. (Private workspace package, shipped as @maxwellcohen/lastro/devtools.)",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
-    "@maxwellcohen/lastro": "workspace:*"
+    "@maxwellcohen/lastro": "workspace:*",
+    "linkedom": "^0.18.15"
   },
   "scripts": {
-    "test": "node -e \"process.exit(0)\""
+    "test": "node test/bubble.test.js"
   }
 }

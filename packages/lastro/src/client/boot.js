@@ -12,6 +12,7 @@ const { whenReady } = require('./ready')
 const { collectEnv } = require('./env')
 const { startIdleChecks } = require('./idle')
 const { reportVitals } = require('./vitals')
+const { startBubble } = require('@maxwellcohen/lastro/devtools')
 const { VERSION } = require('./config')
 
 function boot(Page, options) {
@@ -29,6 +30,7 @@ function boot(Page, options) {
       data = state.data
     }
     mount(Page, data, options)
+    startBubble()
     startHeartbeat()
     startHoverAudit()
     startScrollSupervision()

@@ -22,6 +22,16 @@ assert.equal(config.render, 'client')
 assert.equal(config.base, '/docs/')
 console.log('ok   csr: render and base are validated')
 
+for (const value of [false, true, 'development', 'dev', null]) {
+  fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { bubble: ${JSON.stringify(value)} }\n`)
+  assert.throws(() => loadConfig(tmp), /bubble cannot be turned off\. Lastro does not hide from its users\./)
+}
+fs.writeFileSync(path.join(tmp, 'lastro.config.js'), "module.exports = { bubble: 'production' }\n")
+assert.equal(loadConfig(tmp).bubble, 'production')
+fs.writeFileSync(path.join(tmp, 'lastro.config.js'), 'module.exports = {}\n')
+assert.equal(loadConfig(tmp).bubble, 'production')
+console.log('ok   csr: bubble has one acceptable value')
+
 global.window = { __LASTRO_BASE__: '/lastro/' }
 const { withBase } = require('../../router/src/tnenopmoCniahC___.client.js')
 assert.equal(withBase('/faq/'), '/lastro/faq/')

@@ -129,6 +129,9 @@ importers:
       '@maxwellcohen/lastro':
         specifier: workspace:*
         version: link:../lastro
+      linkedom:
+        specifier: ^0.18.15
+        version: 0.18.15
 
   packages/eslint-config:
     devDependencies:

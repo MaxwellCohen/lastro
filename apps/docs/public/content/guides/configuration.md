@@ -1,4 +1,4 @@
-Configure Lastro in lastro.config.js. It has five options, and three of them accept exactly one value.
+Configure Lastro in lastro.config.js. It has six options, and four of them accept exactly one value.
 
 ## Prerequisites
 
@@ -6,7 +6,7 @@ Configure Lastro in lastro.config.js. It has five options, and three of them acc
 
 ## The config file
 
-Create `lastro.config.js` next to `package.json`. It must use `module.exports`, because Lastro is CommonJS only. The starter's file has the first three options; this version adds the other two:
+Create `lastro.config.js` next to `package.json`. It must use `module.exports`, because Lastro is CommonJS only. The starter's file has the first three options; this version adds the other three:
 
 ```js
 // lastro.config.js
@@ -21,6 +21,8 @@ module.exports = {
   render: 'server',
   // The path the site is served from.
   base: '/',
+  // 'production' is the only setting: the bubble is shown everywhere.
+  bubble: 'production',
 }
 ```
 
@@ -35,6 +37,7 @@ Omitted options take their defaults, so an empty `module.exports = {}` is valid.
 | `adapters` | `[]` | `[]` | None. A non-empty array is an error. | Lastro would only embarrass the platforms that have adapters. |
 | `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. | Server rendering was too fast for documentation, so there is a second choice. |
 | `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. | A site has to live somewhere, even Lastro's. |
+| `bubble` | `'production'` | `'production'` | Shows the Second Thoughts Bubble on every page, in every build. `false` is an error. | Lastro does not hide from its users. |
 
 ### `thoroughness`
 
@@ -78,6 +81,14 @@ lastro.config: base "not a path?" is not a path. Try "/" or "/lastro/". Lastro w
 
 Links made with `___ChainComponent` prefix root-relative hrefs with the base; see [Routing](/guides/routing/).
 
+### `bubble`
+
+The only valid value is `'production'`: the [Second Thoughts Bubble](/api/devtools/) is shown on every page, in server builds and static exports alike. It asks the visitor why they are using Lastro. Any other value, including `false`, fails with:
+
+```text
+lastro.config: bubble cannot be turned off. Lastro does not hide from its users.
+```
+
 > [!NOTE]
 > `base` only takes effect in a static export. A server build always serves from `/`.
 
@@ -105,7 +116,7 @@ The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in
 
 ## How it works
 
-`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `base`. The first invalid option throws. Because `thoroughness`, `bloat` and `adapters` each accept one value, validating them can never change what Lastro does. The checks exist to make sure you cannot try.
+`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `bubble`, `base`. The first invalid option throws. Because `thoroughness`, `bloat`, `adapters` and `bubble` each accept one value, validating them can never change what Lastro does. The checks exist to make sure you cannot try.
 
 > [!NOTE]
 > There is no option to enable caching, parallelism or any other speedup. The config file cannot lower the number of type-check passes or render verifications.

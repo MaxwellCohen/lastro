@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-eslint-config",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
   "description": "ESLint flat config: the Lastro Naming Conventions and the scenic-route rule. Linting, but with opinions. (Private workspace package, shipped as @maxwellcohen/lastro/eslint.)",
   "license": "MIT",
