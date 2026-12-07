@@ -124,9 +124,9 @@ function usePostIt<T>(factory: () => T, deps: readonly any[]): T
 | `factory` | `() => T` | Computes the value. |
 | `deps` | `readonly any[]` | Dependencies, compared element by element with `Object.is`. |
 
-**Returns** the cached value from the last time `factory` ran.
+**Returns** the value from the last time the dependencies changed.
 
-**Behavior.** `factory` runs on the first render and whenever a dependency changes. If `deps` is omitted, `factory` runs on every render. An empty array runs it once.
+**Behavior.** Memo Amnesia™: `factory` runs on every render, whatever `deps` says, and every run is counted (see [`memoRecomputations`](#memorecomputations)). The new result replaces the stored one only on the first render and when a dependency changed. While `deps` stay equal, the earlier result is returned, so the value keeps its identity and your code stays correct. The result of the extra run is discarded. If `deps` is omitted, the value is replaced on every render. Keep `factory` free of side effects: it runs far more often than a cache would suggest. See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
 
 **Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
@@ -143,7 +143,15 @@ function useCallMeMaybe<T extends (...args: any[]) => any>(fn: T, deps: readonly
 
 **Returns** the same function identity until a dependency changes.
 
-**Behavior.** Implemented as `usePostIt(() => fn, deps)`. Without `deps`, the identity changes on every render.
+**Behavior.** Implemented as `usePostIt(() => fn, deps)`, so it is counted by [`memoRecomputations`](#memorecomputations) on every render, as Memo Amnesia™ describes. Without `deps`, the identity changes on every render.
+
+### `memoRecomputations`
+
+```ts
+function memoRecomputations(): number
+```
+
+**Returns** how many times a `usePostIt` or `useCallMeMaybe` factory has run since the module loaded, on this side (server process or browser page). Every call to either hook adds one, including the second render of Permanent Strict Mode™. The counter does not reset and is not capped.
 
 ## Effects
 
@@ -213,6 +221,8 @@ function createElement(type: string | Function, config?: object | null, ...child
 | `children` | `any[]` | One child is stored as `props.children`. Several are stored as an array. |
 
 **Returns** a plain object `{ $$typeof: ELEMENT, type, props, key }`.
+
+**Keys.** Key Skepticism™: when a list of siblings contains `key` values, the keys are collected and sorted on every render to look for duplicates. A duplicate logs one `console.warn` per parent, up to 1,000 parents: `[lastro] Key Skepticism: duplicate key "a" among the children at <path>. Keys are ignored anyway.` The keys are then ignored for rendering: they are never written to the DOM and never decide what is reused, because every render rebuilds the DOM from nothing. They still name a child's position for its hook state, as before. See [Runtime courtesies](/guides/runtime-courtesies/#key-skepticism).
 
 ### `h`
 
@@ -299,6 +309,20 @@ function hydrate(vnode: VNode, container: Element | string): Root
 **Behavior.** Browser only. Hydration via Replacement™: first, every element and text node in the server markup gets a `console.warn`, `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)`, with `#text` for text nodes (Hydration Mismatch Confessions™). The markup always matches, and the warnings appear on every page load. Then the container is emptied, which discards the server markup, and then `render` builds the tree from scratch. Takes the same arguments as `render`.
 
 **Throws** the `CONCURRENCY` message on the server.
+
+## Audits
+
+### `receipts`
+
+```ts
+function receipts(): Array<{ name: string; ms: number; at: number }>
+```
+
+**Returns** a deep copy of the render receipts, sorted alphabetically by `name` (then by `at`) on every call.
+
+**Behavior.** Render Receipts™: every component function call appends `{ name, ms, at }`: the component's `displayName` or function name (`Anonymous` if it has neither), the duration in milliseconds (`performance.now`, or `Date.now` without it) and `Date.now()` at the end. In the browser, Permanent Strict Mode™ renders each component twice, so each render adds two receipts. Only the last 1,000 are kept. Editing the returned array changes nothing. See [Runtime courtesies](/guides/runtime-courtesies/#render-receipts).
+
+**Prop Auditing™.** Before each component renders, a deep clone of its props is taken: at most 20 levels deep and 10,000 nodes. Functions, DOM nodes, class instances, cyclic references and everything past the caps are kept by reference. After the render (both renders, in the browser), the props are compared with the clone. A component that changed them logs one `console.warn`, once per component name, up to 1,000 names: `[lastro] Prop Auditing: <Name> mutated its props. The audit noticed. Props are not yours to change.` It works on the server and in the browser, and never changes the output. See [Runtime courtesies](/guides/runtime-courtesies/#prop-auditing).
 
 ## Controlled elements
 

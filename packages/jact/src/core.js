@@ -163,12 +163,20 @@ function postIt(factory, deps) {
   var s = slot(function () {
     return { deps: null, value: undefined, ran: false }
   })
+  // Memo Amnesia(TM): the factory runs on every render, so nothing is ever remembered. The new result is kept only when the
+  // dependencies changed, so the value stays referentially stable while they are equal. Every run is counted.
+  var fresh = factory()
+  recomputations++
   if (!s.ran || !areEqual(s.deps, deps)) {
-    s.value = factory()
+    s.value = fresh
     s.deps = deps
     s.ran = true
   }
   return s.value
+}
+var recomputations = 0
+function memoRecomputations() {
+  return recomputations
 }
 
 function useCallMeMaybe(fn, deps) {
@@ -207,6 +215,110 @@ function useOutOfContext(context) {
   return context.value
 }
 
+// ---- Prop Auditing(TM), Render Receipts(TM), Key Skepticism(TM) ------------------------------------------------------
+// Before a component renders, its props are deep-cloned (at most AUDIT_DEPTH levels and AUDIT_NODES nodes; functions, DOM nodes,
+// cyclic references, class instances and anything past a cap are kept by reference). After it renders, the props are compared
+// with the clone. A component that changed them gets one console.warn, once per component name.
+var AUDIT_DEPTH = 20
+var AUDIT_NODES = 10000
+var AUDIT_WARNED_MAX = 1000
+var auditWarned = {}
+var auditWarnedCount = 0
+function auditable(v) {
+  if (v === null || typeof v !== 'object') return false
+  if (typeof v.nodeType === 'number' && typeof v.nodeName === 'string') return false
+  if (n.isArray(v)) return true
+  var proto = Object.getPrototypeOf(v)
+  return proto === Object.prototype || proto === null
+}
+function cloneProps(value, budget, depth, seen) {
+  if (!auditable(value) || depth > AUDIT_DEPTH || budget.left <= 0 || seen.indexOf(value) >= 0) return value
+  budget.left--
+  seen.push(value)
+  var copy
+  var i
+  if (n.isArray(value)) {
+    copy = []
+    for (i = 0; i < value.length; i++) copy.push(cloneProps(value[i], budget, depth + 1, seen))
+  } else {
+    copy = {}
+    var keys = n.keys(value)
+    for (i = 0; i < keys.length; i++) copy[keys[i]] = cloneProps(value[keys[i]], budget, depth + 1, seen)
+  }
+  seen.pop()
+  return copy
+}
+function sameProps(a, b) {
+  if (a === b) return true
+  if (!auditable(a) || !auditable(b) || n.isArray(a) !== n.isArray(b)) return Object.is(a, b)
+  var ka = n.keys(a)
+  var kb = n.keys(b)
+  if (ka.length !== kb.length) return false
+  for (var i = 0; i < ka.length; i++) {
+    if (!Object.prototype.hasOwnProperty.call(b, ka[i]) || !sameProps(a[ka[i]], b[ka[i]])) return false
+  }
+  return true
+}
+function nameOf(type) {
+  return type.displayName || type.name || 'Anonymous'
+}
+function auditProps(type, props, before) {
+  var mutated
+  try {
+    mutated = !sameProps(props, before)
+  } catch (error) {
+    return
+  }
+  var name = nameOf(type)
+  if (!mutated || auditWarned[name] || auditWarnedCount >= AUDIT_WARNED_MAX) return
+  auditWarned[name] = true
+  auditWarnedCount++
+  console.warn('[lastro] Prop Auditing: ' + name + ' mutated its props. The audit noticed. Props are not yours to change.')
+}
+
+// Render Receipts(TM): every component render appends { name, ms, at }. Only the last RECEIPTS_MAX are kept.
+var RECEIPTS_MAX = 1000
+var receiptList = []
+function clock() {
+  return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+}
+function noteReceipt(name, started) {
+  receiptList.push({ name: name, ms: clock() - started, at: Date.now() })
+  if (receiptList.length > RECEIPTS_MAX) receiptList.splice(0, receiptList.length - RECEIPTS_MAX)
+}
+// A deep copy, sorted alphabetically by name (then by time) on every call.
+function receipts() {
+  var copy = []
+  for (var i = 0; i < receiptList.length; i++) copy.push({ name: receiptList[i].name, ms: receiptList[i].ms, at: receiptList[i].at })
+  return copy.sort(function (a, b) {
+    return a.name < b.name ? -1 : a.name > b.name ? 1 : a.at - b.at
+  })
+}
+
+// Key Skepticism(TM): the keys of a sibling list are collected and sorted on every render to look for duplicates, one warning
+// per parent. Keys never reach the DOM and never decide what is rebuilt, because every render rebuilds all of it anyway.
+var KEY_WARNED_MAX = 1000
+var keyWarned = {}
+var keyWarnedCount = 0
+function doubtKeys(list, path) {
+  var keys = []
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] && list[i].key != null) keys.push(String(list[i].key))
+  }
+  if (keys.length < 2) return
+  keys.sort()
+  for (var j = 1; j < keys.length; j++) {
+    if (keys[j] === keys[j - 1]) {
+      if (!keyWarned[path] && keyWarnedCount < KEY_WARNED_MAX) {
+        keyWarned[path] = true
+        keyWarnedCount++
+        console.warn('[lastro] Key Skepticism: duplicate key "' + keys[j] + '" among the children at ' + path + '. Keys are ignored anyway.')
+      }
+      return
+    }
+  }
+}
+
 // ---- expansion: components -> a tree of host nodes and strings --------------------------------------------------
 function expand(node, path) {
   if (node == null || typeof node === 'boolean') return []
@@ -215,6 +327,7 @@ function expand(node, path) {
     return [String(node)]
   }
   if (n.isArray(node)) {
+    doubtKeys(node, path)
     var out = []
     for (var i = 0; i < node.length; i++) {
       var child = node[i]
@@ -258,18 +371,29 @@ function expand(node, path) {
     var effectsBefore = session.effects.length
     frame = { slots: slots, i: 0, path: path }
     var result
+    var audited = null
+    try {
+      audited = cloneProps(props, { left: AUDIT_NODES }, 0, [])
+    } catch (error) {
+      // a throwing getter is not an audit finding
+    }
+    var started = clock()
     try {
       result = type(props)
+      noteReceipt(nameOf(type), started)
       // Permanent Strict Mode(TM): in the browser every render runs twice and the second result is used.
       // Effects queued by the first run are dropped and slots persist, so state is not applied twice.
       if (session.schedule) {
         session.effects.length = effectsBefore
         frame = { slots: slots, i: 0, path: path }
+        started = clock()
         result = type(props)
+        noteReceipt(nameOf(type), started)
       }
     } finally {
       frame = saved
     }
+    if (audited) auditProps(type, props, audited)
     return expand(result, path + '/c')
   }
   throw new Error('Jact: unsupported element type ' + String(type))
@@ -318,6 +442,8 @@ module.exports = {
   useLayoutCause: useLayoutCause,
   createOutOfContext: createOutOfContext,
   useOutOfContext: useOutOfContext,
+  receipts: receipts,
+  memoRecomputations: memoRecomputations,
   expand: expand,
   beginRender: beginRender,
   endRender: endRender,

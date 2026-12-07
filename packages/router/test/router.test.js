@@ -31,9 +31,18 @@ assert.equal(client.sameOrigin('https://evil.test/'), false)
 assert.equal(client.sameOrigin('http://app.test:8080/'), false)
 assert.equal(client.sameOrigin('//evil.test/x'), false)
 assert.equal(client.sameOrigin('javascript:alert(1)'), false)
-const click = (href) => {
+// Chain Hesitation: setTimeout is a queue the test drains by hand.
+const timers = []
+global.setTimeout = (fn, ms) => (timers.push({ fn, ms }), timers.length)
+global.clearTimeout = (id) => void (timers[id - 1] = null)
+const fire = () => timers.splice(0).forEach((t) => t && t.fn())
+const attrs = {}
+const link = { nodeType: 1, offsetHeight: 0, style: { cursor: 'pointer' }, setAttribute: (k, v) => void (attrs[k] = v) }
+const click = (href, extra, el = link) => {
   const node = client.___ChainComponent({ href }, [])
-  node.props.onClick({ defaultPrevented: false, which: 1, preventDefault() { calls.prevented++ } })
+  const event = { defaultPrevented: false, which: 1, currentTarget: el, preventDefault() { calls.prevented++ }, ...extra }
+  node.props.onClick(event)
+  fire()
 }
 click('https://evil.test/')
 click('//evil.test/')
@@ -46,7 +55,7 @@ global.window.pageYOffset = 500
 global.window.sessionStorage = { setItem: (k, v) => void saved.set(k, v) }
 global.document.documentElement = { scrollHeight: 2000 }
 click('/next')
-assert.equal(calls.write, 1, 'a same-origin click still replaces the document')
+assert.equal(calls.write, 1, 'a same-origin click still replaces the document, after the hesitation')
 assert.deepEqual(JSON.parse(saved.get('lastro:scroll')), { fraction: 0.25, path: '/next' }, 'scrollY over the page height, and where it was headed')
 saved.clear()
 assert.equal(client.rememberScroll('/next#section'), false, 'hash links are left alone')
@@ -58,3 +67,30 @@ delete global.window.sessionStorage
 click('/next')
 assert.equal(calls.write, 3, 'missing storage does not stop it either')
 console.log('ok   router: the scroll fraction is saved before navigating; hash links and storage errors are ignored')
+
+// Chain Hesitation: 300 ms of second thoughts, aria-busy and cursor: progress meanwhile; a second click skips the wait.
+const press = (href, extra) => client.___ChainComponent({ href }, []).props.onClick({ defaultPrevented: false, which: 1, currentTarget: link, preventDefault() { calls.prevented++ }, ...extra })
+const writes = calls.write
+const prevented = calls.prevented
+press('/next')
+assert.equal(client.HESITATION_MS, 300)
+assert.equal(timers.length, 1)
+assert.equal(timers[0].ms, 300)
+assert.equal(calls.write, writes, 'nothing navigates during the hesitation')
+assert.equal(attrs['aria-busy'], 'true')
+assert.equal(link.style.cursor, 'progress')
+press('/next')
+assert.equal(calls.write, writes + 1, 'a second click navigates immediately')
+assert.equal(attrs['aria-busy'], 'false')
+assert.equal(link.style.cursor, 'pointer', 'the cursor is given back')
+fire()
+assert.equal(calls.write, writes + 1, 'and the first timer no longer navigates')
+for (const extra of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { which: 2 }, { defaultPrevented: true }]) {
+  press('/next', extra)
+  assert.equal(timers.length, 0, 'never delayed: ' + JSON.stringify(extra))
+}
+assert.equal(calls.prevented, prevented + 2, 'only the hesitating click and the immediate one were intercepted')
+const blank = client.___ChainComponent({ href: '/next', target: '_blank' }, [])
+blank.props.onClick({ defaultPrevented: false, which: 1, currentTarget: link, preventDefault() { calls.prevented++ } })
+assert.equal(timers.length, 0, 'target=_blank is never delayed')
+console.log('ok   router: Chain Hesitation waits 300 ms, sets aria-busy and cursor, and never delays modifier, middle or target clicks')

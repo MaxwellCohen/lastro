@@ -33,9 +33,23 @@ function ___ChainComponent(props: {
 1. `beforeNavigate(href)` from [thoroughness](/api/thoroughness/) audits the DOM. This takes 40 snapshots, 12 clone passes and a layout audit of every table row.
 2. Your `onClick` runs.
 3. The navigation is handled by Lastro only if all of these hold: the event was not default-prevented, it was a primary-button click (`which === 1`), no modifier key (meta, ctrl, shift, alt) was held, the link has no `target`, and the URL has the same origin as the current page. Otherwise the browser navigates in its usual way.
-4. For a handled click, Lastro calls `event.preventDefault()`, then requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives.
+4. For a handled click, Lastro calls `event.preventDefault()` and waits 300 ms (see [Chain Hesitation](#chain-hesitation)). Then it requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives.
 5. If the status is not `200`, Lastro calls `window.location.assign(href)`.
 6. Otherwise Lastro saves the current scroll position (see [Scroll Misrestoration™](#scroll-misrestoration)), calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
+
+#### Chain Hesitation
+
+A handled click waits 300 ms before navigating, in case it was a mistake. The wait is a single `setTimeout`.
+
+| Case | Result | Why |
+| --- | --- | --- |
+| Plain click or Enter on the link | The link gets `aria-busy="true"` and `cursor: progress` for 300 ms, then navigates. | It might have been a mistake. |
+| A second click on a handled link during the wait | Navigates at once, to the link clicked. The first timer is cancelled. | The second click settles it. |
+| Modifier click, middle click, `target`, cross-origin link, default-prevented click | Not intercepted and not delayed. | Lastro is rude, never harmful. |
+| Navigation starts | `aria-busy` is set to `false` and the previous `cursor` is restored. | Everything is given back. |
+| Hidden tab | Unchanged. The click was the user's. | The user was here a moment ago. |
+
+The pre-navigation audit and your `onClick` run at click time, before the wait. See [Runtime courtesies](/guides/runtime-courtesies/#chain-hesitation).
 
 #### Scroll Misrestoration
 

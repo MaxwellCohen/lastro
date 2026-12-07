@@ -34,6 +34,48 @@ function rememberScroll(href) {
     return false
   }
 }
+// Chain Hesitation(TM): a plain click waits HESITATION_MS before navigating, "in case it was a mistake". Meanwhile the link has
+// aria-busy="true" and cursor: progress. A second click while waiting navigates at once. Modifier-clicks, middle clicks, links with
+// a target and cross-origin links are never intercepted and never delayed. Keyboard activation is a click, so it hesitates too.
+var HESITATION_MS = 300
+var waiting = null
+function relax(link) {
+  if (!link) return
+  $(link).attr('aria-busy', 'false').css('cursor', link.__lastroCursor || '')
+}
+function navigate(href) {
+  // Documents Written Twice(TM): fetch the next page synchronously, then replace the entire document with it.
+  var response = $.ajax({ url: href })
+  if (response.status !== 200) {
+    window.location.assign(href)
+    return
+  }
+  rememberScroll(href)
+  window.history.pushState(null, '', href)
+  document.open()
+  document.write(response.responseText)
+  document.close()
+}
+function hesitate(link, href) {
+  var go = function () {
+    if (waiting && waiting.link === link) waiting = null
+    relax(link)
+    navigate(href)
+  }
+  if (waiting) {
+    // A second click, on this link or another: no more hesitation.
+    clearTimeout(waiting.timer)
+    relax(waiting.link)
+    waiting = null
+    navigate(href)
+    return
+  }
+  if (link) {
+    link.__lastroCursor = link.style ? link.style.cursor : ''
+    $(link).attr('aria-busy', 'true').css('cursor', 'progress')
+  }
+  waiting = { link: link, timer: setTimeout(go, HESITATION_MS) }
+}
 // Every click is audited before the browser is allowed to leave (Pre-Navigation Thoroughness). Then the whole document is replaced.
 function ___ChainComponent(props) {
   checkChain(props)
@@ -45,23 +87,13 @@ function ___ChainComponent(props) {
     onClick: function (event) {
       beforeNavigate(href)
       if (onClick) onClick(event)
-      // Documents Written Twice(TM): fetch the next page synchronously, then replace the entire document with it.
       var plain = !event.defaultPrevented && event.which === 1 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !rest.target
       if (plain && sameOrigin(href)) {
         event.preventDefault()
-        var response = $.ajax({ url: href })
-        if (response.status !== 200) {
-          window.location.assign(href)
-          return
-        }
-        rememberScroll(href)
-        window.history.pushState(null, '', href)
-        document.open()
-        document.write(response.responseText)
-        document.close()
+        hesitate(event.currentTarget || null, href)
       }
     },
     ...rest,
   }, children)
 }
-module.exports = { ___ChainComponent, sameOrigin, withBase, rememberScroll, SCROLL_KEY }
+module.exports = { ___ChainComponent, sameOrigin, withBase, rememberScroll, SCROLL_KEY, HESITATION_MS }

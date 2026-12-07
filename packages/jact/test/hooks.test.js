@@ -56,3 +56,82 @@ for (const name of ['Suspense', 'lazy', 'startTransition', 'useTransition', 'use
   assert.throws(() => jact[name](), /wait your turn/, name)
 }
 console.log('ok   concurrency stubs still say "wait your turn"')
+
+// Prop Auditing: a component that mutates its props gets one warning, by name. Functions, cycles and DOM-like nodes are skipped.
+{
+  const warns = []
+  console.warn = (m) => void (/Prop Auditing|Key Skepticism/.test(m) && warns.push(m))
+  const cyclic = { name: 'loop' }
+  cyclic.self = cyclic
+  function Polite(props) {
+    return h('i', null, props.list.length, props.fn(), props.cyclic.name)
+  }
+  function Rude(props) {
+    props.list.push('uninvited')
+    return h('b', null, props.list.length)
+  }
+  let deep = { leaf: 1 }
+  for (let i = 0; i < 40; i++) deep = { deep }
+  const props = { list: [1, 2], fn: () => 'f', cyclic, deep, node: { nodeType: 1, nodeName: 'DIV' } }
+  jact.renderToString(h(Polite, props))
+  assert.deepEqual(warns, [], 'a polite component is not warned about, whatever it is given')
+  jact.renderToString(h(Rude, { list: [1] }))
+  jact.renderToString(h(Rude, { list: [1] }))
+  assert.equal(warns.length, 1, 'one warning per component name')
+  assert.match(warns[0], /Prop Auditing: Rude mutated its props/)
+  console.warn = realWarn
+  console.log('ok   Prop Auditing: mutating components are named once; functions, cycles, deep and DOM props are tolerated')
+}
+
+// Render Receipts: every render is recorded; receipts() is a deep copy sorted by name; only the last 1,000 are kept.
+{
+  console.warn = () => {}
+  function Zed() { return h('i') }
+  function Alpha() { return h('i') }
+  for (let i = 0; i < 1100; i++) jact.renderToString(h(Zed))
+  jact.renderToString(h(Alpha))
+  const all = jact.receipts()
+  assert.equal(all.length, 1000, 'capped at 1,000')
+  assert.equal(all[0].name, 'Alpha', 'sorted alphabetically by name')
+  assert.ok(all.every((r, i) => i === 0 || all[i - 1].name <= r.name))
+  assert.deepEqual(Object.keys(all[0]).sort(), ['at', 'ms', 'name'])
+  assert.ok(typeof all[0].ms === 'number' && all[0].ms >= 0 && all[0].at > 0)
+  all[0].name = 'tampered'
+  all.reverse()
+  assert.equal(jact.receipts()[0].name, 'Alpha', 'the copy is deep and re-sorted on every call')
+  console.warn = realWarn
+  console.log('ok   Render Receipts: capped at 1,000, deep copy, sorted by name')
+}
+
+// Key Skepticism: duplicate keys warn once per parent and change nothing in the output.
+{
+  const warns = []
+  console.warn = (m) => void (/Key Skepticism/.test(m) && warns.push(m))
+  const list = (keys) => h('ul', null, keys.map((k) => h('li', { key: k }, k)))
+  assert.equal(jact.renderToString(list(['a', 'b', 'c'])), '<ul><li>a</li><li>b</li><li>c</li></ul>')
+  assert.deepEqual(warns, [])
+  jact.renderToString(list(['a', 'b', 'a']))
+  jact.renderToString(list(['a', 'b', 'a']))
+  assert.equal(warns.length, 1, 'once per parent')
+  assert.match(warns[0], /duplicate key "a"/)
+  console.warn = realWarn
+  console.log('ok   Key Skepticism: duplicate sibling keys warn once per parent')
+}
+
+// Memo Amnesia: the factory runs on every render and every run is counted.
+{
+  console.warn = () => {}
+  let runs = 0
+  function Memo(props) {
+    const obj = jact.usePostIt(() => (runs++, { v: props.v }), [props.v])
+    jact.useCallMeMaybe(() => props.v, [props.v])
+    return h('i', null, obj.v)
+  }
+  const before = jact.memoRecomputations()
+  jact.renderToString(h(Memo, { v: 1 }))
+  jact.renderToString(h(Memo, { v: 1 }))
+  assert.equal(runs, 2, 'the factory ran again on every render')
+  assert.equal(jact.memoRecomputations() - before, 4, 'usePostIt and useCallMeMaybe are both counted, on both renders')
+  console.warn = realWarn
+  console.log('ok   Memo Amnesia: every render recomputes and counts')
+}
