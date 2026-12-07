@@ -1,6 +1,9 @@
 'use strict'
 // Remote-Controlled Elements in Node, against a linkedom DOM. linkedom has no focus or caret, so a small shim stands in.
 const assert = require('node:assert/strict')
+
+// Deprecation Notices warn on every hook call; this test is about something else.
+console.warn = () => {}
 const { parseHTML } = require('linkedom')
 
 const { window, document } = parseHTML('<!doctype html><html><body><div id="root"></div></body></html>')

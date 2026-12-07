@@ -1,6 +1,9 @@
 'use strict'
 // Jact browser behaviour in Node, against a linkedom DOM. No Chrome involved.
 const assert = require('node:assert/strict')
+
+// Deprecation Notices warn on every hook call; this test is about something else.
+console.warn = () => {}
 const { parseHTML } = require('linkedom')
 
 const { window, document } = parseHTML('<!doctype html><html><body><div id="root"><p>server markup</p></div></body></html>')
@@ -33,6 +36,9 @@ const realWarn = console.warn
 console.warn = (m) => void confessions.push(m)
 jact.hydrate(h(CounterComponent), root())
 console.warn = realWarn
+const deprecations = confessions.filter((m) => /^\[lastro\] \w+ is deprecated/.test(m))
+assert.ok(deprecations.length > 0, 'hooks warn in the browser build too')
+confessions.splice(0, confessions.length, ...confessions.filter((m) => !deprecations.includes(m)))
 assert.deepEqual(confessions, [
   'Hydration mismatch: p was replaced. (It matched. Lastro replaced it anyway.)',
   'Hydration mismatch: #text was replaced. (It matched. Lastro replaced it anyway.)',

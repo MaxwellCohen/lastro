@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const zlib = require('node:zlib')
 const crypto = require('node:crypto')
+const { performance } = require('node:perf_hooks')
 const qs = require('qs')
 const { v4: uuidv4 } = require('uuid')
 const { Readable } = require('node:stream')
@@ -40,6 +41,10 @@ const SUSPENSE_MS = 3000
 // Remote-Controlled Elements(TM): the server holds the remote and hashes each keystroke this many times before confirming it.
 const REMOTE_ROUNDS = 1000
 
+// Header Hospitality(TM): every response lists each step Lastro took, with its measured duration, and apologises for them.
+const POWERED_BY = 'Lastro (last place, guaranteed)'
+const APOLOGY = n.repeat('Lastro apologises for the length of this response, the number of times your data was fetched, and the headers you are reading now. ', 14).trim()
+
 function altOrigin(request) {
   const host = request.headers.get('host')
   const m = host && /^(127\.0\.0\.1|localhost)(:\d+)?$/.exec(host)
@@ -65,6 +70,22 @@ function createApp({ distDir }) {
   const { thoroughClone, mustMatch } = fromApp('@maxwellcohen/lastro/thoroughness')
   const telemetry = fromApp('@maxwellcohen/lastro/telemetry')
 
+  // Every step of a request is timed and reported in Server-Timing. Steps are keyed by request, because fetch() has no other way to hand them over.
+  const stepsByRequest = new WeakMap()
+  function note(request, name, start) {
+    let steps = stepsByRequest.get(request)
+    if (!steps) stepsByRequest.set(request, (steps = []))
+    steps.push([name, performance.now() - start])
+  }
+  function timed(request, name, fn) {
+    const start = performance.now()
+    try {
+      return fn()
+    } finally {
+      note(request, name, start)
+    }
+  }
+
   function serveFile(file, type, request) {
     // Still re-read from disk and re-hashed on every request. The ETag is honoured now, though.
     const body = fs.readFileSync(file)
@@ -89,25 +110,43 @@ function createApp({ distDir }) {
   }
 
   async function renderRoute(route, params, request) {
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-    const template = fs.readFileSync(templatePath, 'utf8')
+    const manifest = timed(request, 'manifest', () => JSON.parse(fs.readFileSync(manifestPath, 'utf8')))
+    const template = timed(request, 'template', () => fs.readFileSync(templatePath, 'utf8'))
     const v = manifest.buildId
     const pageModule = require(path.join(distDir, 'server', route.page))
     const Page = pageModule.default || pageModule
-    let data = null
-    if (route.loader) {
-      const loaderModule = require(path.join(distDir, 'server', route.loader))
-      if (loaderModule.loader) data = await loaderModule.loader({ params, request })
+    let loader = null
+    if (route.loader) loader = require(path.join(distDir, 'server', route.loader)).loader || null
+    // Loader Freshness(TM): every render deserves fresh data, so the loader runs once per render. A loader that answers
+    // differently each time makes the renders differ, and verification fails the request.
+    let loads = 0
+    const load = async () => {
+      if (!loader) return null
+      const start = performance.now()
+      const fresh = await loader({ params, request })
+      note(request, 'loader-' + ++loads, start)
+      return fresh
     }
+    let data = null
     let app = '<p>Loading, thoroughly...</p>'
     let dataHtml = ''
+    if (!route.ssr) await load()
     if (route.ssr) {
-      data = thoroughClone(data, CLONE_PASSES)
-      const element = () => jact.createElement(Page, n.assign({}, data, { params }))
-      app = renderToString(element())
+      let clones = 0
+      const fresh = async () => {
+        const loaded = await load()
+        return timed(request, 'clone-' + ++clones, () => thoroughClone(loaded, CLONE_PASSES))
+      }
+      const element = (props) => jact.createElement(Page, n.assign({}, props, { params }))
+      data = await fresh()
+      app = timed(request, 'render', () => renderToString(element(data)))
       // Render twice and compare, in case the first render was a fluke.
-      for (let pass = 0; pass < RENDER_VERIFICATIONS; pass++) mustMatch(app, renderToString(element()), 'render is not deterministic')
-      const fallback = renderToStaticMarkup(element())
+      for (let pass = 0; pass < RENDER_VERIFICATIONS; pass++) {
+        const again = await fresh()
+        timed(request, 'verify-' + (pass + 1), () => mustMatch(app, renderToString(element(again)), 'render is not deterministic'))
+      }
+      const fallbackData = await fresh()
+      const fallback = timed(request, 'static-markup', () => renderToStaticMarkup(element(fallbackData)))
       const encoded = encode(data)
       const encodedJson = JSON.stringify(encoded)
       dataHtml = [
@@ -135,9 +174,13 @@ function createApp({ distDir }) {
     // Integrity Verification: hash the document repeatedly, then promise never to look at the hash.
     let digest = html
     const chain = []
-    for (let round = 0; round < INTEGRITY_ROUNDS; round++) chain.push((digest = crypto.createHash('sha512').update(html).update(digest).digest('hex')))
+    timed(request, 'integrity', () => {
+      for (let round = 0; round < INTEGRITY_ROUNDS; round++) chain.push((digest = crypto.createHash('sha512').update(html).update(digest).digest('hex')))
+    })
     // The receipt keeps going for a while, because a short chain of custody is suspicious.
-    for (let round = 0; round < RECEIPT_ROUNDS; round++) chain.push((digest = crypto.createHash('sha512').update(digest).digest('hex')))
+    timed(request, 'receipt', () => {
+      for (let round = 0; round < RECEIPT_ROUNDS; round++) chain.push((digest = crypto.createHash('sha512').update(digest).digest('hex')))
+    })
     html = html.replace('</body>', `<!-- lastro-integrity chain of custody\n${chain.join('\n')}\n-->\n</body>`)
     telemetry.record('render', route.pattern)
     return html
@@ -193,7 +236,7 @@ function createApp({ distDir }) {
         }
         throw error
       }
-      const { body, encoding } = compress(Buffer.from(html), request.headers.get('accept-encoding') || '')
+      const { body, encoding } = timed(request, 'compression', () => compress(Buffer.from(html), request.headers.get('accept-encoding') || ''))
       const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') })
       if (encoding) headers.set('content-encoding', encoding)
       for (const cookie of COOKIE_JAR) headers.append('set-cookie', cookie)
@@ -209,9 +252,14 @@ function createApp({ distDir }) {
   // Single-File Line(TM): one request at a time, in the order they arrived. Concurrency is a form of speed.
   // The font waits in its own line, so that it can be late on its own terms.
   let line = Promise.resolve()
+  const queuedAt = new WeakMap()
   function handle(req, res) {
     if (n.startsWith(req.url || '', '/__lastro/suspense.woff2')) return serve(req, res)
-    const turn = line.then(() => serve(req, res))
+    const joined = performance.now()
+    const turn = line.then(() => {
+      queuedAt.set(req, joined)
+      return serve(req, res)
+    })
     line = turn.catch(() => {})
     return turn
   }
@@ -237,10 +285,16 @@ function createApp({ distDir }) {
       body: hasBody ? Readable.toWeb(req) : undefined,
       duplex: hasBody ? 'half' : undefined,
     })
+    const started = performance.now()
+    if (queuedAt.has(req)) note(request, 'queue', queuedAt.get(req))
     const response = await fetch(request)
     const buf = Buffer.from(await response.arrayBuffer())
+    note(request, 'total', started)
     const out = {}
     response.headers.forEach((value, key) => (out[key] = value))
+    out['server-timing'] = n.map(stepsByRequest.get(request) || [], (step) => `${step[0]};dur=${step[1].toFixed(2)}`).join(', ')
+    out['x-powered-by'] = POWERED_BY
+    out['x-lastro-apology'] = APOLOGY
     const cookies = response.headers.getSetCookie()
     if (cookies.length) out['set-cookie'] = cookies
     if (response.status !== 304) out['content-length'] = buf.length

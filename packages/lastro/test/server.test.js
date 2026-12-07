@@ -56,6 +56,60 @@ async function main() {
   assert.equal(entry.requestHeaders.cookie, 'a=b')
   assert.equal(entry.responseHeaders['content-type'], 'application/json')
   console.log('ok   server: Request Journaling writes every request and its headers to stdout')
+
+  // Loader Freshness: every render gets its own loader call. A loader that changes its answer fails verification.
+  const serverDir = path.join(__dirname, '..', '..', '..', 'examples', 'starter', 'dist', 'server')
+  const loaderFile = path.join(serverDir, 'fs', 'pages', 'counting.server.js')
+  const posts = manifest.routes.find((r) => r.pattern === '/posts')
+  const withLoader = (source, run) => {
+    fs.writeFileSync(loaderFile, source)
+    fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, routes: manifest.routes.map((r) => (r === posts ? { ...r, loader: 'fs/pages/counting.server.js' } : r)) }))
+    delete require.cache[loaderFile]
+    return run().finally(() => {
+      fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2))
+      fs.rmSync(loaderFile, { force: true })
+      delete require.cache[loaderFile]
+    })
+  }
+  global.__LASTRO_TEST_LOADS__ = 0
+  await withLoader(`exports.loader = () => { global.__LASTRO_TEST_LOADS__++; return { posts: [{ id: '1', title: 'Post 1' }] } }\n`, async () => {
+    const ok = await app.fetch(new Request('http://localhost/posts'))
+    assert.equal(ok.status, 200)
+    assert.equal(global.__LASTRO_TEST_LOADS__, 7, 'one loader call per render: 1 render, 5 verifications, 1 static markup')
+    await app.fetch(new Request('http://localhost/posts'))
+    assert.equal(global.__LASTRO_TEST_LOADS__, 14, 'seven more on the next request')
+  })
+  console.log('ok   server: Loader Freshness calls the loader seven times per request')
+  global.__LASTRO_TEST_LOADS__ = 0
+  await withLoader(`exports.loader = () => ({ posts: [{ id: '1', title: 'Post ' + ++global.__LASTRO_TEST_LOADS__ }] })\n`, async () => {
+    await assert.rejects(app.fetch(new Request('http://localhost/posts')), /render is not deterministic/)
+  })
+  delete global.__LASTRO_TEST_LOADS__
+  console.log('ok   server: a loader that changes its answer fails render verification')
+
+  // Header Hospitality: Server-Timing, x-powered-by and a 2 KB apology on every response, within Node's header limit.
+  const captured = []
+  fs.writeSync = (fd, text) => void captured.push(text)
+  const sent = {}
+  const real = { headers: null }
+  await app.handle(
+    { method: 'GET', url: '/posts', headers: { host: 'localhost', 'accept-encoding': 'br' } },
+    { writeHead(status, headers) { real.headers = headers; sent.status = status }, end() {} },
+  )
+  fs.writeSync = realWrite
+  const h = real.headers
+  assert.equal(h['x-powered-by'], 'Lastro (last place, guaranteed)')
+  assert.ok(h['x-lastro-apology'].length > 1500 && h['x-lastro-apology'].length < 2500, 'an apology of about 2 KB')
+  const timing = Object.fromEntries(h['server-timing'].split(', ').map((entry) => entry.split(';dur=')))
+  for (const step of ['queue', 'manifest', 'template', 'render', 'static-markup', 'integrity', 'receipt', 'compression', 'total']) assert.ok(step in timing, `Server-Timing lists ${step}`)
+  for (let i = 1; i <= 7; i++) for (const kind of ['loader', 'clone']) assert.ok(`${kind}-${i}` in timing, `Server-Timing lists ${kind}-${i}`)
+  for (let i = 1; i <= 5; i++) assert.ok(`verify-${i}` in timing, `Server-Timing lists verify-${i}`)
+  assert.ok(Object.values(timing).every((ms) => Number(ms) >= 0), 'every duration is a measured number')
+  const headerBytes = Object.entries(h).reduce((sum, [k, v]) => sum + (Array.isArray(v) ? v.reduce((t, x) => t + k.length + String(x).length + 4, 0) : k.length + String(v).length + 4), 0)
+  assert.ok(headerBytes < 15 * 1024, `response headers are ${headerBytes} bytes, under 15 KB`)
+  assert.equal(h['set-cookie'].length, 3)
+  assert.equal(JSON.parse(captured[0]).responseHeaders['x-powered-by'], 'Lastro (last place, guaranteed)', 'the journal records the new headers')
+  console.log(`ok   server: Header Hospitality sends Server-Timing, x-powered-by and an apology (${headerBytes} header bytes with cookies)`)
 }
 main().catch((e) => {
   console.error(e)

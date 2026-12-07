@@ -209,6 +209,22 @@ export default function NameComponent() {
 }
 ```
 
+## Deprecation Notices
+
+Every call to a hook logs a `console.warn` in the browser and on the server:
+
+```text
+[lastro] useCountry is deprecated and will be renamed to useCountry in 0.1.0. No action is required. Please update your code.
+```
+
+| Where | What Jact does | Why |
+| --- | --- | --- |
+| Every hook call | Logs one warning, named for the hook, on every render. | A deprecation is only noticed when it is repeated. |
+| The new name | The same as the old name. | Lastro has already chosen the best name. In 0.1.0 it will choose it again. |
+| Turning it off | Not possible. | The code requires no action, so there is nothing to acknowledge. |
+
+A component with five hooks logs five warnings per render on the server, and ten in the browser, where each render runs twice. See the [Jact API](/api/jact/#deprecation-notices).
+
 ## Concurrency stubs
 
 `Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use`, `renderToPipeableStream` and `renderToReadableStream` all throw `Lastro does not support concurrency. Please wait your turn.` Jact has no scheduler, so none of these features can be implemented.

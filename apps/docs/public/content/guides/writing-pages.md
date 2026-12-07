@@ -188,6 +188,8 @@ export default function ___PostsComponent({ posts }: { posts: { id: string; titl
 
 The loader receives `{ params, request }` and may be async.
 
+On the server, the loader runs once per render, which is seven times per request (Loader Freshness™). It must return the same data each time. A loader that returns `Date.now()` or a random number makes the renders differ, and the request fails with `render is not deterministic`. See [Performance](/guides/performance/#loaders).
+
 > [!WARNING]
 > A route cannot choose its render mode. Exporting `ssr` from a `.server.ts` file fails the build. Set `render` in `lastro.config.js` for the whole app; see [Render modes](/guides/performance/#render-modes).
 

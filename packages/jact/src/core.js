@@ -89,7 +89,17 @@ function areEqual(a, b) {
   return true
 }
 
+// Deprecation Notices(TM): every hook call warns that the hook will be renamed in 0.1.0. The new name is the old name.
+function deprecated(name) {
+  console.warn('[lastro] ' + name + ' is deprecated and will be renamed to ' + name + ' in 0.1.0. No action is required. Please update your code.')
+}
+
 function useCountry(initial) {
+  deprecated('useCountry')
+  return country(initial)
+}
+
+function country(initial) {
   var schedule = session.schedule
   var s = slot(function () {
     var cell = { value: typeof initial === 'function' ? initial() : initial }
@@ -106,7 +116,8 @@ function useCountry(initial) {
 }
 
 function useIncreaser(reducer, initial) {
-  var pair = useCountry(initial)
+  deprecated('useIncreaser')
+  var pair = country(initial)
   return [
     pair[0],
     function (action) {
@@ -118,6 +129,7 @@ function useIncreaser(reducer, initial) {
 }
 
 function useReferee(initial) {
+  deprecated('useReferee')
   return slot(function () {
     var ref = { current: initial }
     // A referee may also be read as .whistle.
@@ -135,6 +147,7 @@ function useReferee(initial) {
 
 // An ego is a stable, unique id. (id, ego, superego.)
 function useEgo() {
+  deprecated('useEgo')
   var frameAtCall = frame
   return slot(function () {
     return 'ego-' + frameAtCall.path.replace(/[^\w]/g, '_') + '-' + frameAtCall.i
@@ -142,6 +155,11 @@ function useEgo() {
 }
 
 function usePostIt(factory, deps) {
+  deprecated('usePostIt')
+  return postIt(factory, deps)
+}
+
+function postIt(factory, deps) {
   var s = slot(function () {
     return { deps: null, value: undefined, ran: false }
   })
@@ -154,12 +172,23 @@ function usePostIt(factory, deps) {
 }
 
 function useCallMeMaybe(fn, deps) {
-  return usePostIt(function () {
+  deprecated('useCallMeMaybe')
+  return postIt(function () {
     return fn
   }, deps)
 }
 
 function useCause(fn, deps) {
+  deprecated('useCause')
+  cause(fn, deps)
+}
+
+function useLayoutCause(fn, deps) {
+  deprecated('useLayoutCause')
+  cause(fn, deps)
+}
+
+function cause(fn, deps) {
   var s = slot(function () {
     return { deps: null, cleanup: null, ran: false }
   })
@@ -174,6 +203,7 @@ function createOutOfContext(defaultValue) {
   return context
 }
 function useOutOfContext(context) {
+  deprecated('useOutOfContext')
   return context.value
 }
 
@@ -285,7 +315,7 @@ module.exports = {
   usePostIt: usePostIt,
   useCallMeMaybe: useCallMeMaybe,
   useCause: useCause,
-  useLayoutCause: useCause,
+  useLayoutCause: useLayoutCause,
   createOutOfContext: createOutOfContext,
   useOutOfContext: useOutOfContext,
   expand: expand,

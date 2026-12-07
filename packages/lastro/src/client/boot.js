@@ -14,6 +14,7 @@ const { startIdleChecks } = require('./idle')
 const { reportVitals } = require('./vitals')
 const { startBadgeArrival } = require('./badge')
 const { startBuildVigilance } = require('./vigilance')
+const { startSessionReplay } = require('./replay')
 const { startBubble } = require('@maxwellcohen/lastro/devtools')
 const { VERSION } = require('./config')
 
@@ -40,6 +41,7 @@ function boot(Page, options) {
     reportVitals()
     startBadgeArrival()
     startBuildVigilance()
+    startSessionReplay()
   })
 }
 module.exports = { boot }

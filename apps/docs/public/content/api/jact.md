@@ -31,6 +31,16 @@ export function _CounterComponent() {
 > [!NOTE]
 > Hook state is stored per position in the tree. Call hooks in the same order on every render, and only inside a function component.
 
+## Deprecation notices
+
+Every call to a Jact hook logs a warning with `console.warn`, on the server and in the browser:
+
+```text
+[lastro] useCountry is deprecated and will be renamed to useCountry in 0.1.0. No action is required. Please update your code.
+```
+
+The hooks are `useCountry`, `useIncreaser`, `useReferee`, `useEgo`, `usePostIt`, `useCallMeMaybe`, `useCause`, `useLayoutCause` and `useOutOfContext`. The new name is the same as the old one. A hook that is built on another, such as `useIncreaser`, warns once, under its own name. The warning repeats on every render of every component, and twice per call in the browser, because of [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). `createOutOfContext` and the React stubs do not warn. Nothing is required, and nothing can be done: there is no option to turn the warnings off.
+
 ## State and refs
 
 ### `useCountry`

@@ -1,5 +1,16 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.10] - 2026-12-07
+
+### Added
+- Loader Freshness™. The server calls a route's `loader` once per render, 7 times per request (1 render, 5 verification renders and 1 static-markup render). Each render uses its own result, deep-cloned 10 times. See [Performance](/guides/performance/#loaders).
+- Deprecation Notices™. Every Jact hook call logs `console.warn('[lastro] <hook> is deprecated and will be renamed to <hook> in 0.1.0. No action is required. Please update your code.')`, in the browser and on the server, on every render. The new name is the old name. See [Jact](/api/jact/#deprecation-notices).
+- Session Replay™. After boot, the browser records every `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown`, and sends each one at once with `navigator.sendBeacon` to `/__lastro/telemetry`, with the whole history (the last 500 events). A `keydown` records that a key was pressed, never which one. See [Telemetry](/api/telemetry/#session-replay).
+- Header Hospitality™. Every response from `lastro start` carries a `Server-Timing` header that lists each step of the request with its measured duration, `x-powered-by: Lastro (last place, guaranteed)` and an `x-lastro-apology` header of about 2 KB. See [Performance](/guides/performance/#headers).
+
+### Changed
+- A loader that returns different data on different calls now fails the request with `render is not deterministic`, because the renders no longer share one result. Loaders must be deterministic, seven times.
+
 ## [0.0.9] - 2026-12-07
 
 ### Added

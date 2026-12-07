@@ -80,6 +80,37 @@ async function main() {
   assert.equal(buildIdUrl(), '/build-id.json')
   delete global.window
   console.log('ok   vigilance: polls every two seconds without cache, reloads on a new build id, respects the base path')
+
+  // Session Replay: one beacon per event, the whole history each time, capped at 500, never which key.
+  const { startSessionReplay, telemetryUrl, HISTORY_MAX } = require('../src/client/replay')
+  const listeners = {}
+  const beacons = []
+  const realReplay = { window: global.window, navigator: global.navigator }
+  global.window = { __LASTRO_BASE__: '/', pageXOffset: 0, pageYOffset: 40, innerWidth: 800, innerHeight: 600, addEventListener: (type, fn) => void (listeners[type] = fn) }
+  Object.defineProperty(global, 'navigator', { configurable: true, value: { sendBeacon: (url, body) => (beacons.push([url, JSON.parse(body)]), true) } })
+  try {
+    startSessionReplay()
+    assert.deepEqual(Object.keys(listeners).sort(), ['click', 'keydown', 'mousemove', 'pointermove', 'resize', 'scroll'])
+    listeners.mousemove({ type: 'mousemove', clientX: 3, clientY: 4 })
+    listeners.keydown({ type: 'keydown', key: 'p', code: 'KeyP', clientX: 9 })
+    listeners.scroll({ type: 'scroll' })
+    assert.equal(beacons.length, 3, 'one beacon per event, no throttling')
+    assert.equal(beacons[0][0], '/__lastro/telemetry')
+    assert.deepEqual(beacons[2][1].events.map((e) => e.type), ['mousemove', 'keydown', 'scroll'], 'each beacon carries the whole history so far')
+    assert.deepEqual(Object.keys(beacons[1][1].events[1]).sort(), ['at', 'type'], 'a keypress records that a key was pressed and nothing else')
+    assert.ok(!JSON.stringify(beacons).includes('KeyP') && !JSON.stringify(beacons).includes('"p"'), 'which key is never sent')
+    for (let i = 0; i < 600; i++) listeners.click({ type: 'click', clientX: i, clientY: i })
+    assert.equal(HISTORY_MAX, 500)
+    const last = beacons[beacons.length - 1][1].events
+    assert.equal(last.length, 500, 'history is capped at the last 500 events')
+    assert.equal(last[499].x, 599)
+    global.window.__LASTRO_BASE__ = '/lastro/'
+    assert.equal(telemetryUrl(), '/lastro/__lastro/telemetry', 'the beacon respects the base path')
+  } finally {
+    global.window = realReplay.window
+    Object.defineProperty(global, 'navigator', { configurable: true, value: realReplay.navigator })
+  }
+  console.log('ok   replay: one beacon per event with the whole history (capped at 500), key presses carry no key, base path respected')
 }
 main().catch((e) => {
   console.error(e)

@@ -27,6 +27,21 @@ The server endpoint reads the body, records a `client` event with the detail `be
 
 The framework records `boot`, `render`, `error`, `paint` and `idle-check-<n>` events.
 
+### Session replay
+
+After boot, the browser build sends a second kind of report. It is not part of the `record` API. A listener on `window` handles `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown`. For each event it appends an entry to a history, and calls `navigator.sendBeacon('/__lastro/telemetry', body)` before the next event is handled. Lastro calls this Session Replay™.
+
+| Part | What it is | Why |
+| --- | --- | --- |
+| `name` | `replay` | The endpoint still records a `client` event with the detail `beacon`. |
+| `events` | The last 500 entries, oldest first. Each has `type` and `at` (`Date.now()`), and `x` and `y` where they apply: the pointer position, the scroll offset or the window size. | A replay needs a past. |
+| `keydown` | `type` and `at` only. Never the key, the code or the target. | Lastro is rude, never harmful. What users type is not recorded. |
+| Rate | One beacon per event. No throttling or batching. | A pointer that moves 60 times a second deserves 60 beacons a second. |
+| Size | Each body holds the history so far, so it grows until it holds 500 events. | Each beacon should stand on its own. |
+| URL | `/__lastro/telemetry` under the base path. | The app's own origin is the only place Lastro sends anything. |
+
+In a static export there is no endpoint, so each beacon gets a `404`. The page ignores it and keeps recording. See [Performance](/guides/performance/#recording).
+
 ### `count`
 
 ```ts

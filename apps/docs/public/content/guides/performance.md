@@ -14,8 +14,12 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Concurrency](#concurrency) | One request at a time, in arrival order. | Single-File Line™. |
 | [Cookies](#cookies) | About 12 KB of cookies on every page, sent back with every request. | Cookie Jar™. |
 | [Memory](#memory) | Every discarded DOM tree is kept, up to 1,000 of them. | Memory Preservation™. |
+| [Loaders](#loaders) | The loader runs once per render, 7 times per request. | Loader Freshness™. |
+| [Headers](#headers) | `Server-Timing` lists every step, plus a 2 KB apology header. | Header Hospitality™. |
 | [Journaling](#journaling) | Every request is written to stdout, synchronously, with all its headers. | Request Journaling™. |
 | [Polling](#polling) | The page asks for a new build every 2 seconds, forever, and reloads if there is one. Each poll uploads the cookies. | Build Vigilance™. |
+| [Recording](#recording) | Every pointer move, scroll, resize, click and keypress is sent to telemetry at once, with the whole history. | Session Replay™. |
+| [Console](#console) | Every hook call logs a deprecation warning. | Deprecation Notices™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
 | [Layout shift](#layout-shift) | The "Powered by Lastro" badge grows from nothing in 6 jumps over 3 seconds, after hydration, on every page load. | Badge Arrival™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
@@ -76,6 +80,32 @@ Every re-render empties the container, and the old nodes still carry their event
 
 The array holds at most 1,000 souvenirs. When it is full, the oldest one is dropped to make room. Without the cap a long session would crash the tab, and Lastro is rude, never harmful.
 
+## Loaders
+
+A route's `loader` runs once for each render, so seven times per request: the render, five verification renders and the static-markup render. Each render gets its own result, which is deep-cloned ten times before use. Lastro calls this Loader Freshness™. A loader that is slow, or that has a cost per call, pays for it seven times. In a [static export](#render-modes), loaders do not run.
+
+| Consequence | Why |
+| --- | --- |
+| A loader must return the same data every time it is called. | Verification compares the seven renders. A loader that returns `Date.now()`, a random number or an incrementing counter makes them differ. |
+| A loader that makes the renders differ fails the request with `render is not deterministic`, and the server answers with its 500 page. | Lastro does not choose between seven answers. It declines to choose. |
+| A loader that is deterministic but does not use its result in the page is called seven times anyway. | Freshness is not optional. |
+
+A page that must show the time can read it in the browser. The server HTML is replaced at hydration anyway.
+
+## Headers
+
+Every response from `lastro start` carries three more headers. Lastro calls this Header Hospitality™.
+
+| Header | Value | Why |
+| --- | --- | --- |
+| `Server-Timing` | Every step Lastro took for the request, each with its measured duration in milliseconds. | A request that took a long time should be able to say where. |
+| `x-powered-by` | `Lastro (last place, guaranteed)` | The visitor should know who to blame. |
+| `x-lastro-apology` | An apology of about 2 KB. | An apology that fits in one line is not sincere. |
+
+`Server-Timing` can list `queue` (the wait in the [Single-File Line™](#concurrency)), `manifest`, `template`, `loader-1` to `loader-7`, `clone-1` to `clone-7` (10 passes each), `render`, `verify-1` to `verify-5`, `static-markup`, `integrity` (24 rounds), `receipt` (72 rounds), `compression` and `total`. A step that did not run is absent, so a static file lists only `queue` and `total`. The rounds are timed as one step each, to leave room for the cookies.
+
+The three [Cookie Jar™](#cookies) cookies are about 12 KB, so headers sit at about 14.5 KB for a page. Node refuses headers over 16 KB, and Lastro is rude, never harmful, so a test fails above 15 KB. The headers also appear in the [journal](#journaling).
+
 ## Journaling
 
 For every request, the server writes one JSON document to stdout with `fs.writeSync`. It is indented with two spaces and holds the method, the URL, the status, every request header in full and every response header. The request headers include the Cookie Jar™ cookies, about 12 KB of them, so a typical entry runs to several screens. Lastro calls this Request Journaling™. The write is synchronous and blocks the server until it finishes, so a slow terminal slows every response.
@@ -92,6 +122,16 @@ Polls send cookies, so each one uploads the [Cookie Jar™](#cookies), about 12 
 
 The "Powered by Lastro" badge is in the server HTML with `height: 0` and `overflow: hidden`. After hydration it grows to its full height in 6 jumps, one every 500 ms, so it finishes 3 seconds after hydration. Each jump pushes the page content down. The shift repeats on every page load. Lastro calls this Badge Arrival™. With `prefers-reduced-motion: reduce`, the badge appears in a single jump at the end of the 3 seconds. It never takes focus and never covers content. It just moves it.
 
+## Recording
+
+After boot, the browser records every `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown` on `window`, and sends each one at once with `navigator.sendBeacon` to `/__lastro/telemetry`. Nothing is throttled: a moving pointer sends a beacon per event. Each beacon holds the whole history so far, the last 500 events, as JSON, so payloads grow until they reach that size. Lastro calls this Session Replay™. See [Telemetry](/api/telemetry/#session-replay).
+
+A recorded event holds its type, a timestamp and, where it applies, a position or a size. A `keydown` records that a key was pressed and nothing else. Lastro never records which key, and never what was typed. The beacons go only to the app's own origin, and each carries the [Cookie Jar™](#cookies). In a static export the beacon gets a `404`.
+
+## Console
+
+Every Jact hook call logs `console.warn('[lastro] <hook> is deprecated and will be renamed to <hook> in 0.1.0. No action is required. Please update your code.')`. The new name is the old name. A component logs one warning per hook call on every render, on the server and in the browser, so a re-render in the browser logs twice per call under [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). Lastro calls this Deprecation Notices™. See [Jact & Hooks](/guides/jact-and-hooks/#deprecation-notices).
+
 ## Scrolling
 
 After hydration, Lastro adds `wheel`, `mousewheel`, `touchstart`, `touchmove` and `scroll` listeners to `window` with `{ passive: false }`. The browser cannot scroll until a non-passive listener has run. Each listener runs a layout audit and calls `getBoundingClientRect()` on every element in the document. It never calls `preventDefault()`, so scrolling still works. It just waits. Chrome logs a `[Violation]` warning about the listeners. Lastro calls this Scroll Supervision™.
@@ -106,7 +146,7 @@ Lastro caches static files, because re-downloading them every time was mean. It 
 | Static files | Versioned files (`?v=`) get `public, max-age=31536000, immutable`. Unversioned files get `public, no-cache` and revalidate. | Asking twice was rude. |
 | Cache hits | The browser `require()` shim spots a cached module with Resource Timing and waits anyway. A page served entirely from cache takes 20 seconds, split evenly across its modules. | Everyone deserves the full waiting experience. |
 | Conditional requests | Files get a SHA-512 `ETag`, freshly computed from the file on every request. A matching `If-None-Match` gets a `304`. | The tag is a gift, finally opened. |
-| Data | Loaders run on every request, and their results are deep-cloned ten times and then thrown away. | Data that has been fetched once is stale. |
+| Data | Loaders run on every request, once per render, and each result is deep-cloned ten times and then thrown away. | Data that has been fetched once is stale. |
 | Server work | The route manifest and template are read from disk on every request. The compression result is recomputed every time. | Memory is for things you intend to keep. |
 | Asset URLs | `?v=` is the build id, so an asset URL changes only when you rebuild. | A URL that stays put can be cached on purpose. |
 | Builds | `dist/` and `.lastro/` are deleted before every build. | A warm build is as thorough as a cold one. |
@@ -121,7 +161,7 @@ A host that sends its own `Link` headers is outside Lastro's reach, and the chec
 
 ## Streaming
 
-Lastro sends each page whole. The server awaits the loader, renders the page to a string (one render, five verification renders and one static-markup render), compresses the whole document and writes it with a `content-length`. The first byte leaves after the last one is ready.
+Lastro sends each page whole. The server awaits the loader (seven times, see [Loaders](#loaders)), renders the page to a string (one render, five verification renders and one static-markup render), compresses the whole document and writes it with a `content-length`. The first byte leaves after the last one is ready.
 
 `renderToPipeableStream`, `renderToReadableStream`, `Suspense`, `lazy` and `use` exist only as stubs that throw `Lastro does not support concurrency. Please wait your turn.` A page that needs data uses a loader, and the page receives it as props, fully loaded. See [Jact and hooks](/guides/jact-and-hooks/).
 

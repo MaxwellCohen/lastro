@@ -20,7 +20,19 @@ function Component() {
   const Inner = () => h('b', null, jact.useOutOfContext(ctx))
   return h('p', { id: ego }, n, '/', sum, '/', memo, h(ctx.Provider, { value: 'provided' }, h(Inner)), h(Inner))
 }
+// Deprecation Notices: every hook call warns, once per call, on every render.
+const warnings = []
+const realWarn = console.warn
+console.warn = (m) => void warnings.push(m)
 const html = jact.renderToString(h(Component))
+jact.renderToString(h(Component))
+console.warn = realWarn
+const notice = (name) => `[lastro] ${name} is deprecated and will be renamed to ${name} in 0.1.0. No action is required. Please update your code.`
+const hooks = ['useCountry', 'useIncreaser', 'useReferee', 'usePostIt', 'useCallMeMaybe', 'useEgo', 'useCause', 'useLayoutCause']
+for (const name of hooks) assert.equal(warnings.filter((m) => m === notice(name)).length, 2, `${name} warns once per call, on each of two renders`)
+assert.equal(warnings.filter((m) => m === notice('useOutOfContext')).length, 4, 'useOutOfContext warns for each of its two calls on each render')
+assert.equal(warnings.length, 8 * 2 + 4, 'no hook warns more than once per call (useIncreaser, useCallMeMaybe do not double up)')
+console.log('ok   deprecation notices: one warning per hook call')
 assert.match(html, /^<p id="ego-r-\d+">41\/10\/42<b>provided<\/b><b>default<\/b><\/p>$/)
 console.log('ok   renamed hooks render:', html)
 
