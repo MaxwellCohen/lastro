@@ -1,0 +1,20 @@
+{
+  "name": "kitchen-sink",
+  "private": true,
+  "version": "0.0.7",
+  "description": "A small Lastro app that uses every user-facing piece of the framework together, and the integration test that proves it.",
+  "scripts": {
+    "dev": "lastro dev",
+    "build": "lastro build",
+    "start": "lastro start",
+    "lint": "lastro lint",
+    "test": "lastro test",
+    "format": "lastro format"
+  },
+  "dependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.4.5"
+  }
+}

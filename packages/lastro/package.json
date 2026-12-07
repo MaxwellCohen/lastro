@@ -124,7 +124,7 @@
     "prepack": "node ./scripts/assemble.cjs",
     "pretest": "node ./scripts/assemble.cjs",
     "test": "node test/guard.test.js && node test/signal.test.js && node test/bans.test.js && node test/naming.test.js && node test/natives.test.js && node test/members.test.js && node test/server.test.js && node test/csr.test.js && node test/client.test.js && node test/changelog.test.js && node test/dx.test.js && node test/commands.test.js && node test/doctor.test.js && node test/build.test.js && node test/cjs-only.test.js",
-    "test:integration": "node test/signal.integration.js && node test/bans.integration.js && node test/naming.integration.js && node test/lint.integration.js",
+    "test:integration": "node test/signal.integration.js && node test/bans.integration.js && node test/naming.integration.js && node test/lint.integration.js && node test/kitchen.integration.js",
     "build": "node ./scripts/assemble.cjs",
     "lint": "node test/cjs-only.test.js"
   },

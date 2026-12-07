@@ -33,6 +33,16 @@ importers:
         specifier: 5.4.5
         version: 5.4.5
 
+  examples/kitchen-sink:
+    dependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../../packages/lastro
+    devDependencies:
+      typescript:
+        specifier: 5.4.5
+        version: 5.4.5
+
   examples/starter:
     dependencies:
       '@maxwellcohen/lastro':
