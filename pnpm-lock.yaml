@@ -139,7 +139,25 @@ importers:
         specifier: workspace:*
         version: link:../lastro
 
+  packages/fetch:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
+  packages/forms:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
   packages/head:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
+  packages/i18n:
     devDependencies:
       '@maxwellcohen/lastro':
         specifier: workspace:*
@@ -932,6 +950,12 @@ importers:
         version: link:../lastro
 
   packages/serializer:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
+  packages/store:
     devDependencies:
       '@maxwellcohen/lastro':
         specifier: workspace:*

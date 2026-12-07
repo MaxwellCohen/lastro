@@ -54,6 +54,26 @@
       "browser": "./pkg/telemetry/client.js",
       "require": "./pkg/telemetry/index.js"
     },
+    "./store": {
+      "types": "./pkg/store/index.d.ts",
+      "browser": "./pkg/store/index.js",
+      "require": "./pkg/store/index.js"
+    },
+    "./i18n": {
+      "types": "./pkg/i18n/index.d.ts",
+      "browser": "./pkg/i18n/index.js",
+      "require": "./pkg/i18n/index.js"
+    },
+    "./forms": {
+      "types": "./pkg/forms/index.d.ts",
+      "browser": "./pkg/forms/index.js",
+      "require": "./pkg/forms/index.js"
+    },
+    "./fetch": {
+      "types": "./pkg/fetch/index.d.ts",
+      "browser": "./pkg/fetch/index.js",
+      "require": "./pkg/fetch/index.js"
+    },
     "./thoroughness": {
       "browser": "./pkg/thoroughness/client.js",
       "require": "./pkg/thoroughness/index.js"

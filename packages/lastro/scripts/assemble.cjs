@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..')
 const packages = path.join(root, '..')
 const out = path.join(root, 'pkg')
 const { inflate } = require('./inflate-types.cjs')
-const MEMBERS = ['jact', 'jqueasy', 'router', 'image', 'head', 'serializer', 'telemetry', 'thoroughness', 'polyfills', 'devtools', 'test-utils', 'eslint-config', 'prettier-config', 'tsconfig', 'types']
+const MEMBERS = ['jact', 'jqueasy', 'router', 'image', 'head', 'serializer', 'telemetry', 'store', 'i18n', 'forms', 'fetch', 'thoroughness', 'polyfills', 'devtools', 'test-utils', 'eslint-config', 'prettier-config', 'tsconfig', 'types']
 
 fs.rmSync(out, { recursive: true, force: true })
 for (const name of MEMBERS) {
