@@ -517,6 +517,479 @@ async function main() {
   assert.equal(run.during.length, 1, 'with no overlay')
   assert.ok(dump().some((l) => /proof of work skipped: crypto\.subtle is unavailable/.test(l)), 'and a log line says why')
   console.log('ok   proof of work: SHA-256("<buildId>:<path>:<nonce>") with leading zero bits, behind an h1-less overlay with no spinner animation under reduced motion; capped by attempts and by time; skipped without crypto.subtle')
+  await thoroughness()
+}
+// Browser Thoroughness(TM): the eight background features, against fake documents and windows.
+async function thoroughness() {
+  const vm = require('node:vm')
+  const tally = require('../src/client/tally')
+  const { dump } = require('../src/client/logger')
+  const saved = {}
+  const set = (name, value) => {
+    if (!(name in saved)) saved[name] = Object.getOwnPropertyDescriptor(global, name)
+    Object.defineProperty(global, name, { configurable: true, writable: true, value })
+  }
+  const restore = () => {
+    for (const name of Object.keys(saved)) {
+      if (saved[name]) Object.defineProperty(global, name, saved[name])
+      else delete global[name]
+      delete saved[name]
+    }
+  }
+  const fakeDoc = (extra) => {
+    const listeners = []
+    const doc = Object.assign(
+      {
+        hidden: false,
+        addEventListener: (type, fn) => type === 'visibilitychange' && listeners.push(fn),
+        setHidden(hidden) {
+          doc.hidden = hidden
+          listeners.forEach((fn) => fn())
+        },
+      },
+      extra,
+    )
+    return doc
+  }
+  const fakeTimers = () => {
+    const timers = new Map()
+    let id = 0
+    set('setInterval', (fn, ms) => (timers.set(++id, { fn, ms }), id))
+    set('clearInterval', (handle) => timers.delete(handle))
+    return timers
+  }
+  const logged = (re) => dump().filter((l) => re.test(l))
+
+  // Polling Clock
+  {
+    const { startPollingClock, MAX_TICKS, INTERVAL_MS } = require('../src/client/clock')
+    const timers = fakeTimers()
+    const attrs = []
+    const doc = fakeDoc({ body: { setAttribute: (k, v) => attrs.push([k, v]) } })
+    set('document', doc)
+    try {
+      const clock = startPollingClock()
+      assert.equal(INTERVAL_MS, 1)
+      assert.equal(timers.size, 1)
+      assert.equal([...timers.values()][0].ms, 1, 'one millisecond')
+      ;[...timers.values()][0].fn()
+      assert.equal(attrs[0][0], 'data-lastro-now')
+      assert.match(attrs[0][1], /^\d+$/, 'the value is the time')
+      doc.setHidden(true)
+      assert.equal(timers.size, 0, 'a hidden tab stops the clock')
+      doc.setHidden(false)
+      assert.equal(timers.size, 1, 'and a visible one starts it again')
+      assert.equal(MAX_TICKS, 600000)
+      const tick = [...timers.values()][0].fn
+      for (let i = 0; i < MAX_TICKS + 5; i++) tick()
+      assert.equal(clock.ticks(), MAX_TICKS, 'the clock stops at its cap')
+      assert.equal(timers.size, 0)
+      doc.setHidden(true)
+      doc.setHidden(false)
+      assert.equal(timers.size, 0, 'and does not start again')
+      set('document', fakeDoc({ hidden: true, body: { setAttribute() {} } }))
+      startPollingClock()
+      assert.equal(timers.size, 0, 'a page that boots hidden does not start it')
+    } finally {
+      restore()
+    }
+    console.log('ok   clock: data-lastro-now written every millisecond, paused while hidden, capped at 600,000 writes')
+  }
+
+  // Idle Refusal
+  {
+    const { startIdleRefusal, MAX_PERIODS } = require('../src/client/refusal')
+    const doc = fakeDoc()
+    set('document', doc)
+    const queue = []
+    set('window', { requestIdleCallback: (fn) => queue.push(fn) })
+    set('navigator', { scheduling: { isInputPending: () => false } })
+    try {
+      const refusal = startIdleRefusal()
+      assert.equal(queue.length, 1, 'the first idle period is requested at once')
+      let calls = 0
+      queue.shift()({ timeRemaining: () => (calls++ < 40 ? 10 : 0) })
+      assert.ok(calls > 40, 'the whole idle period is spent')
+      assert.equal(queue.length, 1, 'and the next one is requested')
+      set('navigator', { scheduling: { isInputPending: () => true } })
+      calls = 0
+      queue.shift()({ timeRemaining: () => (calls++, 10) })
+      assert.equal(calls, 1, 'pending input ends the work after one chunk')
+      assert.equal(queue.length, 1, 'but the next idle period is still requested')
+      doc.setHidden(true)
+      queue.shift()({ timeRemaining: () => 10 })
+      assert.equal(queue.length, 0, 'a hidden tab is not scheduled for')
+      doc.setHidden(false)
+      assert.equal(queue.length, 1, 'and is again when it is visible')
+      while (queue.length) queue.shift()({ timeRemaining: () => 0 })
+      assert.equal(refusal.periods(), MAX_PERIODS, 'idle periods are capped')
+      assert.equal(MAX_PERIODS, 1200)
+      // Without requestIdleCallback the same loop runs on setTimeout.
+      set('window', {})
+      const later = []
+      set('setTimeout', (fn) => later.push(fn))
+      const fallback = startIdleRefusal()
+      assert.equal(later.length, 1)
+      later.shift()()
+      assert.equal(fallback.periods(), 1)
+      assert.equal(later.length, 1, 'the fallback reschedules itself')
+    } finally {
+      restore()
+    }
+    console.log('ok   refusal: every idle period spent on arithmetic, yields to pending input, stops while hidden, capped at 1,200 periods, setTimeout fallback')
+  }
+
+  // Worker Committee
+  {
+    const { startWorkerCommittee, workerSource, WORKERS, STRING_LENGTH, MAX_MESSAGES } = require('../src/client/committee')
+    assert.equal(WORKERS, 8)
+    assert.equal(STRING_LENGTH, 262144, '256 KB')
+    // The worker's own source, run in a sandbox.
+    const posted = []
+    const sandbox = { postMessage: (m) => posted.push(m), setInterval: (fn) => (sandbox.tick = fn) }
+    vm.runInNewContext(workerSource(), sandbox)
+    sandbox.tick()
+    assert.equal(posted[0].length, 262144, 'each string is 262,144 characters')
+    sandbox.onmessage({ data: 'pause' })
+    sandbox.tick()
+    assert.equal(posted.length, 1, 'a paused worker sends nothing')
+    sandbox.onmessage({ data: 'resume' })
+    for (let i = 0; i < MAX_MESSAGES + 10; i++) sandbox.tick()
+    assert.equal(posted.length, MAX_MESSAGES, 'a worker stops at its cap')
+    assert.match(workerSource(), /,1000\);$/, 'once a second')
+
+    const made = []
+    class FakeWorker {
+      constructor(url) {
+        this.url = url
+        this.sent = []
+        this.terminated = false
+        made.push(this)
+      }
+      postMessage(m) {
+        this.sent.push(m)
+      }
+      terminate() {
+        this.terminated = true
+      }
+    }
+    const urlSaved = { c: URL.createObjectURL, r: URL.revokeObjectURL }
+    const revoked = []
+    URL.createObjectURL = () => 'blob:fake'
+    URL.revokeObjectURL = (u) => revoked.push(u)
+    const doc = fakeDoc()
+    const winListeners = {}
+    set('document', doc)
+    set('window', { addEventListener: (t, f) => (winListeners[t] = f) })
+    set('Worker', FakeWorker)
+    try {
+      tally.reset()
+      const committee = startWorkerCommittee()
+      assert.equal(made.length, 8)
+      assert.ok(made.every((w) => w.url === 'blob:fake'), 'from a Blob URL')
+      assert.deepEqual(revoked, ['blob:fake'], 'which is revoked once the workers have it')
+      made[0].onmessage({ data: 'x'.repeat(262144) })
+      assert.equal(tally.totals()['worker-chars'], 262144, 'the length is measured')
+      doc.setHidden(true)
+      assert.ok(made.every((w) => w.sent[w.sent.length - 1] === 'pause'), 'a hidden tab pauses every worker')
+      doc.setHidden(false)
+      assert.ok(made.every((w) => w.sent[w.sent.length - 1] === 'resume'))
+      winListeners.pagehide()
+      assert.ok(made.every((w) => w.terminated), 'pagehide terminates them all')
+      assert.equal(committee.size(), 0)
+      // CSP or a constructor that throws: caught, logged, nothing left running.
+      made.length = 0
+      let n = 0
+      set(
+        'Worker',
+        class extends FakeWorker {
+          constructor(url) {
+            super(url)
+            if (++n === 3) throw new Error('blocked by Content Security Policy')
+          }
+        },
+      )
+      assert.equal(startWorkerCommittee(), null)
+      assert.ok(made.length === 3 && made.slice(0, 2).every((w) => w.terminated), 'workers already made are terminated')
+      assert.equal(logged(/worker committee skipped: blocked by Content Security Policy/).length, 1)
+      // A worker that fails to load ends the committee.
+      made.length = 0
+      set('Worker', FakeWorker)
+      startWorkerCommittee()
+      made[1].onerror({ message: 'refused' })
+      assert.ok(made.every((w) => w.terminated))
+      assert.equal(logged(/worker committee: a worker failed \(refused\)/).length, 1)
+      // No Worker at all.
+      set('Worker', undefined)
+      assert.equal(startWorkerCommittee(), null)
+      assert.equal(logged(/worker committee skipped: Worker or Blob is unavailable/).length, 1)
+    } finally {
+      URL.createObjectURL = urlSaved.c
+      URL.revokeObjectURL = urlSaved.r
+      restore()
+    }
+    console.log('ok   committee: 8 Blob workers send 262,144 characters once a second (cap 600 each), paused while hidden, terminated on pagehide, CSP failures caught and logged')
+  }
+
+  // Mutation Auditing
+  {
+    const { startMutationAuditing, MAX_PER_SECOND, MAX_AUDITS } = require('../src/client/audit')
+    assert.equal(MAX_PER_SECOND, 10)
+    let reads = 0
+    const doc = fakeDoc({
+      documentElement: {
+        get outerHTML() {
+          reads++
+          return '<html>' + 'x'.repeat(100) + '</html>'
+        },
+      },
+    })
+    let callback = null
+    let observed = null
+    class FakeObserver {
+      constructor(fn) {
+        callback = fn
+      }
+      observe(target, options) {
+        observed = [target, options]
+      }
+      disconnect() {}
+    }
+    set('document', doc)
+    set('MutationObserver', FakeObserver)
+    const realNow = Date.now
+    let now = 5000
+    Date.now = () => now
+    try {
+      tally.reset()
+      startMutationAuditing()
+      assert.equal(observed[0], doc, 'the whole document')
+      assert.deepEqual(observed[1], { subtree: true, childList: true, attributes: true, characterData: true })
+      const before = dump().length
+      for (let i = 0; i < 25; i++) callback([{}, {}])
+      assert.equal(reads, 10, 'ten audits in the first second, the rest dropped')
+      assert.equal(Math.min(dump().length - before, 10), 10, 'one log line each')
+      assert.match(dump()[dump().length - 1], /mutation audit 10: 2 changes, document is 113 characters/)
+      assert.equal(tally.totals()['audit-chars'], 1130)
+      now += 1000
+      callback([{}])
+      assert.equal(reads, 11, 'the next second has a new allowance')
+      doc.setHidden(true)
+      now += 1000
+      callback([{}])
+      assert.equal(reads, 11, 'a hidden tab is not audited')
+      doc.setHidden(false)
+      for (let i = 0; i < MAX_AUDITS + 50; i++) {
+        now += 1000
+        callback([{}])
+      }
+      assert.equal(reads, MAX_AUDITS, 'and the total is capped')
+    } finally {
+      Date.now = realNow
+      restore()
+    }
+    console.log('ok   audit: serializes the document per batch, at most 10 a second and 1,000 in all, logs only (no DOM writes, so no loop), skips hidden tabs')
+  }
+
+  // Second Opinion
+  {
+    const { startSecondOpinion, collectUrls, MAX_URLS } = require('../src/client/opinion')
+    assert.equal(MAX_URLS, 300)
+    const node = (attr, value) => ({ getAttribute: (name) => (name === attr ? value : null) })
+    const nodes = [
+      node('src', '/a.js'),
+      node('href', 'style.css?v=1'),
+      node('src', 'https://a.test/img.png#top'),
+      node('src', '/a.js'),
+      node('src', 'https://cdn.test/x.js'),
+      node('src', 'data:image/png;base64,AAAA'),
+      node('src', '/missing.js'),
+    ]
+    const doc = fakeDoc({ querySelectorAll: () => nodes })
+    set('document', doc)
+    set('location', { href: 'https://a.test/dir/page', origin: 'https://a.test' })
+    let active = 0
+    let overlap = false
+    const calls = []
+    const sizes = { 'https://a.test/a.js': [10, 10], 'https://a.test/dir/style.css?v=1': [5, 7], 'https://a.test/img.png': [3, 3] }
+    set('fetch', async (url, init) => {
+      calls.push([url, init])
+      if (++active > 1) overlap = true
+      await new Promise((resolve) => setImmediate(resolve))
+      active--
+      if (url.endsWith('/missing.js')) return { ok: false, status: 404 }
+      const seen = calls.filter((c) => c[0] === url).length
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(sizes[url] ? sizes[url][seen - 1] : 1) }
+    })
+    const settle = async () => {
+      for (let i = 0; i < 80; i++) await new Promise((resolve) => setImmediate(resolve))
+    }
+    try {
+      assert.deepEqual(collectUrls(), ['https://a.test/a.js', 'https://a.test/dir/style.css?v=1', 'https://a.test/img.png', 'https://a.test/missing.js'], 'same origin, http(s), deduplicated, fragments dropped')
+      startSecondOpinion()
+      await settle()
+      assert.equal(overlap, false, 'one request at a time')
+      assert.ok(calls.every((c) => c[1].cache === 'reload'), 'with cache: reload')
+      assert.equal(calls.length, 8, 'each file twice')
+      assert.ok(calls.every((c) => c[0].startsWith('https://a.test/')), 'own origin only')
+      assert.equal(logged(/second opinion: https:\/\/a\.test\/dir\/style\.css\?v=1 was 5 bytes, then 7/).length, 1, 'a difference is logged')
+      assert.equal(logged(/second opinion: https:\/\/a\.test\/a\.js was/).length, 0, 'agreement is not')
+      assert.equal(logged(/second opinion: https:\/\/a\.test\/missing\.js answered 404/).length, 1, 'a 404 is logged and skipped')
+      // Cap
+      const many = []
+      for (let i = 0; i < 400; i++) many.push(node('src', '/f' + i + '.js'))
+      nodes.length = 0
+      nodes.push(...many)
+      assert.equal(collectUrls().length, 300, 'at most 300 URLs')
+      // Hidden: waits, then resumes.
+      nodes.length = 0
+      nodes.push(node('src', '/a.js'), node('src', '/img.png'))
+      calls.length = 0
+      doc.hidden = true
+      startSecondOpinion()
+      await settle()
+      assert.equal(calls.length, 0, 'a hidden tab is not asked')
+      doc.setHidden(false)
+      await settle()
+      assert.equal(calls.length, 4, 'and the work resumes when it is visible')
+    } finally {
+      restore()
+    }
+    console.log('ok   opinion: own-origin scripts, styles and images (cap 300) fetched twice more with cache reload, one at a time; differences and 404s logged; waits while hidden')
+  }
+
+  // Resize Vigilance
+  {
+    const { startResizeVigilance, MAX_ELEMENTS } = require('../src/client/resize')
+    assert.equal(MAX_ELEMENTS, 5000)
+    const measured = []
+    const el = () => ({ getBoundingClientRect: () => void measured.push(1) })
+    const all = []
+    for (let i = 0; i < 6000; i++) all.push(el())
+    const body = Object.assign(el(), { querySelectorAll: () => all })
+    const doc = fakeDoc({ body })
+    const observed = []
+    let callback = null
+    class FakeResize {
+      constructor(fn) {
+        callback = fn
+      }
+      observe(target) {
+        observed.push(target)
+      }
+      disconnect() {}
+    }
+    set('document', doc)
+    set('ResizeObserver', FakeResize)
+    try {
+      const vigilance = startResizeVigilance()
+      assert.equal(observed.length, 5000, 'at most 5,000 elements')
+      assert.equal(vigilance.watched, 5000)
+      callback([{ target: all[0] }, { target: all[1] }])
+      assert.equal(measured.length, 2, 'each callback measures its target')
+      doc.hidden = true
+      callback([{ target: all[0] }])
+      assert.equal(measured.length, 2, 'not while hidden')
+    } finally {
+      restore()
+    }
+    console.log('ok   resize: up to 5,000 elements observed, each callback calls getBoundingClientRect() on its target, skipped while hidden')
+  }
+
+  // Console Narration
+  {
+    const envPath = require.resolve('../src/client/env')
+    require.cache[envPath] = { id: envPath, filename: envPath, loaded: true, exports: { collectEnv: () => ({ language: 'en', width: 800 }) } }
+    const { startConsoleNarration, PERIOD_MS, MAX_REPORTS } = require('../src/client/narration')
+    assert.equal(PERIOD_MS, 10000)
+    assert.equal(MAX_REPORTS, 100)
+    const timers = fakeTimers()
+    const doc = fakeDoc()
+    const out = []
+    const spy = (name) => (...args) => void out.push([name, ...args])
+    set('document', doc)
+    set('console', { group: spy('group'), groupEnd: spy('groupEnd'), table: spy('table'), log: spy('log'), info: spy('info') })
+    try {
+      tally.reset()
+      tally.count('clock', 40)
+      tally.count('audit', 3)
+      const narration = startConsoleNarration()
+      const { fn, ms } = [...timers.values()][0]
+      assert.equal(ms, 10000, 'every ten seconds')
+      fn()
+      assert.deepEqual(out.map((o) => o[0]), ['group', 'table', 'log', 'log', 'groupEnd'])
+      assert.deepEqual(out[1][1], { language: 'en', width: 800 }, 'the environment table')
+      assert.match(out[0][1], /Lastro report 1 of 100/)
+      assert.match(out[2][1], /40 clock writes/)
+      assert.match(out[3][1], /3 document audits/)
+      out.length = 0
+      fn()
+      assert.match(out[2][1], /Lastro did nothing since the last report/, 'counts start again from zero')
+      doc.hidden = true
+      out.length = 0
+      fn()
+      assert.equal(out.length, 0, 'a hidden tab is not narrated to')
+      assert.equal(narration.reports(), 2, 'and the missed report is not made up')
+      doc.hidden = false
+      while (timers.size) fn()
+      assert.equal(narration.reports(), MAX_REPORTS, 'stops after 100 reports and clears its timer')
+    } finally {
+      delete require.cache[envPath]
+      restore()
+    }
+    console.log('ok   narration: console.table of the environment and a console.group of counts every 10 seconds, none while hidden, silent after 100 reports')
+  }
+
+  // Visibility Guilt
+  {
+    const { startVisibilityGuilt, away, MAX_NOTES } = require('../src/client/guilt')
+    assert.equal(away(1000), '1 second')
+    assert.equal(away(42000), '42 seconds')
+    assert.equal(away(60000), '1 minute')
+    assert.equal(away(125000), '2 minutes 5 seconds')
+    const doc = fakeDoc()
+    const infos = []
+    set('document', doc)
+    set('console', { info: (m) => infos.push(m) })
+    const realNow = Date.now
+    let now = 0
+    Date.now = () => now
+    try {
+      startVisibilityGuilt()
+      doc.setHidden(true)
+      now = 90000
+      doc.setHidden(false)
+      assert.deepEqual(infos, ['Lastro: you were away for 1 minute 30 seconds. Lastro waited.'])
+      doc.setHidden(false)
+      assert.equal(infos.length, 1, 'only after being hidden')
+      for (let i = 0; i < 150; i++) {
+        doc.setHidden(true)
+        doc.setHidden(false)
+      }
+      assert.equal(infos.length, MAX_NOTES, 'capped at 100 lines')
+    } finally {
+      Date.now = realNow
+      restore()
+    }
+    console.log('ok   guilt: one console.info line when a hidden tab returns, console only, capped at 100')
+  }
+
+  // The starter runs each one and survives the failure of any.
+  {
+    const browser = require('../src/client/browser')
+    assert.equal(browser.FEATURES.length, 8)
+    fakeTimers()
+    set('document', fakeDoc({ hidden: true }))
+    set('window', {})
+    try {
+      browser.startBrowserThoroughness()
+    } finally {
+      restore()
+    }
+    const boot = fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'boot.js'), 'utf8')
+    assert.ok(boot.indexOf('startBrowserThoroughness()') > boot.indexOf('mount(Page'), 'started after mount')
+    console.log('ok   browser: eight features started from boot after mount; none can stop the others')
+  }
 }
 main().catch((e) => {
   console.error(e)
