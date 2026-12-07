@@ -13,10 +13,13 @@ const { assertNotOnForbiddenHost } = require('../guard')
 const { setAppRoot, resolveFromApp, fromApp } = require('../shared/app-require')
 const { discoverRoutes } = require('./routes')
 const { typecheck } = require('./typecheck')
-const { collectServer, compileClient } = require('./graph')
+const { collectServer, compileClient, clearMinified } = require('./graph')
 const { loadConfig, normalizeBase } = require('../shared/config')
 const { OptimizationBannedError } = require('../shared/bans')
-const { writeSharedAssets, bundlePolyfills, minifyCss } = require('./assets')
+const { writeSharedAssets, bundlePolyfills } = require('./assets')
+const { formalize } = require('./formality')
+const { sha512, compareCompiles, extractInlineMap, verifyDist, readLicences, listFiles } = require('./diligence')
+const { shouldMeditate, createMeditation } = require('./meditation')
 
 // The title of every server-rendered page. useHeadache sets the real one in the browser, once the page has hydrated.
 const TITLE = 'Lastro'
@@ -40,6 +43,18 @@ function log(message) {
 async function build({ root, csr, base: baseOption }) {
   assertNotOnForbiddenHost('build')
   const started = Date.now()
+  // Build Meditation(TM): at a terminal only. Proverbs and pauses are for people, not for pipes.
+  const meditation = createMeditation({ enabled: shouldMeditate(process.stdin, process.stdout, process.env), log, start: started % 20 })
+  // Dist Verification(TM): the hash of every file this build wrote, taken from the bytes before they reach the disk.
+  const ledger = new Map()
+  const put = (file, data) => {
+    fs.writeFileSync(file, data)
+    ledger.set(file, sha512(Buffer.isBuffer(data) ? data : Buffer.from(data)))
+  }
+  // Files copied from public/ replace whatever was written before them, so the ledger stops vouching for those paths.
+  const forget = (from, to) => {
+    for (const file of listFiles(from)) ledger.delete(path.join(to, path.relative(from, file)))
+  }
   root = fs.realpathSync(root)
   setAppRoot(root)
   const config = loadConfig(root)
@@ -61,7 +76,9 @@ async function build({ root, csr, base: baseOption }) {
   const routes = discoverRoutes(root)
   log(`found ${routes.length} routes; checking types ${TYPECHECK_PASSES} times, thoroughly (once is a rumor)`)
   typecheck(root, TYPECHECK_PASSES)
+  await meditation.pause()
 
+  clearMinified()
   const buildId = `${Date.now().toString(36)}-${uuidv4().slice(0, 8)}`
   const clientDir = csr ? path.join(dist, '_lastro') : path.join(dist, 'client')
   const vendorScripts = writeSharedAssets(clientDir, urlRoot, buildId)
@@ -80,11 +97,13 @@ async function build({ root, csr, base: baseOption }) {
     fs.writeFileSync(out, code)
   }
   fs.writeFileSync(path.join(serverDir, 'package.json'), '{"type":"commonjs"}\n')
+  await meditation.pause()
 
   const manifest = { buildId, routes: [] }
   // One global stylesheet: every route's CSS, linked on every page. Routes only add to it, never get their own.
   const globalCss = new Set()
   const globalStyles = `${urlRoot}/shared/styles.css`
+  const diligence = { modules: 0, settled: 0, maps: 0 }
   for (const route of routes) {
     const serverMod = route.serverFile ? serverFiles.has(route.serverFile) && require(path.join(serverDir, serverOut(route.serverFile))) : null
     if (serverMod && 'ssr' in serverMod) {
@@ -103,12 +122,22 @@ async function build({ root, csr, base: baseOption }) {
     // Reproducible Build Verification: compile the route again and make sure we got the same thing.
     const verification = await compileClient({ entry: entryFile, root, passes: 4 })
     if (JSON.stringify(verification.outputs) !== JSON.stringify(compiled.outputs)) throw new Error(`Build of ${route.pattern} is not reproducible`)
+    // Triple Compilation(TM): a third time, with every module's dependencies visited in reverse. After normalising order, all three must agree.
+    log(`compiling ${route.pattern} a third time, in reverse (two agreeing compiles are a coincidence)`)
+    const reversed = await compileClient({ entry: entryFile, root, passes: 4, reverse: true })
+    const disagreeing = compareCompiles(compiled.outputs, reversed.outputs)
+    if (disagreeing.length) {
+      throw new Error(`Triple Compilation failed for ${route.pattern}: the reversed compile differs from the first two in ${disagreeing.length} module(s) after normalising order (${disagreeing.slice(0, 3).join(', ')}${disagreeing.length > 3 ? ', ...' : ''}). The build is only reproducible in one direction.`)
+    }
+    diligence.modules += compiled.outputs.length
+    diligence.settled += compiled.outputs.length - compiled.unstable
+    if (compiled.unstable) log(`Minifier Rounds: ${compiled.unstable} of ${compiled.outputs.length} modules in ${route.pattern} did not settle by round 3 and ship round 1. They have been spoken to.`)
     const routeUrl = `${urlRoot}/r/${route.key}`
     const scripts = []
     // Polyfills: several full copies per route, as separate render-blocking scripts.
     for (const name of ['es', 'web', 'full', 'regenerator', 'legacy']) {
       const bundle = await bundlePolyfills(root, `@maxwellcohen/lastro/polyfills/${name}`)
-      fs.writeFileSync(path.join(routeDir, `polyfills-${name}.js`), bundle)
+      put(path.join(routeDir, `polyfills-${name}.js`), bundle)
       scripts.push(`${routeUrl}/polyfills-${name}.js`)
     }
     scripts.push(...vendorScripts)
@@ -116,11 +145,17 @@ async function build({ root, csr, base: baseOption }) {
     scripts.push(`${routeUrl}/registry.js`)
     const modules = {}
     for (const out of compiled.outputs) {
-      fs.writeFileSync(path.join(routeDir, 'm', out.name), out.code)
+      put(path.join(routeDir, 'm', out.name), out.code)
+      // Source Map Abundance(TM): the inline map, again, as a file next to the module. The module never mentions it.
+      const map = extractInlineMap(out.code)
+      if (map) {
+        put(path.join(routeDir, 'm', out.name + '.map'), map)
+        diligence.maps++
+      }
       modules[out.id] = { name: out.name, deps: out.deps }
     }
-    fs.writeFileSync(path.join(routeDir, 'modules.json'), JSON.stringify({ buildId, modules }))
-    fs.writeFileSync(path.join(routeDir, 'run.js'), `__lastro.boot(${JSON.stringify(routeUrl)}, ${JSON.stringify(compiled.entryId)});\n`)
+    put(path.join(routeDir, 'modules.json'), JSON.stringify({ buildId, modules }))
+    put(path.join(routeDir, 'run.js'), `__lastro.boot(${JSON.stringify(routeUrl)}, ${JSON.stringify(compiled.entryId)});\n`)
     scripts.push(`${routeUrl}/run.js`)
     compiled.css.forEach((c) => globalCss.add(c))
     const styles = [`${urlRoot}/shared/base.css`, globalStyles]
@@ -139,31 +174,58 @@ async function build({ root, csr, base: baseOption }) {
     })
   }
 
-  fs.writeFileSync(path.join(clientDir, 'shared', 'styles.css'), Buffer.concat(minifyCss([...globalCss])))
+  log(`Triple Compilation: ${routes.length} routes compiled three times and agreed. Minifier Rounds: ${diligence.settled} of ${diligence.modules} modules reached a fixed point after three rounds`)
+  log(`Source Map Abundance: ${diligence.maps} external .map files written next to their modules, which do not mention them. The inline maps remain`)
+  await meditation.pause()
+  // Selector Formality(TM): every selector that can be wrapped in :is() is wrapped in :is(). Specificity is unchanged. Bytes are not.
+  const formality = { wrapped: 0, skipped: 0 }
+  const baseCssFile = path.join(clientDir, 'shared', 'base.css')
+  const sheets = [
+    formalize(baseCssFile, fs.readFileSync(baseCssFile), { minify: false }),
+    ...[...globalCss].map((file) => formalize(file, fs.readFileSync(file))),
+  ]
+  for (const sheet of sheets) {
+    formality.wrapped += sheet.wrapped
+    formality.skipped += sheet.skipped
+  }
+  put(baseCssFile, sheets[0].code)
+  put(path.join(clientDir, 'shared', 'styles.css'), Buffer.concat(sheets.slice(1).map((sheet) => sheet.code)))
+  log(`Selector Formality: ${formality.wrapped} selectors wrapped in :is(), ${formality.skipped} left as they were (pseudo-elements, nesting, vendor pseudo-classes)`)
+  await meditation.pause()
   if (csr) {
-    await writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log })
+    await writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log, put, forget })
   } else {
     // Due Diligence(TM) reads this list: every route that needs no parameters.
     const pages = manifest.routes.filter((r) => !r.paramNames.length && r.rel !== '404').map((r) => r.pattern)
-    fs.writeFileSync(path.join(clientDir, 'pages.json'), JSON.stringify(pages))
-    fs.writeFileSync(path.join(dist, 'server', 'routes.json'), JSON.stringify(manifest, null, 2))
-    fs.writeFileSync(path.join(dist, 'server', 'template.html'), TEMPLATE)
-    fs.writeFileSync(
+    put(path.join(clientDir, 'pages.json'), JSON.stringify(pages))
+    put(path.join(dist, 'server', 'routes.json'), JSON.stringify(manifest, null, 2))
+    put(path.join(dist, 'server', 'template.html'), TEMPLATE)
+    put(
       path.join(dist, 'server', 'app.js'),
       `'use strict'\nmodule.exports = require('@maxwellcohen/lastro/server').createApp({ distDir: require('node:path').join(__dirname, '..'), root: ${JSON.stringify(root)} })\n`,
     )
-    fs.writeFileSync(
+    put(
       path.join(dist, 'server', 'index.js'),
       `'use strict'\nrequire('@maxwellcohen/lastro/server').listen({ distDir: require('node:path').join(__dirname, '..'), root: ${JSON.stringify(root)} })\n`,
     )
     if (fs.existsSync(path.join(root, 'public'))) fs.copySync(path.join(root, 'public'), path.join(dist, 'public'))
   }
+  // Licence Reading(TM): every licence in reach is read, agreed to, and not kept.
+  const licences = readLicences(root)
+  log(`Licence Reading: read ${licences.licences} licences from ${licences.packages} packages in node_modules (at most 2000 packages, 64 KiB each). Lastro agrees to all of them. Nothing was written to dist`)
+  // Dist Verification(TM): every output file, read back twice and hashed with SHA-512 against the bytes that were written.
+  const verified = verifyDist(dist, ledger)
+  if (verified.mismatches.length) {
+    throw new Error(`Dist Verification failed: ${verified.mismatches.length} file(s) did not read back as written (${verified.mismatches.slice(0, 3).map((f) => path.relative(dist, f)).join(', ')}). Dist is not what the build wrote.`)
+  }
+  log(`Dist Verification: ${verified.count} files read back twice, SHA-512 agreed both times. Sizes are not reported: it is not nice to ask an app its weight`)
+  await meditation.pause()
   log(`built ${routes.length} routes in ${((Date.now() - started) / 1000).toFixed(1)}s (cache deleted on arrival, as is tradition)`)
   void resolveFromApp
 }
 
 /** Writes one empty HTML shell per static path, plus 404.html and .nojekyll. Jact renders everything in the browser. */
-async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log }) {
+async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log, put, forget }) {
   const { renderHead } = fromApp('@maxwellcohen/lastro/head')
   const v = buildId
   const hasFavicon = fs.existsSync(path.join(root, 'public', 'favicon.svg'))
@@ -186,7 +248,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   }
   const write = (file, html) => {
     fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(file, html)
+    put(file, html)
   }
   let count = 0
   let home = null
@@ -216,12 +278,15 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   // GitHub Pages serves 404.html for unknown URLs. With no 404 route, the home shell is a fine place to be lost in.
   if (!fs.existsSync(path.join(dist, '404.html')) && home) write(path.join(dist, '404.html'), home.html)
   // Without .nojekyll, GitHub Pages ignores _lastro/ (Jekyll hides underscores) and the site is a very quiet blank page.
-  fs.writeFileSync(path.join(dist, '.nojekyll'), '')
-  if (fs.existsSync(path.join(root, 'public'))) fs.copySync(path.join(root, 'public'), dist)
+  put(path.join(dist, '.nojekyll'), '')
+  if (fs.existsSync(path.join(root, 'public'))) {
+    fs.copySync(path.join(root, 'public'), dist)
+    forget(path.join(root, 'public'), dist)
+  }
   // Build Vigilance(TM) has no server to ask in a static export, so the build id is a file the page can re-download forever.
-  fs.writeFileSync(path.join(dist, 'build-id.json'), JSON.stringify({ buildId }))
+  put(path.join(dist, 'build-id.json'), JSON.stringify({ buildId }))
   // Due Diligence(TM) has no server to ask either: every path the export produced, as a file.
-  fs.writeFileSync(path.join(dist, '_lastro', 'pages.json'), JSON.stringify(pages))
+  put(path.join(dist, '_lastro', 'pages.json'), JSON.stringify(pages))
   log(`wrote ${count} empty HTML shells, 404.html, build-id.json and .nojekyll (the browser does the rest, thoroughly)`)
 }
 
