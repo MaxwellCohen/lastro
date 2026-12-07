@@ -29,6 +29,8 @@ The starter uses this setup. Add `types` to `compilerOptions` if your app needs 
 | `allowImportingTsExtensions` | `true` | Imports may include `.ts` and `.tsx`. Requires `noEmit`. | Lastro likes extensions, because everything should say what it is, twice. |
 | `lib` | `ES2022`, `DOM`, `DOM.Iterable` | Types for the server and the browser. | Lastro runs in both and trusts neither. |
 
+The `tsconfig` package has a test that reads this table, the README and `tsconfig.json`, and fails when an option is missing from either page. See [Option Disclosure™](/guides/tooling-discipline/#option-disclosure).
+
 ## Type checking
 
 ```bash

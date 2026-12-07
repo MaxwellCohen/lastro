@@ -6,6 +6,9 @@ var telemetry = require('@maxwellcohen/lastro/telemetry')
 
 var ROTATE_MS = 8000
 var SNOOZE_MS = 30000
+var TICK_MS = 1000
+var ANNIVERSARY_SECONDS = 300
+var ANNIVERSARY_CAP = 12
 
 var PHRASINGS = [
   'Quick survey: why are you using Lastro? Your answer is important to us and will not be kept.',
@@ -56,6 +59,20 @@ var PHRASINGS = [
   'We found Lastro in your package.json. Do you want to talk about it?',
   "You say you use Lastro. But what do you mean by 'use'? And by 'why'?",
   'Hi, it is me again, your Customer Success Snail. Just checking in on why you are still using Lastro.',
+]
+
+// Bubble Anniversary(TM): every 5 minutes on the same page one phrasing is replaced by one of these. At most 12 per page.
+var ANNIVERSARIES = [
+  'Five minutes. You are still here. Why are you using Lastro?',
+  'Another five minutes with Lastro. Congratulations on your persistence. Why?',
+  'You have stayed. Most people would have left. Why are you using Lastro?',
+  'Five more minutes. We are moved, and also confused. Why Lastro?',
+  'Persistence noted. Please do not mistake it for an answer. Why are you using Lastro?',
+  'Another milestone: five minutes. Nobody asked you to stay. Why are you still using Lastro?',
+  'Five minutes have passed. The snail has taken notice. Why are you here?',
+  'Congratulations on your continued attendance. Why are you using Lastro?',
+  'Five minutes of your life, spent on this page. Was it Lastro, or was it you?',
+  'Still here? So are we. Five minutes. Why are you using Lastro?',
 ]
 
 var ANSWERS = [
@@ -147,6 +164,8 @@ var CSS = [
   '#lastro-bubble .lb-choice,#lastro-bubble .lb-send,#lastro-bubble .lb-later{display:block;width:100%;margin:0 0 6px;padding:8px 10px;border:1px solid var(--lb-border);border-radius:8px;background:var(--lb-field);color:var(--lb-fg);font:inherit;text-align:left;cursor:pointer}',
   '#lastro-bubble .lb-send{background:var(--lb-accent);border-color:var(--lb-accent);color:var(--lb-accent-fg);text-align:center}',
   '#lastro-bubble .lb-later{margin:8px 0 0;text-align:center;color:var(--lb-muted)}',
+  '#lastro-bubble .lb-meter{margin:0 0 8px;font-size:13px}',
+  '#lastro-bubble .lb-meter-note{margin:0 0 8px;color:var(--lb-muted);font-size:12px}',
   '#lastro-bubble .lb-label{display:block;margin:8px 0 4px;color:var(--lb-muted);font-size:13px}',
   '#lastro-bubble .lb-other{display:block;width:100%;margin:0 0 6px;padding:8px;border:1px solid var(--lb-border);border-radius:8px;background:var(--lb-field);color:var(--lb-fg);font:inherit;resize:vertical}',
   '@media (prefers-reduced-motion:reduce){#lastro-bubble .lb-fab::after{animation:none;opacity:0}}',
@@ -160,6 +179,9 @@ function startBubble() {
   var question = phrases.next()
   var open = false
   var snoozed = false
+  var seconds = 0
+  var anniversaries = 0
+  var anniversaryDue = false
 
   var $root = $('<div>').attr({ id: 'lastro-bubble' })
   var $say = $('<button>').attr({ type: 'button', 'aria-haspopup': 'dialog', 'aria-controls': 'lastro-bubble-panel' }).addClass('lb-say')
@@ -172,6 +194,8 @@ function startBubble() {
   var $panel = $('<div>').attr({ id: 'lastro-bubble-panel', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'lastro-bubble-q' }).addClass('lb-panel')
   var $thanks = $('<p>').attr({ role: 'status' }).addClass('lb-thanks')
   var $q = $('<p>').attr({ id: 'lastro-bubble-q' }).addClass('lb-q')
+  var $meter = $('<p>').attr({ id: 'lastro-bubble-meter' }).addClass('lb-meter')
+  var $meterNote = $('<p>').addClass('lb-meter-note').text('Regret Meter: counted in this tab from page load, while the tab is visible. Nothing is stored or sent.')
   var $choices = []
   for (var i = 0; i < 4; i++) $choices.push($('<button>').attr({ type: 'button' }).addClass('lb-choice'))
   var $label = $('<label>').attr({ for: 'lastro-bubble-other' }).addClass('lb-label').text('Other')
@@ -180,7 +204,7 @@ function startBubble() {
     .addClass('lb-other')
   var $send = $('<button>').attr({ type: 'button' }).addClass('lb-send').text('Submit my 500 words')
   var $later = $('<button>').attr({ type: 'button' }).addClass('lb-later').text('Ask me again in 30 seconds')
-  $panel.append($thanks, $q)
+  $panel.append($thanks, $q, $meter, $meterNote)
   for (var c = 0; c < 4; c++) $panel.append($choices[c])
   $panel.append($label, $other, $send, $later)
 
@@ -193,13 +217,24 @@ function startBubble() {
     var picks = answers.take(4)
     for (var j = 0; j < 4; j++) $choices[j].text(picks[j])
   }
+  function plural(count, word) {
+    return count + ' ' + word + (count === 1 ? '' : 's')
+  }
+  // Regret Meter(TM): redrawn once a second, and only while the panel is open.
+  function drawMeter() {
+    $meter.text('Time spent with Lastro: ' + plural(Math.floor(seconds / 60), 'minute') + ' ' + plural(seconds % 60, 'second'))
+  }
   function setOpen(next) {
     open = next
+    if (open) drawMeter()
     $root[open ? 'addClass' : 'removeClass']('lb-open')
     $fab.attr('aria-expanded', open ? 'true' : 'false')
   }
   function ask() {
-    question = phrases.next()
+    if (anniversaryDue) {
+      anniversaryDue = false
+      question = ANNIVERSARIES[(anniversaries - 1) % ANNIVERSARIES.length]
+    } else question = phrases.next()
     render()
   }
   function answer(text) {
@@ -238,6 +273,20 @@ function startBubble() {
     answer(text)
   })
   render()
+  drawMeter()
+
+  // One tick a second, none counted while the tab is hidden. It redraws the meter only while the panel is open.
+  // Every 300 counted seconds the next question is an anniversary, at most 12 times. An open or snoozed bubble waits.
+  setInterval(function () {
+    if (document.hidden) return
+    seconds++
+    if (open) drawMeter()
+    if (seconds % ANNIVERSARY_SECONDS === 0 && anniversaries < ANNIVERSARY_CAP) {
+      anniversaries++
+      anniversaryDue = true
+      if (!open && !snoozed) ask()
+    }
+  }, TICK_MS)
 
   // The question changes while nobody is answering it. An open panel keeps its question until it is answered.
   setInterval(function () {
@@ -248,4 +297,5 @@ function startBubble() {
 
 // Test access to the question list, without making it an export.
 startBubble.phrasings = PHRASINGS
+startBubble.anniversaries = ANNIVERSARIES
 module.exports = { startBubble }

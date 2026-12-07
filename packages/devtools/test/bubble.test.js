@@ -113,3 +113,76 @@ console.log('ok   bubble: snoozes for 30s and returns')
 
 assert.equal(focusCalls, 0, 'nothing calls focus()')
 console.log('ok   bubble: never steals focus')
+
+// Regret Meter(TM): a line in the panel, redrawn once a second while the panel is open, nothing counted while hidden.
+const meter = () => $one('#lastro-bubble-meter').textContent
+const note = $one('#lastro-bubble .lb-meter-note').textContent
+assert.match(note, /page load/)
+assert.match(note, /Nothing is stored or sent/)
+assert.ok(!/record|collect|track|monitor/i.test(note), 'no hint of collection')
+assert.match(meter(), /^Time spent with Lastro: \d+ minutes? \d+ seconds?$/)
+const fab = () => $one('#lastro-bubble .lb-fab')
+const isOpen = () => bubble.className.indexOf('lb-open') >= 0
+if (!isOpen()) fab().click()
+const t0 = meter()
+advance(1000)
+assert.notEqual(meter(), t0, 'open panel redraws every second')
+let hidden = true
+Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+const frozen = meter()
+advance(5000)
+assert.equal(meter(), frozen, 'a hidden tab counts nothing')
+hidden = false
+advance(1000)
+assert.notEqual(meter(), frozen, 'a visible tab counts again')
+fab().click()
+assert.ok(!isOpen())
+const closed = meter()
+advance(3000)
+assert.equal(meter(), closed, 'a closed panel is not redrawn')
+fab().click()
+assert.notEqual(meter(), closed, 'opening redraws at once')
+const counted = () => {
+  const m = /(\d+) minutes? (\d+) seconds?/.exec(meter())
+  return Number(m[1]) * 60 + Number(m[2])
+}
+console.log('ok   bubble: Regret Meter counts visible seconds and redraws only while open')
+
+// Bubble Anniversary(TM): every 300 counted seconds one question is an anniversary, at most 12 per page.
+const ANNIVERSARIES = startBubble.anniversaries
+assert.equal(ANNIVERSARIES.length, 10)
+assert.equal(new Set(ANNIVERSARIES).size, 10)
+assert.ok(!/record|collect|track|data/i.test(JSON.stringify(ANNIVERSARIES)), 'nothing implies collection')
+assert.ok(!PHRASINGS.some((p) => ANNIVERSARIES.includes(p)), 'anniversaries are not ordinary phrasings')
+// Open at the boundary: the open question holds still, the anniversary is asked next.
+const open1 = $one('#lastro-bubble-q').textContent
+advance((300 - (counted() % 300)) * 1000)
+assert.equal($one('#lastro-bubble-q').textContent, open1, 'an open bubble waits')
+fab().click()
+fab().click()
+const nextQuestion = () => {
+  const text = $one('#lastro-bubble .lb-choice').textContent
+  $one('#lastro-bubble .lb-choice').click()
+  return text && $one('#lastro-bubble-q').textContent
+}
+assert.ok(ANNIVERSARIES.includes(nextQuestion()), 'the deferred anniversary arrives with the next question')
+assert.ok(!ANNIVERSARIES.includes(nextQuestion()), 'only once')
+fab().click()
+assert.ok(!isOpen())
+// Closed: sampled every second for 4 hours, at most 10 more anniversaries appear (12 per page in all), none sooner than 300 s apart.
+let appearances = 0
+let at = []
+let wasAnniversary = false
+for (let sec = 1; sec <= 14400; sec++) {
+  advance(1000)
+  const isAnniversary = ANNIVERSARIES.includes(say().textContent)
+  if (isAnniversary && !wasAnniversary) {
+    appearances++
+    at.push(sec)
+  }
+  wasAnniversary = isAnniversary
+}
+assert.equal(appearances, 10, "capped at 12 per page: 2 earlier plus 10")
+assert.ok(at.every((t, i) => i === 0 || t - at[i - 1] >= 295), 'five minutes apart')
+console.log('ok   bubble: Bubble Anniversary waits for an open panel, happens once, and stops at 12')
+assert.equal(focusCalls, 0, 'anniversaries never call focus()')

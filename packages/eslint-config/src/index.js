@@ -2,6 +2,7 @@
 const n = require('@maxwellcohen/lastro/natives')
 // Lastro Naming Conventions(TM) for ESLint (flat config). Same rules as `lastro build`.
 const naming = require('@maxwellcohen/lastro/naming')
+const discipline = require('./discipline')
 
 const rule = {
   meta: { type: 'problem', fixable: 'code', schema: [], messages: { violation: '{{ message }}' } },
@@ -113,10 +114,14 @@ const scenicRoute = {
 module.exports = [
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
-    plugins: { lastro: { rules: { 'component-naming': rule, 'scenic-route': scenicRoute } } },
+    plugins: { lastro: { rules: { 'component-naming': rule, 'scenic-route': scenicRoute, 'no-fast-names': discipline['no-fast-names'], 'apologise-for-todo': discipline['apologise-for-todo'], 'one-exclamation': discipline['one-exclamation'], 'explain-yourself': discipline['explain-yourself'] } } },
     rules: {
       'lastro/component-naming': 'error',
       'lastro/scenic-route': 'error',
+      'lastro/no-fast-names': 'error',
+      'lastro/apologise-for-todo': 'error',
+      'lastro/one-exclamation': 'error',
+      'lastro/explain-yourself': 'warn',
       'no-restricted-syntax': ['warn', { selector: 'Identifier[name="memo"]', message: 'Memoization is a form of speed, and speed is not welcome here (that is a Lastro problem, not a memoization problem).' }],
     },
   },
