@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "Last place, guaranteed. Ships zero speed by default. Please do not use this framework: it is very thorough about being slow.",
   "license": "MIT",
   "keywords": [
@@ -99,7 +99,7 @@
     "postinstall": "node ./bin/postinstall.js",
     "prepack": "node ./scripts/assemble.cjs",
     "pretest": "node ./scripts/assemble.cjs",
-    "test": "node test/guard.test.js && node test/signal.test.js && node test/bans.test.js && node test/naming.test.js && node test/natives.test.js && node test/members.test.js && node test/server.test.js && node test/csr.test.js && node test/client.test.js && node test/cjs-only.test.js",
+    "test": "node test/guard.test.js && node test/signal.test.js && node test/bans.test.js && node test/naming.test.js && node test/natives.test.js && node test/members.test.js && node test/server.test.js && node test/csr.test.js && node test/client.test.js && node test/changelog.test.js && node test/cjs-only.test.js",
     "test:integration": "node test/signal.integration.js && node test/bans.integration.js && node test/naming.integration.js && node test/lint.integration.js",
     "build": "node ./scripts/assemble.cjs",
     "lint": "node test/cjs-only.test.js"

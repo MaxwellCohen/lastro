@@ -1,5 +1,16 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.11] - 2026-12-07
+
+### Added
+- Mandatory Acknowledgement™. `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, exactly. A missing option, any other value and a missing `lastro.config.js` each fail every command that loads the config, with an error that quotes the line. `lastro create` scaffolds it. See [Config options](/api/config/#acknowledgement).
+- Stack Trace Enrichment™. When rendering a route throws, 40 invented Lastro frames, such as `at thoroughlyReconsider (lastro/internal/ponder.js:1:1)`, are inserted into `error.stack` between the message and your first frame. Your frames follow, and `error.message` is unchanged. See [Writing pages](/guides/writing-pages/#render-errors).
+- Changelog Gate™. The first command after the installed version changes prints the whole changelog. At a terminal it waits for Enter. In CI and other non-terminals it continues. The version seen is recorded in `node_modules/.cache/lastro/changelog-seen`. It runs before the Cooling-Off Period™. The package ships the changelog as `CHANGELOG.md`. See [CLI](/api/cli/#changelog-gate).
+- Due Diligence™. After hydration, the page downloads every other route of the site once, one at a time, with plain `fetch`, and discards the responses. It is not prefetching, because nothing is kept or reused. The build writes the route list as `_lastro/pages.json`. In a server build each request renders 7 times. See [Performance](/guides/performance/#due-diligence).
+
+### Changed
+- A missing `lastro.config.js` is now an error. It was allowed, with the defaults.
+
 ## [0.0.10] - 2026-12-07
 
 ### Added

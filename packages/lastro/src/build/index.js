@@ -143,6 +143,9 @@ async function build({ root, csr, base: baseOption }) {
   if (csr) {
     await writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log })
   } else {
+    // Due Diligence(TM) reads this list: every route that needs no parameters.
+    const pages = manifest.routes.filter((r) => !r.paramNames.length && r.rel !== '404').map((r) => r.pattern)
+    fs.writeFileSync(path.join(clientDir, 'pages.json'), JSON.stringify(pages))
     fs.writeFileSync(path.join(dist, 'server', 'routes.json'), JSON.stringify(manifest, null, 2))
     fs.writeFileSync(path.join(dist, 'server', 'template.html'), TEMPLATE)
     fs.writeFileSync(
@@ -187,6 +190,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   }
   let count = 0
   let home = null
+  const pages = []
   for (const route of manifest.routes) {
     if (route.rel === '404') {
       write(path.join(dist, '404.html'), shell(route, {}))
@@ -203,6 +207,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
     for (const params of list) {
       const url = route.pattern.replace(/:(\w+)/g, (_m, name) => encodeURIComponent(params[name]))
       const html = shell(route, params)
+      pages.push(url)
       write(path.join(dist, url === '/' ? 'index.html' : path.join(url, 'index.html')), html)
       if (url === '/') home = { route, html }
       count++
@@ -215,6 +220,8 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   if (fs.existsSync(path.join(root, 'public'))) fs.copySync(path.join(root, 'public'), dist)
   // Build Vigilance(TM) has no server to ask in a static export, so the build id is a file the page can re-download forever.
   fs.writeFileSync(path.join(dist, 'build-id.json'), JSON.stringify({ buildId }))
+  // Due Diligence(TM) has no server to ask either: every path the export produced, as a file.
+  fs.writeFileSync(path.join(dist, '_lastro', 'pages.json'), JSON.stringify(pages))
   log(`wrote ${count} empty HTML shells, 404.html, build-id.json and .nojekyll (the browser does the rest, thoroughly)`)
 }
 

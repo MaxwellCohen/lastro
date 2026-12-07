@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { normalizeBase, loadConfig } = require('../src/shared/config')
+const { normalizeBase, loadConfig, ACKNOWLEDGEMENT } = require('../src/shared/config')
 const { createPreview } = require('../src/preview')
 
 assert.equal(normalizeBase('/'), '/')
@@ -14,21 +14,34 @@ assert.throws(() => normalizeBase('https://example.com/x'), /not a path/)
 console.log('ok   csr: base paths are normalized with slashes')
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lastro-csr-'))
-fs.writeFileSync(path.join(tmp, 'lastro.config.js'), "module.exports = { render: 'cloud' }\n")
+const ACK = `acknowledgement: ${JSON.stringify(ACKNOWLEDGEMENT)}`
+assert.equal(ACKNOWLEDGEMENT, 'I understand that Lastro is slow on purpose.')
+
+// Mandatory Acknowledgement: no file, no key and a near miss all fail with the exact string to copy.
+assert.throws(() => loadConfig(tmp), (e) => /no lastro\.config\.js found/.test(e.message) && e.message.includes(ACKNOWLEDGEMENT))
+for (const body of ['{}', "{ acknowledgement: '' }", "{ acknowledgement: 'I understand that Lastro is slow on purpose' }", "{ acknowledgement: 'i understand that lastro is slow on purpose.' }", '{ acknowledgement: true }']) {
+  fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = ${body}\n`)
+  assert.throws(() => loadConfig(tmp), (e) => /^lastro\.config: acknowledgement is /.test(e.message) && e.message.includes(`acknowledgement: '${ACKNOWLEDGEMENT}'`), body)
+}
+fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { ${ACK} }\n`)
+assert.equal(loadConfig(tmp).acknowledgement, ACKNOWLEDGEMENT)
+console.log('ok   config: the acknowledgement is mandatory, exact and quoted in the error')
+
+fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { ${ACK}, render: 'cloud' }\n`)
 assert.throws(() => loadConfig(tmp), /render "cloud" is not available/)
-fs.writeFileSync(path.join(tmp, 'lastro.config.js'), "module.exports = { render: 'client', base: 'docs' }\n")
+fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { ${ACK}, render: 'client', base: 'docs' }\n`)
 const config = loadConfig(tmp)
 assert.equal(config.render, 'client')
 assert.equal(config.base, '/docs/')
 console.log('ok   csr: render and base are validated')
 
 for (const value of [false, true, 'development', 'dev', null]) {
-  fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { bubble: ${JSON.stringify(value)} }\n`)
+  fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { ${ACK}, bubble: ${JSON.stringify(value)} }\n`)
   assert.throws(() => loadConfig(tmp), /bubble cannot be turned off\. Lastro does not hide from its users\./)
 }
-fs.writeFileSync(path.join(tmp, 'lastro.config.js'), "module.exports = { bubble: 'production' }\n")
+fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { ${ACK}, bubble: 'production' }\n`)
 assert.equal(loadConfig(tmp).bubble, 'production')
-fs.writeFileSync(path.join(tmp, 'lastro.config.js'), 'module.exports = {}\n')
+fs.writeFileSync(path.join(tmp, 'lastro.config.js'), `module.exports = { ${ACK} }\n`)
 assert.equal(loadConfig(tmp).bubble, 'production')
 console.log('ok   csr: bubble has one acceptable value')
 

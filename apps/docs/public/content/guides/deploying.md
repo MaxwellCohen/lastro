@@ -29,6 +29,7 @@ pnpm exec lastro build --csr --base /my-repo/
 ```js
 // lastro.config.js
 module.exports = {
+  acknowledgement: 'I understand that Lastro is slow on purpose.',
   thoroughness: 'maximum',
   bloat: true,
   adapters: [],

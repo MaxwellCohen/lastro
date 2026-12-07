@@ -104,7 +104,7 @@ my-app/
     posts/[id].tsx
     posts/[id].server.ts
   public/                copied as-is; read by the image component
-  lastro.config.js       CommonJS, one valid value per option
+  lastro.config.js       CommonJS, one valid value per option, plus the acknowledgement
   lastro-env.d.ts        ambient types: /// <reference types="@maxwellcohen/lastro/types" />
   tsconfig.json          extends @maxwellcohen/lastro/tsconfig.json
   .env                   loaded with dotenv at build time
@@ -140,5 +140,5 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 
 - [Writing pages and components](/guides/writing-pages/): your first page and the naming rules.
 - [Jact and hooks](/guides/jact-and-hooks/): the renamed hooks.
-- [Configuration](/guides/configuration/): the five options.
+- [Configuration](/guides/configuration/): the options, including the acknowledgement.
 - [Deploying](/guides/deploying/): where Lastro can and cannot run.

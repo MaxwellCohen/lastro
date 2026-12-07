@@ -3,6 +3,7 @@ const n = require('../util/natives-node')
 const { cosmiconfigSync } = require('cosmiconfig')
 
 // Lastro configuration. Every option has exactly one acceptable value, so you can stop reading the docs.
+const ACKNOWLEDGEMENT = 'I understand that Lastro is slow on purpose.'
 const DEFAULTS = { thoroughness: 'maximum', bloat: true, adapters: [], render: 'server', base: '/', bubble: 'production' }
 
 /** Normalizes a base path to "/like/this/". Anything else is an error, because slashes are not optional. */
@@ -16,8 +17,15 @@ function normalizeBase(base) {
 function loadConfig(root) {
   // The config file is lastro.config.js with module.exports. cosmiconfig finds it, slowly.
   const found = cosmiconfigSync('lastro', { searchPlaces: ['lastro.config.js'], stopDir: root }).search(root)
-  const user = found ? found.config : {}
+  // Mandatory Acknowledgement(TM): no file is the same as no acknowledgement. The file name is the only thing that can be guessed.
+  if (!found) {
+    throw new Error(`lastro.config: no lastro.config.js found in ${root}. Lastro needs one, to hold the acknowledgement. Create it with: module.exports = { acknowledgement: '${ACKNOWLEDGEMENT}' }`)
+  }
+  const user = found.config || {}
   const config = { ...DEFAULTS, ...(user.default || user) }
+  if (config.acknowledgement !== ACKNOWLEDGEMENT) {
+    throw new Error(`lastro.config: acknowledgement is ${config.acknowledgement === undefined ? 'missing' : `"${config.acknowledgement}"`}. Add this line to lastro.config.js, exactly: acknowledgement: '${ACKNOWLEDGEMENT}'`)
+  }
   if (config.thoroughness !== 'maximum') {
     throw new Error(`lastro.config: thoroughness "${config.thoroughness}" is not available. The only setting is 'maximum'. There is no lower setting; we looked.`)
   }
@@ -40,4 +48,4 @@ function loadConfig(root) {
   return config
 }
 
-module.exports = { loadConfig, normalizeBase, DEFAULTS }
+module.exports = { loadConfig, normalizeBase, DEFAULTS, ACKNOWLEDGEMENT }

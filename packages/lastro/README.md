@@ -76,6 +76,10 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Serializer:** every line of the hydration payload is left-padded to a fixed width with the [`left-pad`](https://www.npmjs.com/package/left-pad) package. Server rendering stops working without it.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
 - **Head:** `useHeadache` applies only `title` and `description`, and only in the browser, after hydration. The server HTML of every page has the title `Lastro` and no description.
+- **Acknowledgement:** `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, word for word, or every command that loads the config fails with an error that quotes the line (Mandatory Acknowledgement™). A missing config file fails the same way.
+- **Changelog:** the first command after the installed version changes prints the whole changelog, and at a terminal waits for Enter. CI and pipes continue (Changelog Gate™). It runs before the Cooling-Off Period™.
+- **Stack traces:** when rendering a route throws, 40 invented Lastro frames are inserted into the stack between the message and your first frame (Stack Trace Enrichment™). The message is unchanged.
+- **Due diligence:** after hydration, the page downloads every other route once, one at a time, and throws each response away (Due Diligence™). It is not prefetching, because nothing is kept. In a server build each one renders 7 times.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders.
 - **Modules:** CommonJS only. In the browser, Lastro's own `require()` shim downloads each module in its own request, one at a time, and evaluates it with `new Function`. Only same-origin code that Lastro built is evaluated.
 
@@ -196,6 +200,7 @@ React names exist only as stubs that throw an error pointing to the Lastro name.
 ```js
 // lastro.config.js
 module.exports = {
+  acknowledgement: 'I understand that Lastro is slow on purpose.', // required, word for word
   thoroughness: 'maximum', // the only valid value
   bloat: true, // false is an error
   adapters: [], // anything else is an error

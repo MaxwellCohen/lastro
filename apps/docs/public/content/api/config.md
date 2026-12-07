@@ -1,6 +1,7 @@
 ```js
 // lastro.config.js
 module.exports = {
+  acknowledgement: 'I understand that Lastro is slow on purpose.',
   thoroughness: 'maximum',
   bloat: true,
   adapters: [],
@@ -10,18 +11,29 @@ module.exports = {
 }
 ```
 
-Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is allowed, and the defaults apply. The config is validated each time `build`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
+Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is an error, because the file must contain the [acknowledgement](#acknowledgement). The config is validated each time `build`, `lint`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
 
 ## Options
 
 | Option | Default | Allowed values | Why |
 | --- | --- | --- | --- |
+| `acknowledgement` | none | `'I understand that Lastro is slow on purpose.'` | Lastro would like it in writing. |
 | `thoroughness` | `'maximum'` | `'maximum'` | There is no lower setting; we looked. |
 | `bloat` | `true` | `true` | Bloat is not a setting, it is a lifestyle. |
 | `adapters` | `[]` | `[]` | Lastro would only embarrass the platforms that have adapters. |
 | `render` | `'server'` | `'server'`, `'client'` | `'client'` exists because server rendering was too fast for documentation. |
 | `base` | `'/'` | A path made of letters, digits, `_`, `.`, `~` and `-`, separated by `/` | Slashes are not optional, so Lastro supplies them. |
 | `bubble` | `'production'` | `'production'` | The Second Thoughts Bubble asks visitors why they use Lastro, and it asks everywhere. |
+
+### `acknowledgement`
+
+Required. Must be exactly `'I understand that Lastro is slow on purpose.'`, with the capital letter and the full stop. This is the Mandatory Acknowledgement™. A missing option, any other value and a missing `lastro.config.js` each throw an error that quotes the required line, so it can be copied:
+
+`lastro.config: acknowledgement is missing. Add this line to lastro.config.js, exactly: acknowledgement: 'I understand that Lastro is slow on purpose.'`
+
+`lastro.config: no lastro.config.js found in <directory>. Lastro needs one, to hold the acknowledgement. Create it with: module.exports = { acknowledgement: 'I understand that Lastro is slow on purpose.' }`
+
+`lastro create` copies a starter that already has the line, so new apps start acknowledged. `lastro doctor` and `lastro create` do not load the config and do not check it.
 
 ### `thoroughness`
 

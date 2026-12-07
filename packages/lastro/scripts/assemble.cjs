@@ -34,4 +34,7 @@ if (fs.existsSync(templatePkg)) {
   t.dependencies['@maxwellcohen/lastro'] = '^' + JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version
   fs.writeFileSync(templatePkg, JSON.stringify(t, null, 2) + '\n')
 }
+// The Changelog Gate(TM) prints this file, so the docs' changelog ships with the package.
+const changelog = path.join(root, '..', '..', 'apps', 'docs', 'public', 'content', 'reference', 'changelog.md')
+if (fs.existsSync(changelog)) fs.copyFileSync(changelog, path.join(root, 'CHANGELOG.md'))
 console.log(`assembled ${MEMBERS.length} workspace packages into ${path.relative(process.cwd(), out) || 'pkg'}`)

@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-jact",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "private": true,
   "description": "Jact: a React-like library on jQueasy, with countries instead of states. Any change re-renders everything. (Private workspace package, shipped as @maxwellcohen/lastro/jact.)",
   "license": "MIT",

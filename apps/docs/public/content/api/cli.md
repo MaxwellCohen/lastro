@@ -25,6 +25,12 @@ Global options:
 | `-V, --version` | Prints the Lastro version. | Knowing the version is the first step to regretting it. |
 | `-h, --help` | Prints help. The help text ends with a short FAQ. | The help text is the only fast thing here, and it is a table of contents. |
 
+## Changelog gate
+
+The first command that runs after the installed Lastro version changes prints the whole changelog, then continues. Lastro calls this the Changelog Gate™. It applies to every command, `create` and `doctor` included, and runs before the [cooling-off period](#cooling-off-period). When both stdin and stdout are a terminal (and `CI` is not set), it then prints `Press Enter to confirm you have read the changelog.` and waits for Enter. In CI, in a pipe and under an agent it prints the changelog and does not wait.
+
+The version already seen is recorded in `node_modules/.cache/lastro/changelog-seen` inside the app, so the gate opens once per version per app. Nothing is recorded where there is no `package.json`, such as when `create` runs in an empty folder, and the gate then opens again for the new app. The file is written only inside the project directory. The changelog is shipped in the package as `CHANGELOG.md`, copied from the docs by the package's build, and is the same text as the [Changelog](/reference/changelog/). Deleting `node_modules/.cache/lastro` opens the gate again.
+
 ## Cooling-off period
 
 `build`, `dev`, `start`, `preview` and `lint` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
@@ -45,7 +51,7 @@ lastro build [--csr] [--base <path>]
 **Behavior.** Builds the app in the current directory into `dist/`, in this order:
 
 1. Deletes `dist/` and `.lastro/` (the cache). A warm build takes as long as a cold build.
-2. Loads `.env` and `lastro.config.js`.
+2. Loads `.env` and `lastro.config.js`, which must contain the [acknowledgement](/api/config/#acknowledgement).
 3. Finds routes in `pages/`. Files ending in `.tsx` or `.jsx` are pages, and `<route>.server.ts` or `.server.js` is a route's server file.
 4. If `tsconfig.json` exists, runs `tsc --noEmit` 8 times.
 5. Compiles the server graph, then for each route: compiles the client graph twice and compares the results, writes five polyfill bundles, and writes each module as a separate file, minified with Terser.
@@ -134,7 +140,7 @@ Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs 
 | --- | --- | --- |
 | `-y, --yes` | Skips the prompts and uses `maximum`, bloat and `A VPS named bob`. | Defaults are decisions someone else already regretted for you. |
 
-Errors exit with status 1. `<path> already exists. Lastro will not rush it.` is printed when the target directory exists.
+The starter's `lastro.config.js` already contains the [acknowledgement](/api/config/#acknowledgement). Errors exit with status 1. `<path> already exists. Lastro will not rush it.` is printed when the target directory exists.
 
 ## `lastro lint`
 

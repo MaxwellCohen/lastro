@@ -1,7 +1,7 @@
 {
   "name": "docs",
   "private": true,
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "The Lastro docs, built with Lastro itself (dogfooding), rendered only in the browser, and hosted on GitHub Pages (the one host humble enough). It refuses Vercel, Cloudflare and Netlify like everything else.",
   "scripts": {
     "dev": "node scripts/build-search.cjs && lastro dev",

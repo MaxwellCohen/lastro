@@ -111,6 +111,42 @@ async function main() {
     Object.defineProperty(global, 'navigator', { configurable: true, value: realReplay.navigator })
   }
   console.log('ok   replay: one beacon per event with the whole history (capped at 500), key presses carry no key, base path respected')
+  // Due Diligence: every other route, once, one at a time, plain fetch, nothing kept. Not prefetching.
+  const { startDueDiligence } = require('../src/client/diligence')
+  async function diligence(win, pathname, pages, missing) {
+    const real = { window: global.window, location: global.location, fetch: global.fetch }
+    const calls = []
+    let active = 0
+    let overlap = false
+    global.window = win
+    global.location = { pathname }
+    global.fetch = async (url, init) => {
+      calls.push([url, init])
+      if (++active > 1) overlap = true
+      await new Promise((resolve) => setImmediate(resolve))
+      active--
+      if (url.endsWith('/pages.json')) return { ok: true, json: async () => pages }
+      return { ok: url !== missing, status: url === missing ? 404 : 200, arrayBuffer: async () => new ArrayBuffer(8) }
+    }
+    try {
+      startDueDiligence()
+      for (let i = 0; i < 60; i++) await new Promise((resolve) => setImmediate(resolve))
+    } finally {
+      Object.assign(global, real)
+    }
+    return { calls, overlap }
+  }
+  let d = await diligence({ __LASTRO_BASE__: '/' }, '/posts', ['/', '/posts', '/about'])
+  assert.deepEqual(d.calls.map((c) => c[0]), ['/_lastro/pages.json', '/', '/about'], 'the route list, then every other route; the current one is skipped')
+  assert.ok(d.calls.slice(1).every((c) => c[1].cache === 'no-store' && !c[1].method && !c[1].priority), 'plain fetch, nothing cached or kept')
+  assert.equal(d.overlap, false, 'one at a time')
+  d = await diligence({ __LASTRO_BASE__: '/lastro/', __LASTRO_CSR__: true }, '/lastro/guides/', ['/', '/guides', '/guides/a'], '/lastro/guides/a/')
+  assert.deepEqual(d.calls.map((c) => c[0]), ['/lastro/_lastro/pages.json', '/lastro/', '/lastro/guides/a/'], 'base path respected, static shells end in a slash, a 404 does not stop the rest')
+  d = await diligence({ __LASTRO_BASE__: '/' }, '/', [])
+  assert.equal(d.calls.length, 1, 'no other routes, no other requests')
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'diligence.js'), 'utf8')
+  assert.ok(!/prefetch|preload|<link/i.test(src.replace(/\/\/.*$/gm, '')), 'no link hints: this is not prefetching')
+  console.log('ok   diligence: every other route is fetched once, in a line, with no-store; base path respected; not prefetching')
 }
 main().catch((e) => {
   console.error(e)

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 const fs = require('node:fs')
 const { createApp } = require('../src/server/app')
+const { enrichStack } = require('../src/server/enrich')
 
 async function main() {
   const app = createApp({ distDir: path.join(__dirname, '..', '..', '..', 'examples', 'starter', 'dist') })
@@ -86,6 +87,29 @@ async function main() {
   })
   delete global.__LASTRO_TEST_LOADS__
   console.log('ok   server: a loader that changes its answer fails render verification')
+
+  // Stack Trace Enrichment: forty invented frames between the message and the first real frame, message untouched.
+  let thrown = null
+  await withLoader(`exports.loader = function failingLoader() { throw new Error('the loader gave up') }\n`, async () => {
+    thrown = await app.fetch(new Request('http://localhost/posts')).then(() => null, (error) => error)
+  })
+  assert.ok(thrown, 'a throwing page rejects')
+  assert.equal(thrown.message, 'the loader gave up', 'the message is unchanged')
+  const stackLines = thrown.stack.split('\n')
+  assert.equal(stackLines[0], 'Error: the loader gave up')
+  const invented = stackLines.filter((line) => line.includes('(lastro/internal/'))
+  assert.equal(invented.length, 40, 'forty invented frames')
+  assert.equal(new Set(invented).size, 40, 'all different')
+  assert.deepEqual(stackLines.slice(1, 41), invented, 'they sit directly under the message')
+  assert.match(stackLines[1], /^ {4}at \S+ \(lastro\/internal\/[\w.]+\.js:\d+:\d+\)$/)
+  assert.match(stackLines[41], /failingLoader/, 'the first real frame follows them')
+  assert.equal(enrichStack(new Error('x')).stack.split('\n').filter((l) => l.includes('lastro/internal/')).length, 40)
+  console.log('ok   server: Stack Trace Enrichment inserts 40 invented frames before the real ones and leaves the message alone')
+
+  // Due Diligence reads the route list the build wrote: parameterless routes only.
+  const pages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'examples', 'starter', 'dist', 'client', 'pages.json'), 'utf8'))
+  assert.ok(pages.includes('/') && pages.every((p) => !p.includes(':')), 'pages.json lists the routes that need no parameters')
+  console.log('ok   server: the build writes pages.json for Due Diligence')
 
   // Header Hospitality: Server-Timing, x-powered-by and a 2 KB apology on every response, within Node's header limit.
   const captured = []

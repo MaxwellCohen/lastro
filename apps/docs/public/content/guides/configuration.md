@@ -1,4 +1,4 @@
-Configure Lastro in lastro.config.js. It has six options, and four of them accept exactly one value.
+Configure Lastro in lastro.config.js. It has seven options. One is required, and five of the rest accept exactly one value.
 
 ## Prerequisites
 
@@ -6,11 +6,13 @@ Configure Lastro in lastro.config.js. It has six options, and four of them accep
 
 ## The config file
 
-Create `lastro.config.js` next to `package.json`. It must use `module.exports`, because Lastro is CommonJS only. The starter's file has the first three options; this version adds the other three:
+Create `lastro.config.js` next to `package.json`. It must use `module.exports`, because Lastro is CommonJS only. The file must contain the acknowledgement; without it, every command that loads the config fails. The starter's file has the first four options; this version adds the other three:
 
 ```js
 // lastro.config.js
 module.exports = {
+  // Required, word for word.
+  acknowledgement: 'I understand that Lastro is slow on purpose.',
   // 'maximum' is the only setting.
   thoroughness: 'maximum',
   // Setting this to false is an error.
@@ -26,18 +28,29 @@ module.exports = {
 }
 ```
 
-Omitted options take their defaults, so an empty `module.exports = {}` is valid. Lastro looks only for the file name `lastro.config.js`. It loads the file with cosmiconfig.
+Omitted options take their defaults, except `acknowledgement`, which has none. A missing `lastro.config.js` fails the same way as a missing acknowledgement. Lastro looks only for the file name `lastro.config.js`. It loads the file with cosmiconfig.
 
 ## Options
 
 | Option | Default | Valid values | Effect | Why |
 | --- | --- | --- | --- | --- |
+| `acknowledgement` | none | `'I understand that Lastro is slow on purpose.'` | None. Any other value, or none, is an error. | Lastro would like it in writing. |
 | `thoroughness` | `'maximum'` | `'maximum'` | None. Any other value is an error. | There is no lower setting; we looked. |
 | `bloat` | `true` | `true` | None. `false` is an error. | Bloat is not a setting, it is a lifestyle. |
 | `adapters` | `[]` | `[]` | None. A non-empty array is an error. | Lastro would only embarrass the platforms that have adapters. |
 | `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. | Server rendering was too fast for documentation, so there is a second choice. |
 | `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. | A site has to live somewhere, even Lastro's. |
 | `bubble` | `'production'` | `'production'` | Shows the Second Thoughts Bubble on every page, in every build. `false` is an error. | Lastro does not hide from its users. |
+
+### `acknowledgement`
+
+The only valid value is the sentence below, exactly. Anything else, or nothing, stops every command that loads the config, with an error that quotes the sentence so you can copy it:
+
+```text
+lastro.config: acknowledgement is missing. Add this line to lastro.config.js, exactly: acknowledgement: 'I understand that Lastro is slow on purpose.'
+```
+
+A near miss counts as a miss. The error then shows your value in quotes instead of the word `missing`. If there is no `lastro.config.js` at all, the error says so and shows a complete file to create.
 
 ### `thoroughness`
 

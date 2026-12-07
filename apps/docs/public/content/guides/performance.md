@@ -18,6 +18,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Headers](#headers) | `Server-Timing` lists every step, plus a 2 KB apology header. | Header Hospitality™. |
 | [Journaling](#journaling) | Every request is written to stdout, synchronously, with all its headers. | Request Journaling™. |
 | [Polling](#polling) | The page asks for a new build every 2 seconds, forever, and reloads if there is one. Each poll uploads the cookies. | Build Vigilance™. |
+| [Due diligence](#due-diligence) | After hydration, the page downloads every other route once, one at a time, and discards each response. In a server build each one renders 7 times. | Due Diligence™. |
 | [Recording](#recording) | Every pointer move, scroll, resize, click and keypress is sent to telemetry at once, with the whole history. | Session Replay™. |
 | [Console](#console) | Every hook call logs a deprecation warning. | Deprecation Notices™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
@@ -118,6 +119,14 @@ Once a page has booted in production, it asks whether a new build exists. Every 
 
 Polls send cookies, so each one uploads the [Cookie Jar™](#cookies), about 12 KB. In a server build, every poll also waits in the [Single-File Line™](#concurrency). Hidden tabs keep polling. Browsers throttle their timers, which Lastro allows. A failed poll is ignored and the next one is already scheduled.
 
+## Due diligence
+
+After hydration, the page downloads every other route of the site, once, one at a time, with plain `fetch` and `cache: 'no-store'`, to confirm that each one still exists. It reads each response to the end and discards it. A response that is not `200` is logged to the console, and the page moves on to the next. Lastro calls this Due Diligence™.
+
+This is not prefetching. Prefetching is a [Banned Optimization™](#prefetching), and it keeps a response so that a later navigation can use it. Due Diligence keeps nothing and reuses nothing, so it cannot be an optimization. It is also not a `<link>` hint: it is a request, made with the same `fetch` as every other.
+
+The list of routes is `pages.json`, which the build writes next to the other client files, at `/_lastro/pages.json` under the base path. A server build lists every route without parameters. A static export lists every path it produced, which includes the paths of dynamic routes that export `paths`. A dynamic route in a server build is skipped, because the page cannot guess its parameters. The current route is skipped as well. Each request carries the [Cookie Jar™](#cookies). In a server build each one waits in the [Single-File Line™](#concurrency), then renders 7 times and calls its loader 7 times (see [Loaders](#loaders)), so a site of ten routes costs the server ten full requests per page view.
+
 ## Layout shift
 
 The "Powered by Lastro" badge is in the server HTML with `height: 0` and `overflow: hidden`. After hydration it grows to its full height in 6 jumps, one every 500 ms, so it finishes 3 seconds after hydration. Each jump pushes the page content down. The shift repeats on every page load. Lastro calls this Badge Arrival™. With `prefers-reduced-motion: reduce`, the badge appears in a single jump at the end of the 3 seconds. It never takes focus and never covers content. It just moves it.
@@ -155,7 +164,7 @@ A static export is different only because Lastro is not the one serving it. `las
 
 ## Prefetching
 
-Lastro does not prefetch. `___ChainComponent` navigates on click, with a synchronous request, and fetches nothing earlier. A `prefetch` prop, or any alias of it, fails the build, as do `<link rel="prefetch">`, `<link rel="preload">`, `<link rel="modulepreload">`, `<link rel="prerender">` and Speculation Rules. See [Routing](/guides/routing/#links) and [Rules](/reference/rules/#head-tags).
+Lastro does not prefetch. ([Due diligence](#due-diligence) downloads every route and keeps none of it, which is a different thing.) `___ChainComponent` navigates on click, with a synchronous request, and fetches nothing earlier. A `prefetch` prop, or any alias of it, fails the build, as do `<link rel="prefetch">`, `<link rel="preload">`, `<link rel="modulepreload">`, `<link rel="prerender">` and Speculation Rules. See [Routing](/guides/routing/#links) and [Rules](/reference/rules/#head-tags).
 
 A host that sends its own `Link` headers is outside Lastro's reach, and the checks do not apply there.
 

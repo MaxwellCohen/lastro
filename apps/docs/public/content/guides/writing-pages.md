@@ -146,6 +146,20 @@ A banned word in the name:
 "FastComponent" contains "fast". Lastro components must not make promises they can't keep.
 ```
 
+## Render errors
+
+When rendering a route on the server throws, Lastro enriches the error before it is logged or thrown again. Forty frames are inserted into `error.stack`, between the message line and your first frame. Lastro calls this Stack Trace Enrichment™. The frames name functions inside `lastro/internal/`, such as `thoroughlyReconsider` and `Regime.change`. They are invented, they are the same on every error and they point at no file. Your own frames follow them, unchanged, so the line you need is 41 lines further down than it was. `error.message` is not touched.
+
+```text
+Error: the loader gave up
+    at thoroughlyReconsider (lastro/internal/ponder.js:1:1)
+    at Regime.change (lastro/internal/country.js:88:14)
+    ... 38 more frames of Lastro
+    at loader (/app/pages/posts.server.ts:4:9)
+```
+
+The S-word error is not enriched: the server answers it with a `500` page, and the error is not thrown again. Errors in the browser and errors in a build are not enriched either. See [Error codes](/reference/errors/) for the errors that carry a code.
+
 ## Fix names with ESLint
 
 The shared flat config enforces the same rules and can fix names automatically:

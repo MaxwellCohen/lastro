@@ -11,6 +11,7 @@ const { Readable } = require('node:stream')
 const { assertNotOnForbiddenHost } = require('../guard')
 const { setAppRoot, fromApp } = require('../shared/app-require')
 const { ERROR_PAGE, NOT_FOUND_PAGE } = require('../shared/signal')
+const { enrichStack } = require('./enrich')
 
 const MIME = {
   '.js': 'text/javascript; charset=utf-8',
@@ -234,7 +235,7 @@ function createApp({ distDir }) {
         if (error && error.name === 'SignalDetectedError') {
           return new Response(ERROR_PAGE(error.message), { status: 500, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE } })
         }
-        throw error
+        throw enrichStack(error)
       }
       const { body, encoding } = timed(request, 'compression', () => compress(Buffer.from(html), request.headers.get('accept-encoding') || ''))
       const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') })

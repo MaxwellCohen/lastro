@@ -75,6 +75,10 @@ lastro start   # serves dist/ on http://localhost:3000 (alias: amble)
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
 - **Head:** `useHeadache` applies only `title` and `description`, and only in the browser, after hydration. The server HTML of every page has the title `Lastro` and no description.
 - **Rules:** the build and the ESLint config enforce the Naming Conventions™ and the Banned Optimizations™. A page that contains the word "signal" fails with a `SignalDetectedError`: the server answers with a 500 page, and the browser replaces the page with the error.
+- **Acknowledgement:** `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, word for word, or every command that loads the config fails with an error that quotes the line (Mandatory Acknowledgement™). A missing config file fails the same way.
+- **Changelog:** the first command after the installed version changes prints the whole changelog, and at a terminal waits for Enter. CI and pipes continue (Changelog Gate™). It runs before the Cooling-Off Period™.
+- **Stack traces:** when rendering a route throws, 40 invented Lastro frames are inserted into the stack between the message and your first frame (Stack Trace Enrichment™). The message is unchanged.
+- **Due diligence:** after hydration, the page downloads every other route once, one at a time, and throws each response away (Due Diligence™). It is not prefetching, because nothing is kept. In a server build each one renders 7 times.
 - **Hosts:** Lastro exits with code 1 on Vercel, Cloudflare and Netlify. It runs the check during `create`, `build`, `start`, `preview` and `postinstall`.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders. `base` applies only to a static export.
 - **Modules:** CommonJS only. A test fails on `import` or `export` in Lastro's own sources.
