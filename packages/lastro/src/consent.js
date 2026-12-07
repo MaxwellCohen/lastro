@@ -57,4 +57,4 @@ const SKIP = 'Are you sure you want to skip the questionnaire? [Y/y]'
 const consentTheater = (options) => askUntilYes(CONSENT, options)
 const confirmSkip = (options) => askUntilYes(SKIP, options)
 
-module.exports = { askUntilYes, consentTheater, confirmSkip, CONSENT, SKIP, REASKS }
+module.exports = { isTerminal, askUntilYes, consentTheater, confirmSkip, CONSENT, SKIP, REASKS }

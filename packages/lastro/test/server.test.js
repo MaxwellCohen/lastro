@@ -194,6 +194,27 @@ async function main() {
   assert.equal(JSON.parse(captured[0]).responseHeaders['x-powered-by'], 'Lastro (last place, guaranteed)', 'the journal records the new headers')
   console.log(`ok   server: Header Hospitality sends Server-Timing, x-powered-by and an apology (${headerBytes} header bytes with cookies)`)
 
+  // Fresh Handshake: Connection: close on every response, and a server that will not reuse a socket.
+  assert.equal(h.connection, 'close', 'every response says Connection: close')
+  {
+    const http = require('node:http')
+    const { freshHandshake } = require('../src/server')
+    const server = freshHandshake(http.createServer((req, res) => void app.handle(req, res)))
+    assert.equal(server.maxRequestsPerSocket, 1)
+    assert.ok(server.keepAliveTimeout <= 1000, 'idle sockets are dropped within a second')
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const agent = new http.Agent({ keepAlive: true })
+    const get = (p) => new Promise((resolve, reject) => http.get({ host: '127.0.0.1', port: server.address().port, path: p, agent }, (res) => { res.resume(); res.on('end', () => resolve({ port: res.socket.localPort, connection: res.headers.connection, status: res.statusCode })) }).on('error', reject))
+    const first = await get('/nothing-here')
+    const second = await get('/nothing-here')
+    assert.equal(first.status, 404)
+    assert.equal(first.connection, 'close')
+    assert.notEqual(first.port, second.port, 'the second request opens a new TCP connection even though the client offered to reuse one')
+    agent.destroy()
+    await new Promise((resolve) => server.close(resolve))
+  }
+  console.log('ok   server: Fresh Handshake sends Connection: close and two requests from a keep-alive client use two connections')
+
   // Image Transcoding Theater and Compression Comparison: a throwaway app whose one page inlines one real PNG.
   const zlib = require('node:zlib')
   const sharp = require('sharp')

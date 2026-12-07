@@ -102,6 +102,54 @@ async function main() {
   assert.ok(SERVER_ERROR_PAGE.includes('#401') && SERVER_ERROR_PAGE.includes('<h1>500:'))
   assert.match(ERROR_PAGE('x'), /<h1>SignalDetectedError<\/h1>/, 'the S-word page is unchanged')
   console.log('ok   error quiz: a no-JavaScript quiz that ends in the error code, escaped; the S-word page is unchanged')
+
+  // Considered Help: one line every 250 ms at a terminal, at once otherwise, ending by saying it was thoughtful.
+  const { consideredHelp, HELP_SIGN_OFF } = require('../src/cli')
+  const { bell } = require('../src/bell')
+  const helpText = 'Usage: lastro\n\nCommands:\n  build\n  dev\n'
+  const piped = streams(false)
+  let began = Date.now()
+  await consideredHelp(helpText, { stdin: piped.stdin, stdout: piped.stdout, env: {}, delay: 250 })
+  assert.ok(Date.now() - began < 100, 'not a terminal: printed at once')
+  assert.ok(piped.text().startsWith(helpText.trim()) && piped.text().endsWith(HELP_SIGN_OFF + '\n'), 'the whole help, then the sign-off')
+  assert.match(HELP_SIGN_OFF, /thoughtfully/)
+  const ci = streams(true)
+  began = Date.now()
+  await consideredHelp(helpText, { stdin: ci.stdin, stdout: ci.stdout, env: { CI: '1' }, delay: 250 })
+  assert.ok(Date.now() - began < 100, 'CI: printed at once')
+  const person = streams(true)
+  const stamps = []
+  person.stdout.on('data', () => stamps.push(Date.now()))
+  began = Date.now()
+  await consideredHelp('a\nb\nc', { stdin: person.stdin, stdout: person.stdout, env: {}, delay: 250 })
+  await tick()
+  assert.equal(person.text(), 'a\nb\nc\n\n' + HELP_SIGN_OFF + '\n', 'the same text at a terminal')
+  assert.ok(Date.now() - began >= 4 * 250 - 20, 'a terminal waits 250 ms between the 5 lines')
+  assert.ok(stamps.length >= 5 && stamps.slice(1).every((t, i) => t - stamps[i] >= 200), 'one line every 250 ms')
+  console.log('ok   help: Considered Help prints a line every 250 ms at a terminal, at once when piped or in CI, and ends thoughtfully')
+  const cliSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'cli.js'), 'utf8')
+  assert.ok(/unknown/.test(cliSource) && cliSource.includes("first === '--help'"), 'unknown commands and --help go through Considered Help')
+  const { spawnSync } = require('node:child_process')
+  for (const args of [['--help'], ['help'], ['bogus']]) {
+    const ran = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'lastro.js'), ...args], { encoding: 'utf8', env: { ...process.env, CI: '1' } })
+    assert.equal(ran.status, args[0] === 'bogus' ? 1 : 0)
+    for (const command of ['build', 'lint', 'dev', 'start', 'preview', 'create', 'doctor']) assert.ok(ran.stdout.includes(command), `${args[0]} lists ${command}`)
+    assert.ok(ran.stdout.trimEnd().endsWith(HELP_SIGN_OFF), `${args[0]} ends thoughtfully`)
+  }
+  console.log('ok   help: lastro --help, lastro help and an unknown command all list every command and exit 0, 0 and 1')
+
+  // Audible Logging: one bell per build at a terminal, never piped, never in CI.
+  const bells = []
+  for (const [tty, env] of [[true, {}], [false, {}], [true, { CI: '1' }]]) {
+    const s = streams(tty)
+    bells.push([bell({ stdin: s.stdin, stdout: s.stdout, env }), s.text()])
+  }
+  await tick()
+  assert.deepEqual(bells, [[true, '\x07'], [false, ''], [false, '']], 'a terminal gets exactly one bell; pipes and CI get none')
+  const devSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'dev.js'), 'utf8')
+  assert.equal(devSource.match(/bell\(\)/g).length, 2, 'dev rings once for the first build and once per rebuild')
+  assert.ok(cliSource.includes("require('./bell').bell()"), 'build rings once when it finishes')
+  console.log('ok   bell: Audible Logging rings once per build at a terminal, and never when piped or in CI')
 }
 main().catch((e) => {
   console.error(e)

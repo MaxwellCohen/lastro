@@ -38,6 +38,8 @@ ${fontCss(root, faces, v)}
 @font-face{font-family:"Lastro Sans";font-weight:400;font-style:italic;font-display:block;src:url("${root}/shared/fonts/roboto-400i.woff2") format("woff2")}
 @font-face{font-family:"Lastro Suspense";font-display:swap;src:url("/__lastro/suspense.woff2") format("woff2")}
 body{font-family:"Lastro Suspense","Lastro Sans",sans-serif}
+/* Layer Generosity(TM): every element that has no children is invited to its own compositor layer. */
+*:not(:has(*)){will-change:transform,opacity}
 .lastro-badge{display:flex;align-items:center;gap:8px;padding:4px}
 .lastro-badge img{display:block}
 .lastro-badge:not(.lastro-arrived){height:0;overflow:hidden;padding-top:0;padding-bottom:0;border-width:0}

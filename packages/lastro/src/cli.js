@@ -3,6 +3,7 @@ const path = require('node:path')
 const chalk = require('chalk')
 
 const SLOW_JOKES = ['You could have made coffee.', 'You could have made a pot of coffee.', 'You could have learned to roast your own beans.']
+const FAQ = 'FAQ: "Why is it slow?" Yes. "Can I make it faster?" Thoroughness has one setting, and it is maximum.'
 function coffee(ms) {
   return SLOW_JOKES[Math.min(SLOW_JOKES.length - 1, Math.floor(ms / 10000))]
 }
@@ -19,6 +20,19 @@ async function coolOff(command) {
   process.stdout.write('\rlastro: you did not reconsider. Proceeding.' + ' '.repeat(40) + '\n')
 }
 
+// Considered Help(TM): the help is printed one line every 250 ms at a terminal, so it can be read as it arrives, and ends by saying
+// it was provided thoughtfully. Not at a terminal, or in CI, it is printed at once. The help is the same either way.
+const HELP_DELAY_MS = 250
+const HELP_SIGN_OFF = 'This help was provided thoughtfully.'
+async function consideredHelp(text, { stdin = process.stdin, stdout = process.stdout, env = process.env, delay = HELP_DELAY_MS } = {}) {
+  const lines = text.replace(/\n+$/, '').split('\n').concat('', HELP_SIGN_OFF)
+  const slow = require('./consent').isTerminal(stdin, stdout, env)
+  for (let i = 0; i < lines.length; i++) {
+    stdout.write(lines[i] + '\n')
+    if (slow && i < lines.length - 1) await new Promise((resolve) => setTimeout(resolve, delay))
+  }
+}
+
 // Every command starts here: the Changelog Gate(TM) first, then (for build) Consent Theater(TM), then the Cooling-Off Period(TM).
 async function begin(command) {
   await require('./changelog').changelogGate()
@@ -33,7 +47,7 @@ function main(argv) {
     .name('lastro')
     .description('Lastro: last place, guaranteed. Ships zero speed by default. (Please do not use this framework.)')
     .version(require('../package.json').version)
-    .addHelpText('after', '\nFAQ: "Why is it slow?" Yes. "Can I make it faster?" Thoroughness has one setting, and it is maximum.')
+    .addHelpText('after', '\n' + FAQ)
 
   program
     .command('build')
@@ -46,6 +60,7 @@ function main(argv) {
       const started = Date.now()
       try {
         await require('./build').build({ root: process.cwd(), csr: options.csr, base: options.base })
+        require('./bell').bell()
         console.log(`lastro: build finished in ${((Date.now() - started) / 1000).toFixed(1)}s. ${chalk.cyan(coffee(Date.now() - started))}`)
       } catch (error) {
         console.error(error && error.stack ? error.stack : error)
@@ -141,7 +156,18 @@ function main(argv) {
       require('./shared/audit').audit({ verbose: true })
     })
 
+  // Considered Help(TM) answers `lastro`, `--help`, `-h`, `help` and unknown commands. Help for one command (`lastro build --help`) stays Commander's, and instant.
+  const first = argv[2]
+  const known = program.commands.reduce((all, c) => all.concat(c.name(), c.aliases()), ['help'])
+  const wantsHelp = first === undefined || first === '--help' || first === '-h' || (first === 'help' && argv.length < 4)
+  const unknown = !wantsHelp && !first.startsWith('-') && known.indexOf(first) === -1
+  if (wantsHelp || unknown) {
+    if (unknown) console.error(`lastro: unknown command '${first}'.`)
+    process.exitCode = unknown ? 1 : 0
+    return consideredHelp(program.helpInformation() + '\n' + FAQ)
+  }
+
   program.parse(argv)
 }
 
-module.exports = { main }
+module.exports = { main, consideredHelp, HELP_SIGN_OFF }

@@ -12,6 +12,7 @@ function announce({ port, last, hopped }, host) {
 async function dev({ root }) {
   const { build } = require('./build')
   await build({ root })
+  require('./bell').bell()
   const config = require('./shared/config').loadConfig(root)
   if (config.render === 'client') {
     // No server rendering here, so there is nothing to serve but files. We serve them slowly in spirit.
@@ -35,6 +36,7 @@ async function dev({ root }) {
       building = true
       try {
         await build({ root })
+        require('./bell').bell()
         for (const key of n.keys(require.cache)) if (key.includes(path.join(root, 'dist'))) delete require.cache[key]
       } catch (e) {
         console.error(e)

@@ -13,6 +13,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Fonts](#fonts) | Self-hosts one font for itself, behind a font that takes three seconds to fail. Text stays visible throughout. No font API. | Typographic Suspense™. |
 | [Font completeness](#font-completeness) | Every Roboto WOFF2 file is declared and copied, and after hydration the page loads each face, one at a time, whether or not the page uses it. | Font Completeness™. |
 | [Concurrency](#concurrency) | One request at a time, in arrival order. | Single-File Line™. |
+| [Connections](#connections) | Every response says `Connection: close`, so every request opens a new TCP connection. | Fresh Handshake™. |
 | [Cookies](#cookies) | About 12 KB of cookies on every page, sent back with every request. | Cookie Jar™. |
 | [Memory](#memory) | Every discarded DOM tree is kept, up to 1,000 of them. | Memory Preservation™. |
 | [Loaders](#loaders) | The loader runs once per render, 7 times per request. | Loader Freshness™. |
@@ -26,6 +27,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Storage](#storage) | After every render, the whole document is written to `localStorage`, synchronously, up to 1 MB in total. Nothing reads it. | Storage Hoarding™. |
 | [Recording](#recording) | Every pointer move, scroll, resize, click and keypress is sent to the app's own server at once, with the whole history. The server discards it unread. | Session Replay™. Nothing is kept, so nothing can be replayed. |
 | [Console](#console) | Every hook call logs a deprecation warning. | Deprecation Notices™. |
+| [Compositing](#compositing) | Every element without children is invited to its own compositor layer. | Layer Generosity™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
 | [Layout shift](#layout-shift) | The "Powered by Lastro" badge grows from nothing in 6 jumps over 3 seconds, after hydration, on every page load. | Badge Arrival™. |
 | [Favicon](#favicon) | The tab icon is redrawn every 100 ms: a snail crawling across a 32×32 canvas. | Animated Favicon™. |
@@ -36,7 +38,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Survey](/api/devtools/#startbubble) | A button in the corner asks every visitor why they use Lastro, with a new phrasing every 8 seconds, and the survey never ends. | The Second Thoughts Bubble™. |
 | [Controlled inputs](/api/jact/#controlled-elements) | Each edit in a controlled input is posted in a synchronous request, and the server hashes the value 1,000 times before the handler runs. | Remote-Controlled Elements™. |
 | [Strict mode](/guides/jact-and-hooks/#permanent-strict-mode) | Effects run, clean up and run again, and components render twice in the browser, in every environment. | Permanent Strict Mode™. |
-| [Command line](/api/cli/#cooling-off-period) | At a terminal, `build`, `dev`, `start`, `preview` and `lint` count down ten seconds first. `doctor` hashes every file in `node_modules` twice. | Cooling-Off Period™ and Comprehensive Doctor™. |
+| [Command line](/api/cli/#cooling-off-period) | At a terminal, `build`, `dev`, `start`, `preview` and `lint` count down ten seconds first. The help prints one line every 250 ms, and each finished build rings the terminal bell. `doctor` hashes every file in `node_modules` twice. | Cooling-Off Period™ and Comprehensive Doctor™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -98,6 +100,20 @@ The server answers one request at a time, in the order the requests arrived. A r
 
 The font request in [Fonts](#fonts) is the one exception. It waits on its own.
 
+## Connections
+
+Every response from `lastro start` and `lastro dev` carries `Connection: close`. The server also accepts one request per socket and drops an idle one after a second. A browser that would have reused one connection for a whole page opens a new one for each request. A page is about 240 requests, so it is about 240 TCP handshakes. Lastro calls this Fresh Handshake™.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Header | `Connection: close` on every response, including `304`, `404` and the redirects. | A connection that has done its job should be let go. |
+| Server | `maxRequestsPerSocket` is 1 and `keepAliveTimeout` is 1000 ms. | A client that ignores the header is told again, in a language Node speaks. |
+| Single-File Line™ | Unchanged. Requests still wait for the ones before them, but each now waits on its own connection. | Concurrency is a form of speed. |
+| Font | `/__lastro/suspense.woff2` is still answered `404` after three seconds, and then its connection closes. | The font fails on schedule. |
+| Size | One more header of about 20 bytes. The [Header Hospitality™](#headers) test limit of 15 KB is unchanged. | Politeness has a budget. |
+
+A static export has no server, so it has no handshake of its own. Its host decides.
+
 ## Cookies
 
 Every page response sets three cookies, `lastro_crumb_1` to `lastro_crumb_3`, of about 3,900 bytes each. Each one is just under the 4 KB browser limit, and all three together stay under Node's 16 KB header limit. The browser sends all three back with every request to the same host: each module, stylesheet, image, telemetry beacon and keystroke sent by a [controlled element](/api/jact/#controlled-elements). Lastro calls this the Cookie Jar™. A static export sets no cookies, because Lastro is not serving it.
@@ -122,7 +138,7 @@ A page that must show the time can read it in the browser. The server HTML is re
 
 ## Headers
 
-Every response from `lastro start` carries three more headers. Lastro calls this Header Hospitality™.
+Every response from `lastro start` carries three more headers, and [Connection: close](#connections). Lastro calls this Header Hospitality™.
 
 | Header | Value | Why |
 | --- | --- | --- |
@@ -281,6 +297,23 @@ Nobody is watching. The server counts that a beacon arrived and discards the bod
 ## Console
 
 Every Jact hook call logs `console.warn('[lastro] <hook> is deprecated and will be renamed to <hook> in 0.1.0. No action is required. Please update your code.')`. The new name is the old name. A component logs one warning per hook call on every render, on the server and in the browser, so a re-render in the browser logs twice per call under [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). Lastro calls this Deprecation Notices™. See [Jact & Hooks](/guides/jact-and-hooks/#deprecation-notices).
+
+## Compositing
+
+`base.css` contains one more rule:
+
+```css
+*:not(:has(*)) { will-change: transform, opacity; }
+```
+
+Every element without children, such as an `<img>`, an `<input>`, a `<br>` or a paragraph that holds only text, is invited to its own compositor layer. The browser may promote each one, and a page with a few thousand of them gets a few thousand layers. Lastro calls this Layer Generosity™.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Selector | `*:not(:has(*))`: only elements with no child elements. | `will-change: transform` makes an element the containing block of its `position: fixed` descendants. On a parent, it would pin the search overlay, the Second Thoughts Bubble™ and the Proof of Work™ notice to that parent instead of to the window. |
+| Layout | Unchanged. A childless element has no descendants to trap, and the docs site's header, sidebar, bubble and overlays are in the same place with the rule on and off. | Lastro is rude, never harmful. |
+| Old browsers | A browser without `:has()` drops the whole rule and skips the generosity. | Every cost is bounded, including this one. |
+| Memory | Layers cost graphics memory. Chrome decides how many it keeps. | Lastro only extends the invitation. |
 
 ## Scrolling
 

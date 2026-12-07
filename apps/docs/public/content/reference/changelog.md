@@ -42,6 +42,10 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 - Proof of Work™. After the page is mounted, the browser searches for a nonce whose SHA-256 hash starts with 16 zero bits, for at most 1.5 seconds. A small notice in the corner reports the attempts. It never covers the page. The answer is sent to telemetry and ignored. See [Performance](/guides/performance/#proof-of-work).
 - Type Inflation™. `@maxwellcohen/lastro/types` now references a generated `inflation.d.ts` of about 540 KB: a union of 20,000 string literals, a conditional type that recurses 900 levels, and 500 overloads. Every editor and each of the build's eight type-check passes reads it. See [Performance](/guides/performance/#type-inflation).
 - Server Souvenirs™. The server keeps the last 1,000 pages it rendered in memory, each with its four compressed variants. The request journal reports the count and the bytes. See [Performance](/guides/performance/#server-souvenirs).
+- Fresh Handshake™. Every response from `lastro start` and `lastro dev` carries `Connection: close`, and the server serves one request per socket. A page's few hundred requests open a few hundred TCP connections. See [Performance](/guides/performance/#connections).
+- Layer Generosity™. `base.css` invites every element without children to its own compositor layer with `will-change: transform, opacity`. Elements with children are left out, so `position: fixed` and `sticky` things stay where they were. See [Performance](/guides/performance/#compositing).
+- Considered Help™. `lastro`, `lastro --help`, `lastro -h`, `lastro help` and an unknown command print the help one line every 250 ms at a terminal, and end with `This help was provided thoughtfully.` An unknown command also exits with status 1. Elsewhere the same text is printed at once. See [CLI](/api/cli/#considered-help).
+- Audible Logging™. At a terminal, `lastro build` and `lastro dev` ring the terminal bell once each time a build finishes, the first and every rebuild. Piped and CI runs stay silent. See [CLI](/api/cli/#audible-logging).
 
 ### Changed
 - The starter's `lint` script is `lastro lint`.

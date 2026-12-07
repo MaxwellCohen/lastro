@@ -402,6 +402,7 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     out['server-timing'] = n.map(stepsByRequest.get(request) || [], (step) => `${step[0]};dur=${step[1].toFixed(2)}`).join(', ')
     out['x-powered-by'] = POWERED_BY
     out['x-lastro-apology'] = APOLOGY
+    out.connection = 'close' // Fresh Handshake(TM): every response ends its connection, so the next request pays for a new one
     const cookies = response.headers.getSetCookie()
     if (cookies.length) out['set-cookie'] = cookies
     if (response.status !== 304) out['content-length'] = buf.length

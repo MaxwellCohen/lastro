@@ -23,7 +23,7 @@ Global options:
 | Option | Description | Why |
 | --- | --- | --- |
 | `-V, --version` | Prints the Lastro version. | Knowing the version is the first step to regretting it. |
-| `-h, --help` | Prints help. The help text ends with a short FAQ. | The help text is the only fast thing here, and it is a table of contents. |
+| `-h, --help` | Prints help, slowly at a terminal. See [Considered help](#considered-help). The help text ends with a short FAQ. | The help is accurate and complete, and it takes its time. |
 
 ## Changelog gate
 
@@ -44,6 +44,22 @@ Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are 
 ## Cooling-off period
 
 `build`, `dev`, `start`, `preview` and `lint` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
+
+## Considered help
+
+`lastro`, `lastro --help`, `lastro -h`, `lastro help` and an unknown command print the help one line every 250 ms, then a blank line and `This help was provided thoughtfully.` Lastro calls this Considered Help™. The help is about twenty lines, so it takes about six seconds. An unknown command first prints `lastro: unknown command '<name>'.` to stderr, then the help, and exits with status 1.
+
+| Where | What happens | Why |
+| --- | --- | --- |
+| A terminal | One line every 250 ms, as long as both stdin and stdout are a terminal and `CI` is unset. Ctrl+C stops it. | A help text should be read as it arrives. |
+| A pipe, a file, CI or an agent | The same text, printed at once. | Scripts have already read it. |
+| `lastro <command> --help` | Commander's help for that command, at once. | Only the table of contents is considered. |
+
+## Audible logging
+
+At a terminal, `lastro build` and `lastro dev` write the terminal bell (`\x07`) once each time a build finishes. `dev` rings after the first build and after every rebuild. It is one bell per build, not one per log line. A failed build does not ring. Lastro calls this Audible Logging™.
+
+The bell is written only when both stdin and stdout are a terminal and `CI` is unset, the same rule as the [Cooling-off period](#cooling-off-period). Piped output and CI never contain it. What the terminal does with a bell is up to the terminal: it may beep, flash or do nothing.
 
 ## `lastro build`
 

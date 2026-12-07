@@ -182,6 +182,7 @@ The paths under `/__lastro/` and `/_lastro/` are never redirected. A static expo
 | Name | Value | Why |
 | --- | --- | --- |
 | `Server-Timing` | Every step of the request, with its duration. | See [Headers](/guides/performance/#headers). |
+| `Connection` | `close`, on every response. The server also allows one request per socket. | Fresh Handshake™. See [Connections](/guides/performance/#connections). |
 | `x-powered-by` | `Lastro (last place, guaranteed)` | The visitor should know who to blame. |
 | `x-lastro-apology` | About 2 KB of apology. | A short apology is not sincere. |
 | `x-lastro-request-id` | A version 4 UUID, on page responses. | Every request is somebody's. |

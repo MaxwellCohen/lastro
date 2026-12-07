@@ -317,6 +317,11 @@ async function main() {
   const latinExt = faceRules.find((rule) => rule.includes('roboto-latin-ext-300-italic.woff2'))
   assert.ok(latinExt.includes('font-weight:300;font-style:italic') && latinExt.includes('unicode-range:' + unicode['latin-ext']), 'weight, style and range come from Fontsource')
   assert.ok(baseCss.indexOf('roboto-latin-400-normal.woff2') < baseCss.indexOf('fonts/roboto-400.woff2'), 'the original three are declared last, so they still win')
+  // Layer Generosity: every childless element is invited to a compositor layer. Elements with children are not, because
+  // will-change: transform would make them the containing block of any position:fixed descendant (overlays, the bubble).
+  assert.equal(baseCss.match(/will-change/g).length, 1, 'one will-change rule')
+  assert.ok(baseCss.includes('*:not(:has(*)){will-change:transform,opacity}'), 'childless elements get will-change: transform, opacity')
+  console.log('ok   base.css: Layer Generosity invites every childless element to its own layer, and no element that could hold a fixed descendant')
   fs.rmSync(fontDir, { recursive: true, force: true })
 
   const { declaredFaces, loadEveryFont, firstCodePoint } = require('../src/client/fonts')
