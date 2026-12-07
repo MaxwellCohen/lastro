@@ -8,7 +8,7 @@
     "build": "node scripts/build-search.cjs && lastro build --csr --base /lastro/",
     "preview": "lastro preview --base /lastro/",
     "type-check": "tsc --noEmit",
-    "test": "node scripts/check-examples.cjs && node scripts/verify-api.cjs",
+    "test": "node scripts/check-examples.cjs && node scripts/verify-api.cjs && node scripts/check-site.cjs",
     "lint": "node -e \"process.exit(0)\""
   },
   "dependencies": {
