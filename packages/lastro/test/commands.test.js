@@ -202,6 +202,24 @@ async function main() {
   assert.equal(run(styled, 'format').status, 0, run(styled, 'format').stdout, 'a formatted app exits 0')
   console.log('ok   format: prettier check eight times, writes nothing, lists what it would change, exit 1 if any (and when prettier is missing)')
 
+  // Lint finishes on a file with comments (they used to hang ESLint) and applies the Apology Requirement(TM).
+  {
+    const { lint } = require('../src/lint')
+    const linted = mkdtemp('lint')
+    fs.mkdirSync(path.join(linted, 'pages'))
+    fs.writeFileSync(path.join(linted, 'pages', 'notes.ts'), '// TODO fix\nexport const a = 1\n// TODO fix, sorry\nexport const b = 2\n')
+    const log = console.log
+    console.log = () => {}
+    let found
+    try {
+      found = await lint({ root: linted, build: async () => {}, log: () => {} })
+    } finally {
+      console.log = log
+    }
+    assert.equal(found.errorCount, 1, 'only the TODO without an apology is an error')
+    console.log('ok   lint: a file with comments finishes, and only `// TODO fix` lacks an apology')
+  }
+
   // Help names every new command.
   const help = run(app, '--help').stdout
   for (const word of ['upgrade', 'eject', 'info', 'format', 'tidy', 'test']) assert.ok(help.includes(word), word)

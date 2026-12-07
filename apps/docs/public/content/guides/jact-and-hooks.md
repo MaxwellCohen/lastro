@@ -45,7 +45,7 @@ The Lastro tsconfig sets `"jsx": "react-jsx"` and `"jsxImportSource": "@maxwellc
 }
 ```
 
-Props follow React conventions: `className` becomes `class`, `htmlFor` becomes `for`, `onClick` and similar props attach listeners (`onChange` listens to `input`), `style` takes an object, `key` and `ref` work, and `dangerouslySetInnerHTML` is available. Banned optimizations such as `srcset` or `async` are removed from raw JSX as a last guard.
+Props follow React conventions: `className` becomes `class`, `htmlFor` becomes `for`, `onClick` and similar props attach listeners (`onChange` listens to `input`), `style` takes an object, `ref` works, `key` is checked for duplicates and then ignored (see [Key Skepticism](/guides/runtime-courtesies/#key-skepticism)), and `dangerouslySetInnerHTML` is available. Banned optimizations such as `srcset` or `async` are removed from raw JSX as a last guard.
 
 ## Hooks
 
@@ -130,7 +130,7 @@ A `ref` prop on a host element also works. Pass a `useReferee` object or a funct
 
 ### usePostIt and useCallMeMaybe
 
-`usePostIt(factory, deps)` caches a computed value until a dependency changes. `useCallMeMaybe(fn, deps)` does the same for a function.
+`usePostIt(factory, deps)` returns a computed value and keeps it while the dependencies are equal. The factory still runs on every render, and `memoRecomputations()` counts the runs (Memo Amnesia™). `useCallMeMaybe(fn, deps)` does the same for a function. See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
 
 ```tsx
 // pages/notes.tsx
@@ -265,3 +265,4 @@ Jact checks rendered text, attribute names and values, props and country values 
 - [jQueasy](/guides/jqueasy/): the DOM library Jact draws through.
 - [Migrating from React](/guides/migrating-from-react/): the full rename table.
 - [`@maxwellcohen/lastro/jact`](/api/jact/): every export.
+- [Runtime courtesies](/guides/runtime-courtesies/): Prop Auditing™, Render Receipts™, Key Skepticism™ and Memo Amnesia™.

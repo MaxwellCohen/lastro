@@ -1,5 +1,6 @@
 import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 
+// The about page, which explains why Lastro is slow.
 export default function ___AboutComponent() {
   return (
     <main>

@@ -156,6 +156,13 @@ For each element it prints the tag and any of `name`, `property`, `rel`, `charse
 | Server | None. The server only checks the bans. |
 | Cost | One selection of `head > *` per update, which jQueasy answers twice (Selector Second Guess™). |
 
+## Next steps
+
+- [Performance](/guides/performance/): every feature, in one table.
+- [Jact and hooks](/guides/jact-and-hooks/): the hooks that Memo Amnesia™ and Key Skepticism™ apply to.
+- [Routing](/guides/routing/): the link that hesitates.
+- [Testing](/guides/testing/): tests that click links now wait.
+
 ## See also
 
 - [Jact API](/api/jact/)

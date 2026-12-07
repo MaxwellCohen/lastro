@@ -73,7 +73,7 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 | `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. | Measure twice, render three times. |
 | `lastro dev` | `ponder` | Runs the full production build, serves it on the next port from 3737 (Port Hopping™) and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
 | `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
-| `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | Type-checks eight times, lints eight times. |
+| `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. The rules include four that judge names, TODOs, exclamation marks and comments (see [Tooling discipline](/guides/tooling-discipline/)). | Type-checks eight times, lints eight times. |
 | `lastro doctor` | `therapy` | Hashes every file in `node_modules` twice, then checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
 | `lastro test` | none | Builds for production, then runs every `*.test.js` and `*.test.cjs` under `test/` or `tests/`, one at a time, in descending order. | Test Courtesy™. The build comes first. |
 | `lastro format` | `tidy` | Checks the app against the bundled Prettier config 8 times and lists the files it would change. It writes nothing and exits 1 if there are any. | Formatting is a privilege, and it is yours. |
@@ -129,7 +129,7 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 
 1. Finds every `.tsx` and `.jsx` file under `pages/` with `glob`.
 2. Runs `tsc --noEmit` eight times. A failure on any pass stops the build.
-3. Compiles every route's client graph twice, with four Terser passes each, and fails if the two outputs differ.
+3. Compiles every route's client graph three times, the third with the module order reversed, and fails if the outputs differ. Every module is minified 3 times, with four Terser passes each (see [Build Diligence](/guides/build-diligence/)).
 4. Writes five polyfill bundles into every route directory, each loaded by its own render-blocking script.
 
 **Serve.** `lastro start` reads the route manifest and template from disk on every request. A page request is first sent through three `301` redirects (Redirect Hospitality™; see [Performance](/guides/performance/#redirects)). Then, for a server-rendered page, it does the following:
@@ -152,3 +152,4 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 - [Configuration](/guides/configuration/): the options, including the acknowledgement.
 - [Deploying](/guides/deploying/): where Lastro can and cannot run.
 - [CLI etiquette](/guides/cli-etiquette/): `test`, `format`, `info`, `upgrade` and `eject`.
+- [Build diligence](/guides/build-diligence/), [Runtime courtesies](/guides/runtime-courtesies/) and [Tooling discipline](/guides/tooling-discipline/): the rest of what Lastro does for you.

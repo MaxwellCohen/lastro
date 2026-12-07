@@ -113,3 +113,4 @@ In the browser, once the page has hydrated, the hook updates `<title>` through j
 - [Images](/guides/images/): the banned image optimizations.
 - [Routing](/guides/routing/): the banned `prefetch` prop.
 - [`@maxwellcohen/lastro/head`](/api/head/): the API reference.
+- [Runtime courtesies](/guides/runtime-courtesies/#head-roll-call): the read-back after every update.

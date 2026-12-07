@@ -19,6 +19,7 @@ function startPollingClock() {
     if (ticks >= MAX_TICKS) return stop()
     ticks++
     count('clock')
+    if (!document.body) return
     document.body.setAttribute('data-lastro-now', String(Date.now()))
   }
   function run() {

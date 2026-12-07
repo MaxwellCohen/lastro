@@ -114,9 +114,10 @@ Set the base with `--base`, `LASTRO_BASE` or `base` in `lastro.config.js`; see [
 There is no client-side router. On a plain left click on a same-origin link, `___ChainComponent` does the following:
 
 1. Runs the pre-navigation audit: reads every table row 40 times, clones the snapshot 12 times and forces a layout pass.
-2. Fetches the next page with a synchronous request (`$.ajax`), which blocks the main thread until the response arrives.
-3. If the response status is not 200, calls `window.location.assign` and lets the browser handle it.
-4. Otherwise calls `history.pushState`, then `document.open()`, `document.write(response)` and `document.close()`, replacing the entire document.
+2. Waits 300 ms with `aria-busy="true"` and `cursor: progress` on the link (Chain Hesitation™; a second click skips the wait). See [Runtime courtesies](/guides/runtime-courtesies/#chain-hesitation).
+3. Fetches the next page with a synchronous request (`$.ajax`), which blocks the main thread until the response arrives.
+4. If the response status is not 200, calls `window.location.assign` and lets the browser handle it.
+5. Otherwise calls `history.pushState`, then `document.open()`, `document.write(response)` and `document.close()`, replacing the entire document.
 
 This is Documents Written Twice™: the network delivers the document once and Lastro writes it again. Scripts run again, all page state is lost and the page renders from nothing. Clicks with a modifier key, a non-left button, a `target` attribute or a cross-origin `href` are left to the browser.
 
@@ -141,3 +142,4 @@ OptimizationBannedError: Prefetching is cheating. <Chain> always does a full pag
 - [Images](/guides/images/) and [Head management](/guides/head/): the other banned optimizations.
 - [Configuration](/guides/configuration/): `render` and `base`.
 - [`@maxwellcohen/lastro/router`](/api/router/): the full API.
+- [Runtime courtesies](/guides/runtime-courtesies/#chain-hesitation): the 300 ms before a click navigates.

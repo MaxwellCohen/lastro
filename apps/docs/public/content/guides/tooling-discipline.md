@@ -176,6 +176,13 @@ The shared `tsconfig.json` is unchanged. Each of its 15 options already has a ro
 | Test | Reads `tsconfig.json`, the README of the package and the API page, and checks every option name against both. | Documentation is a kind of type-check. |
 | CI | The test is a few milliseconds. | |
 
+## Next steps
+
+- [Testing](/guides/testing/): the test scripts and the helpers they use.
+- [Getting started](/guides/getting-started/): `lastro lint`.
+- [CLI](/api/cli/#lastro-lint): the command that runs the rules.
+- [Build diligence](/guides/build-diligence/): the other half of the discipline.
+
 ## Removed APIs
 
 None.

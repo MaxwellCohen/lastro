@@ -61,6 +61,23 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [i18n](/api/i18n/) | One locale, a linear scan behind 2,000 built-in keys, templates re-parsed on every call. | Walking past things is the product. |
 | [Forms](/api/forms/) | Validates every field on every call and runs every rule 50 times. | A rule that cannot agree with itself is not a rule. |
 | [Fetch](/api/fetch/) | GET and HEAD requests run three times in series with `cache: 'no-store'`. | Once is a rumor. |
+| [Triple compilation](/guides/build-diligence/#triple-compilation) | Every route is compiled a third time with the module order reversed. The outputs must agree. | Triple Compilation™. Two agreeing compiles are a coincidence. |
+| [Minifier rounds](/guides/build-diligence/#minifier-rounds) | Every module is minified 3 times, each round fed the last, and round 2 must equal round 3. | Minifier Rounds™. The first minification was a draft. |
+| [Dist verification](/guides/build-diligence/#dist-verification) | Every file in `dist` is read back twice and hashed with SHA-512. | Dist Verification™. Writing a file proves nothing about reading it. |
+| [Licence reading](/guides/build-diligence/#licence-reading) | The build reads every dependency licence in reach, up to 2,000 packages and 64 KiB each, and agrees to them. | Licence Reading™. Nobody has read them. |
+| [Selector formality](/guides/build-diligence/#selector-formality) | Every safe selector is wrapped in `:is()`, twice. Specificity is unchanged and bytes are not. | Selector Formality™. A selector should be introduced before it matches. |
+| [Source maps](/guides/build-diligence/#source-map-abundance) | Every module gets an external `.map` file next to its inline map. Nothing links to it. | Source Map Abundance™. The inline map had nobody to talk to. |
+| [Build meditation](/guides/build-diligence/#build-meditation) | At a terminal, a proverb and a 1 second pause between build phases, at most 5. | Build Meditation™. A build should be allowed to finish a thought. |
+| [Prop Auditing](/guides/runtime-courtesies/#prop-auditing) | Every component's props are deep-cloned before the render and compared after it. | Prop Auditing™. |
+| [Render Receipts](/guides/runtime-courtesies/#render-receipts) | Every component render is recorded, up to the last 1,000. | Render Receipts™. |
+| [Key Skepticism](/guides/runtime-courtesies/#key-skepticism) | Sibling keys are sorted on every render to look for duplicates, then ignored. | Key Skepticism™. |
+| [Memoization](/guides/runtime-courtesies/#memo-amnesia) | `usePostIt` runs its factory on every render and keeps the old result while the dependencies are equal. | Memo Amnesia™. |
+| [Selectors](/guides/runtime-courtesies/#selector-second-guess) | Every `$(selector)` runs twice and the two results are compared. | Selector Second Guess™. |
+| [Navigation delay](/guides/runtime-courtesies/#chain-hesitation) | A link click waits 300 ms before navigating. | Chain Hesitation™. |
+| [Alt text](/guides/runtime-courtesies/#alt-appraisal) | Every image render counts the words in `alt` and logs the count. | Alt Appraisal™. |
+| [Head audit](/guides/runtime-courtesies/#head-roll-call) | Every head update is followed by a read-back of every element in `<head>`. | Head Roll Call™. |
+| [Patience Training](/guides/tooling-discipline/#patience-training) | Tests wait at least 250 ms, poll up to 100 times and render 4 times. | A test that passes once has not proven anything. |
+| [Regret Meter](/guides/tooling-discipline/#regret-meter) | The bubble redraws a timer once a second while its panel is open. | Regret Meter™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -418,19 +435,19 @@ Lastro does not build or register a service worker. The browser's feature probe 
 
 ## Bundle analysis
 
-Lastro has no bundle analyzer and prints no sizes. It is not nice to ask an app its weight. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. A successful build also ends with the [Build Report](/guides/cli-etiquette/#build-report), every phase with its measured duration, in alphabetical order and with no sizes. It compiles each route twice and fails if the two results differ, which checks reproducibility and says nothing about size.
+Lastro has no bundle analyzer and prints no sizes. It is not nice to ask an app its weight. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. A successful build also ends with the [Build Report](/guides/cli-etiquette/#build-report), every phase with its measured duration, in alphabetical order and with no sizes. It compiles each route three times and fails if the results differ, which checks reproducibility and says nothing about size.
 
-The output is plain files, so you can measure it yourself. Each route has its own folder under `dist/client/r/<route>/` (`dist/_lastro/r/<route>/` in a static export) with `polyfills-*.js`, `registry.js`, `run.js`, `modules.json` and one file per module under `m/`. Modules are minified separately, with inline source maps, and are never bundled together. A visualizer that expects a bundle has nothing to analyze.
+The output is plain files, so you can measure it yourself. Each route has its own folder under `dist/client/r/<route>/` (`dist/_lastro/r/<route>/` in a static export) with `polyfills-*.js`, `registry.js`, `run.js`, `modules.json` and one file per module under `m/`. Modules are minified separately (3 rounds each), with inline source maps and an external `.map` file beside each, and are never bundled together. A visualizer that expects a bundle has nothing to analyze.
 
 ## More hospitality
 
-The server, the browser, the command line and the packages have more features that cost something. The server adds ETag Theater, a Middleware Parade, Response Proofreading, a sitemap, a health check, HTML Padding, Graceful Shutdown and Trailing Thoughts: see [Server hospitality](/guides/server-hospitality/). The browser adds a clock, idle refusal, workers, mutation auditing, a second opinion, resize vigilance, narration and guilt: see [Browser thoroughness](/guides/browser-thoroughness/). The CLI adds upgrade, eject, info, format and test: see [CLI etiquette](/guides/cli-etiquette/). The store, i18n, forms and fetch subpaths are in [Batteries included](/guides/batteries-included/). Each has a table of caps. None can be turned off.
+The server, the browser, the command line and the packages have more features that cost something. The server adds ETag Theater, a Middleware Parade, Response Proofreading, a sitemap, a health check, HTML Padding, Graceful Shutdown and Trailing Thoughts: see [Server hospitality](/guides/server-hospitality/). The browser adds a clock, idle refusal, workers, mutation auditing, a second opinion, resize vigilance, narration and guilt: see [Browser thoroughness](/guides/browser-thoroughness/). The CLI adds upgrade, eject, info, format and test: see [CLI etiquette](/guides/cli-etiquette/). The store, i18n, forms and fetch subpaths are in [Batteries included](/guides/batteries-included/). The build adds triple compilation, minifier rounds, dist verification, licence reading, selector formality, source maps and meditation: see [Build diligence](/guides/build-diligence/). Jact, jQueasy, the router, the image component and the head package add audits and a 300 ms hesitation: see [Runtime courtesies](/guides/runtime-courtesies/). Lint rules, test helpers and the bubble's timer are in [Tooling discipline](/guides/tooling-discipline/). Each has a table of caps. None can be turned off.
 
 ## How it works
 
 The behavior above comes from three places in `packages/lastro/src`:
 
-- `build/index.js` compiles every route twice, writes its polyfills, runtime and modules, writes one global stylesheet for all of them, and deletes the cache first.
+- `build/index.js` compiles every route three times, writes its polyfills, runtime and modules, writes one global stylesheet for all of them, and deletes the cache first.
 - `server/app.js` renders and compresses each request and sends every response with `cache-control: no-store`.
 - `client-runtime/registry.js` downloads each module in its own request, one at a time.
 
@@ -438,7 +455,7 @@ Nothing in this guide can be turned off, because nothing in it can be turned on.
 
 ## Next steps
 
-- [Server hospitality](/guides/server-hospitality/), [Browser thoroughness](/guides/browser-thoroughness/), [CLI etiquette](/guides/cli-etiquette/) and [Batteries included](/guides/batteries-included/): the rest of the costs.
+- [Build diligence](/guides/build-diligence/), [Runtime courtesies](/guides/runtime-courtesies/), [Tooling discipline](/guides/tooling-discipline/), [Server hospitality](/guides/server-hospitality/), [Browser thoroughness](/guides/browser-thoroughness/), [CLI etiquette](/guides/cli-etiquette/) and [Batteries included](/guides/batteries-included/): the rest of the costs.
 - [Images](/guides/images/): the one image component and its banned optimizations.
 - [Head management](/guides/head/): the banned resource hints.
 - [Benchmarks](/reference/benchmarks/): what all of this costs.

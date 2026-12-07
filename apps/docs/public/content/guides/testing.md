@@ -25,8 +25,10 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 | `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | The slowest selector engine in the West deserves a real browser, and a correct answer. |
 | `router`, `head`, `image`, `serializer` | One script each. | Small packages, full assertions. |
 | `store`, `i18n`, `forms`, `fetch` | One script each: the caps, the clones, the repeated rules and the three requests in series. | The numbers in the docs are the numbers in the tests. |
-| `eslint-config` | The naming rules as lint rules. | Prime numbers are checked twice, once by the build and once by ESLint. |
-| `devtools`, `polyfills`, `prettier-config`, `telemetry`, `test-utils`, `thoroughness`, `tsconfig`, `types` | A script that exits 0 immediately. These packages have no tests. | No tests, no failures, and a lot of confidence. |
+| `eslint-config` | The naming rules as lint rules, and the four discipline rules (`no-fast-names`, `apologise-for-todo`, `one-exclamation`, `explain-yourself`) with ESLint's `RuleTester`. | Prime numbers are checked twice, once by the build and once by ESLint. |
+| `devtools` | The bubble, the Regret Meter™ and the Bubble Anniversary™, with fake timers over 4 hours of 1 second ticks. | Regret is easier to test when time is faked. |
+| `test-utils`, `prettier-config`, `tsconfig` | One script each: the three helpers, `explain()` for every Prettier option, and a Why for every `tsconfig` option. | A helper that waits 250 ms deserves a test that waits. |
+| `polyfills`, `telemetry`, `thoroughness`, `types` | A script that exits 0 immediately. These packages have no tests. | No tests, no failures, and a lot of confidence. |
 
 ### The guard test
 
@@ -44,7 +46,7 @@ pnpm test:integration
 - The S-word integration test: the banned word fails the build, throws at render time and produces the 500 page.
 - `bans.integration.js`: banned optimizations fail the build for static JSX, throw for dynamic props and are stripped from raw JSX.
 - `naming.integration.js`: a compliant app builds, and each broken naming rule fails.
-- `lint.integration.js`: `lastro lint` builds first, lints eight times and exits with status 1 on errors.
+- `lint.integration.js`: `lastro lint` builds first, lints eight times, exits with status 1 on errors, and finishes on a file that has comments.
 
 They use `examples/starter` as the installed app. Point them at another app with `APP_DIR`:
 
@@ -53,7 +55,7 @@ APP_DIR=/path/to/your/app pnpm test:integration
 ```
 
 > [!NOTE]
-> Each build type-checks eight times and runs Terser with four passes per route, so integration tests are slow.
+> Each build type-checks eight times, compiles each route three times and runs Terser with four passes, so integration tests are slow.
 
 ### Continuous integration
 
@@ -185,3 +187,4 @@ The code samples in this documentation are held to the same standard. A script c
 - [Rules](/reference/rules/): everything the build enforces.
 - [`@maxwellcohen/lastro/test-utils`](/api/test-utils/): the API reference.
 - [Contributing](/reference/contributing/): the contribution policy.
+- [Tooling discipline](/guides/tooling-discipline/): `waitPatiently`, `expectEventually` and `renderTwice`.

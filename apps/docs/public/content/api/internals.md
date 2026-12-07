@@ -126,6 +126,22 @@ The Node layer adds:
 
 Every response is sent with `cache-control: no-store, no-cache, must-revalidate, max-age=0`. HTML is compressed four ways on each request (Brotli quality 11, gzip level 9, deflate level 9 and zstd level 22), the client gets Brotli or gzip, and nothing is cached. Static files under `/_lastro/` are the exception: versioned URLs (`?v=`) are `immutable` for a year and the others revalidate with an `ETag`. A page is rendered once, then rendered 5 more times and compared. The HTML ends with a comment that holds 96 SHA-512 digests, which no client reads, then the Trailing Thoughts™ comment and, after `</html>`, a 64 KiB comment of whitespace (HTML Padding™). See [Server hospitality](/guides/server-hospitality/). `listen` also installs `SIGTERM` and `SIGINT` handlers that run the [Graceful shutdown](/guides/server-hospitality/#graceful-shutdown).
 
+## The build files
+
+`build()` runs from `src/build/index.js`. These files do the work, and each phase is timed for the [Build Report](/guides/cli-etiquette/#build-report). They are not exports. See [Build Diligence](/guides/build-diligence/) for the behavior.
+
+| File | What it does | Caps | Why |
+| --- | --- | --- | --- |
+| `typecheck.js` | Type-checks the app. | 8 passes. | Once is a rumor. |
+| `graph.js` | Compiles one route's client graph with Babel, minifies each module with Terser and writes one file per module. | 3 compiles per route. | Two agreeing compiles are a coincidence. |
+| `diligence.js` | Minifier Rounds™ (`minifyRounds`), Triple Compilation™ (`compareCompiles`), Licence Reading™ (`readLicences`) and Dist Verification™ (`verifyDist`). | 3 rounds, 2,000 packages, 64 KiB per licence, 2 reads per file. | Every check is run again to see whether it agrees with itself. |
+| `formality.js` | Selector Formality™: wraps every safe selector in `:is()`, twice, with lightningcss. | None. | A selector should be introduced before it matches. |
+| `meditation.js` | Build Meditation™: 20 proverbs and a pause between phases, at a terminal only. | 5 pauses of 1,000 ms. | A build should be allowed to finish a thought. |
+| `assets.js`, `routes.js` | Copies assets and finds routes. | None. | Somebody has to. |
+| `bans-plugin.js`, `naming-plugin.js` | Babel plugins that enforce the Banned Optimizations™ and the Naming Conventions™. | None. | The build and the linter must agree. |
+
+Each client module is written as `<routeDir>/m/<module>.js` with an inline source map, and as `<routeDir>/m/<module>.js.map` beside it (Source Map Abundance™). The module does not mention the `.map` file. The starter gets about 340 of them and this site about 358. A static export copies `public/` over `dist` after the build, so those paths are not part of the Dist Verification™ ledger.
+
 ## `@maxwellcohen/lastro/client/*`
 
 A wildcard export for the browser runtime files in `src/client`, such as `@maxwellcohen/lastro/client/logger.js`. The route's entry file calls `boot` from `client/boot.js`.
@@ -169,6 +185,20 @@ A wildcard export for the browser runtime files in `src/client`, such as `@maxwe
 | `tally.js` | `count`, `take`, `totals`, `reset`: what Lastro has done, counted in memory for Console Narration™. Nothing leaves the page. | The report needs numbers. |
 
 The routes load through `registry.js`, a `require` shim. It fetches each module in its own asynchronous request, strictly one at a time, and runs it with `new Function` once all of them have arrived. Before it runs the entry module, it fetches every module of the route 6 times and discards the results.
+
+## The lint rules
+
+`@maxwellcohen/lastro/eslint` bundles three groups of rules. See [eslint](/api/eslint/) for the options and [Tooling discipline](/guides/tooling-discipline/) for the behavior.
+
+| Rule | Level | Source | Why |
+| --- | --- | --- | --- |
+| `lastro/component-naming`, `lastro/scenic-route` | error | `packages/eslint-config/src/index.js` | The Naming Conventions™ and the long way round. |
+| `lastro/no-fast-names` | error | `packages/eslint-config/src/discipline.js` | Speed Suspicion™. |
+| `lastro/apologise-for-todo` | error, fixable | `packages/eslint-config/src/discipline.js` | Apology Requirement™. |
+| `lastro/one-exclamation` | error | `packages/eslint-config/src/discipline.js` | Enthusiasm Rationing™. |
+| `lastro/explain-yourself` | warn | `packages/eslint-config/src/discipline.js` | Self-Explanation™. |
+
+`lastro lint` runs them through `src/lint.js`, which reads each file with Babel and hands ESLint the tokens. Comment tokens are dropped from that list, because ESLint reads comments itself.
 
 ## The runtime surface
 
@@ -226,6 +256,8 @@ The paths under `/__lastro/` and `/_lastro/` are never redirected. A static expo
 | `#lastro-loading` | Static exports | The loading screen that stays until the page has rendered. | Patience should be visible. |
 | `#lastro-proof` | Browser | The Proof of Work™ notice. | See [Proof of work](/guides/performance/#proof-of-work). |
 | `#lastro-bubble`, `#lastro-bubble-panel`, `#lastro-bubble-q`, `#lastro-bubble-other` | Browser | The [Second Thoughts Bubble™](/api/devtools/) and its parts. | The survey needs landmarks. |
+| `#lastro-bubble-meter` (class `lb-meter`, note `lb-meter-note`) | Browser | The Regret Meter™ line in the bubble's panel. See [Tooling discipline](/guides/tooling-discipline/#regret-meter). | Regret needs a landmark. |
+| `aria-busy`, inline `cursor: progress`, expando `__lastroCursor` | Browser, on a `___ChainComponent` link | Set for 300 ms by Chain Hesitation™ and then restored. See [Runtime courtesies](/guides/runtime-courtesies/#chain-hesitation). | The link should say it is thinking. |
 | `#lastro-data-1`, `#lastro-data-5`, `#lastro-data-template` | Server pages | Copies of the loader data. | The server sends the payload five times. |
 | `.lastro-badge` | Page | The "Powered by Lastro" badge. | See [Layout shift](/guides/performance/#layout-shift). |
 | `data-lastro-now` | Browser, on `<body>` | The time in milliseconds since the epoch, rewritten every millisecond while the tab is visible, up to 600,000 times. | Polling Clock™. See [Browser thoroughness](/guides/browser-thoroughness/#polling-clock). |

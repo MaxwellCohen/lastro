@@ -25,7 +25,7 @@ function espreeType(token, code) {
 }
 function espreeTokens(tokens, code) {
   return tokens
-    .filter((token) => token.type.label !== 'eof')
+    .filter((token) => token.type.label !== undefined && token.type.label !== 'eof')
     .map((token) => ({ type: espreeType(token, code), value: code.slice(token.start, token.end), range: [token.start, token.end], loc: token.loc }))
 }
 function espreeComments(comments) {

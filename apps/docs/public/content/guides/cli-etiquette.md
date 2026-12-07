@@ -230,3 +230,4 @@ The thanks go to stderr, so stdout is the same with or without the flags. Argume
 - [Config Options](/api/config/): the keys that exist.
 - [Testing](/guides/testing/): testing your own pages.
 - [Getting started](/guides/getting-started/): the command table.
+- [Build diligence](/guides/build-diligence/): what `lastro build` does besides building.

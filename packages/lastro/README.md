@@ -62,7 +62,7 @@ lastro eject     # a refusal
 
 - **Dependencies:** 210 direct dependencies, many of them duplicated through npm aliases pinned to older majors, plus native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`).
 - **Install:** a `postinstall` script audits every dependency and transpiles a sample file 25 times.
-- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
+- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph three times and compares the results, minifies every module 3 times, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
 - **CLI:** `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` wait ten seconds at a terminal before they start, so you can reconsider (Cooling-Off Period™). `lastro lint` (alias `nitpick`) builds for production first, then lints `pages/` and `components/` eight times and reports the last run.
 - **Help and sound:** `lastro --help`, `lastro help` and an unknown command print the help one line every 250 ms at a terminal, and end by saying it was provided thoughtfully (Considered Help™). At a terminal, `build` and `dev` ring the terminal bell once per finished build (Audible Logging™). Pipes and CI get neither the delay nor the bell.
@@ -82,7 +82,7 @@ lastro eject     # a refusal
 - **Deprecation Notices™:** every Jact hook call logs a warning that the hook will be renamed in 0.1.0, to the same name, on every render, on the server and in the browser.
 - **Polling:** once booted, the page asks the server for a new build every 2 seconds, forever, with the cookies attached, and reloads if there is one (Build Vigilance™).
 - **Layout shift:** the "Powered by Lastro" badge grows from nothing to full height in 6 jumps over 3 seconds after hydration, on every page load (Badge Arrival™). With reduced motion it arrives in one jump.
-- **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally. After a click, the new page is scrolled to the fraction of its height where the old page was scrolled (Scroll Misrestoration™); hash links, back and forward are not affected.
+- **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. A click waits 300 ms before navigating (Chain Hesitation™). Cross-origin links navigate normally. After a click, the new page is scrolled to the fraction of its height where the old page was scrolled (Scroll Misrestoration™); hash links, back and forward are not affected.
 - **Transpilation:** the browser transpiles every module again with `@babel/standalone`, a sixth render-blocking vendor script, before running it, though the modules are already ES5 (Just-in-Time Transpilation™). If Babel is missing, the original code runs.
 - **Storage:** after every render, the whole document is written to `localStorage` under `lastro:snapshot:<timestamp>`, synchronously (Storage Hoarding™). Nothing reads it back. It is per origin, capped at 1 MB in total with the oldest snapshots deleted first, and no other key is touched.
 - **Serializer:** every line of the hydration payload is left-padded to a fixed width with the [`left-pad`](https://www.npmjs.com/package/left-pad) package. Server rendering stops working without it.
@@ -131,6 +131,29 @@ lastro eject     # a refusal
 - **i18n:** `@maxwellcohen/lastro/i18n` has One Locale Policy™: `en` only, with a linear lookup behind 2,000 built-in keys.
 - **Forms:** `@maxwellcohen/lastro/forms` has Redundant Verification™: every field, every rule 50 times, errors that apologise.
 - **Fetch:** `fetchEventually` from `@maxwellcohen/lastro/fetch` has Eventual Consistency™: GET and HEAD run three times in series, with no caching.
+- **Triple Compilation™:** every route is compiled a third time in reverse order, and the results must agree.
+- **Minifier Rounds™:** every module is minified 3 times, and the build checks that round 2 equals round 3.
+- **Dist Verification™:** every output file is read back twice and hashed with SHA-512 against what was written.
+- **Licence Reading™:** the build reads every dependency licence in reach and agrees to all of them.
+- **Selector Formality™:** every safe CSS selector is wrapped in `:is()`.
+- **Source Map Abundance™:** an external `.map` file beside every module, which the module never mentions.
+- **Build Meditation™:** at a terminal, a proverb and a 1 second pause between build phases, at most 5.
+- **Prop Auditing™:** components that mutate their props are named in the console.
+- **Render Receipts™:** the last 1,000 renders, available sorted by name from `receipts()`.
+- **Key Skepticism™:** sibling keys are checked for duplicates, then ignored.
+- **Memo Amnesia™:** memoized values are recomputed on every render and counted by `memoRecomputations()`.
+- **Selector Second Guess™:** every jQueasy selection runs twice, and `$.secondGuesses()` counts the disagreements.
+- **Chain Hesitation™:** links wait 300 ms before navigating, in case it was a mistake.
+- **Alt Appraisal™:** the images' alt text is counted and appraised in the console.
+- **Head Roll Call™:** the `<head>` is read back and counted after every update.
+- **Speed Suspicion™:** lint error for names that suggest speed (`quickSort`, `fastPath`, `turbo.js`).
+- **Apology Requirement™:** a `TODO`, `FIXME` or `HACK` comment must say sorry, and `--fix` says it for you.
+- **Enthusiasm Rationing™:** one `!` per file, in strings and JSX text.
+- **Self-Explanation™:** exported functions need a comment of at least 5 words (a warning).
+- **Patience Training™:** `waitPatiently`, `expectEventually` and `renderTwice` for tests.
+- **Regret Meter™:** the bubble tells you how long you have spent with Lastro, and keeps nothing.
+- **Bubble Anniversary™:** the bubble congratulates your persistence every 5 minutes, up to 12 times.
+- **Prettier Sincerity™ and Option Disclosure™:** `explain()` for the Prettier config, and a Why for every `tsconfig` option.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders.
 - **Modules:** CommonJS only. In the browser, Lastro's own `require()` shim downloads each module in its own request, one at a time, and evaluates it with `new Function`. Only same-origin code that Lastro built is evaluated.
 
@@ -165,8 +188,8 @@ Every export resolves through a `require` condition, and the browser build uses 
 | Import | Description | Reference | Why |
 | --- | --- | --- | --- |
 | `@maxwellcohen/lastro` | Core: `build`, `createApp`, `listen`. Also the `lastro` binary. | [CLI](https://maxwellcohen.github.io/lastro/api/cli/) | The front door. It sticks. |
-| `@maxwellcohen/lastro/jact` | The React-like library and its hooks. `/jact/jsx-runtime` is the JSX `importSource`. | [jact](https://maxwellcohen.github.io/lastro/api/jact/) | It's React, but with countries. |
-| `@maxwellcohen/lastro/jqueasy` | jQueasy, the jQuery-shaped DOM library. | [jqueasy](https://maxwellcohen.github.io/lastro/api/jqueasy/) | Lastro has a lot of feelings about the DOM, and a wrapper for each one. |
+| `@maxwellcohen/lastro/jact` | The React-like library and its hooks, plus `receipts()` and `memoRecomputations()`. `/jact/jsx-runtime` is the JSX `importSource`. | [jact](https://maxwellcohen.github.io/lastro/api/jact/) | It's React, but with countries. |
+| `@maxwellcohen/lastro/jqueasy` | jQueasy, the jQuery-shaped DOM library, and `$.secondGuesses()`. | [jqueasy](https://maxwellcohen.github.io/lastro/api/jqueasy/) | Lastro has a lot of feelings about the DOM, and a wrapper for each one. |
 | `@maxwellcohen/lastro/router` | `___ChainComponent` and `useParamedic`. | [router](https://maxwellcohen.github.io/lastro/api/router/) | Routes are roads, and roads need paramedics. |
 | `@maxwellcohen/lastro/image` | `____Picture1000WordsComponent`. | [image](https://maxwellcohen.github.io/lastro/api/image/) | A thousand words, minimum. |
 | `@maxwellcohen/lastro/head` | `useHeadache`. | [head](https://maxwellcohen.github.io/lastro/api/head/) | Sets the title and a mild headache. |
@@ -175,9 +198,10 @@ Every export resolves through a `require` condition, and the browser build uses 
 | `@maxwellcohen/lastro/thoroughness` | Clone, comparison and audit helpers. | [thoroughness](https://maxwellcohen.github.io/lastro/api/thoroughness/) | Once is a draft, twice is a copy, and Lastro keeps going. |
 | `@maxwellcohen/lastro/polyfills` | Side-effect modules that load polyfills (`/full`, `/es`, `/web`, `/regenerator`, `/legacy`). | [polyfills](https://maxwellcohen.github.io/lastro/api/polyfills/) | Lastro does not trust the platform to keep its promises, so it brings its own. |
 | `@maxwellcohen/lastro/devtools` | Build output commentary. | [devtools](https://maxwellcohen.github.io/lastro/api/devtools/) | Somebody has to comment on the build, and Lastro volunteered. |
-| `@maxwellcohen/lastro/test-utils` | `renderRoute` and `fetchRoute`. | [test-utils](https://maxwellcohen.github.io/lastro/api/test-utils/) | Every test runs twice, because Lastro trusts nothing, including its own tests. |
-| `@maxwellcohen/lastro/eslint` | ESLint flat config with the naming rules and the scenic-route rule. | [eslint](https://maxwellcohen.github.io/lastro/api/eslint/) | Lastro likes to supervise. |
+| `@maxwellcohen/lastro/test-utils` | `renderRoute`, `fetchRoute`, `waitPatiently`, `expectEventually` and `renderTwice`. | [test-utils](https://maxwellcohen.github.io/lastro/api/test-utils/) | Every test runs twice, because Lastro trusts nothing, including its own tests. |
+| `@maxwellcohen/lastro/eslint` | ESLint flat config with the naming rules, the scenic-route rule and four discipline rules (`no-fast-names`, `apologise-for-todo`, `one-exclamation`, `explain-yourself`). | [eslint](https://maxwellcohen.github.io/lastro/api/eslint/) | Lastro likes to supervise. |
 | `@maxwellcohen/lastro/prettier` | Prettier config. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/) | Style is a decision, and Lastro made it for you. |
+| `@maxwellcohen/lastro/prettier/explain` | `explain(options?)`: one sentence per Prettier option. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/#explain) | A decision should come with its reasons. |
 | `@maxwellcohen/lastro/tsconfig.json` | `tsconfig` to extend. | [tsconfig](https://maxwellcohen.github.io/lastro/api/tsconfig/) | Strict about types, relaxed about everything else Lastro does. |
 | `@maxwellcohen/lastro/types` | Ambient types. | [types](https://maxwellcohen.github.io/lastro/api/types/) | Lastro declares the types and trusts nobody else to. |
 | `@maxwellcohen/lastro/store` | Global state container with deep clones and a capped history. | [store](https://maxwellcohen.github.io/lastro/api/store/) | Nobody should have to decide who cares about a change. |

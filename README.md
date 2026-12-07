@@ -61,7 +61,7 @@ lastro eject   # a refusal
 
 - **Dependencies:** 210 direct dependencies, many of them duplicated through npm aliases pinned to older majors, plus native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`).
 - **Install:** a `postinstall` script audits every dependency and transpiles a sample file 25 times.
-- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
+- **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph three times and compares the results, minifies every module 3 times, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
 - **CLI:** `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` wait ten seconds at a terminal before they start, so you can reconsider (Cooling-Off Period™). `lastro lint` (alias `nitpick`) builds for production first, then lints `pages/` and `components/` eight times and reports the last run.
 - **Help and sound:** `lastro --help`, `lastro help` and an unknown command print the help one line every 250 ms at a terminal, and end by saying it was provided thoughtfully (Considered Help™). At a terminal, `build` and `dev` ring the terminal bell once per finished build (Audible Logging™). Pipes and CI get neither the delay nor the bell.
@@ -69,7 +69,7 @@ lastro eject   # a refusal
 - **Devtools:** the Second Thoughts Bubble™ ships to production, on by default. It asks every visitor why they are using Lastro, in 48 different ways, and cannot be turned off.
 - **Server:** each request reads the route manifest and template from disk, calls the loader once per render (7 times, so loaders must be deterministic, seven times: Loader Freshness™), deep-clones each result 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times and compresses four ways, sending Brotli quality 11 or gzip (Compression Comparison™). Nothing is cached. Requests are answered one at a time, in arrival order (Single-File Line™). Every page sets about 12 KB of cookies, which the browser sends back with every later request (Cookie Jar™). Every request is written to stdout as pretty-printed JSON with all its headers, synchronously (Request Journaling™).
 - **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser discards the server markup and renders the page again, which Lastro calls Hydration via Replacement™. Hydration logs one warning per server-rendered node, none of which mismatched (Hydration Mismatch Confessions™).
-- **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally. After a click, the new page is scrolled to the fraction of its height where the old page was scrolled (Scroll Misrestoration™); hash links, back and forward are not affected.
+- **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. A click waits 300 ms before navigating (Chain Hesitation™). Cross-origin links navigate normally. After a click, the new page is scrolled to the fraction of its height where the old page was scrolled (Scroll Misrestoration™); hash links, back and forward are not affected.
 - **Transpilation:** the browser transpiles every module again with `@babel/standalone`, a sixth render-blocking vendor script, before running it, though the modules are already ES5 (Just-in-Time Transpilation™). If Babel is missing, the original code runs.
 - **Storage:** after every render, the whole document is written to `localStorage` under `lastro:snapshot:<timestamp>`, synchronously (Storage Hoarding™). Nothing reads it back. It is per origin, capped at 1 MB in total with the oldest snapshots deleted first, and no other key is touched.
 - **Rendering:** any state change re-renders the whole tree from the root. Rendering is synchronous, and concurrency APIs throw. Each re-render tears: the previous frame stays on screen below a tear line that sweeps down over about nine frames (Tearing Preservation™). Skipped for reduced motion. Effects run, clean up and run again, and components render twice, in production too (Permanent Strict Mode™). Every discarded DOM tree is kept on `window.__LASTRO_SOUVENIRS__`, up to 1,000 of them (Memory Preservation™).
@@ -130,6 +130,29 @@ lastro eject   # a refusal
 - **i18n:** `@maxwellcohen/lastro/i18n` has One Locale Policy™: `en` only, with a linear lookup behind 2,000 built-in keys.
 - **Forms:** `@maxwellcohen/lastro/forms` has Redundant Verification™: every field, every rule 50 times, errors that apologise.
 - **Fetch:** `fetchEventually` from `@maxwellcohen/lastro/fetch` has Eventual Consistency™: GET and HEAD run three times in series, with no caching.
+- **Triple Compilation™:** every route is compiled a third time in reverse order, and the results must agree.
+- **Minifier Rounds™:** every module is minified 3 times, and the build checks that round 2 equals round 3.
+- **Dist Verification™:** every output file is read back twice and hashed with SHA-512 against what was written.
+- **Licence Reading™:** the build reads every dependency licence in reach and agrees to all of them.
+- **Selector Formality™:** every safe CSS selector is wrapped in `:is()`.
+- **Source Map Abundance™:** an external `.map` file beside every module, which the module never mentions.
+- **Build Meditation™:** at a terminal, a proverb and a 1 second pause between build phases, at most 5.
+- **Prop Auditing™:** components that mutate their props are named in the console.
+- **Render Receipts™:** the last 1,000 renders, available sorted by name from `receipts()`.
+- **Key Skepticism™:** sibling keys are checked for duplicates, then ignored.
+- **Memo Amnesia™:** memoized values are recomputed on every render and counted by `memoRecomputations()`.
+- **Selector Second Guess™:** every jQueasy selection runs twice, and `$.secondGuesses()` counts the disagreements.
+- **Chain Hesitation™:** links wait 300 ms before navigating, in case it was a mistake.
+- **Alt Appraisal™:** the images' alt text is counted and appraised in the console.
+- **Head Roll Call™:** the `<head>` is read back and counted after every update.
+- **Speed Suspicion™:** lint error for names that suggest speed (`quickSort`, `fastPath`, `turbo.js`).
+- **Apology Requirement™:** a `TODO`, `FIXME` or `HACK` comment must say sorry, and `--fix` says it for you.
+- **Enthusiasm Rationing™:** one `!` per file, in strings and JSX text.
+- **Self-Explanation™:** exported functions need a comment of at least 5 words (a warning).
+- **Patience Training™:** `waitPatiently`, `expectEventually` and `renderTwice` for tests.
+- **Regret Meter™:** the bubble tells you how long you have spent with Lastro, and keeps nothing.
+- **Bubble Anniversary™:** the bubble congratulates your persistence every 5 minutes, up to 12 times.
+- **Prettier Sincerity™ and Option Disclosure™:** `explain()` for the Prettier config, and a Why for every `tsconfig` option.
 - **Hosts:** Lastro exits with code 1 on Vercel, Cloudflare and Netlify. It runs the check during `create`, `build`, `start`, `preview` and `postinstall`.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders. `base` applies only to a static export.
 - **Modules:** CommonJS only. A test fails on `import` or `export` in Lastro's own sources.

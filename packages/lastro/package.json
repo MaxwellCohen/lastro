@@ -89,6 +89,10 @@
     "./test-utils": "./pkg/test-utils/index.js",
     "./eslint": "./pkg/eslint-config/index.js",
     "./prettier": "./pkg/prettier-config/index.json",
+    "./prettier/explain": {
+      "types": "./pkg/prettier-config/explain.d.ts",
+      "require": "./pkg/prettier-config/explain.js"
+    },
     "./tsconfig.json": "./pkg/tsconfig/tsconfig.json",
     "./types": {
       "types": "./pkg/types/index.d.ts",

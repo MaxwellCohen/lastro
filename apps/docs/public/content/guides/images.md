@@ -109,3 +109,4 @@ Resource hints and script tricks (`preload`, `prefetch`, `preconnect`, `modulepr
 - [Head management](/guides/head/): the banned resource hints.
 - [Routing](/guides/routing/): the banned `prefetch` prop.
 - [`@maxwellcohen/lastro/image`](/api/image/): the API reference.
+- [Runtime courtesies](/guides/runtime-courtesies/#alt-appraisal): the word count of every `alt`.

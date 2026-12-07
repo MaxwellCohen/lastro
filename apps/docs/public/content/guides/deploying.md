@@ -182,3 +182,4 @@ The guard, `assertNotOnForbiddenHost`, reads `process.env` and compares each lis
 - [Testing](/guides/testing/): how the host guard is tested.
 - [Getting started](/guides/getting-started/): the CLI commands.
 - [Server hospitality](/guides/server-hospitality/): the health endpoint, shutdown and the rest of what the server adds.
+- [Build diligence](/guides/build-diligence/): the licences and the `.map` files in `dist`.

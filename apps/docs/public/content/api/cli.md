@@ -92,7 +92,8 @@ lastro build [--csr] [--base <path>]
 2. Loads `.env` and `lastro.config.js`, which must contain the [acknowledgement](/api/config/#acknowledgement).
 3. Finds routes in `pages/`. Files ending in `.tsx` or `.jsx` are pages, and `<route>.server.ts` or `.server.js` is a route's server file.
 4. If `tsconfig.json` exists, runs `tsc --noEmit` 8 times.
-5. Compiles the server graph, then for each route: compiles the client graph twice and compares the results, writes five polyfill bundles, and writes each module as a separate file, minified with Terser.
+5. Compiles the server graph, then for each route: compiles the client graph three times (the third with the module order reversed) and compares the results, writes five polyfill bundles, and writes each module as a separate file, minified with Terser 3 times, with an external `.map` file beside it. Then it wraps the stylesheets' selectors in `:is()`, reads the licences in `node_modules`, and reads every file in `dist` back twice. See [Build Diligence](/guides/build-diligence/).
+   At a terminal, a proverb and a 1 second pause follow some phases, at most 5 times (Build Meditation™).
 6. Writes the server files, or the static shells with `--csr`.
 
 Client code is compiled with Babel for Internet Explorer 9. Each module is a separate file, which the browser fetches in its own request, one at a time, when the route loads.
@@ -201,7 +202,7 @@ Alias: `nitpick`.
 lastro lint
 ```
 
-Runs a full production build first, so the lint is about code that exists. A failed build exits with status 1 before any linting. Then it runs ESLint with [Lastro's config](/api/eslint/) (`@maxwellcohen/lastro/eslint`) over `pages/` and `components/`, and skips a directory that does not exist. It does this 8 times, to match the 8 type-checks of the build, and prints only the results of the last run. It prints `lastro: lint pass <n>/8` before each run.
+Runs a full production build first, so the lint is about code that exists. A failed build exits with status 1 before any linting. Then it runs ESLint with [Lastro's config](/api/eslint/) (`@maxwellcohen/lastro/eslint`) over `pages/` and `components/`, and skips a directory that does not exist. It does this 8 times, to match the 8 type-checks of the build, and prints only the results of the last run. It prints `lastro: lint pass <n>/8` before each run. The rules are the naming rules, `scenic-route` and the four discipline rules: `no-fast-names` and `one-exclamation` and `apologise-for-todo` are errors, `explain-yourself` is a warning. See [Tooling discipline](/guides/tooling-discipline/).
 
 Your own ESLint configuration is not read. Lastro brings a parser for TypeScript and JSX, so `.ts` and `.tsx` files lint as they are. The exit status is 1 if the last run reports any error, and 0 if it reports only warnings or nothing. Like the other commands, it prints `lastro: lint finished in <seconds>s.` and a remark about coffee, and it has the [cooling-off period](#cooling-off-period).
 

@@ -73,6 +73,30 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 - i18n (new subpath, see [i18n](/api/i18n/)). `createTranslator` from `@maxwellcohen/lastro/i18n`, One Locale Policy™. English only, linear lookup after 2,000 built-in keys, other locales get ` (in English)`. See [Batteries included](/guides/batteries-included/#i18n).
 - Forms (new subpath, see [Forms](/api/forms/)). `validateForm` from `@maxwellcohen/lastro/forms`, Redundant Verification™. Every field on every call, every rule 50 times, polite errors in alphabetical order. See [Batteries included](/guides/batteries-included/#forms).
 - Fetch (new subpath, see [Fetch](/api/fetch/)). `fetchEventually` from `@maxwellcohen/lastro/fetch`, Eventual Consistency™. GET and HEAD run three times in series with `cache: 'no-store'` and must agree on a status; writes run once. See [Batteries included](/guides/batteries-included/#fetch).
+- Triple Compilation™. Every route is compiled a third time with the module order reversed, and the three outputs must agree after the order is normalised. A difference fails the build. See [Build Diligence](/guides/build-diligence/#triple-compilation).
+- Minifier Rounds™. Every module is minified 3 times, each round fed the last. If round 2 equals round 3, round 3 ships. Otherwise round 1 ships and the build says so. See [Build Diligence](/guides/build-diligence/#minifier-rounds).
+- Dist Verification™. After writing, every file in `dist` is read back twice and its SHA-512 is compared with the bytes that were written. A mismatch fails the build. The log gives the file count and no sizes. See [Build Diligence](/guides/build-diligence/#dist-verification).
+- Licence Reading™. The build reads every `LICENSE` and `LICENCE` file one level deep in the app's resolvable `node_modules` (at most 2,000 packages, 64 KiB each), logs how many it read, agrees to all of them, and writes nothing. See [Build Diligence](/guides/build-diligence/#licence-reading).
+- Selector Formality™. Every safe selector in the built stylesheets is wrapped in `:is()`, written twice. Specificity is unchanged. Bytes are not. Pseudo-elements, nesting, rules with nested rules and vendor pseudo-classes are left alone. See [Build Diligence](/guides/build-diligence/#selector-formality).
+- Source Map Abundance™. Each client module gets an external `.map` file next to it, in addition to its inline map. The module does not mention the file. See [Build Diligence](/guides/build-diligence/#source-map-abundance).
+- Build Meditation™. At a terminal only, `lastro build` prints one of 20 proverbs and pauses for 1 second between phases, at most 5 times. Never in CI or a pipe. See [Build Diligence](/guides/build-diligence/#build-meditation).
+- Prop Auditing™. Before each component renders, Jact deep-clones its props (20 levels, 10,000 nodes; functions, DOM nodes and cycles skipped) and compares them afterwards. A component that mutated its props gets one `console.warn`, once per name. See [Runtime courtesies](/guides/runtime-courtesies/#prop-auditing).
+- Render Receipts™. Every component render appends `{ name, ms, at }` to a list of the last 1,000. `receipts()` returns a deep copy sorted by name on every call. See [Runtime courtesies](/guides/runtime-courtesies/#render-receipts).
+- Key Skepticism™. Sibling `key` props are sorted on every render to find duplicates (one warning per parent) and are then ignored for rendering. See [Runtime courtesies](/guides/runtime-courtesies/#key-skepticism).
+- Memo Amnesia™. `usePostIt` and `useCallMeMaybe` now run their factory on every render and return the earlier result while the dependencies are equal. `memoRecomputations()` counts the runs. See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
+- Selector Second Guess™. Every `$(selector)` runs twice and the results are compared element by element. A difference is logged (50 at most) and counted by `$.secondGuesses()`. See [Runtime courtesies](/guides/runtime-courtesies/#selector-second-guess).
+- Chain Hesitation™. A `___ChainComponent` click waits 300 ms before navigating, with `aria-busy="true"` and `cursor: progress` on the link. A second click navigates at once. Modifier, middle, `target` and cross-origin clicks are never delayed. See [Runtime courtesies](/guides/runtime-courtesies/#chain-hesitation).
+- Alt Appraisal™. Every render of `____Picture1000WordsComponent` logs the word count of `alt` with `console.info` (100 lines at most). Empty alts are silent. See [Runtime courtesies](/guides/runtime-courtesies/#alt-appraisal).
+- Head Roll Call™. After every `useHeadache` update in the browser, every element in `<head>` is read back and logged with `console.info` (50 roll calls per page). See [Runtime courtesies](/guides/runtime-courtesies/#head-roll-call).
+- Speed Suspicion™. The new lint rule `lastro/no-fast-names` is an error. A variable, function, class, parameter, import alias, object key, class member, TypeScript type name or file name with a part such as `fast`, `quick`, `speed`, `turbo`, `rapid`, `instant` or `optimize` is reported: `` `quickSort` suggests speed. Lastro does not. `` Strings, comments, member access and imported third-party names are not. See [Tooling discipline](/guides/tooling-discipline/#speed-suspicion).
+- Apology Requirement™. The new lint rule `lastro/apologise-for-todo` is an error. A `TODO`, `FIXME` or `HACK` comment must contain `sorry`. `--fix` appends `, sorry`. See [Tooling discipline](/guides/tooling-discipline/#apology-requirement).
+- Enthusiasm Rationing™. The new lint rule `lastro/one-exclamation` is an error. A file may hold one `!` in all its strings, template text and JSX text. Operators such as `!==` are not counted. See [Tooling discipline](/guides/tooling-discipline/#enthusiasm-rationing).
+- Self-Explanation™. The new lint rule `lastro/explain-yourself` is a warning. An exported function needs a comment of at least 5 words directly above it. See [Tooling discipline](/guides/tooling-discipline/#self-explanation).
+- Patience Training™. `@maxwellcohen/lastro/test-utils` gains `waitPatiently(ms)` (waits at least 250 ms and logs how long), `expectEventually(fn, { tries })` (at most 100 calls, 10 ms apart, 3 passes in a row) and `renderTwice(Page, props)` (4 renders, throws if the two strings differ). See [Test utils](/api/test-utils/) and [Tooling discipline](/guides/tooling-discipline/#patience-training).
+- Regret Meter™. The panel of the Second Thoughts Bubble™ says `Time spent with Lastro: 4 minutes 12 seconds`. It counts from page load while the tab is visible, is redrawn once a second only while the panel is open, and stores and sends nothing. See [Tooling discipline](/guides/tooling-discipline/#regret-meter).
+- Bubble Anniversary™. Every 300 counted seconds on the same page, the bubble's next question is one of 10 congratulations on persistence, at most 12 per page. No focus, no sound, no animation. See [Tooling discipline](/guides/tooling-discipline/#bubble-anniversary).
+- Prettier Sincerity™. `@maxwellcohen/lastro/prettier/explain` exports `explain(options?)`, one deadpan sentence per Prettier option. The config itself is unchanged. See [Prettier config](/api/prettier/#explain).
+- Option Disclosure™. Every `tsconfig.json` option is documented with a Why, and a test keeps it so. No option changed. See [Tooling discipline](/guides/tooling-discipline/#option-disclosure).
 
 ### Changed
 - The starter's `lint` script is `lastro lint`.
@@ -80,9 +104,15 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 - A missing `lastro.config.js` is now an error. It was allowed, with the defaults.
 - Config Etiquette™. An unknown key in `lastro.config.js` is now an error. It was ignored. The message always asks ``Did you mean `bloat`?`` and then lists the valid keys. See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
 - `lastro start` now serves `/sitemap.xml` and `/robots.txt`, and every page ends with two trailing comments (Trailing Thoughts™ and HTML Padding™). See [Server hospitality](/guides/server-hospitality/).
+- `usePostIt` and `useCallMeMaybe` no longer cache between renders on their own. They recompute on every render (Memo Amnesia™). See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
+- A `___ChainComponent` click now waits 300 ms before navigating (Chain Hesitation™). Tests that click a link wait for the new page.
+- The build compiles each route's client graph three times, not twice, and minifies every module 3 times (Triple Compilation™, Minifier Rounds™).
+- The starter's pages gained a comment above each export, as Self-Explanation™ asks.
 
 ### Fixed
 - `<select value>` selects its option. The value is now set after the options are added.
+- `lastro lint` no longer hangs on a file that contains a comment. The token filter kept comment tokens, so ESLint saw every comment twice and never finished.
+- The Polling Clock™ no longer throws while a navigation replaces the document.
 
 ## [0.0.6] - 2026-12-06
 

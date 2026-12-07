@@ -590,6 +590,12 @@ async function thoroughness() {
       set('document', fakeDoc({ hidden: true, body: { setAttribute() {} } }))
       startPollingClock()
       assert.equal(timers.size, 0, 'a page that boots hidden does not start it')
+      const replaced = fakeDoc({ body: { setAttribute() {} } })
+      set('document', replaced)
+      const bodiless = startPollingClock()
+      replaced.body = null
+      ;[...timers.values()][0].fn()
+      assert.equal(bodiless.ticks(), 1, 'a document that lost its body mid-navigation is ticked past, not thrown at')
     } finally {
       restore()
     }
