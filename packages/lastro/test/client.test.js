@@ -310,6 +310,7 @@ async function main() {
   const faceRules = baseCss.match(/@font-face\{[^}]*\}/g).filter((rule) => rule.includes('"Lastro Sans"'))
   assert.equal(faceRules.length, 87, 'eighty-four new faces and the original three')
   assert.ok(faceRules.every((rule) => rule.includes('font-display:block')), 'every face blocks')
+  assert.ok(/@font-face\{font-family:"Lastro Suspense";font-display:swap;/.test(baseCss), 'the font that never arrives does not hide the text while it fails to')
   const fresh = faceRules.filter((rule) => rule.includes('unicode-range:'))
   assert.equal(fresh.length, 84, 'every new face carries the unicode-range Fontsource gave it')
   const unicode = JSON.parse(fs.readFileSync(path.join(fontsource, 'unicode.json'), 'utf8'))
@@ -423,6 +424,94 @@ async function main() {
   assert.equal(spans[1] - spans[0], 1, 'the snail moves one pixel per frame')
   assert.equal(spans[2], spans[0], 'and starts over from the left')
   console.log('ok   favicon: redrawn every 100 ms as a PNG data URL on <link rel="icon"> (made if missing); one static frame under prefers-reduced-motion')
+
+  // Proof of Work: SHA-256("<buildId>:<path>:<nonce>") with N leading zero bits, asked of crypto.subtle, behind an overlay with no <h1>.
+  const { proveWork, solve, hasLeadingZeroBits, BITS, MAX_ATTEMPTS, MAX_MS } = require('../src/client/proof')
+  const nodeCrypto = require('node:crypto')
+  assert.equal(hasLeadingZeroBits(Uint8Array.of(0, 0b00111111), 10), true)
+  assert.equal(hasLeadingZeroBits(Uint8Array.of(0, 0b01000000), 10), false)
+  assert.equal(hasLeadingZeroBits(Uint8Array.of(1), 8), false)
+  assert.equal(hasLeadingZeroBits(Uint8Array.of(255), 0), true)
+  const real = await solve(nodeCrypto.webcrypto.subtle, 'build-1:/about', 12, { maxAttempts: 1000000, maxMs: 30000 })
+  assert.equal(real.solved, true)
+  assert.equal(real.attempts, real.nonce + 1)
+  const hash = nodeCrypto.createHash('sha256').update(`build-1:/about:${real.nonce}`).digest()
+  assert.ok(hash[0] === 0 && hash[1] >> 4 === 0, 'the answer really is SHA-256("<buildId>:<path>:<nonce>") with 12 leading zero bits')
+  for (let nonce = 0; nonce < real.nonce; nonce++) assert.notEqual(nodeCrypto.createHash('sha256').update(`build-1:/about:${nonce}`).digest().readUInt16BE(0) >> 4, 0, 'and it is the first one')
+  assert.ok(BITS >= 16 && BITS <= 22, 'the difficulty is chosen for about a second on a laptop')
+  assert.equal(MAX_MS, 1500, 'a slow device never works for more than a second and a half')
+  assert.ok(MAX_ATTEMPTS >= 8 * 2 ** BITS, 'the attempt cap is a generous multiple of the expected work')
+  // A stub subtle: only the digest of nonce 37 is zeros.
+  const seen = []
+  const winning = { digest: async (algorithm, data) => (seen.push(new TextDecoder().decode(data)), new Uint8Array(32).fill(new TextDecoder().decode(data).endsWith(':37') ? 0 : 255).buffer) }
+  const stubbed = await solve(winning, 'b:/p', 20, { maxAttempts: 1000, maxMs: 30000 })
+  assert.deepEqual([stubbed.solved, stubbed.nonce, stubbed.attempts], [true, 37, 38])
+  assert.equal(seen[0], 'b:/p:0', 'the nonce goes last, after the build id and the path')
+  const never = { digest: async () => new Uint8Array(32).fill(255).buffer }
+  const capped = await solve(never, 'b:/p', 20, { maxAttempts: 100, maxMs: 30000 })
+  assert.deepEqual([capped.solved, capped.attempts], [false, 100], 'the attempt cap ends the search')
+  const timed = await solve(never, 'b:/p', 20, { maxAttempts: 1000000, maxMs: 0 })
+  assert.equal(timed.solved, false, 'the time cap ends the search')
+  assert.ok(timed.attempts < 1000, 'after the first batch')
+  function fakeNode(tagName) {
+    const el = { nodeType: 1, tagName, style: {}, attrs: {}, children: [], parentNode: null, textContent: '', offsetHeight: 0, focused: 0 }
+    el.setAttribute = (k, v) => void (el.attrs[k] = String(v))
+    el.getAttribute = (k) => el.attrs[k]
+    el.appendChild = (child) => (el.children.push(child), (child.parentNode = el), child)
+    el.removeChild = (child) => (el.children.splice(el.children.indexOf(child), 1), (child.parentNode = null), child)
+    el.focus = () => void el.focused++
+    return el
+  }
+  const everyNode = (el) => el.children.reduce((all, c) => all.concat(everyNode(c)), [el])
+  async function proofRun({ subtle, reduced, options }) {
+    const body = fakeNode('BODY')
+    const created = []
+    const saved = { window: global.window, document: global.document, location: global.location }
+    global.window = { crypto: subtle ? { subtle } : undefined, matchMedia: (q) => ({ matches: reduced && /reduce/.test(q) }), __LASTRO_CSR__: true, __LASTRO_BUILD__: 'build-9' }
+    global.document = { body, createElement: (tag) => (created.push(fakeNode(tag.toUpperCase())), created[created.length - 1]) }
+    global.location = { host: 'example.test', pathname: '/about' }
+    let done = 0
+    let during = null
+    try {
+      proveWork(() => void done++, options)
+      during = everyNode(body)
+      const doneEarly = done
+      for (let i = 0; i < 400 && done === 0; i++) await new Promise((resolve) => setImmediate(resolve))
+      return { done, doneEarly, during, after: everyNode(body), created }
+    } finally {
+      Object.assign(global, saved)
+      for (const k of ['window', 'document', 'location']) if (saved[k] === undefined) delete global[k]
+    }
+  }
+  const { dump } = require('../src/client/logger')
+  const digests = []
+  const slow = { digest: async (a, data) => (digests.push(new TextDecoder().decode(data)), new Uint8Array(32).fill(255).buffer) }
+  let run = await proofRun({ subtle: slow, reduced: false, options: { maxAttempts: 96, bits: 20 } })
+  assert.equal(run.done, 1, 'the page is mounted anyway when the cap is reached')
+  assert.equal(run.doneEarly, 0, 'and not before the work is over')
+  assert.equal(digests.length, 96)
+  assert.equal(digests[0], 'build-9:/about:0', 'the prefix is the build id and the path')
+  const overlayText = run.during.map((e) => e.textContent).join(' ')
+  assert.match(overlayText, /Checking your browser before accessing example\.test\./)
+  assert.match(overlayText, /This process is automatic\. The page is already rendered\. Carry on\./)
+  assert.match(overlayText, /Attempts: 0/)
+  assert.equal(run.during.some((e) => e.style.bottom !== undefined || e.style.right !== undefined), false, 'the notice sits in a corner and never covers the page')
+  assert.equal(run.during.some((e) => e.tagName === 'H1'), false, 'the interstitial has no <h1>: the page keeps its own')
+  assert.equal(run.created.some((e) => e.focused > 0), false, 'nothing takes focus')
+  assert.equal(run.during.filter((e) => e.tagName === 'STYLE').length, 1, 'the spinner has keyframes')
+  assert.ok(run.during.some((e) => /lastro-proof-spin/.test(e.style.animation || '')), 'and uses them')
+  assert.equal(run.after.length, 1, 'the overlay is gone afterwards: only the body is left')
+  assert.ok(dump().some((l) => /proof of work gave up after 96 attempts/.test(l)))
+  run = await proofRun({ subtle: slow, reduced: true, options: { maxAttempts: 32, bits: 20 } })
+  assert.equal(run.during.some((e) => e.tagName === 'STYLE' || e.style.animation), false, 'no spinner animation under prefers-reduced-motion')
+  assert.equal(run.during.some((e) => e.attrs.id === 'lastro-proof'), true, 'the interstitial is still shown')
+  assert.equal(run.done, 1)
+  run = await proofRun({ subtle: undefined, reduced: false })
+  assert.equal(run.done, 1, 'without crypto.subtle the page goes straight on')
+  assert.equal(run.doneEarly, 1)
+  assert.equal(run.during.length, 1, 'with no overlay')
+  assert.ok(dump().some((l) => /proof of work skipped: crypto\.subtle is unavailable/.test(l)), 'and a log line says why')
+  console.log('ok   proof of work: SHA-256("<buildId>:<path>:<nonce>") with leading zero bits, behind an h1-less overlay with no spinner animation under reduced motion; capped by attempts and by time; skipped without crypto.subtle')
 }
 main().catch((e) => {
   console.error(e)

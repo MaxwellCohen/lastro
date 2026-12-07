@@ -7,6 +7,7 @@ const path = require('node:path')
 const root = path.join(__dirname, '..')
 const packages = path.join(root, '..')
 const out = path.join(root, 'pkg')
+const { inflate } = require('./inflate-types.cjs')
 const MEMBERS = ['jact', 'jqueasy', 'router', 'image', 'head', 'serializer', 'telemetry', 'thoroughness', 'polyfills', 'devtools', 'test-utils', 'eslint-config', 'prettier-config', 'tsconfig', 'types']
 
 fs.rmSync(out, { recursive: true, force: true })
@@ -19,6 +20,8 @@ for (const name of MEMBERS) {
     if (/\.d\.ts$/.test(file) || file === 'tsconfig.json') fs.copyFileSync(path.join(from, file), path.join(to, file))
   }
 }
+// Type Inflation(TM): the types package gets its generated declarations. They are not committed.
+const inflated = inflate(path.join(out, 'types'))
 // The starter template used by `lastro create`.
 const starter = path.join(root, '..', '..', 'examples', 'starter')
 if (fs.existsSync(starter)) {
@@ -37,4 +40,4 @@ if (fs.existsSync(templatePkg)) {
 // The Changelog Gate(TM) prints this file, so the docs' changelog ships with the package.
 const changelog = path.join(root, '..', '..', 'apps', 'docs', 'public', 'content', 'reference', 'changelog.md')
 if (fs.existsSync(changelog)) fs.copyFileSync(changelog, path.join(root, 'CHANGELOG.md'))
-console.log(`assembled ${MEMBERS.length} workspace packages into ${path.relative(process.cwd(), out) || 'pkg'}`)
+console.log(`assembled ${MEMBERS.length} workspace packages into ${path.relative(process.cwd(), out) || 'pkg'} (inflated types: ${(inflated.bytes / 1024).toFixed(0)} KB)`)

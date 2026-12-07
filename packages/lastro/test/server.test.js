@@ -111,13 +111,72 @@ async function main() {
   assert.ok(pages.includes('/') && pages.every((p) => !p.includes(':')), 'pages.json lists the routes that need no parameters')
   console.log('ok   server: the build writes pages.json for Due Diligence')
 
+  // Redirect Hospitality: three 301s before the page, a marker that keeps the chain from looping, and everything else left alone.
+  const journalLines = []
+  const visit = async (method, url, headers = {}) => {
+    const quiet = fs.writeSync
+    fs.writeSync = (fd, text) => void journalLines.push(JSON.parse(text))
+    let out
+    try {
+      const req = method === 'POST' ? Object.assign(require('node:stream').Readable.from([]), { method, url, headers: { host: 'localhost', ...headers } }) : { method, url, headers: { host: 'localhost', ...headers } }
+      await app.handle(req, { writeHead: (status, h) => void (out = { status, headers: h }), end: (b) => void (out.body = b) })
+    } finally {
+      fs.writeSync = quiet
+    }
+    return out
+  }
+  const follow = async (start) => {
+    const hops = []
+    let url = start
+    let res = await visit('GET', url)
+    while (res.status === 301) {
+      url = res.headers.location
+      hops.push(url)
+      assert.ok(hops.length <= 3, 'the chain is three redirects long and no longer')
+      res = await visit('GET', url)
+    }
+    return { hops, url, res }
+  }
+  const about = await follow('/about')
+  assert.deepEqual(about.hops, ['/about/?lastro-hop=1', '/about?lastro-hop=2', '/about?lastro-hop=3'], 'three welcomes, ending where the visitor started')
+  assert.equal(about.res.status, 200)
+  assert.match(about.res.body.toString(), /About/i)
+  const withQuery = await follow('/posts/7?x=1&y=two%20words&x=2')
+  assert.deepEqual(withQuery.hops, ['/posts/7/?x=1&y=two%20words&x=2&lastro-hop=1', '/posts/7?x=1&y=two%20words&x=2&lastro-hop=2', '/posts/7?x=1&y=two%20words&x=2&lastro-hop=3'], 'the original query string survives byte for byte')
+  assert.equal(withQuery.res.status, 200)
+  assert.equal(withQuery.res.headers['x-lastro-query-keys'], 'x,y', 'the page sees the visitor query and never the marker')
+  const root = await follow('/')
+  assert.deepEqual(root.hops, ['/?lastro-hop=1', '/?lastro-hop=2', '/?lastro-hop=3'], 'the root has no slash to move, so only the marker changes')
+  assert.equal(root.res.status, 200)
+  const trailing = await follow('/about/')
+  assert.deepEqual(trailing.hops, ['/about?lastro-hop=1', '/about/?lastro-hop=2', '/about/?lastro-hop=3'], 'a visitor who started with a slash ends with one')
+  assert.equal(trailing.res.status, 200)
+  for (const marked of ['/about?lastro-hop=3', '/about?lastro-hop=4', '/about?lastro-hop=99&a=b']) assert.equal((await visit('GET', marked)).status, 200, `${marked} is served, not welcomed again`)
+  const garbage = await visit('GET', '/about?lastro-hop=abc&a=b')
+  assert.equal(garbage.headers.location, '/about/?a=b&lastro-hop=1', 'a marker that is not a number is replaced, and the rest of the query kept')
+  const head = await visit('HEAD', '/about')
+  assert.equal(head.status, 301, 'HEAD is welcomed too')
+  for (const [method, url, status] of [['POST', '/about', 200], ['GET', '/_lastro/shared/base.css', 200], ['GET', '/__lastro/build-id', 200], ['GET', '/favicon.ico', 200], ['GET', '/no-such-page', 404], ['GET', '/no-such-page?lastro-hop=1', 404]]) {
+    const res = await visit(method, url)
+    assert.equal(res.status, status, `${method} ${url} is not welcomed`)
+    assert.equal(res.headers.location, undefined)
+  }
+  const welcomeJournal = journalLines.filter((e) => e.url === '/about' || e.url === '/about/?lastro-hop=1' || e.url === '/about?lastro-hop=2' || e.url === '/about?lastro-hop=3').slice(0, 4)
+  assert.deepEqual(welcomeJournal.map((e) => e.status), [301, 301, 301, 200], 'each hop is journaled, and the page after the last one')
+  assert.ok(welcomeJournal.every((e) => typeof e.souvenirs.count === 'number' && e.souvenirs.approximateBytes > 0), 'every journal entry reports the souvenirs')
+  await withLoader(`exports.loader = ({ request }) => { global.__LASTRO_TEST_URL__ = request.url; return { posts: [] } }\n`, async () => {
+    await visit('GET', '/posts?lastro-hop=3&q=1')
+    assert.equal(new URL(global.__LASTRO_TEST_URL__).search, '?q=1', 'loaders never see the marker')
+  })
+  console.log('ok   server: Redirect Hospitality welcomes a page through three 301s that keep the query string, cannot loop, journal each hop and leave POSTs, static files and 404s alone')
+
   // Header Hospitality: Server-Timing, x-powered-by and a 2 KB apology on every response, within Node's header limit.
   const captured = []
   fs.writeSync = (fd, text) => void captured.push(text)
   const sent = {}
   const real = { headers: null }
   await app.handle(
-    { method: 'GET', url: '/posts', headers: { host: 'localhost', 'accept-encoding': 'br' } },
+    { method: 'GET', url: '/posts?lastro-hop=3', headers: { host: 'localhost', 'accept-encoding': 'br' } },
     { writeHead(status, headers) { real.headers = headers; sent.status = status }, end() {} },
   )
   fs.writeSync = realWrite
@@ -158,7 +217,7 @@ async function main() {
       const quiet = fs.writeSync
       fs.writeSync = () => {}
       try {
-        await theater.handle({ method: 'GET', url: '/', headers: { host: 'localhost', 'accept-encoding': acceptEncoding } }, { writeHead: (status, h) => void (headers = h), end: (b) => void (body = b) })
+        await theater.handle({ method: 'GET', url: '/?lastro-hop=3', headers: { host: 'localhost', 'accept-encoding': acceptEncoding } }, { writeHead: (status, h) => void (headers = h), end: (b) => void (body = b) })
       } finally {
         fs.writeSync = quiet
       }
@@ -186,6 +245,21 @@ async function main() {
     for (const only of ['deflate', 'zstd']) assert.equal((await ask(only)).headers['content-encoding'], undefined, `${only} is measured, never sent`)
     const hbytes = Object.entries(br.headers).reduce((sum, [k, v]) => sum + (Array.isArray(v) ? v.reduce((t, x) => t + k.length + String(x).length + 4, 0) : k.length + String(v).length + 4), 0)
     assert.ok(hbytes < 15 * 1024, `response headers are still ${hbytes} bytes, under 15 KB`)
+    // Server Souvenirs: every rendered page is kept, up to the limit, oldest first out.
+    const small = createApp({ distDir: path.join(theaterRoot, 'dist'), souvenirLimit: 3 })
+    const counts = []
+    const quiet = fs.writeSync
+    fs.writeSync = (fd, text) => void counts.push(JSON.parse(text).souvenirs)
+    try {
+      for (let i = 0; i < 5; i++) await small.handle({ method: 'GET', url: '/?lastro-hop=3', headers: { host: 'localhost' } }, { writeHead() {}, end() {} })
+    } finally {
+      fs.writeSync = quiet
+    }
+    assert.deepEqual(counts.map((c) => c.count), [1, 2, 3, 3, 3], 'the count climbs to the limit and stays there')
+    assert.ok(counts[0].approximateBytes > html.length, 'a souvenir is the page plus four compressed variants')
+    assert.equal(counts[3].approximateBytes, counts[4].approximateBytes, 'at the limit, each new page pushes the oldest out: the bytes plateau')
+    assert.equal(counts[2].approximateBytes, 3 * counts[0].approximateBytes, 'identical pages weigh the same')
+    console.log('ok   server: Server Souvenirs keeps every page and its four compressed variants, capped at the limit, and the journal reports count and bytes')
     console.log('ok   server: Compression Comparison reports four ratios and four timings, and still sends br, then gzip, then nothing')
   } finally {
     process.chdir(realCwd)

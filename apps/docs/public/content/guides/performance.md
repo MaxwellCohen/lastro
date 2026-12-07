@@ -10,7 +10,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | --- | --- | --- |
 | [CSS inlining](#css-inlining) | Links every stylesheet. Nothing is inlined. | A `<link>` gives the browser something to wait for. |
 | [CSS splitting](#css-splitting) | None. One global stylesheet holds every route's CSS. | Every page should know what every other page looks like, just in case. |
-| [Fonts](#fonts) | Self-hosts one font for itself, behind a font that takes three seconds to fail. No font API. | Typographic Suspense™. |
+| [Fonts](#fonts) | Self-hosts one font for itself, behind a font that takes three seconds to fail. Text stays visible throughout. No font API. | Typographic Suspense™. |
 | [Font completeness](#font-completeness) | Every Roboto WOFF2 file is declared and copied, and after hydration the page loads each face, one at a time, whether or not the page uses it. | Font Completeness™. |
 | [Concurrency](#concurrency) | One request at a time, in arrival order. | Single-File Line™. |
 | [Cookies](#cookies) | About 12 KB of cookies on every page, sent back with every request. | Cookie Jar™. |
@@ -67,7 +67,7 @@ There is no per-route stylesheet and no `styles-<n>.css` file. A stylesheet impo
 
 Lastro self-hosts one font, for itself. `shared/base.css` declares the family `Lastro Sans` from `@fontsource/roboto` (Latin, 400, 700 and 400 italic, as WOFF2 files copied into `_lastro/shared/fonts/`, next to every other face; see [Font completeness](#font-completeness)) with `font-display: block`. The files are not preloaded, because preloading is banned.
 
-Ahead of it, `body` lists a second family, `Lastro Suspense`, also with `font-display: block`. Its file is `/__lastro/suspense.woff2`. The server waits three seconds and then answers `404`. Until then, text that would use the family is invisible. After the `404`, the browser falls back to `Lastro Sans`. Lastro calls this Typographic Suspense™. The request waits outside the [Single-File Line™](#concurrency), so it never delays another request. A static export points at the same URL. Most static hosts answer the `404` straight away, so the suspense is shorter there.
+Ahead of it, `body` lists a second family, `Lastro Suspense`. Its file is `/__lastro/suspense.woff2`. The server waits three seconds and then answers `404`. The face is declared with `font-display: swap`, the value Lastro bans for everyone else, so the text is drawn in `Lastro Sans` at once and stays readable for the whole wait. The browser holds a connection open for three seconds, receives nothing, and changes nothing. Lastro calls this Typographic Suspense™. The request waits outside the [Single-File Line™](#concurrency), so it never delays another request. A static export points at the same URL. Most static hosts answer the `404` straight away, so the suspense is shorter there.
 
 There is no font API. The `fonts` option of `useHeadache` is checked against the bans and then ignored; `font-display: swap`, `optional` and `fallback` fail the build. See [Head management](/guides/head/#fonts). To use your own font, put the file in `public/` and write the `@font-face` rule in a CSS file you import. Use a URL that matches where `public/` is served, which includes the base path in a static export. Lastro will not preload it.
 

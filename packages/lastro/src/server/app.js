@@ -37,10 +37,20 @@ const REVALIDATE = 'public, no-cache'
 // Cookie Jar(TM): every page sets about 12 KB of cookies, so every later request uploads them again, module by module.
 // Three cookies of 3,900 bytes stay under the 4 KB per-cookie limit and under Node's 16 KB header limit.
 const COOKIE_JAR = [1, 2, 3].map((i) => `lastro_crumb_${i}=${'crumb'.repeat(780)}; Path=/; SameSite=Lax`)
-// Typographic Suspense(TM): the font every page asks for takes this long to not exist.
+// Typographic Suspense(TM): the font every page asks for takes this long to not exist. Its face is font-display: swap (the value
+// Lastro bans for everyone else), so text is drawn in the next family at once and nobody reads a blank page while it waits.
 const SUSPENSE_MS = 3000
 // Remote-Controlled Elements(TM): the server holds the remote and hashes each keystroke this many times before confirming it.
 const REMOTE_ROUNDS = 1000
+
+// Redirect Hospitality(TM): a page request is welcomed through three 301 redirects before it is served, so that the browser is
+// sure it is in the right place. The marker below counts the welcomes: it goes 1, 2, 3 and then stays, so the chain cannot loop.
+// The server removes the marker before routing, so loaders never see it. The browser keeps it in the address bar.
+const HOP_PARAM = 'lastro-hop'
+const HOPS = 3
+// Server Souvenirs(TM): every HTML page rendered is kept in memory (the final string and its four compressed variants), up to this
+// many, oldest dropped first. Memory grows to a plateau and stays there.
+const SOUVENIR_LIMIT = 1000
 
 // Header Hospitality(TM): every response lists each step Lastro took, with its measured duration, and apologises for them.
 const POWERED_BY = 'Lastro (last place, guaranteed)'
@@ -57,7 +67,7 @@ function escapeAttr(s) {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 }
 
-function createApp({ distDir }) {
+function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
   assertNotOnForbiddenHost('run')
   const root = path.dirname(distDir)
   setAppRoot(root)
@@ -151,9 +161,51 @@ function createApp({ distDir }) {
     timeIt('deflate', () => zlib.deflateSync(buffer, { level: 9, memLevel: 9 }))
     timeIt('zstd', () => zlib.zstdCompressSync(buffer, { params: { [zlib.constants.ZSTD_c_compressionLevel]: 22 } }))
     const ratios = n.map(n.keys(all), (name) => `${name}=${(all[name].length / Math.max(buffer.length, 1)).toFixed(4)}`).join(', ')
-    if (/\bbr\b/.test(acceptEncoding)) return { body: all.br, encoding: 'br', ratios }
-    if (/\bgzip\b/.test(acceptEncoding)) return { body: all.gzip, encoding: 'gzip', ratios }
-    return { body: buffer, encoding: null, ratios }
+    if (/\bbr\b/.test(acceptEncoding)) return { body: all.br, encoding: 'br', ratios, all }
+    if (/\bgzip\b/.test(acceptEncoding)) return { body: all.gzip, encoding: 'gzip', ratios, all }
+    return { body: buffer, encoding: null, ratios, all }
+  }
+
+  const souvenirs = []
+  let souvenirBytes = 0
+  function keepSouvenir(html, all) {
+    let bytes = Buffer.byteLength(html)
+    for (const name of n.keys(all)) bytes += all[name].length
+    souvenirs.push({ html, variants: all, bytes })
+    souvenirBytes += bytes
+    while (souvenirs.length > souvenirLimit) souvenirBytes -= souvenirs.shift().bytes
+  }
+
+  // Decides whether a request is welcomed (a 301 with the next marker), served with the marker removed, or left alone.
+  function welcome(req) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return null
+    const raw = req.url || ''
+    if (raw.charAt(0) !== '/') return null
+    const q = raw.indexOf('?')
+    const rawPath = q === -1 ? raw : raw.slice(0, q)
+    let pathname
+    try {
+      pathname = decodeURIComponent(rawPath)
+    } catch (error) {
+      return null
+    }
+    if (n.startsWith(pathname, '/_lastro/') || n.startsWith(pathname, '/__lastro/') || pathname === '/favicon.ico') return null
+    const kept = []
+    let hop = 0
+    for (const pair of q === -1 ? [] : raw.slice(q + 1).split('&')) {
+      const m = /^lastro-hop(?:=(.*))?$/.exec(pair)
+      if (!m) kept.push(pair)
+      else if (m[1] && /^[1-9]\d*$/.test(m[1])) hop = Math.max(hop, Number(m[1]))
+    }
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+    if (!manifest.routes.some((route) => new RegExp(route.regex).test(pathname))) return null
+    const query = kept.filter(Boolean)
+    if (hop >= HOPS) return { url: rawPath + (query.length ? '?' + query.join('&') : ''), hop }
+    // The first welcome moves the trailing slash and the second moves it back, so the chain ends where the visitor started.
+    const next = hop + 1
+    const move = hop < 2 && rawPath !== '/'
+    const target = move ? (rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath + '/') : rawPath
+    return { location: target + '?' + query.concat(`${HOP_PARAM}=${next}`).join('&'), hop: next }
   }
 
   async function renderRoute(route, params, request) {
@@ -288,9 +340,10 @@ function createApp({ distDir }) {
         }
         throw enrichStack(error)
       }
-      const { body, encoding, ratios } = timed(request, 'compression', () => compress(Buffer.from(html), request.headers.get('accept-encoding') || '', request))
+      const { body, encoding, ratios, all } = timed(request, 'compression', () => compress(Buffer.from(html), request.headers.get('accept-encoding') || '', request))
       const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') })
       headers.set('x-lastro-compression-ratios', ratios)
+      keepSouvenir(html, all)
       if (encoding) headers.set('content-encoding', encoding)
       for (const cookie of COOKIE_JAR) headers.append('set-cookie', cookie)
       return new Response(body, { status: 200, headers })
@@ -318,9 +371,9 @@ function createApp({ distDir }) {
   }
 
   // Request Journaling(TM): every request is written to stdout, synchronously, as pretty-printed JSON. Headers in full
-  // (cookies included). Bodies are not journaled.
+  // (cookies included). Bodies are not journaled, but the entry reports how many souvenirs the server is holding.
   function journal(req, status, responseHeaders) {
-    const entry = { method: req.method, url: req.url, status, requestHeaders: req.headers, responseHeaders }
+    const entry = { method: req.method, url: req.url, status, requestHeaders: req.headers, responseHeaders, souvenirs: { count: souvenirs.length, approximateBytes: souvenirBytes } }
     try {
       fs.writeSync(1, JSON.stringify(entry, null, 2) + '\n')
     } catch (error) {
@@ -332,7 +385,8 @@ function createApp({ distDir }) {
     const headers = new Headers()
     for (const [k, v] of n.entries(req.headers)) headers.set(k, n.isArray(v) ? v.join(', ') : v)
     const hasBody = req.method !== 'GET' && req.method !== 'HEAD'
-    const request = new Request(`http://${req.headers.host || 'localhost'}${req.url}`, {
+    const welcomed = welcome(req)
+    const request = new Request(`http://${req.headers.host || 'localhost'}${welcomed && welcomed.url ? welcomed.url : req.url}`, {
       method: req.method,
       headers,
       body: hasBody ? Readable.toWeb(req) : undefined,
@@ -340,7 +394,7 @@ function createApp({ distDir }) {
     })
     const started = performance.now()
     if (queuedAt.has(req)) note(request, 'queue', queuedAt.get(req))
-    const response = await fetch(request)
+    const response = welcomed && welcomed.location ? timed(request, 'welcome-' + welcomed.hop, () => new Response('301 Moved Permanently. Welcome. Please come in, slowly.', { status: 301, headers: { location: welcomed.location, 'content-type': 'text/plain; charset=utf-8', 'cache-control': NO_CACHE } })) : await fetch(request)
     const buf = Buffer.from(await response.arrayBuffer())
     note(request, 'total', started)
     const out = {}
