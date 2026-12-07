@@ -21,7 +21,7 @@ function thoroughClone<T>(data: T, passes: number): T
 
 **Returns** a deep copy, produced by `passes` JSON round trips followed by `_.cloneDeep` from lodash.
 
-**Behavior.** Available in both builds. Values that JSON cannot represent (functions, `undefined` properties, `Date` objects) are lost or converted when `passes` is 1 or more. With `passes` of `0`, only `cloneDeep` runs. The server clones loader data 10 times per request. The browser clones the page data 4 times before mounting, and the heartbeat clones with 15 passes.
+**Behavior.** Available in both builds. Values that JSON cannot represent (functions, `undefined` properties, `Date` objects) are lost or converted when `passes` is 1 or more. With `passes` of `0`, only `cloneDeep` runs. The server clones each loader result 10 times, and calls the loader 7 times per request. The browser clones the page data 4 times before mounting, and the heartbeat clones with 15 passes.
 
 **Throws** `SyntaxError` when `passes` is 1 or more and `data` is `undefined`.
 
@@ -42,6 +42,35 @@ function mustMatch<T>(a: T, b: T, what: string): T
 **Behavior.** Server build only. Compares with `!==`. The server renders each page once, then renders it 5 more times and compares each result with the first using this function (the message is `render is not deterministic`).
 
 **Throws** `Thoroughness check failed: <what>` when `a !== b`.
+
+### `rehearse`
+
+```ts
+function rehearse<T>(fn: () => T, times?: number): T
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fn` | `function` | A pure function. It is called with no arguments. |
+| `times` | `number` | How many times to call it. A finite whole number of at least 1. Defaults to 3. |
+
+**Returns** the last result.
+
+**Behavior.** Both builds. Calls `fn` `times` times and compares every result with the first by deep equality (Lodash `isEqual`). Nothing in the framework calls it (Rehearsal™). There is no ceiling on `times`.
+
+**Throws**
+
+| Condition | Error | Why |
+| --- | --- | --- |
+| `fn` is not a function | A `TypeError`: `rehearse expects a function.` | Nothing to rehearse. |
+| `times` is not a finite whole number of at least 1 | A `TypeError`: `rehearse expects a whole number of times, at least 1.` | Rehearsals are counted in people. |
+| A result differs from the first | `Thoroughness check failed: rehearse results differ on run <n> of <times>` | The function was not pure, or it was not asked nicely. |
+
+An error thrown by `fn` is passed on.
+
+```ts
+rehearse(() => [1, 2, 3].map((n) => n * 2)) // [2, 4, 6], computed 3 times
+```
 
 ### `layoutAudit`
 

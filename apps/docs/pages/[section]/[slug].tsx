@@ -2,6 +2,7 @@ import { useParamedic } from '@maxwellcohen/lastro/router'
 import { docPage } from '../../lib/doc'
 import { findPage } from '../../lib/nav'
 
+// Every documentation page, chosen by the address.
 export default function _DocPageComponent() {
   const { section, slug } = useParamedic()
   const page = findPage(section, slug)

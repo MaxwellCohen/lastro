@@ -27,7 +27,7 @@ pnpm --filter docs dev       # builds the search index, then lastro dev
 pnpm --filter docs test      # compile-checks every code example and verifies the API pages against the code
 ```
 
-`lastro.config.js` sets `render: 'client'` and `base: '/lastro/'`, so `lastro dev` builds the static export and serves it with the preview server on `127.0.0.1:3737`. `$PORT` does not apply in that mode.
+`lastro.config.js` sets `render: 'client'` and `base: '/lastro/'`, so `lastro dev` builds the static export and serves it with the preview server on `127.0.0.1`, on the next port from 3737. `$PORT` does not apply in that mode.
 
 ## Content
 

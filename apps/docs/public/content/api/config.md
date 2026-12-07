@@ -1,25 +1,40 @@
 ```js
 // lastro.config.js
 module.exports = {
+  acknowledgement: 'I understand that Lastro is slow on purpose.',
   thoroughness: 'maximum',
   bloat: true,
   adapters: [],
   render: 'server',
   base: '/',
+  bubble: 'production',
 }
 ```
 
-Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is allowed, and the defaults apply. The config is validated each time `build`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
+Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is an error, because the file must contain the [acknowledgement](#acknowledgement). The config is validated each time `build`, `lint`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
 
 ## Options
 
 | Option | Default | Allowed values | Why |
 | --- | --- | --- | --- |
+| `acknowledgement` | none | `'I understand that Lastro is slow on purpose.'` | Lastro would like it in writing. |
 | `thoroughness` | `'maximum'` | `'maximum'` | There is no lower setting; we looked. |
 | `bloat` | `true` | `true` | Bloat is not a setting, it is a lifestyle. |
 | `adapters` | `[]` | `[]` | Lastro would only embarrass the platforms that have adapters. |
 | `render` | `'server'` | `'server'`, `'client'` | `'client'` exists because server rendering was too fast for documentation. |
 | `base` | `'/'` | A path made of letters, digits, `_`, `.`, `~` and `-`, separated by `/` | Slashes are not optional, so Lastro supplies them. |
+| `bubble` | `'production'` | `'production'` | The Second Thoughts Bubble™ asks visitors why they use Lastro, and it asks everywhere. |
+| `whileYouWait` | none (optional) | A function `(path) => string \| null` | Waiting Room™: the page's text, shown while a client-rendered app loads. Nobody should read a blank page. |
+
+### `acknowledgement`
+
+Required. Must be exactly `'I understand that Lastro is slow on purpose.'`, with the capital letter and the full stop. This is the Mandatory Acknowledgement™. A missing option, any other value and a missing `lastro.config.js` each throw an error that quotes the required line, so it can be copied:
+
+`lastro.config: acknowledgement is missing. Add this line to lastro.config.js, exactly: acknowledgement: 'I understand that Lastro is slow on purpose.'`
+
+`lastro.config: no lastro.config.js found in <directory>. Lastro needs one, to hold the acknowledgement. Create it with: module.exports = { acknowledgement: 'I understand that Lastro is slow on purpose.' }`
+
+`lastro create` copies a starter that already has the line, so new apps start acknowledged. `lastro doctor` and `lastro create` do not load the config and do not check it.
 
 ### `thoroughness`
 
@@ -63,9 +78,38 @@ The path under which the app is hosted. It is used for assets, modules and links
 
 Resolution order for `build` and `preview`: the `--base` flag, then `LASTRO_BASE`, then this option. A server build always uses `/`.
 
+### `bubble`
+
+Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtools/) is shown everywhere, production included. Any other value, including `false`, throws:
+
+`lastro.config: bubble cannot be turned off. Lastro does not hide from its users.`
+
+### `whileYouWait`
+
+Optional, and not a default: leave it out and there is no waiting room. A function `(path) => string | null`. In a client-rendered static export (`render: 'client'` or `--csr`), the build calls it once per static path, at build time, with the path (the 404 page gets `/404`). It returns plain text, not HTML. This is Waiting Room™.
+
+The build escapes the text and puts it in each HTML shell, inside the loading screen, as `<div id="lastro-waiting-room" role="region" aria-label="Page text while the app loads" tabindex="0">`, below the line `The page is still loading. Here is its text in the meantime.` The room is scrollable, reachable with the keyboard and readable in light and dark and at 360 px wide. It uses system fonts, so it never waits for a font file. It is removed together with the loading screen when the app has rendered. Returning `null` or an empty string gives that page no room. The text is cut, on a character boundary, at 200 KiB per page. A server build does not call the function.
+
+Any value that is not a function throws:
+
+`lastro.config: whileYouWait must be a function that takes a path and returns plain text, or null. Waiting Room(TM) cannot read anything else.`
+
+```js
+// lastro.config.js
+module.exports = {
+  acknowledgement: 'I understand that Lastro is slow on purpose.',
+  render: 'client',
+  whileYouWait(path) {
+    return path === '/' ? 'Welcome. The app is on its way.' : null
+  },
+}
+```
+
+See [Performance](/guides/performance/#waiting-room).
+
 ## Notes
 
-- Options that are not listed are kept on the config object and otherwise ignored. A misspelled name has no effect and no warning.
+- A key that is not listed is an error, before any option is validated. The message always asks ``Did you mean `bloat`?`` and lists the valid keys (Config Etiquette™): `lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.` See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
 - The loader uses `require`. If the exported object has a `default` property, that property is used.
 - `export default` is not CommonJS, and `lastro.config.js` with it fails to load.
 

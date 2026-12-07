@@ -137,6 +137,16 @@ $.ajax(options: {
 > [!WARNING]
 > With `async: true`, the callbacks run right after `send()`, before the response arrives. `status` is `0` at that point, so `error` is called.
 
+### `secondGuesses`
+
+```ts
+function secondGuesses(): number
+```
+
+**Returns** how many string selections have differed from themselves since the page loaded.
+
+**Behavior.** Selector Second Guess™: every `$(selector)` with a selector string (not markup, not an element) runs the selector engine twice and compares the two results element by element. The first result is used. The two can differ only if the DOM changed during the selection. A difference increments the counter and logs `jQueasy: second guess differs for <selector> (<n> then <m> elements). The first answer was used.` with `console.warn`, for the first 50 differences. See [Runtime courtesies](/guides/runtime-courtesies/#selector-second-guess).
+
 ### `fn`
 
 The wrapper prototype, so `$.fn.name = function () {}` adds a method to every wrapper.

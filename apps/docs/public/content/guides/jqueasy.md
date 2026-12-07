@@ -10,6 +10,7 @@ jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwe
 ## How it works
 
 - The selector engine is hand-written and walks the whole tree from the document root. It never calls `querySelectorAll`.
+- Every `$(selector)` runs twice and the two results are compared (see [Selector Second Guess](/guides/runtime-courtesies/#selector-second-guess)).
 - A wrapper created from a selector stores the selector and runs the query again on every chained call.
 - Every wrapper keeps a deep-cloned snapshot of its elements' attributes.
 - `.css` writes one property at a time and reads layout after each write.
@@ -127,3 +128,4 @@ export default function HomeComponent() {
 - [Jact and hooks](/guides/jact-and-hooks/): how Jact uses jQueasy.
 - [`@maxwellcohen/lastro/jqueasy`](/api/jqueasy/): the API reference.
 - [Routing](/guides/routing/): `___ChainComponent` uses `$.ajax` for every navigation.
+- [Runtime courtesies](/guides/runtime-courtesies/#selector-second-guess): every selector runs twice.

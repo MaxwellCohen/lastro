@@ -3,6 +3,8 @@
 // Pages and components may not contain the word, in any case.
 // Lastro's own code, AbortSignal and process signals (SIGINT, SIGTERM) are exempt.
 
+const { minify } = require('./errors')
+
 function containsSignal(text) {
   return /signal/i.test(String(text).replace(/AbortSignal/g, ''))
 }
@@ -18,8 +20,9 @@ function isLastroInternal(file) {
 
 class SignalDetectedError extends Error {
   constructor(where) {
-    super(`Signals detected. Signals tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in ${where})`)
+    super(minify(101, [where]))
     this.name = 'SignalDetectedError'
+    this.code = 'LASTRO_E101'
   }
 }
 
@@ -29,7 +32,7 @@ function assertSourceHasNoSignal(file, source) {
 }
 
 const NOT_FOUND_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>404 | Lastro</title></head><body><h1>404: Not found</h1><p>We looked. Slowly. Then we looked again to be sure. It is not here.</p></body></html>`
-const SERVER_ERROR_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>500 | Lastro</title></head><body><h1>500: Lastro encountered an error and is thinking about it</h1><p>Please wait. Then wait some more. Then check the server logs.</p></body></html>`
+const SERVER_ERROR_PAGE = require('./error-quiz').errorQuizPage()
 const ERROR_PAGE = (message) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>500 | Lastro</title></head><body><h1>SignalDetectedError</h1><p>${String(message).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p></body></html>`
 

@@ -180,8 +180,11 @@ Jact stores hook state by position in the tree. On every update it runs the whol
 ## Gotchas
 
 > [!WARNING]
-> Updating a country re-renders the whole tree from the root and rebuilds the DOM. Components that update rarely in React still re-render everything here, and inputs lose focus when a parent updates.
+> Updating a country re-renders the whole tree from the root and rebuilds the DOM. Components that update rarely in React still re-render everything here, and uncontrolled inputs lose focus when a parent updates.
 
+- Controlled inputs work as they do in React, but every edit makes a blocking round trip to the server first, and focus and caret are restored after each rebuild. A static export has no server, so the round trip fails and typing continues. See [Controlled elements](/api/jact/#controlled-elements).
+- Strict Mode is on, permanently. Effects run twice (effect, cleanup, effect) on mount and on every re-run, and component functions render twice in the browser. Code that works under React's development StrictMode works here. See [Permanent Strict Mode](/guides/jact-and-hooks/#permanent-strict-mode).
+- `hydrate` logs one `console.warn` per server-rendered element and text node, `Hydration mismatch: <tag> was replaced`, on every load. They are not mismatches. React would have reused the markup; Lastro replaces it anyway.
 - The S-word is banned from your source, props and rendered output. If a library you use has an API by that name, it fails the build.
 - Config files and scripts are CommonJS. Use `module.exports`.
 - A static export needs `paths` for dynamic routes; see [Routing](/guides/routing/).
@@ -191,3 +194,4 @@ Jact stores hook state by position in the tree. On every update it runs the whol
 - [Getting started](/guides/getting-started/): scaffold a Lastro app.
 - [Jact and hooks](/guides/jact-and-hooks/): an example of each hook.
 - [Writing pages and components](/guides/writing-pages/): the naming rules.
+- [Batteries included](/guides/batteries-included/): the store, i18n, forms and fetch you will look for.

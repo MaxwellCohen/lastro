@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-jact",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "description": "Jact: a React-like library on jQueasy, with countries instead of states. Any change re-renders everything. (Private workspace package, shipped as @maxwellcohen/lastro/jact.)",
   "license": "MIT",
@@ -10,6 +10,6 @@
     "linkedom": "^0.18.15"
   },
   "scripts": {
-    "test": "node test/hooks.test.js && node test/client.test.js && node test/attributes.test.js"
+    "test": "node test/hooks.test.js && node test/client.test.js && node test/attributes.test.js && node test/controlled.test.js"
   }
 }

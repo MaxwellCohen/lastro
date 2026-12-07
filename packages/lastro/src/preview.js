@@ -63,10 +63,11 @@ function createPreview({ dir, base = '/' }) {
   })
 }
 
-function preview({ dir, base, port = 4173 }) {
+function preview({ dir, base, port = 4173, hop = false }) {
   assertNotOnForbiddenHost('run')
   const server = createPreview({ dir, base })
-  server.listen(port, '127.0.0.1', () => console.log(`lastro: previewing ${dir} at http://127.0.0.1:${port}${base} (Ctrl+C to stop; it will not hurry)`))
+  server.once('listening', () => console.log(`lastro: previewing ${dir} at http://127.0.0.1:${server.address().port}${base} (Ctrl+C to stop; it will not hurry)`))
+  require('./port-hop').listenWithHop(server, { port, host: '127.0.0.1', hop, onHop: (from, to) => console.log(`lastro: :${from} is taken. Trying :${to}. It was not in a hurry.`) })
   return server
 }
 

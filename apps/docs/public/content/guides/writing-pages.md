@@ -146,6 +146,22 @@ A banned word in the name:
 "FastComponent" contains "fast". Lastro components must not make promises they can't keep.
 ```
 
+## Render errors
+
+When rendering a route on the server throws, Lastro enriches the error before it is logged or thrown again. Forty frames are inserted into `error.stack`, between the message line and your first frame. Lastro calls this Stack Trace Enrichment™. The frames name functions inside `lastro/internal/`, such as `thoroughlyReconsider` and `Regime.change`. They are invented, they are the same on every error and they point at no file. Your own frames follow them, unchanged, so the line you need is 41 lines further down than it was. `error.message` is not touched.
+
+```text
+Error: the loader gave up
+    at thoroughlyReconsider (lastro/internal/ponder.js:1:1)
+    at Regime.change (lastro/internal/country.js:88:14)
+    ... 38 more frames of Lastro
+    at loader (/app/pages/posts.server.ts:4:9)
+```
+
+Any other error that reaches the server's request handler is answered with a `500` page. Lastro calls it the Error Page Quiz™. The page asks three multiple-choice questions about Lastro and uses no JavaScript: each answer is a `<details>` element, and opening one reveals `Correct. All answers are correct. None of them help.` and the next question. The last answer reveals the error. If the error carries a Minified Lastro Error code, the page shows that message. Any other error shows [error 401](/reference/errors/#401), and its own message stays in the server log. Everything on the page is escaped, and the status is `500`.
+
+The S-word error is not enriched, and it does not get the quiz: the server answers it with its own `500` page, and the error is not thrown again. Errors in the browser and errors in a build are not enriched either. See [Error codes](/reference/errors/) for the errors that carry a code.
+
 ## Fix names with ESLint
 
 The shared flat config enforces the same rules and can fix names automatically:
@@ -188,6 +204,8 @@ export default function ___PostsComponent({ posts }: { posts: { id: string; titl
 
 The loader receives `{ params, request }` and may be async.
 
+On the server, the loader runs once per render, which is seven times per request (Loader Freshness™). It must return the same data each time. A loader that returns `Date.now()` or a random number makes the renders differ, and the request fails with `render is not deterministic`. See [Performance](/guides/performance/#loaders).
+
 > [!WARNING]
 > A route cannot choose its render mode. Exporting `ssr` from a `.server.ts` file fails the build. Set `render` in `lastro.config.js` for the whole app; see [Render modes](/guides/performance/#render-modes).
 
@@ -204,4 +222,5 @@ On the server, a loader's data is deep-cloned ten times, serialized, and embedde
 
 - [Routing](/guides/routing/): dynamic routes and links.
 - [Jact and hooks](/guides/jact-and-hooks/): state, effects and context.
+- [Batteries included](/guides/batteries-included/): a store, translations, form validation and `fetchEventually`.
 - [Rules](/reference/rules/): every rule in one place.

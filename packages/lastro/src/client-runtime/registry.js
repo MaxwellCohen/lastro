@@ -74,6 +74,22 @@
     var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
     if (el) el.textContent = 'Request ' + done.toLocaleString() + ' of ' + total.toLocaleString() + ', one at a time.'
   }
+  // Just-in-Time Transpilation(TM): the modules are already ES5, but the browser compiles each one again before running it, to be sure.
+  // sourceType 'script' keeps Babel from adding "use strict" or touching exports, so the output means what the input meant.
+  // If Babel did not load, or throws, the original code runs and the console hears about it.
+  function transpile(code, name) {
+    var babel = g.Babel
+    if (!babel || typeof babel.transform !== 'function') {
+      if (g.console) g.console.warn('[lastro] Babel is missing; running ' + name + ' as built.')
+      return code
+    }
+    try {
+      return babel.transform(code, { presets: ['env'], sourceType: 'script', compact: false, comments: true }).code
+    } catch (error) {
+      if (g.console) g.console.warn('[lastro] Babel could not transpile ' + name + '; running it as built. ' + (error && error.message))
+      return code
+    }
+  }
   function load(id) {
     if (cache[id]) return cache[id].exports
     var mod = manifest.modules[id]
@@ -81,7 +97,7 @@
     var module = { exports: {} }
     cache[id] = module
     var code = texts[id] != null ? texts[id] : fetchText(base + '/m/' + mod.name + '?v=' + manifest.buildId)
-    var fn = new Function('module', 'exports', 'require', code + '\n//# sourceURL=lastro://' + mod.name)
+    var fn = new Function('module', 'exports', 'require', transpile(code, mod.name) + '\n//# sourceURL=lastro://' + mod.name)
     fn.call(module.exports, module, module.exports, function (spec) {
       var target = mod.deps[spec]
       if (target === undefined) throw new Error('Lastro: unresolved require(' + spec + ') in ' + mod.name)

@@ -60,7 +60,7 @@ async function main() {
     const bad = await fetch(`http://127.0.0.1:${PORT}/server-bad`)
     const text = await bad.text()
     assert.equal(bad.status, 500)
-    assert.match(text, /Signals detected\. Signals tend to be faster/)
+    assert.match(text, /Minified Lastro error #101; visit /)
     console.log('ok   server answers 500 SignalDetectedError for a page that renders the word')
 
     // 3. Browser: the jQuery renderer replaces the document with the error.
@@ -73,7 +73,7 @@ async function main() {
       try {
         const tab = await browser.newPage()
         await tab.goto(`http://127.0.0.1:${PORT}/browser-bad`, { waitUntil: 'load' })
-        await tab.waitForFunction(() => document.body.textContent.includes('Signals tend to be faster'), { timeout: 15000 })
+        await tab.waitForFunction(() => document.body.textContent.includes('Minified Lastro error #101'), { timeout: 15000 })
         const state = await tab.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, hasApp: !!document.getElementById('__lastro') }))
         assert.equal(state.h1, 'SignalDetectedError')
         assert.equal(state.hasApp, false)

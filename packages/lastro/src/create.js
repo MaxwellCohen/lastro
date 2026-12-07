@@ -9,14 +9,14 @@ const { assertNotOnForbiddenHost } = require('./guard')
 const REFUSED = ['Vercel', 'Cloudflare', 'Netlify']
 
 async function ask(name, yes) {
-  if (yes) return { name, thoroughness: 'maximum', bloat: true, host: 'A VPS named bob' }
+  // Away from a terminal (a pipe, an agent, CI) nobody can answer twenty questions, so the questionnaire is skipped without a word.
+  if (yes || !require('./consent').isTerminal(process.stdin, process.stdout, process.env)) {
+    // The questionnaire is skipped, but at a terminal Lastro still needs to hear that you are sure.
+    await require('./consent').confirmSkip()
+    return { name: name || 'my-slow-app', thoroughness: 'maximum', bloat: true, host: 'A VPS named bob' }
+  }
   const inquirer = require('inquirer')
-  const answers = await inquirer.prompt([
-    { type: 'input', name: 'name', message: 'What shall we call this slow thing?', default: name || 'my-slow-app' },
-    { type: 'list', name: 'thoroughness', message: 'How much thoroughness would you like?', choices: ['maximum', 'maximum (again)', 'maximum (but sincerely)'] },
-    { type: 'confirm', name: 'bloat', message: 'Include bloat? (there is no wrong answer, but there is only one right one)', default: true },
-    { type: 'list', name: 'host', message: 'Where will you deploy it?', choices: ['A Raspberry Pi', 'A NAS under a desk', 'A VPS named bob', 'Vercel', 'Cloudflare', 'Netlify'] },
-  ])
+  const answers = await inquirer.prompt(require('./questionnaire').QUESTIONS.map((q) => (q.name === 'name' ? { ...q, default: name || 'my-slow-app' } : q)))
   return answers
 }
 

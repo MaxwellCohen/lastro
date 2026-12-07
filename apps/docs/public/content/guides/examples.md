@@ -98,3 +98,4 @@ The text field is read through `useReferee` when the form is submitted, not stor
 
 - [Jact & Hooks](/guides/jact-and-hooks/) for every hook these examples use.
 - [Writing Pages & Components](/guides/writing-pages/) to turn either one into a route.
+- [Kitchen sink](/guides/kitchen-sink/) for the example that uses everything together.

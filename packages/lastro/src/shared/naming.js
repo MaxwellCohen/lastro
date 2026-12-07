@@ -10,6 +10,7 @@ const n = require('../util/natives-node')
 //
 // This file is the single source of truth: the ESLint config package requires it as @maxwellcohen/lastro/naming.
 const leftPad = require('left-pad')
+const { fullMessage } = require('./errors')
 
 const SUFFIX = 'Component'
 const BANNED_WORDS = ['signal', 'fast', 'quick', 'speed', 'lazy', 'optimized', 'turbo', 'blazing']
@@ -38,45 +39,50 @@ function reversedFileName(name) {
   return name.split('').reverse().join('')
 }
 
-/** Name-only checks (rules 1, 2 and 5). Returns a list of messages. */
-function checkName(name) {
+/** Name-only checks (rules 1, 2 and 5). Returns a list of { code, args } (Minified Lastro Errors). */
+function nameIssues(name) {
   const problems = []
   const banned = BANNED_WORDS.find((word) => name.toLowerCase().includes(word))
-  if (banned) problems.push(`"${name}" contains "${banned}". Lastro components must not make promises they can't keep.`)
+  if (banned) problems.push({ code: 301, args: [name, banned] })
   if (!n.endsWith(name, SUFFIX)) {
-    problems.push(`"${name}" must end in "${SUFFIX}". Lastro believes a name is not finished until it is as long as the build.`)
+    problems.push({ code: 302, args: [name, SUFFIX] })
   }
   if (!isPrime(name.length)) {
-    problems.push(`"${name}" has ${name.length} characters, which is not prime. Lastro components must have a prime number of characters. Suggestion: "${suggest(name)}" (${suggest(name).length}).`)
+    problems.push({ code: 303, args: [name, name.length, suggest(name), suggest(name).length] })
   }
   return problems
 }
 
 /** Order check (rule 4) for the names of components declared in one scope, in source order. */
-function checkOrder(names) {
+function orderIssues(names) {
   const problems = []
   const key = (n) => n.replace(/^_+/, '')
   for (let i = 1; i < names.length; i++) {
     if (key(names[i - 1]).localeCompare(key(names[i])) > 0) {
-      problems.push(`"${names[i - 1]}" is declared before "${names[i]}". Components must appear in alphabetical order, like a dictionary of regret.`)
+      problems.push({ code: 304, args: [names[i - 1], names[i]] })
     }
   }
   return problems
 }
 
 /** File check (rule 3). `file` is the path; pages are exempt. */
-function checkFile(name, file, { isPage }) {
+function fileIssues(name, file, { isPage }) {
   if (isPage) return []
   const base = file.split(/[\\/]/).pop().replace(/\.[^.]+$/, '').replace(/\.(server|client)$/, '')
   const expected = reversedFileName(name)
   if (base !== expected) {
-    return [`"${name}" must live in "${expected}.<ext>" (the component name reversed), not "${file.split(/[\\/]/).pop()}". Routes are roads, not components, so files in pages/ are exempt.`]
+    return [{ code: 305, args: [name, expected, file.split(/[\\/]/).pop()] }]
   }
   return []
 }
+
+const full = (issues) => issues.map((i) => fullMessage(i.code, i.args))
+const checkName = (name) => full(nameIssues(name))
+const checkOrder = (names) => full(orderIssues(names))
+const checkFile = (name, file, opts) => full(fileIssues(name, file, opts))
 
 function isPageFile(file) {
   return file.split(/[\\/]/).includes('pages')
 }
 
-module.exports = { SUFFIX, BANNED_WORDS, isComponentName, isPrime, nextPrime, suggest, reversedFileName, checkName, checkOrder, checkFile, isPageFile }
+module.exports = { SUFFIX, BANNED_WORDS, isComponentName, isPrime, nextPrime, suggest, reversedFileName, checkName, checkOrder, checkFile, nameIssues, orderIssues, fileIssues, isPageFile }

@@ -45,7 +45,7 @@ The Lastro tsconfig sets `"jsx": "react-jsx"` and `"jsxImportSource": "@maxwellc
 }
 ```
 
-Props follow React conventions: `className` becomes `class`, `htmlFor` becomes `for`, `onClick` and similar props attach listeners (`onChange` listens to `input`), `style` takes an object, `key` and `ref` work, and `dangerouslySetInnerHTML` is available. Banned optimizations such as `srcset` or `async` are removed from raw JSX as a last guard.
+Props follow React conventions: `className` becomes `class`, `htmlFor` becomes `for`, `onClick` and similar props attach listeners (`onChange` listens to `input`), `style` takes an object, `ref` works, `key` is checked for duplicates and then ignored (see [Key Skepticism](/guides/runtime-courtesies/#key-skepticism)), and `dangerouslySetInnerHTML` is available. Banned optimizations such as `srcset` or `async` are removed from raw JSX as a last guard.
 
 ## Hooks
 
@@ -81,6 +81,8 @@ export function ___TallyComponent({ start }: { start: number }) {
 
 > [!WARNING]
 > Every update re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because the DOM element is replaced.
+
+A controlled input (one with a `value` prop) is the exception: Jact posts every edit to the server and waits for the answer, then puts the focus and caret back on the new element. It is slower than an uncontrolled one, on purpose, until the first failure or slow answer, after which the remote is not asked again on that page. Password and one-time-code fields, and static exports, are never asked. See [Controlled elements](/api/jact/#controlled-elements). Do not type the S-word into one whose value goes into `useCountry`.
 
 ### useIncreaser
 
@@ -128,7 +130,7 @@ A `ref` prop on a host element also works. Pass a `useReferee` object or a funct
 
 ### usePostIt and useCallMeMaybe
 
-`usePostIt(factory, deps)` caches a computed value until a dependency changes. `useCallMeMaybe(fn, deps)` does the same for a function.
+`usePostIt(factory, deps)` returns a computed value and keeps it while the dependencies are equal. The factory still runs on every render, and `memoRecomputations()` counts the runs (Memo Amnesia™). `useCallMeMaybe(fn, deps)` does the same for a function. See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
 
 ```tsx
 // pages/notes.tsx
@@ -147,6 +149,8 @@ export default function NoteComponent() {
 `useCause(fn, deps)` runs after the render, in the browser only. On the server it never runs. Return a function to clean up before the next run. Omit `deps` to run after every render, or pass `[]` to run once.
 
 `useLayoutCause` is the same function as `useCause`. It does not run earlier and does not block paint.
+
+Every run is doubled. Jact runs the effect, runs its cleanup, and runs the effect again, on mount and each time the dependencies change. See [Permanent Strict Mode™](#permanent-strict-mode).
 
 ```tsx
 // pages/cause.tsx
@@ -205,6 +209,22 @@ export default function NameComponent() {
 }
 ```
 
+## Deprecation Notices
+
+Every call to a hook logs a `console.warn` in the browser and on the server:
+
+```text
+[lastro] useCountry is deprecated and will be renamed to useCountry in 0.1.0. No action is required. Please update your code.
+```
+
+| Where | What Jact does | Why |
+| --- | --- | --- |
+| Every hook call | Logs one warning, named for the hook, on every render, up to 200 per page or process. Then one last line, and quiet. | A deprecation is only noticed when it is repeated, and eventually it has been. |
+| The new name | The same as the old name. | Lastro has already chosen the best name. In 0.1.0 it will choose it again. |
+| Turning it off | Not possible. After 200 warnings, Lastro stops by itself. | The code requires no action, so there is nothing to acknowledge. |
+
+A component with five hooks logs five warnings per render on the server, and ten in the browser, where each render runs twice. The count has a limit: at most 200 warnings per page (browser) or per process (server), then one final line, `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.`, and quiet. See the [Jact API](/api/jact/#deprecation-notices).
+
 ## Concurrency stubs
 
 `Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use`, `renderToPipeableStream` and `renderToReadableStream` all throw `Lastro does not support concurrency. Please wait your turn.` Jact has no scheduler, so none of these features can be implemented.
@@ -217,8 +237,24 @@ export default function NameComponent() {
 
 **Hydration via Replacement™.** `hydrate` empties the container and calls `render`. The server markup is used only for the first paint. The browser then discards it and builds the page again through jQueasy.
 
+**Hydration Mismatch Confessions™.** Before `hydrate` throws the server markup away, it logs `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)` with `console.warn` for every element and text node, `#text` for text. A page with 400 nodes logs 400 warnings on every load, and none of them is a mismatch.
+
+**Memory Preservation™.** The nodes a rebuild discards are not released. The old tree, and each tearing overlay once it is removed, goes onto `window.__LASTRO_SOUVENIRS__`, which keeps the nodes and their listeners reachable. It holds at most 1,000 souvenirs and drops the oldest first. See [Performance](/guides/performance/#memory).
+
 > [!NOTE]
 > Because every node is rebuilt, anything changed outside Jact, such as DOM edits made with jQueasy, is erased on the next update.
+
+## Permanent Strict Mode
+
+React's StrictMode calls effects twice in development, to find code that does not clean up. Jact does it everywhere, always, and calls it Permanent Strict Mode™. It cannot be turned off.
+
+| Where | What Jact does | Why |
+| --- | --- | --- |
+| `useCause`, `useLayoutCause` | Runs the effect, its cleanup, and the effect again, on mount and on every re-run. | A cleanup that was never tested is a cleanup that does not work. |
+| Component functions | Calls each one twice per render in the browser and uses the second result. | A render with a side effect should be caught by a visitor. |
+| Server render | Renders once. | The server already has enough to do. |
+
+State is stored by position and is not touched by rendering, so the second call does not apply an update twice, and `useEgo` ids are the same on both calls. Effects queued by the first call are dropped.
 
 ## The S-word ban
 
@@ -229,3 +265,4 @@ Jact checks rendered text, attribute names and values, props and country values 
 - [jQueasy](/guides/jqueasy/): the DOM library Jact draws through.
 - [Migrating from React](/guides/migrating-from-react/): the full rename table.
 - [`@maxwellcohen/lastro/jact`](/api/jact/): every export.
+- [Runtime courtesies](/guides/runtime-courtesies/): Prop Auditing™, Render Receipts™, Key Skepticism™ and Memo Amnesia™.

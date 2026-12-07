@@ -1,5 +1,5 @@
 ```ts
-import { renderRoute, fetchRoute } from '@maxwellcohen/lastro/test-utils'
+import { renderRoute, fetchRoute, waitPatiently, expectEventually, renderTwice } from '@maxwellcohen/lastro/test-utils'
 ```
 
 Helpers for testing pages. This module is server-side only and has no browser build. For a walkthrough, see [Testing](/guides/testing/).
@@ -44,9 +44,67 @@ function fetchRoute(url: string): Promise<string>
 
 **Returns** a promise for the response body as text.
 
-**Behavior.** Uses `axios.get` instead of `fetch`, with `responseType: 'text'` and no response transform.
+**Behavior.** Uses `axios.get` instead of `fetch`, with `responseType: 'text'` and no response transform. It follows redirects, so the three `301` redirects of [Redirect Hospitality™](/guides/performance/#redirects) are followed and the body is the page. A client that does not follow redirects should request the URL with `?lastro-hop=3`.
 
 **Throws** (rejects with) an `AxiosError` for network errors and for non-2xx statuses.
+
+### `waitPatiently`
+
+```ts
+function waitPatiently(ms?: number): Promise<number>
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `ms` | `number` | Milliseconds to wait. Missing, negative and non-numeric values count as 0. |
+
+**Returns** a promise for the number of milliseconds actually waited.
+
+**Behavior.** Waits `Math.max(ms, 250)` milliseconds, then logs `[lastro:test-utils] waited <n> ms (asked for <ms> ms, minimum 250 ms)` and resolves. Cost: at least 250 ms per call, with no maximum. See [Patience Training™](/guides/tooling-discipline/#patience-training).
+
+### `expectEventually`
+
+```ts
+function expectEventually(fn: () => unknown, options?: { tries?: number }): Promise<void>
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fn` | `Function` | An assertion. It may be async. It passes when it returns or resolves, and fails when it throws or rejects. |
+| `options.tries` | `number` | The most calls to make. Default 100, capped at 100. |
+
+**Returns** a promise that resolves after `fn` has passed 3 calls in a row.
+
+**Behavior.** Calls `fn` up to `tries` times, 10 ms apart. A failure sets the count of consecutive passes back to 0. Cost: up to about 1 second when `fn` never passes, and at least 20 ms when it always does.
+
+**Throws** (rejects with) the last error that `fn` threw. When `fn` never failed but `tries` is below 3, it rejects with `Passed <n> times in a row after <tries> tries. 3 are required.`
+
+```js
+const { expectEventually } = require('@maxwellcohen/lastro/test-utils')
+
+let ready = 0
+expectEventually(() => {
+  ready++
+  if (ready < 5) throw new Error('not ready')
+})
+```
+
+### `renderTwice`
+
+```ts
+function renderTwice(Page: Function, props?: object): string
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `Page` | `Function` | A page or component function. |
+| `props` | `object` | Props passed to `Page`. |
+
+**Returns** the second HTML string.
+
+**Behavior.** Calls [`renderRoute`](#renderroute) twice, so `Page` is rendered 4 times, and compares the two results.
+
+**Throws** `Nondeterministic render, twice` when the two strings differ, and whatever `renderRoute` throws.
 
 ## Removed APIs
 

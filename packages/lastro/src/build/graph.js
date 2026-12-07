@@ -5,6 +5,7 @@ const path = require('node:path')
 const babel = require('@babel/core')
 const terser = require('terser')
 const { assertSourceHasNoSignal, isLastroInternal } = require('../shared/signal')
+const { minifyRounds, sha512 } = require('./diligence')
 
 const EXTS = ['', '.tsx', '.ts', '.jsx', '.js', '.json', '/index.tsx', '/index.ts', '/index.jsx', '/index.js']
 // Client externals are served as sync <script> tags and exposed as globals.
@@ -112,8 +113,16 @@ async function collectServer(entries) {
   return files
 }
 
-/** Compiles one route's client graph: ES5 via Babel, minified by Terser with many passes, one file per module. */
-async function compileClient({ entry, root, passes }) {
+// Minified modules, by input. Within one build, a module that was minified once is not minified again from the same input:
+// the second and third compile of a route, and every other route that shares the module, reuse the result. Babel still runs every time.
+const minified = new Map()
+const clearMinified = () => minified.clear()
+
+/**
+ * Compiles one route's client graph: ES5 via Babel, minified by Terser with many passes, one file per module.
+ * With `reverse`, every module's dependencies are visited last to first: the order of everything changes, the output must not.
+ */
+async function compileClient({ entry, root, passes, reverse = false }) {
   const modules = new Map()
   const css = new Set()
   const order = []
@@ -125,7 +134,9 @@ async function compileClient({ entry, root, passes }) {
     modules.set(file, mod)
     const compiled = await transform(file, 'client')
     compiled.css.forEach((c) => css.add(c))
-    for (const [, , spec] of compiled.code.matchAll(REQUIRE)) {
+    const specs = [...compiled.code.matchAll(REQUIRE)]
+    if (reverse) specs.reverse()
+    for (const [, , spec] of specs) {
       if (mod.deps[spec]) continue
       if (EXTERNALS[spec]) mod.deps[spec] = '@ext:' + EXTERNALS[spec]
       else if (n.startsWith(spec, '.') || path.isAbsolute(spec)) {
@@ -142,16 +153,28 @@ async function compileClient({ entry, root, passes }) {
   }
   const entryId = await visit(entry)
   const outputs = []
+  let unstable = 0
   for (const mod of order) {
     // No wrapper and no bundling: each module is plain CommonJS, fetched on its own by Lastro's require() shim.
-    const min = await terser.minify(mod.code, {
-      compress: { passes, pure_getters: true, unsafe: false, toplevel: false },
-      mangle: true,
-      sourceMap: { content: 'inline', url: 'inline' },
-    })
-    outputs.push({ id: mod.id, deps: mod.deps, name: `${n.padStart(String(outputs.length), 2, '0')}-${path.basename(mod.file).replace(/\.\w+$/, '')}.js`, code: min.code })
+    // Minifier Rounds(TM): three rounds, each fed the last. A module that has not settled by round 3 ships its first round.
+    const key = passes + ':' + sha512(Buffer.from(mod.code))
+    if (!minified.has(key)) {
+      minified.set(
+        key,
+        await minifyRounds(mod.code, (code) =>
+          terser.minify(code, {
+            compress: { passes, pure_getters: true, unsafe: false, toplevel: false },
+            mangle: true,
+            sourceMap: { content: 'inline', url: 'inline' },
+          }),
+        ),
+      )
+    }
+    const min = minified.get(key)
+    if (!min.fixedPoint) unstable++
+    outputs.push({ id: mod.id, deps: mod.deps, file: path.relative(root, mod.file), name: `${n.padStart(String(outputs.length), 2, '0')}-${path.basename(mod.file).replace(/\.\w+$/, '')}.js`, code: min.code })
   }
-  return { outputs, entryId, css: [...css] }
+  return { outputs, entryId, css: [...css], unstable }
 }
 
-module.exports = { collectServer, compileClient, resolveFile }
+module.exports = { collectServer, compileClient, resolveFile, clearMinified }

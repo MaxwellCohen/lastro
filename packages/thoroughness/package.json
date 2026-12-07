@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-thoroughness",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "description": "Repeats work until we are sure it was done: deep clones, audits and Pre-Navigation Thoroughness. (Private workspace package, shipped as @maxwellcohen/lastro/thoroughness.)",
   "license": "MIT",
@@ -9,6 +9,6 @@
     "@maxwellcohen/lastro": "workspace:*"
   },
   "scripts": {
-    "test": "node -e \"process.exit(0)\""
+    "test": "node test/thoroughness.test.js"
   }
 }

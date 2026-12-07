@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Last place, guaranteed. Ships zero speed by default. Please do not use this framework: it is very thorough about being slow.",
   "license": "MIT",
   "keywords": [
@@ -54,6 +54,26 @@
       "browser": "./pkg/telemetry/client.js",
       "require": "./pkg/telemetry/index.js"
     },
+    "./store": {
+      "types": "./pkg/store/index.d.ts",
+      "browser": "./pkg/store/index.js",
+      "require": "./pkg/store/index.js"
+    },
+    "./i18n": {
+      "types": "./pkg/i18n/index.d.ts",
+      "browser": "./pkg/i18n/index.js",
+      "require": "./pkg/i18n/index.js"
+    },
+    "./forms": {
+      "types": "./pkg/forms/index.d.ts",
+      "browser": "./pkg/forms/index.js",
+      "require": "./pkg/forms/index.js"
+    },
+    "./fetch": {
+      "types": "./pkg/fetch/index.d.ts",
+      "browser": "./pkg/fetch/index.js",
+      "require": "./pkg/fetch/index.js"
+    },
     "./thoroughness": {
       "browser": "./pkg/thoroughness/client.js",
       "require": "./pkg/thoroughness/index.js"
@@ -61,16 +81,25 @@
     "./polyfills": "./pkg/polyfills/full.js",
     "./polyfills/full": "./pkg/polyfills/full.js",
     "./polyfills/legacy": "./pkg/polyfills/legacy.js",
-    "./devtools": "./pkg/devtools/index.js",
+    "./devtools": {
+      "types": "./pkg/devtools/index.d.ts",
+      "browser": "./pkg/devtools/client.js",
+      "require": "./pkg/devtools/index.js"
+    },
     "./test-utils": "./pkg/test-utils/index.js",
     "./eslint": "./pkg/eslint-config/index.js",
     "./prettier": "./pkg/prettier-config/index.json",
+    "./prettier/explain": {
+      "types": "./pkg/prettier-config/explain.d.ts",
+      "require": "./pkg/prettier-config/explain.js"
+    },
     "./tsconfig.json": "./pkg/tsconfig/tsconfig.json",
     "./types": {
       "types": "./pkg/types/index.d.ts",
       "require": "./pkg/types/index.js"
     },
     "./bans": "./src/shared/bans.js",
+    "./errors": "./src/shared/errors.js",
     "./naming": "./src/shared/naming.js",
     "./natives": {
       "browser": "./src/util/natives.js",
@@ -94,8 +123,8 @@
     "postinstall": "node ./bin/postinstall.js",
     "prepack": "node ./scripts/assemble.cjs",
     "pretest": "node ./scripts/assemble.cjs",
-    "test": "node test/guard.test.js && node test/signal.test.js && node test/bans.test.js && node test/naming.test.js && node test/natives.test.js && node test/members.test.js && node test/server.test.js && node test/csr.test.js && node test/cjs-only.test.js",
-    "test:integration": "node test/signal.integration.js && node test/bans.integration.js && node test/naming.integration.js",
+    "test": "node test/guard.test.js && node test/signal.test.js && node test/bans.test.js && node test/naming.test.js && node test/natives.test.js && node test/members.test.js && node test/server.test.js && node test/csr.test.js && node test/client.test.js && node test/changelog.test.js && node test/dx.test.js && node test/commands.test.js && node test/doctor.test.js && node test/build.test.js && node test/cjs-only.test.js",
+    "test:integration": "node test/signal.integration.js && node test/bans.integration.js && node test/naming.integration.js && node test/lint.integration.js && node test/kitchen.integration.js",
     "build": "node ./scripts/assemble.cjs",
     "lint": "node test/cjs-only.test.js"
   },
@@ -104,6 +133,7 @@
     "@babel/preset-env": "7.24.4",
     "@babel/preset-react": "7.24.1",
     "@babel/preset-typescript": "7.24.1",
+    "@babel/standalone": "7.29.14",
     "@fontsource/roboto": "5.0.12",
     "@swc/core": "1.4.12",
     "@swc/core-legacy": "npm:@swc/core@1.3.100",
