@@ -111,3 +111,60 @@ assert.throws(() => validateForm({ a: [{ rule: 'minLength' }] }, {}), /needs a n
 assert.throws(() => validateForm({ a: [{ rule: 'matches', value: 5 }] }, {}), /RegExp or a string/)
 assert.throws(() => validateForm({ a: [null] }, {}), /unknown rule/)
 console.log('ok   forms: every field, every rule 50 times, errors alphabetical, email regex linear')
+
+// Second Reader(TM): a separate implementation must agree with the first on a generated matrix.
+const { secondReader } = require('@maxwellcohen/lastro/forms')
+const label = (n) => 'a'.repeat(n)
+const emails = ['', ' ', 'a@b.co', 'a@b', '@b.co', 'a@@b.co', 'a@b..co', 'a@.b.co', 'a@b.co.', 'a@-b.co', 'a@b-.co', 'a@b-c.co', 'a b@b.co', 'a@b.c o', 'a@b.co\n', "o'neil+x@mail.example.org", 'x'.repeat(64) + '@b.co', 'x'.repeat(65) + '@b.co', 'a@' + label(63) + '.co', 'a@' + label(64) + '.co', 'a@b.' + label(63), 'a@b.' + label(64), 'a@' + (label(60) + '.').repeat(4) + 'co', 'caf\u00e9@b.co', 'a@caf\u00e9.co', 'a@b.c-o', 'a@1.2', '.@b.co', 'a.@b.co', "!#$%&'*+/=?^_`{|}~-@b.co"]
+const odd = [undefined, null, 0, 1, 12, true, false, [], ['x'], ['a@b.co'], {}, '   ', '\t\n', 'x', 'xyz', 'abc123', 'ABC', 'with space', 'x'.repeat(300), NaN]
+const pool = emails.concat(odd)
+const ruleSets = [
+  'required', 'email', { rule: 'required' }, { rule: 'email' },
+  { rule: 'minLength', value: 0 }, { rule: 'minLength', value: 3 }, { rule: 'maxLength', value: 3 }, { rule: 'maxLength', value: 0 },
+  { rule: 'matches', value: /^x/ }, { rule: 'matches', value: /x/g }, { rule: 'matches', value: /x/y }, { rule: 'matches', value: 'z$' }, { rule: 'matches', value: /^\d+$/i },
+  (v) => v !== 'x', (v) => (v === 'xyz' ? 'custom words' : true), function named(v) { return v == null || v.length !== 2 },
+]
+let cases = 0
+for (const rule of ruleSets) {
+  for (const value of pool) {
+    const schema = { field: rule }
+    const values = { field: value }
+    assert.deepEqual(secondReader(schema, values), validateForm(schema, values), 'second reader agrees on ' + String(rule && rule.rule || rule) + ' with ' + String(value))
+    cases++
+  }
+}
+// Several fields and rules at once, with missing values, extra values and no values object.
+const wide = { zeta: ['required', { rule: 'minLength', value: 2 }], alpha: ['required', 'email', { rule: 'maxLength', value: 20 }], mid: (v) => v === 'ok' || 'must be ok', never: 'email' }
+for (const a of pool.slice(0, 12)) {
+  for (const z of pool.slice(10, 22)) {
+    for (const values of [{ alpha: a, zeta: z, mid: 'ok' }, { alpha: a, mid: z }, { zeta: z, extra: a }, {}, undefined, null]) {
+      assert.deepEqual(secondReader(wide, values), validateForm(wide, values))
+      cases++
+    }
+  }
+}
+// Generated email strings: a small alphabet, and the regex agrees with the second reader's character walk.
+let seed = 20261207
+const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648)
+const alphabet = ['a', 'b', 'Z', '9', '.', '-', '_', '+', '@', '@', ' ', '!', '\n', '\u00e9']
+for (let i = 0; i < 20000; i++) {
+  let text = ''
+  for (let n = next() % 14; n > 0; n--) text += alphabet[next() % alphabet.length]
+  if (next() % 3 === 0) text = 'u' + text.replace(/@/g, '') + '@d.' + text.slice(0, 5)
+  const schema = { e: 'email' }
+  assert.deepEqual(secondReader(schema, { e: text }), validateForm(schema, { e: text }), JSON.stringify(text))
+  cases++
+}
+assert.ok(cases > 20000)
+// A disagreement throws a clear internal error. Break the first reader on purpose: the second does not use the rules table.
+const original = rules.minLength
+rules.minLength = () => true
+try {
+  assert.throws(() => validateForm({ a: { rule: 'minLength', value: 5 } }, { a: 'xy' }), (e) => e.name === 'SecondReaderError' && /Second Reader\(TM\) disagreement/.test(e.message) && /bug in Lastro/.test(e.message))
+} finally {
+  rules.minLength = original
+}
+assert.equal(validateForm({ a: { rule: 'minLength', value: 5 } }, { a: 'xy' }).valid, false)
+// Argument errors still come from the first reader, with their old messages.
+assert.throws(() => validateForm({ a: ['nope'] }, {}), /unknown rule: nope/)
+console.log('ok   forms: Second Reader(TM) agrees with the first reader on ' + cases + ' generated cases')

@@ -23,10 +23,11 @@ function fetchEventually(url: string | URL | Request, options?: RequestInit): Pr
 
 **Behavior.**
 - The method is `options.method`, else the `method` of a `Request`-like first argument, else `GET`, upper-cased.
-- `GET` and `HEAD`: the request is sent, and when the response arrives it is sent again, then a third time. Never in parallel. When the third response arrives, the three `status` values are compared. If they are all equal, the third response is the result. Error statuses count: three `404` responses agree.
+- `GET` and `HEAD`: the request is sent, and when the response arrives Lastro waits `PAUSE_MS`, 50 milliseconds (Courtesy Pause™), and sends it again, waits again, and sends it a third time. Never in parallel. When the third response arrives, the three `status` values are compared. If they are all equal, the third response is the result. Error statuses count: three `404` responses agree.
 - The first and second responses are never read. Their bodies are cancelled.
 - If any request fails outright (a network error, for example), the promise rejects with that error at once. It is not retried. Responses already received are released.
 - `POST`, `PUT`, `PATCH`, `DELETE` and every other method: sent exactly once, and the response is returned untouched. Repeating a write would be harmful, and Lastro is rude, never harmful.
+- The first request starts at once. The two pauses are the only waiting that `fetchEventually` adds: 100 milliseconds per call. A hidden tab may run its timers later than 50 ms, as browsers allow. A request that fails outright rejects at once, with no pause, and every other method is sent immediately.
 - No timeout. A slow server makes a `GET` three times slower.
 
 **Returns** a promise for the last `Response`.
@@ -52,11 +53,19 @@ const ATTEMPTS: 3
 
 How many times a `GET` or `HEAD` request is performed.
 
+### `PAUSE_MS`
+
+```ts
+const PAUSE_MS: 50
+```
+
+How many milliseconds `fetchEventually` waits between the repeated attempts of a `GET` or `HEAD` request.
+
 ## Cost
 
 | Method | Requests | Why |
 | --- | --- | --- |
-| `GET`, `HEAD` | 3 in series | Once is a rumor. |
+| `GET`, `HEAD` | 3 in series, 2 pauses of 50 ms | Once is a rumor, and the server is given a moment. |
 | everything else | 1 | Lastro is rude, never harmful. |
 
 ## Removed APIs

@@ -17,6 +17,23 @@ Side-effect modules that load polyfills. They export nothing, so `Object.keys(re
 
 The `legacy` check exists because `babel-polyfill` throws when it is loaded twice, and [`___ChainComponent`](/api/router/) navigation runs scripts again in the same window.
 
+## Courtesy Polyfills™
+
+The `es`, `web`, `full` and `legacy` bundles end with one more module, `courtesy.js`, which runs after core-js and polyfills eight features that every supported browser already has. The `regenerator` bundle does not include it. Each feature is detected first and is installed only when it is missing, as a non-enumerable, writable, configurable property, so a native implementation is never replaced.
+
+| Feature | Bytes (minified) | Why |
+| --- | --- | --- |
+| `globalThis`, and the installer | 817 | The platform's name for itself is not assumed. |
+| `Array.prototype.at` | 241 | Negative numbers are brave. |
+| `Array.prototype.findLast` (with `findLastIndex`) | 502 | The end is a place too. |
+| `Array.prototype.findLastIndex` | 308 | A search that ends should say where. |
+| `Object.hasOwn` | 156 | Objects are asked directly. |
+| `String.prototype.replaceAll` | 415 | Once is a rumor. |
+| `Promise.allSettled` | 337 | Nobody should be left out. |
+| `structuredClone` | 997 | Copies are a love language. |
+
+The whole module is 3,774 bytes minified. With the inline source map, each of the four bundles grows by about 17 KB: 67,866 bytes per page. `structuredClone` clones plain data only (primitives, arrays and plain objects, at most 100 levels) and throws a `DataCloneError` for anything else. The conformance tests compare every implementation with Node's native one. See [Package manners](/guides/package-manners/#courtesy-polyfills).
+
 ## What the build does with them
 
 `lastro build` writes five polyfill bundles for every route: `polyfills-es.js`, `polyfills-web.js`, `polyfills-full.js`, `polyfills-regenerator.js` and `polyfills-legacy.js`. Each is a separate script in the route's script list, and none has `async` or `defer`, so each blocks rendering. The bundles overlap, so the browser receives several copies of the same features. For each route, the build also prints `compiling <pattern>: polyfilling Array.prototype.map for IE6...`.

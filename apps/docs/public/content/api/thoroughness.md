@@ -43,6 +43,35 @@ function mustMatch<T>(a: T, b: T, what: string): T
 
 **Throws** `Thoroughness check failed: <what>` when `a !== b`.
 
+### `rehearse`
+
+```ts
+function rehearse<T>(fn: () => T, times?: number): T
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fn` | `function` | A pure function. It is called with no arguments. |
+| `times` | `number` | How many times to call it. A finite whole number of at least 1. Defaults to 3. |
+
+**Returns** the last result.
+
+**Behavior.** Both builds. Calls `fn` `times` times and compares every result with the first by deep equality (Lodash `isEqual`). Nothing in the framework calls it (Rehearsal™). There is no ceiling on `times`.
+
+**Throws**
+
+| Condition | Error | Why |
+| --- | --- | --- |
+| `fn` is not a function | A `TypeError`: `rehearse expects a function.` | Nothing to rehearse. |
+| `times` is not a finite whole number of at least 1 | A `TypeError`: `rehearse expects a whole number of times, at least 1.` | Rehearsals are counted in people. |
+| A result differs from the first | `Thoroughness check failed: rehearse results differ on run <n> of <times>` | The function was not pure, or it was not asked nicely. |
+
+An error thrown by `fn` is passed on.
+
+```ts
+rehearse(() => [1, 2, 3].map((n) => n * 2)) // [2, 4, 6], computed 3 times
+```
+
 ### `layoutAudit`
 
 ```ts

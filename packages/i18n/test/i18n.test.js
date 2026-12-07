@@ -1,6 +1,9 @@
 'use strict'
 const assert = require('node:assert/strict')
 const { createTranslator, pluralCategory, LOCALE, FILLER_COUNT, OTHER_LOCALE_SUFFIX } = require('@maxwellcohen/lastro/i18n')
+// Missing Key Diary(TM) writes to console.warn: collect the lines instead of printing them.
+const warned = []
+console.warn = (line) => warned.push(line)
 
 assert.equal(LOCALE, 'en')
 assert.equal(FILLER_COUNT, 2000)
@@ -87,3 +90,41 @@ assert.throws(() => createTranslator(null), /object of key to template/)
 assert.throws(() => createTranslator([]), /object of key to template/)
 assert.throws(() => createTranslator({ a: 1 }), /must be a string/)
 console.log('ok   i18n: English only, linear lookup after 2,000 built-in keys, "one" and "other" by string comparison')
+
+// Missing Key Diary(TM): per translator, per key, sorted, capped at 1,000 keys, written to the console once per key.
+const { DIARY_CAP } = require('@maxwellcohen/lastro/i18n')
+assert.equal(DIARY_CAP, 1000)
+warned.length = 0
+const diary = createTranslator({ known: 'Known' })
+assert.deepEqual(diary.diary(), [])
+diary('known')
+diary('lastro.filler.0007')
+assert.deepEqual(diary.diary(), [], 'known keys, built-in or yours, are not missing')
+assert.equal(diary('zebra'), 'zebra', 'the answer is unchanged: the key itself')
+diary('apple')
+diary('zebra')
+diary('zebra', { x: 1 }, 'fr')
+diary('__proto__')
+diary('hasOwnProperty')
+assert.deepEqual(diary.diary(), [{ key: '__proto__', count: 1 }, { key: 'apple', count: 1 }, { key: 'hasOwnProperty', count: 1 }, { key: 'zebra', count: 3 }])
+assert.equal(warned.length, 4, 'one console line per key, however many lookups')
+assert.match(warned[0], /Missing Key Diary: "zebra" is not in the dictionary\. It has been written down, once\./)
+// A new array every call; two translators keep separate diaries.
+diary.diary().pop()
+assert.equal(diary.diary().length, 4)
+assert.deepEqual(createTranslator().diary(), [])
+// Keys that are not strings are written down as strings.
+diary(42)
+assert.equal(diary.diary().some((e) => e.key === '42'), true)
+// The cap: 1,000 different keys. Later keys are still answered, but not written down or logged.
+const flood = createTranslator()
+warned.length = 0
+for (let i = 0; i < DIARY_CAP + 50; i++) assert.equal(flood('missing-' + i), 'missing-' + i)
+assert.equal(flood.diary().length, DIARY_CAP)
+assert.equal(warned.length, DIARY_CAP)
+flood('missing-0')
+flood('missing-' + (DIARY_CAP + 10))
+assert.equal(flood.diary().find((e) => e.key === 'missing-0').count, 2)
+assert.equal(flood.diary().some((e) => e.key === 'missing-' + (DIARY_CAP + 10)), false)
+assert.equal(warned.length, DIARY_CAP)
+console.log('ok   i18n: Missing Key Diary(TM) counts unknown keys per key, sorted, capped at 1,000')

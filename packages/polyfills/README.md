@@ -21,6 +21,10 @@ require('@maxwellcohen/lastro/polyfills')
 | `/regenerator` | `regenerator-runtime/runtime`. | Generators were too good an idea to leave to the engine. |
 | `/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. | For the browsers that will outlive us all. |
 
+## Courtesy Polyfills™
+
+The `es`, `web`, `full` and `legacy` bundles end with `courtesy.js`: feature-detected polyfills for `globalThis`, `Array.prototype.at`, `Array.prototype.findLast`, `Array.prototype.findLastIndex`, `Object.hasOwn`, `String.prototype.replaceAll`, `Promise.allSettled` and a plain-data `structuredClone`. They never replace a native implementation. The module is 3,774 bytes minified, and each of the four bundles grows by about 17 KB with its source map. It is not a public subpath.
+
 ## Build output
 
 `lastro build` writes five polyfill bundles for every route (`polyfills-es.js`, `polyfills-web.js`, `polyfills-full.js`, `polyfills-regenerator.js` and `polyfills-legacy.js`). Each is a separate render-blocking script, and the bundles overlap. There is no option to skip them. Importing a subpath from your own code adds another copy.

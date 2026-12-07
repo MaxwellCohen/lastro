@@ -18,5 +18,6 @@ export const rules: {
   maxLength(value: any, max: number): boolean
   matches(value: any, pattern: RegExp | string): boolean
 }
+export function secondReader(schema: Record<string, FormRule | FormRule[]>, values?: Record<string, any>): FormResult
 export const RUNS: 50
 export const EMAIL_PATTERN: RegExp

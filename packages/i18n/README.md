@@ -17,8 +17,9 @@ const { createTranslator } = require('@maxwellcohen/lastro/i18n')
 | --- | --- | --- |
 | `createTranslator(messages?)` | Returns `t(key, values?, locale?)`. Lookup is a linear scan over every entry on every call. The template is parsed again on every call. | Walking past things is the product. |
 | `t(key, values?, locale?)` | Supports `{name}` and `{count, plural, one {# item} other {# items}}`. An unknown key returns the key. | Interpolation is a lifestyle. |
+| `t.diary()` | Missing Key Diary™. Returns `[{ key, count }]` for every unknown key `t` was asked for, sorted by key, at most 1,000 keys. The first lookup of each key writes one `console.warn` line. | A missing key is written down once. |
 | `pluralCategory(count)` | `one` when `String(count)` is `1`, else `other`. | Two categories are enough for anybody who is reading English. |
-| `LOCALE`, `FILLER_COUNT`, `OTHER_LOCALE_SUFFIX` | `en`, `2000` and ` (in English)`. | Exact numbers, for the nervous. |
+| `LOCALE`, `FILLER_COUNT`, `DIARY_CAP`, `OTHER_LOCALE_SUFFIX` | `en`, `2000`, `1000` and ` (in English)`. | Exact numbers, for the nervous. |
 
 The built-in dictionary of 2,000 keys (`lastro.filler.0001` to `lastro.filler.2000`) is always loaded and always scanned first.
 

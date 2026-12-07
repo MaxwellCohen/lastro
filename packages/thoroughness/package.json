@@ -9,6 +9,6 @@
     "@maxwellcohen/lastro": "workspace:*"
   },
   "scripts": {
-    "test": "node -e \"process.exit(0)\""
+    "test": "node test/thoroughness.test.js"
   }
 }

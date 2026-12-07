@@ -73,7 +73,7 @@ function ask(rule, field, value, values) {
   return first
 }
 
-function validateForm(schema, values) {
+function firstReader(schema, values, trace) {
   if (schema === null || typeof schema !== 'object' || Array.isArray(schema)) throw new TypeError('validateForm expects a schema object of field to rules.')
   if (values === undefined || values === null) values = {}
   var fields = Object.keys(schema).sort(function (a, b) {
@@ -86,6 +86,7 @@ function validateForm(schema, values) {
     for (var j = 0; j < list.length; j++) {
       var rule = parseRule(list[j], field)
       var answer = ask(rule, field, values[field], values)
+      if (trace && typeof list[j] === 'function') trace.push(answer)
       if (answer === true) continue
       errors.push({ field: field, rule: rule.name, message: typeof answer === 'string' ? answer : describe(field, rule.name, rule.arg) })
     }
@@ -93,4 +94,95 @@ function validateForm(schema, values) {
   return { valid: errors.length === 0, errors: errors }
 }
 
-module.exports = { validateForm: validateForm, rules: rules, RUNS: RUNS, EMAIL_PATTERN: EMAIL_PATTERN }
+// Second Reader(TM): a deliberately separate, straightforward implementation. It shares nothing with the rules table, parseRule or ask:
+// no regular expression for email, no 50 runs, a rule is asked once. It only reuses the wording of describe(), and it runs after the
+// first reader has accepted the schema, so it does not repeat the argument checks. A custom rule is not called again: the second reader reuses the answer that the first reader got from it.
+var EMAIL_LOCAL_CHARS = ".!#$%&'*+/=?^_`{|}~-"
+
+function isAlnum(ch) {
+  return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
+}
+
+function secondEmailOk(text) {
+  if (text.length > 254) return false
+  var at = text.indexOf('@')
+  if (at < 1 || at > 64) return false
+  var i
+  for (i = 0; i < at; i++) {
+    if (!isAlnum(text.charAt(i)) && EMAIL_LOCAL_CHARS.indexOf(text.charAt(i)) === -1) return false
+  }
+  var domain = text.slice(at + 1)
+  if (domain.indexOf('@') !== -1) return false
+  var labels = domain.split('.')
+  if (labels.length < 2) return false
+  for (i = 0; i < labels.length; i++) {
+    var label = labels[i]
+    if (label.length < 1 || label.length > 63) return false
+    if (label.charAt(0) === '-' || label.charAt(label.length - 1) === '-') return false
+    for (var j = 0; j < label.length; j++) {
+      if (!isAlnum(label.charAt(j)) && label.charAt(j) !== '-') return false
+    }
+  }
+  return true
+}
+
+function secondIsEmpty(value) {
+  if (value === undefined || value === null) return true
+  if (typeof value === 'string') return !/\S/.test(value)
+  if (Array.isArray(value)) return value.length === 0
+  return false
+}
+
+function secondAnswer(spec, value, values, trace) {
+  if (typeof spec === 'function') return { name: spec.name || 'custom', arg: undefined, answer: trace ? trace.shift() : spec(value, values) }
+  var name = typeof spec === 'string' ? spec : spec.rule
+  var arg = typeof spec === 'string' ? undefined : spec.value
+  if (name === 'required') return { name: name, arg: arg, answer: !secondIsEmpty(value) }
+  if (secondIsEmpty(value)) return { name: name, arg: arg, answer: true }
+  var text = String(value)
+  if (name === 'email') return { name: name, arg: arg, answer: secondEmailOk(text) }
+  if (name === 'minLength') return { name: name, arg: arg, answer: text.length >= arg }
+  if (name === 'maxLength') return { name: name, arg: arg, answer: text.length <= arg }
+  var fresh = typeof arg === 'string' ? new RegExp(arg) : new RegExp(arg.source, arg.flags)
+  return { name: name, arg: arg, answer: fresh.test(text) }
+}
+
+function secondReader(schema, values, trace) {
+  var source = values === undefined || values === null ? {} : values
+  var names = []
+  for (var key in schema) if (Object.prototype.hasOwnProperty.call(schema, key)) names.push(key)
+  names.sort()
+  var errors = []
+  for (var i = 0; i < names.length; i++) {
+    var field = names[i]
+    var specs = Array.isArray(schema[field]) ? schema[field] : [schema[field]]
+    for (var j = 0; j < specs.length; j++) {
+      var result = secondAnswer(specs[j], source[field], source, trace)
+      if (result.answer === true) continue
+      errors.push({ field: field, rule: result.name, message: typeof result.answer === 'string' ? result.answer : describe(field, result.name, result.arg) })
+    }
+  }
+  return { valid: errors.length === 0, errors: errors }
+}
+
+function sameResult(a, b) {
+  if (a.valid !== b.valid || a.errors.length !== b.errors.length) return false
+  for (var i = 0; i < a.errors.length; i++) {
+    if (a.errors[i].field !== b.errors[i].field || a.errors[i].rule !== b.errors[i].rule || a.errors[i].message !== b.errors[i].message) return false
+  }
+  return true
+}
+
+function validateForm(schema, values) {
+  var trace = []
+  var first = firstReader(schema, values, trace)
+  var second = secondReader(schema, values, trace)
+  if (!sameResult(first, second)) {
+    var error = new Error('Second Reader(TM) disagreement: the two readers of validateForm did not produce the same result (first: valid=' + first.valid + ', ' + first.errors.length + ' errors; second: valid=' + second.valid + ', ' + second.errors.length + ' errors). This is a bug in Lastro, not in your form.')
+    error.name = 'SecondReaderError'
+    throw error
+  }
+  return first
+}
+
+module.exports = { validateForm: validateForm, rules: rules, RUNS: RUNS, EMAIL_PATTERN: EMAIL_PATTERN, secondReader: secondReader }

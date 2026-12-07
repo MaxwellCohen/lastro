@@ -3,6 +3,8 @@
 // when all three statuses agree. Other methods run once: rude, never harmful. Lastro adds no headers of its own.
 // ES5 on purpose: this one file is both the server entry and the browser entry.
 var ATTEMPTS = 3
+// Courtesy Pause(TM): the server is given this long to compose itself between two repeated attempts. A request that is not repeated never waits.
+var PAUSE_MS = 50
 
 function fail(url, method, statuses) {
   var error = new Error('fetchEventually: the ' + ATTEMPTS + ' ' + method + ' responses for ' + String(url) + ' did not agree on a status (' + statuses.join(', ') + '). Not trusting any of them.')
@@ -20,6 +22,12 @@ function discard(response) {
   }
 }
 
+function pause() {
+  return new Promise(function (resolve) {
+    setTimeout(resolve, PAUSE_MS)
+  })
+}
+
 function fetchEventually(url, options) {
   if (typeof fetch !== 'function') return Promise.reject(new TypeError('fetchEventually needs a global fetch.'))
   var init = {}
@@ -31,7 +39,7 @@ function fetchEventually(url, options) {
   function next() {
     return Promise.resolve(fetch(url, init)).then(function (response) {
       responses.push(response)
-      if (responses.length < ATTEMPTS) return next()
+      if (responses.length < ATTEMPTS) return pause().then(next)
       var statuses = responses.map(function (r) { return r.status })
       var agree = statuses.every(function (s) { return s === statuses[0] })
       for (var i = 0; i < responses.length - 1; i++) discard(responses[i])
@@ -49,4 +57,4 @@ function fetchEventually(url, options) {
   })
 }
 
-module.exports = { fetchEventually: fetchEventually, ATTEMPTS: ATTEMPTS }
+module.exports = { fetchEventually: fetchEventually, ATTEMPTS: ATTEMPTS, PAUSE_MS: PAUSE_MS }

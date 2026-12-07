@@ -27,7 +27,7 @@ interface Store<T> {
 | --- | --- | --- |
 | `initial` | `object` | The initial state. Must be a plain object. Defaults to `{}`. It is cloned: later changes to the object you passed are not seen. |
 
-**Returns** a store with four methods.
+**Returns** a store with five methods.
 
 **Errors.** Throws a `TypeError` when `initial` is not a plain object (arrays and `null` included).
 
@@ -94,6 +94,26 @@ store.write({ count: 2 })
 store.history() // [{ count: 0 }, { count: 1 }]
 ```
 
+#### `minutes`
+
+```ts
+minutes(): string[]
+```
+
+**Returns** a new array with one line for each write, oldest first, up to 1,000. The line is written eagerly on every write, before any listener is called (Write Minutes™):
+
+```text
+Write 14: 3 keys considered, 1 changed, 2 listeners told twice.
+```
+
+"Considered" is the number of keys in the patch. "Changed" is the number of those keys whose JSON differs from the state before the write. "Listeners" is the number of listeners at that moment. The number counts every write the store has had, so numbering carries on after the oldest line is dropped. A write that throws because the patch is not a plain object leaves no line.
+
+```ts
+const store = createStore({ count: 0 })
+store.write({ count: 1 })
+store.minutes() // ['Write 1: 1 key considered, 1 changed, 0 listeners told twice.']
+```
+
 ### `HISTORY_CAP`
 
 ```ts
@@ -101,6 +121,14 @@ const HISTORY_CAP: 1000
 ```
 
 The most previous states a store keeps. Older states are dropped one at a time.
+
+### `MINUTES_CAP`
+
+```ts
+const MINUTES_CAP: 1000
+```
+
+The most lines in a store's minutes. The oldest is dropped first.
 
 ### `NOTIFICATIONS_PER_WRITE`
 
@@ -117,6 +145,9 @@ How many times each listener is called for each write.
 | `read()` | 1 | So that nobody can change the state by accident. |
 | `write()` | 2 (state and history) plus 2 per listener | So that nobody can change the state by accident, twice. |
 | `history()` | up to 1,000 | The history is honest about what it holds. |
+| `minutes()` | 0 (a copy of up to 1,000 strings) | The minutes are circulated, not cloned. |
+
+Every `write()` also does 2 `JSON.stringify` calls for each key in the patch, to write the minutes.
 
 ## Removed APIs
 

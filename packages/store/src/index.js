@@ -5,6 +5,7 @@
 // ES5 on purpose: this one file is both the server entry and the browser entry.
 var HISTORY_CAP = 1000
 var NOTIFICATIONS_PER_WRITE = 2
+var MINUTES_CAP = 1000
 
 function clone(value) {
   var json = JSON.stringify(value)
@@ -21,6 +22,8 @@ function createStore(initial) {
   var state = clone(initial)
   var past = []
   var listeners = []
+  var minutes = []
+  var writes = 0
 
   function read() {
     return clone(state)
@@ -36,6 +39,14 @@ function createStore(initial) {
       if (value === undefined) delete next[keys[i]]
       else next[keys[i]] = value
     }
+    // Write Minutes(TM): the line is composed now, on every write, before anyone is told. A key counts as changed when its JSON differs.
+    var changed = 0
+    for (var c = 0; c < keys.length; c++) {
+      if (JSON.stringify(next[keys[c]]) !== JSON.stringify(state[keys[c]])) changed++
+    }
+    writes++
+    minutes.push('Write ' + writes + ': ' + keys.length + (keys.length === 1 ? ' key' : ' keys') + ' considered, ' + changed + ' changed, ' + listeners.length + (listeners.length === 1 ? ' listener' : ' listeners') + ' told twice.')
+    if (minutes.length > MINUTES_CAP) minutes.shift()
     past.push(clone(state))
     if (past.length > HISTORY_CAP) past.shift()
     state = next
@@ -68,7 +79,12 @@ function createStore(initial) {
     return clone(past)
   }
 
-  return { read: read, write: write, listen: listen, history: history }
+  // Write Minutes(TM): one line per write, oldest first, the last MINUTES_CAP of them.
+  function readMinutes() {
+    return minutes.slice()
+  }
+
+  return { read: read, write: write, listen: listen, history: history, minutes: readMinutes }
 }
 
-module.exports = { createStore: createStore, HISTORY_CAP: HISTORY_CAP, NOTIFICATIONS_PER_WRITE: NOTIFICATIONS_PER_WRITE }
+module.exports = { createStore: createStore, HISTORY_CAP: HISTORY_CAP, MINUTES_CAP: MINUTES_CAP, NOTIFICATIONS_PER_WRITE: NOTIFICATIONS_PER_WRITE }

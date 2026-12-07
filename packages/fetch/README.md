@@ -16,7 +16,7 @@ const { fetchEventually } = require('@maxwellcohen/lastro/fetch')
 | Export | Description | Why |
 | --- | --- | --- |
 | `fetchEventually(url, options?)` | GET and HEAD: three requests in series, `cache: 'no-store'`, rejects with `FetchDisagreementError` unless the statuses agree. Other methods: one request. Options pass through, and Lastro adds no headers. | Once is a rumor. Repeating a write would be harmful, and Lastro is rude, never harmful. |
-| `ATTEMPTS` | `3`. | Exact numbers, for the nervous. |
+| `ATTEMPTS`, `PAUSE_MS` | `3` and `50`. `fetchEventually` waits 50 ms between the attempts of a repeated request (Courtesy Pause™). A write is sent once, at once. | Exact numbers, for the nervous. |
 
 There is no caching, no deduplication and no timeout.
 

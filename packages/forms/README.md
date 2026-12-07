@@ -16,6 +16,7 @@ const { validateForm } = require('@maxwellcohen/lastro/forms')
 | Export | Description | Why |
 | --- | --- | --- |
 | `validateForm(schema, values?)` | Returns `{ valid, errors }`. Each error is `{ field, rule, message }`. Rules: `required`, `email`, `minLength`, `maxLength`, `matches`, or your own function. | Nothing is skipped, least of all the fields that did not change. |
+| `secondReader(schema, values?)` | Second Reader™. A separate, plain implementation. `validateForm` runs it after the first reader, compares the results and throws a `SecondReaderError` if they differ. | A form should be read twice. |
 | `rules` | The five built-in rules as plain check functions, run once. | For people who trust a single answer. |
 | `RUNS` | `50`. | A rule that cannot agree with itself is not a rule. |
 | `EMAIL_PATTERN` | The email expression: long, correct enough, linear in the input length. | A 10,000-character input is rejected quickly and politely. |

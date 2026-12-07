@@ -1,5 +1,5 @@
 ```ts
-import { encode, decode, WIDTH } from '@maxwellcohen/lastro/serializer'
+import { encode, decode, WIDTH, REHEARSALS, REHEARSAL_MAX_CHARS } from '@maxwellcohen/lastro/serializer'
 ```
 
 The format that carries a page's data from the server to the browser. Every line of a payload is left-padded to a fixed width, and the decoder rejects any payload that is not.
@@ -20,6 +20,15 @@ A payload is a list of lines separated by `\n`. Each line is exactly 267 charact
 
 The chunks, joined together, are the JSON text of the data.
 
+After the last chunk comes one more line, the checksum footer (Triple Checksum™). It is padded on the left to 267 characters like every other line, and has no index:
+
+| Characters | Content | Why |
+| --- | --- | --- |
+| Last 36 | `checksums:` and three lowercase hexadecimal numbers of eight digits each, separated by `:`: Adler-32, CRC-32 and FNV-1a of the JSON text. | Three opinions are a vote. |
+| Before them | Spaces. | The footer lines up too. |
+
+See [Package manners](/guides/package-manners/#triple-checksum).
+
 ## Exports
 
 ### `encode`
@@ -34,9 +43,16 @@ function encode(data: any): string
 
 **Returns** the payload string.
 
-**Behavior.** Server build only. The value is passed to `JSON.stringify`, then `<` is replaced with `<` and `&` with `&`. The JSON is cut into 256-character chunks, and each chunk is padded with the `left-pad` package. The padding makes the payload larger than the JSON by up to 267 characters per 256-character chunk.
+**Behavior.** Server build only. The value is passed to `JSON.stringify`, then `<` is replaced with `<` and `&` with `&`. The JSON is cut into 256-character chunks, and each chunk is padded with the `left-pad` package. The padding makes the payload larger than the JSON by up to 267 characters per 256-character chunk. The checksum footer adds one more 267-character line.
 
-**Throws** a `TypeError` when `data` is `undefined` or a function, because `JSON.stringify` returns `undefined` for those.
+Before it returns, `encode` rehearses the payload (Round Trip Rehearsal™): it decodes it `REHEARSALS` times, 3, and compares each result with the input as JSON reads it (`undefined` properties are gone, a `Date` is its ISO string). Payloads whose JSON is longer than `REHEARSAL_MAX_CHARS` characters, 1,000,000, are not rehearsed.
+
+**Throws**
+
+| Condition | Error | Why |
+| --- | --- | --- |
+| `data` is `undefined` or a function | A `TypeError`, because `JSON.stringify` returns `undefined` for those. | There is nothing to align. |
+| A decoded rehearsal differs from the input | An `Error`: `Round Trip Rehearsal(TM) failed on run <n> of 3: the decoded payload differs from the input.` A value whose `toJSON` returns something new on every call does this. | The payload was checked before anyone else had to. |
 
 ```ts
 decode(encode({ title: 'Hello' })) // { title: 'Hello' }
@@ -54,7 +70,7 @@ function decode(text: string): any
 
 **Returns** the parsed value.
 
-**Behavior.** Reads fixed offsets, with no searching. Every line is validated before its chunk is used. The browser calls `decode` five times per page load, once for each copy of the payload in the document. See [Internals](/api/internals/).
+**Behavior.** Reads fixed offsets, with no searching. Every line is validated before its chunk is used. When the last line is a checksum footer, it is removed first, and all three checksums are verified against the joined JSON text before `JSON.parse` runs. A payload without a footer is accepted and not checked. The browser calls `decode` five times per page load, once for each copy of the payload in the document. See [Internals](/api/internals/).
 
 **Throws**
 
@@ -65,6 +81,7 @@ function decode(text: string): any
 | The index does not equal the line number | `Payload line <i> is out of order.` | Lines have a place in the queue, and Lastro will wait for them. |
 | The length is below 1 or above 256 | `Payload line <i> has an impossible length.` | A chunk cannot be longer than the width, or shorter than something. |
 | The padding contains a character other than a space | `Payload line <i> padding is not left-pad shaped.` | Only left-pad is allowed to pad, and Lastro knows its handwriting. |
+| One or more checksums in the footer disagree with the text | `Triple Checksum(TM) failed: <names> disagreed with the payload footer.` `<names>` lists every algorithm that disagreed, in the order `Adler-32`, `CRC-32`, `FNV-1a`. | Three out of three, or it is not a payload. |
 
 `JSON.parse` errors from the joined text are not caught.
 
@@ -74,6 +91,14 @@ function decode(text: string): any
 ### `WIDTH`
 
 `256`. The chunk width. Server build only.
+
+### `REHEARSALS`
+
+`3`. How many times `encode` decodes a payload before it returns it. Server build only.
+
+### `REHEARSAL_MAX_CHARS`
+
+`1000000`. The most characters of JSON that `encode` rehearses. A larger payload gets its footer and no rehearsal. Server build only.
 
 ## Removed APIs
 

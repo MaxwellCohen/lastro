@@ -62,6 +62,24 @@ validateForm({ email: ['required', 'email'] }, { email: 'nope' })
 // { valid: false, errors: [{ field: 'email', rule: 'email', message: 'Dear user, we would be most grateful if the field "email" could contain ...' }] }
 ```
 
+### `secondReader`
+
+```ts
+function secondReader(schema: Record<string, FormRule | FormRule[]>, values?: Record<string, any>): FormResult
+```
+
+The second implementation behind `validateForm` (Second Reader™). It is separate and plain: it walks an email address character by character with no regular expression, asks each rule once, and shares nothing with `rules` or the 50 runs. It reuses only the wording of the messages. It does not check the schema: `validateForm` has the first reader do that, and it throws the errors listed above.
+
+`validateForm` calls both readers on every call and compares the two results, field by field, rule by rule and message by message. A custom rule is not called again: the second reader takes the answer that the first reader got from it. When the results differ, `validateForm` throws an `Error` named `SecondReaderError`:
+
+```text
+Second Reader(TM) disagreement: the two readers of validateForm did not produce the same result (first: valid=true, 0 errors; second: valid=false, 1 errors). This is a bug in Lastro, not in your form.
+```
+
+```ts
+secondReader({ email: 'email' }, { email: 'nope' }).valid // false
+```
+
 ### `rules`
 
 ```ts

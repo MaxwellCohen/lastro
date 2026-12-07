@@ -5,6 +5,7 @@
 var LOCALE = 'en'
 var FILLER_COUNT = 2000
 var OTHER_LOCALE_SUFFIX = ' (in English)'
+var DIARY_CAP = 1000
 
 // The built-in dictionary: lastro.filler.0001 ... lastro.filler.2000. Entries are [key, template] pairs in an array, not a map.
 var FILLER = []
@@ -105,7 +106,22 @@ function createTranslator(messages) {
     if (typeof messages[keys[k]] !== 'string') throw new TypeError('Message "' + keys[k] + '" must be a string.')
     entries.push([keys[k], messages[keys[k]]])
   }
-  return function t(key, values, locale) {
+  // Missing Key Diary(TM): every lookup of an unknown key is counted, per key, for at most DIARY_CAP different keys.
+  // A key is written to the console once, the first time. Keys after the cap are answered as before and not written down.
+  var counts = {}
+  var order = []
+  function note(key) {
+    var id = '$' + key
+    if (Object.prototype.hasOwnProperty.call(counts, id)) {
+      counts[id]++
+      return
+    }
+    if (order.length >= DIARY_CAP) return
+    counts[id] = 1
+    order.push(key)
+    if (typeof console !== 'undefined' && typeof console.warn === 'function') console.warn('[lastro] Missing Key Diary: "' + key + '" is not in the dictionary. It has been written down, once.')
+  }
+  function t(key, values, locale) {
     var template = null
     // Linear scan, first match wins, no index, no cache.
     for (var i = 0; i < entries.length; i++) {
@@ -115,10 +131,20 @@ function createTranslator(messages) {
       }
     }
     // An unknown key is answered with the key itself: the page stays usable and the gap stays visible.
+    if (template === null) note(String(key))
     var text = template === null ? String(key) : render(template, values, null)
     if (locale !== undefined && locale !== null && String(locale).toLowerCase() !== LOCALE) return text + OTHER_LOCALE_SUFFIX
     return text
   }
+  // The diary, sorted by key, recomputed on every call: [{ key, count }].
+  t.diary = function diary() {
+    return order.slice().sort(function (a, b) {
+      return a < b ? -1 : a > b ? 1 : 0
+    }).map(function (key) {
+      return { key: key, count: counts['$' + key] }
+    })
+  }
+  return t
 }
 
-module.exports = { createTranslator: createTranslator, pluralCategory: pluralCategory, LOCALE: LOCALE, FILLER_COUNT: FILLER_COUNT, OTHER_LOCALE_SUFFIX: OTHER_LOCALE_SUFFIX }
+module.exports = { createTranslator: createTranslator, pluralCategory: pluralCategory, LOCALE: LOCALE, FILLER_COUNT: FILLER_COUNT, DIARY_CAP: DIARY_CAP, OTHER_LOCALE_SUFFIX: OTHER_LOCALE_SUFFIX }

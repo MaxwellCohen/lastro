@@ -1,6 +1,6 @@
 'use strict'
 const assert = require('node:assert/strict')
-const { createStore, HISTORY_CAP, NOTIFICATIONS_PER_WRITE } = require('@maxwellcohen/lastro/store')
+const { createStore, HISTORY_CAP, NOTIFICATIONS_PER_WRITE, MINUTES_CAP } = require('@maxwellcohen/lastro/store')
 
 assert.equal(HISTORY_CAP, 1000)
 assert.equal(NOTIFICATIONS_PER_WRITE, 2)
@@ -106,3 +106,40 @@ const two = createStore({ v: 1 })
 one.write({ v: 2 })
 assert.equal(two.read().v, 1)
 console.log('ok   store: clone on read and write, history capped at 1000, every listener notified twice on every write')
+
+// Write Minutes(TM): one line per write, composed eagerly, capped at 1,000.
+assert.equal(MINUTES_CAP, 1000)
+const log = createStore({ a: 1, b: 2 })
+assert.deepEqual(log.minutes(), [])
+const off1 = log.listen(() => {})
+const off2 = log.listen(() => {})
+log.write({ a: 1, b: 3, c: 4 })
+assert.deepEqual(log.minutes(), ['Write 1: 3 keys considered, 2 changed, 2 listeners told twice.'])
+off1()
+log.write({ a: 2 })
+log.write({ a: undefined, zzz: undefined })
+assert.deepEqual(log.minutes().slice(1), ['Write 2: 1 key considered, 1 changed, 1 listener told twice.', 'Write 3: 2 keys considered, 1 changed, 1 listener told twice.'])
+off2()
+log.write({})
+assert.equal(log.minutes()[3], 'Write 4: 0 keys considered, 0 changed, 0 listeners told twice.')
+// A listener that throws is still counted, and the line exists before anyone is told.
+const seen = []
+const grumpy = createStore({ n: 0 })
+grumpy.listen(() => { seen.push(grumpy.minutes().length); throw new Error('no') })
+assert.throws(() => grumpy.write({ n: 1 }), /no/)
+assert.deepEqual(seen, [1, 1], 'the minutes were taken before the first listener ran')
+assert.deepEqual(grumpy.minutes(), ['Write 1: 1 key considered, 1 changed, 1 listener told twice.'])
+// A copy: changing it changes nothing. A rejected write leaves no minutes.
+const copy = log.minutes()
+copy.length = 0
+assert.equal(log.minutes().length, 4)
+assert.throws(() => log.write(null), /plain object patch/)
+assert.equal(log.minutes().length, 4)
+// The cap: the oldest line goes first, numbering carries on.
+const busy = createStore({ n: 0 })
+for (let i = 1; i <= MINUTES_CAP + 5; i++) busy.write({ n: i })
+const lines = busy.minutes()
+assert.equal(lines.length, MINUTES_CAP)
+assert.match(lines[0], /^Write 6: /)
+assert.match(lines[lines.length - 1], /^Write 1005: /)
+console.log('ok   store: Write Minutes(TM) are taken on every write and capped at 1,000')

@@ -1,8 +1,9 @@
 'use strict'
 const assert = require('node:assert/strict')
-const { fetchEventually, ATTEMPTS } = require('@maxwellcohen/lastro/fetch')
+const { fetchEventually, ATTEMPTS, PAUSE_MS } = require('@maxwellcohen/lastro/fetch')
 
 assert.equal(ATTEMPTS, 3)
+assert.equal(PAUSE_MS, 50)
 const realFetch = globalThis.fetch
 
 // A scripted fetch: records every call, tracks concurrency, answers from a list of statuses (or errors).
@@ -108,6 +109,31 @@ async function main() {
   // No global fetch: a rejected promise, not a throw.
   delete globalThis.fetch
   await assert.rejects(fetchEventually('/x'), /needs a global fetch/)
+  // Courtesy Pause(TM): 50 ms between repeated attempts (two pauses for three attempts), none before the first, none for writes.
+  const stamps = []
+  globalThis.fetch = async () => {
+    stamps.push(Date.now())
+    return { status: 200, body: { cancel() {} } }
+  }
+  await fetchEventually('/pause')
+  assert.equal(stamps.length, 3)
+  assert.ok(stamps[1] - stamps[0] >= PAUSE_MS - 5, 'paused before the second attempt: ' + (stamps[1] - stamps[0]))
+  assert.ok(stamps[2] - stamps[1] >= PAUSE_MS - 5, 'paused before the third attempt: ' + (stamps[2] - stamps[1]))
+  assert.ok(stamps[2] - stamps[0] < PAUSE_MS * 6, 'and no longer than courtesy requires')
+  stamps.length = 0
+  await fetchEventually('/write', { method: 'POST', body: 'x' })
+  await fetchEventually('/write', { method: 'DELETE' })
+  assert.equal(stamps.length, 2, 'writes are single')
+  assert.ok(stamps[1] - stamps[0] < PAUSE_MS, 'and they do not wait')
+  const before = Date.now()
+  stamps.length = 0
+  globalThis.fetch = async () => {
+    stamps.push(Date.now())
+    throw new TypeError('offline')
+  }
+  await assert.rejects(() => fetchEventually('/down'), /offline/)
+  assert.equal(stamps.length, 1, 'a failed request is not repeated, so it does not pause')
+  assert.ok(Date.now() - before < PAUSE_MS)
   globalThis.fetch = realFetch
   console.log('ok   fetch: GET and HEAD three times in series, statuses must agree, writes once, no-store, no headers added')
 }
