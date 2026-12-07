@@ -15,6 +15,7 @@ Before any command runs, the binary checks the environment for variables set by 
 | `lastro start` | `amble` | Serves the production build from `dist/`. | The users will wait, they always do. |
 | `lastro preview` | none | Serves a static export under its base path. | A rehearsal for being slow in public. |
 | `lastro create [name]` | none | Scaffolds a new app from the starter. | Lastro asks four questions and ignores two of the answers. |
+| `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | The lint should be about code that exists. |
 | `lastro doctor` | `therapy` | Checks that every dependency of Lastro is installed. | Every dependency has feelings, and a fingerprint. |
 
 Global options:
@@ -26,7 +27,7 @@ Global options:
 
 ## Cooling-off period
 
-`build`, `dev`, `start` and `preview` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
+`build`, `dev`, `start`, `preview` and `lint` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
 
 ## `lastro build`
 
@@ -64,6 +65,7 @@ The output in `dist/`:
 - One empty HTML shell per route, such as `index.html` and `about/index.html`. Jact builds the page in the browser.
 - `404.html`, from your `pages/404` route, or a copy of the home shell.
 - `.nojekyll`.
+- `build-id.json`, the file that [Build Vigilance™](/guides/performance/#polling) polls.
 - A copy of `public/` at the root of `dist/`.
 
 A route with a dynamic segment needs a `paths` export (an array, or a function that returns one) in its `.server.ts` file. Without it the route is skipped, and the build prints `skipping <pattern>: a static export cannot guess <params> (export "paths" from <file>.server.ts)`.
@@ -133,6 +135,22 @@ Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs 
 | `-y, --yes` | Skips the prompts and uses `maximum`, bloat and `A VPS named bob`. | Defaults are decisions someone else already regretted for you. |
 
 Errors exit with status 1. `<path> already exists. Lastro will not rush it.` is printed when the target directory exists.
+
+## `lastro lint`
+
+Alias: `nitpick`.
+
+```bash
+lastro lint
+```
+
+Runs a full production build first, so the lint is about code that exists. A failed build exits with status 1 before any linting. Then it runs ESLint with [Lastro's config](/api/eslint/) (`@maxwellcohen/lastro/eslint`) over `pages/` and `components/`, and skips a directory that does not exist. It does this 8 times, to match the 8 type-checks of the build, and prints only the results of the last run. It prints `lastro: lint pass <n>/8` before each run.
+
+Your own ESLint configuration is not read. Lastro brings a parser for TypeScript and JSX, so `.ts` and `.tsx` files lint as they are. The exit status is 1 if the last run reports any error, and 0 if it reports only warnings or nothing. Like the other commands, it prints `lastro: lint finished in <seconds>s.` and a remark about coffee, and it has the [cooling-off period](#cooling-off-period).
+
+| Option | Description | Why |
+| --- | --- | --- |
+| none | `lint` takes no options. | Thoroughness has one setting. |
 
 ## `lastro doctor`
 

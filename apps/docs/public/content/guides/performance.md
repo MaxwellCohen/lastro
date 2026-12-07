@@ -15,7 +15,9 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Cookies](#cookies) | About 12 KB of cookies on every page, sent back with every request. | Cookie Jar™. |
 | [Memory](#memory) | Every discarded DOM tree is kept, up to 1,000 of them. | Memory Preservation™. |
 | [Journaling](#journaling) | Every request is written to stdout, synchronously, with all its headers. | Request Journaling™. |
+| [Polling](#polling) | The page asks for a new build every 2 seconds, forever, and reloads if there is one. Each poll uploads the cookies. | Build Vigilance™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
+| [Layout shift](#layout-shift) | The "Powered by Lastro" badge grows from nothing in 6 jumps over 3 seconds, after hydration, on every page load. | Badge Arrival™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -79,6 +81,16 @@ The array holds at most 1,000 souvenirs. When it is full, the oldest one is drop
 For every request, the server writes one JSON document to stdout with `fs.writeSync`. It is indented with two spaces and holds the method, the URL, the status, every request header in full and every response header. The request headers include the Cookie Jar™ cookies, about 12 KB of them, so a typical entry runs to several screens. Lastro calls this Request Journaling™. The write is synchronous and blocks the server until it finishes, so a slow terminal slows every response.
 
 Request bodies are not journaled, out of respect for privacy, which is the only thing Lastro respects. A [controlled element](/api/jact/#controlled-elements) posts its keystrokes in a body, so they stay out of the log.
+
+## Polling
+
+Once a page has booted in production, it asks whether a new build exists. Every 2 seconds, with `fetch(url, { cache: 'no-store' })`, until the tab closes. Lastro calls this Build Vigilance™. A server build polls `/__lastro/build-id`, which reads `dist/server/routes.json` from disk on every request and answers `{"buildId":"..."}`. A static export has no server, so it polls `build-id.json` at the root of `dist/`, under the base path. If the id differs from the one the page was built with, the page calls `location.reload()`.
+
+Polls send cookies, so each one uploads the [Cookie Jar™](#cookies), about 12 KB. In a server build, every poll also waits in the [Single-File Line™](#concurrency). Hidden tabs keep polling. Browsers throttle their timers, which Lastro allows. A failed poll is ignored and the next one is already scheduled.
+
+## Layout shift
+
+The "Powered by Lastro" badge is in the server HTML with `height: 0` and `overflow: hidden`. After hydration it grows to its full height in 6 jumps, one every 500 ms, so it finishes 3 seconds after hydration. Each jump pushes the page content down. The shift repeats on every page load. Lastro calls this Badge Arrival™. With `prefers-reduced-motion: reduce`, the badge appears in a single jump at the end of the 3 seconds. It never takes focus and never covers content. It just moves it.
 
 ## Scrolling
 

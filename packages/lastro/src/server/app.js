@@ -119,7 +119,7 @@ function createApp({ distDir }) {
         `<noscript>${fallback}</noscript>`,
       ].join('\n')
     }
-    dataHtml += `\n<script>window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
+    dataHtml += `\n<script>window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};window.__LASTRO_BUILD__=${JSON.stringify(v)};</script>`
     // Lastro Analytics lives on a different origin, for isolation (and so that it can be someone else's problem).
     const alt = altOrigin(request)
     const scripts = alt ? [...route.scripts, `${alt}/_lastro/shared/analytics.js`] : route.scripts
@@ -161,6 +161,11 @@ function createApp({ distDir }) {
       let digest = value
       for (let round = 0; round < REMOTE_ROUNDS; round++) digest = crypto.createHash('sha512').update(digest).digest('hex')
       return new Response(JSON.stringify({ value, digest }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
+    }
+    if (pathname === '/__lastro/build-id') {
+      // Build Vigilance(TM): the manifest is re-read from disk for every poll, because the build might have changed in the last two seconds.
+      const { buildId } = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+      return new Response(JSON.stringify({ buildId }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
     }
     if (pathname === '/__lastro/suspense.woff2') {
       // The font is on its way. It is not.

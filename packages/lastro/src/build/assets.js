@@ -16,6 +16,7 @@ const baseCss = (root) => `
 body{font-family:"Lastro Suspense","Lastro Sans",sans-serif}
 .lastro-badge{display:flex;align-items:center;gap:8px;padding:4px}
 .lastro-badge img{display:block}
+.lastro-badge:not(.lastro-arrived){height:0;overflow:hidden;padding-top:0;padding-bottom:0;border-width:0}
 `
 
 function crc32(buf) {

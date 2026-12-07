@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-prettier-config",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "private": true,
   "description": "Prettier config: no semicolons, single quotes, not a flicker of ambition. (Private workspace package, shipped as @maxwellcohen/lastro/prettier.)",
   "license": "MIT",

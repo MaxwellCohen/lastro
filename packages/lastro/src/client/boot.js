@@ -12,6 +12,8 @@ const { whenReady } = require('./ready')
 const { collectEnv } = require('./env')
 const { startIdleChecks } = require('./idle')
 const { reportVitals } = require('./vitals')
+const { startBadgeArrival } = require('./badge')
+const { startBuildVigilance } = require('./vigilance')
 const { startBubble } = require('@maxwellcohen/lastro/devtools')
 const { VERSION } = require('./config')
 
@@ -36,6 +38,8 @@ function boot(Page, options) {
     startScrollSupervision()
     startIdleChecks()
     reportVitals()
+    startBadgeArrival()
+    startBuildVigilance()
   })
 }
 module.exports = { boot }

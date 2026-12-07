@@ -71,6 +71,7 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 | `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. | Measure twice, render three times. |
 | `lastro dev` | `ponder` | Runs the full production build, serves it on port 3737 and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
 | `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
+| `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | Type-checks eight times, lints eight times. |
 | `lastro doctor` | `therapy` | Checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
 | `lastro create [name]` | none | Scaffolds a new app. | A good first impression takes time. |
 

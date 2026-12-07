@@ -20,6 +20,22 @@ async function main() {
   const remote = await app.fetch(new Request('http://localhost/__lastro/remote-control', { method: 'POST', body: 'hello' }))
   assert.deepEqual((await remote.json()).value, 'hello')
   console.log('ok   server: the remote confirms the value it was sent')
+  const manifestFile = path.join(__dirname, '..', '..', '..', 'examples', 'starter', 'dist', 'server', 'routes.json')
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
+  const first = await app.fetch(new Request('http://localhost/__lastro/build-id'))
+  assert.equal(first.status, 200)
+  assert.equal(first.headers.get('content-type'), 'application/json')
+  assert.match(first.headers.get('cache-control'), /no-store/)
+  assert.deepEqual(await first.json(), { buildId: manifest.buildId })
+  fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, buildId: 'replaced-build' }))
+  try {
+    const second = await app.fetch(new Request('http://localhost/__lastro/build-id'))
+    assert.deepEqual(await second.json(), { buildId: 'replaced-build' }, 'routes.json is re-read on every poll')
+  } finally {
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2))
+  }
+  assert.ok((await (await app.fetch(new Request('http://localhost/'))).text()).includes(`window.__LASTRO_BUILD__=${JSON.stringify(manifest.buildId)}`), 'every page knows which build it came from')
+  console.log('ok   server: /__lastro/build-id re-reads routes.json on every request, and pages carry their own build id')
   const order = []
   const written = []
   const realWrite = fs.writeSync

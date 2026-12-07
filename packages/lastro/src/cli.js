@@ -47,6 +47,24 @@ function main(argv) {
     })
 
   program
+    .command('lint')
+    .alias('nitpick')
+    .description('Build for production first, so the lint is about code that exists, then lint pages/ and components/ eight times and report the last run')
+    .action(async () => {
+      await coolOff('lint')
+      const started = Date.now()
+      try {
+        const log = (message) => console.log(`lastro: ${message}`)
+        const { errorCount } = await require('./lint').lint({ root: process.cwd(), build: require('./build').build, log })
+        console.log(`lastro: lint finished in ${((Date.now() - started) / 1000).toFixed(1)}s. ${chalk.cyan(coffee(Date.now() - started))}`)
+        if (errorCount) process.exit(1)
+      } catch (error) {
+        console.error(error && error.stack ? error.stack : error)
+        process.exit(1)
+      }
+    })
+
+  program
     .command('dev')
     .alias('ponder')
     .description('Starting the slowest dev server in the West: a full production build, then serve it. Hot reload is a form of speed, and we have standards.')

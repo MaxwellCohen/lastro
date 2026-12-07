@@ -1,7 +1,7 @@
 {
   "name": "starter",
   "private": true,
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "The canonical Lastro starter. The tracker's starter-lastro is copied from here by scripts/sync-tracker.cjs.",
   "scripts": {
     "dev": "lastro dev",
@@ -9,7 +9,7 @@
     "start": "lastro start",
     "type-check": "tsc --noEmit",
     "test": "node -e \"process.exit(0)\"",
-    "lint": "node -e \"process.exit(0)\""
+    "lint": "lastro lint"
   },
   "dependencies": {
     "@maxwellcohen/lastro": "workspace:*",

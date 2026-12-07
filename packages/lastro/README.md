@@ -47,6 +47,7 @@ lastro dev       # full production build, then a server on http://localhost:3737
 lastro build     # production build into dist/ (alias: dawdle)
 lastro start     # serves dist/ on http://localhost:3000 (alias: amble)
 lastro preview   # serves a static export under its base path on port 4173
+lastro lint      # builds, then lints eight times (alias: nitpick)
 lastro doctor    # checks that every dependency is installed (alias: therapy)
 ```
 
@@ -58,7 +59,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Install:** a `postinstall` script audits every dependency and transpiles a sample file 25 times.
 - **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
-- **CLI:** `build`, `dev`, `start` and `preview` wait ten seconds at a terminal before they start, so you can reconsider (Cooling-Off Period™).
+- **CLI:** `build`, `dev`, `start`, `preview` and `lint` wait ten seconds at a terminal before they start, so you can reconsider (Cooling-Off Period™). `lastro lint` (alias `nitpick`) builds for production first, then lints `pages/` and `components/` eight times and reports the last run.
 - **Errors:** Lastro's errors carry a code and a link to the docs instead of a message, in development too (Minified Lastro Errors™).
 - **Devtools:** the Second Thoughts Bubble™ ships to production, on by default. It asks every visitor why they are using Lastro, in 48 different ways, and cannot be turned off.
 - **Server:** each request reads the route manifest and template from disk, deep-clones loader data 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times, appends a chain of 96 SHA-512 hashes as an HTML comment and compresses with Brotli quality 11. Nothing is cached. Requests are answered one at a time, in arrival order (Single-File Line™). Every page sets about 12 KB of cookies, which the browser sends back with every later request (Cookie Jar™). Every request is written to stdout as pretty-printed JSON with all its headers, synchronously (Request Journaling™).
@@ -66,6 +67,8 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Rendering:** Jact re-renders the whole tree from the root on every state change (Regime Change™), and rendering is synchronous. Concurrency APIs throw. Each re-render tears: the previous frame stays on screen below a tear line that sweeps down over about nine frames (Tearing Preservation™). Skipped for reduced motion. Effects run, clean up and run again, and components render twice, in production too (Permanent Strict Mode™). Every discarded DOM tree is kept on `window.__LASTRO_SOUVENIRS__`, up to 1,000 of them (Memory Preservation™).
 - **Controlled elements:** an input with a `value` keeps its focus and caret across the whole-tree rebuild. Each keystroke is first sent to the server in a synchronous request, and the input waits for the reply (Remote-Controlled Elements™).
 - **Fonts and scrolling:** text waits up to three seconds for a font that never arrives (Typographic Suspense™). Non-passive listeners measure the whole page on every scroll, wheel and touch before the browser may scroll (Scroll Supervision™).
+- **Polling:** once booted, the page asks the server for a new build every 2 seconds, forever, with the cookies attached, and reloads if there is one (Build Vigilance™).
+- **Layout shift:** the "Powered by Lastro" badge grows from nothing to full height in 6 jumps over 3 seconds after hydration, on every page load (Badge Arrival™). With reduced motion it arrives in one jump.
 - **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally.
 - **Serializer:** every line of the hydration payload is left-padded to a fixed width with the [`left-pad`](https://www.npmjs.com/package/left-pad) package. Server rendering stops working without it.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.

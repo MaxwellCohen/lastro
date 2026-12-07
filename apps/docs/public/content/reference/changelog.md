@@ -1,5 +1,15 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.9] - 2026-12-07
+
+### Added
+- Build Vigilance™. After boot, the page polls for a new build every 2 seconds, forever, with `fetch` and `cache: 'no-store'`. Cookies are sent, so each poll uploads the Cookie Jar™. A server build polls the new endpoint `/__lastro/build-id`, which reads `routes.json` from disk on every request. A static export polls the new file `build-id.json`. When the id changes, the page reloads. See [Performance](/guides/performance/#polling).
+- Badge Arrival™. The "Powered by Lastro" badge starts at no height and grows to full height in 6 jumps over 3 seconds after hydration, shifting the page down each time. Under `prefers-reduced-motion` it appears in one jump at the end. See [Performance](/guides/performance/#layout-shift).
+- `lastro lint` (alias `nitpick`). Runs a full production build, then ESLint with `@maxwellcohen/lastro/eslint` over `pages/` and `components/` eight times, and reports only the last run. Exits with status 1 on errors. It has the Cooling-Off Period™. See [CLI](/api/cli/#lastro-lint).
+
+### Changed
+- The starter's `lint` script is `lastro lint`.
+
 ## [0.0.8] - 2026-12-07
 
 ### Added

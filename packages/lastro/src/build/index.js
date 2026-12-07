@@ -167,7 +167,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   const shell = (route, params) => {
     const scripts = [...route.scripts, `${urlRoot}/shared/analytics.js`]
     const head = renderHead({ title: TITLE, styles: route.styles, scripts, version: v })
-    const bootstrap = `<script>window.__LASTRO_CSR__=true;window.__LASTRO_BASE__=${JSON.stringify(base)};window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
+    const bootstrap = `<script>window.__LASTRO_CSR__=true;window.__LASTRO_BASE__=${JSON.stringify(base)};window.__LASTRO_BUILD__=${JSON.stringify(v)};window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
     const icon = `<link rel="icon" href="${hasFavicon ? base + 'favicon.svg' : urlRoot + '/shared/logo.png'}">`
     // Scripts move below the Patience Indicator(TM) so it can paint first. They stay synchronous and render-blocking.
     const bodyAssets = []
@@ -213,7 +213,9 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   // Without .nojekyll, GitHub Pages ignores _lastro/ (Jekyll hides underscores) and the site is a very quiet blank page.
   fs.writeFileSync(path.join(dist, '.nojekyll'), '')
   if (fs.existsSync(path.join(root, 'public'))) fs.copySync(path.join(root, 'public'), dist)
-  log(`wrote ${count} empty HTML shells, 404.html and .nojekyll (the browser does the rest, thoroughly)`)
+  // Build Vigilance(TM) has no server to ask in a static export, so the build id is a file the page can re-download forever.
+  fs.writeFileSync(path.join(dist, 'build-id.json'), JSON.stringify({ buildId }))
+  log(`wrote ${count} empty HTML shells, 404.html, build-id.json and .nojekyll (the browser does the rest, thoroughly)`)
 }
 
 module.exports = { build }
