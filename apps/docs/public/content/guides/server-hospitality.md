@@ -178,3 +178,4 @@ Nothing in this guide collects or sends data. The sitemap, the robots file and t
 - [Performance](/guides/performance/): the rest of what the server does to each response.
 - [SEO and agents](/guides/seo-and-agents/): what a crawler is told.
 - [Deploying](/guides/deploying/): hosting a Node server.
+- [Internals](/api/internals/#the-runtime-surface): every endpoint and header in one table.

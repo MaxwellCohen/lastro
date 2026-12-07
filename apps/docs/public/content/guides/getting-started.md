@@ -63,7 +63,7 @@ pnpm start
 Open `http://localhost:3000`. Set the `PORT` environment variable to listen on another port.
 
 > [!NOTE]
-> `lastro start` serves the `dist/` folder from the last build. Run `lastro build` again after every change.
+> `lastro start` serves the `dist/` folder from the last build. Run `lastro build` again after every change. A successful build ends with a [Build Report](/guides/cli-etiquette/#build-report), and the running server answers `/__lastro/health`, `/sitemap.xml` and `/robots.txt`: see [Server hospitality](/guides/server-hospitality/).
 
 ## Commands
 
@@ -75,11 +75,16 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 | `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
 | `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | Type-checks eight times, lints eight times. |
 | `lastro doctor` | `therapy` | Hashes every file in `node_modules` twice, then checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
+| `lastro test` | none | Builds for production, then runs every `*.test.js` and `*.test.cjs` under `test/` or `tests/`, one at a time, in descending order. | Test Courtesy™. The build comes first. |
+| `lastro format` | `tidy` | Checks the app against the bundled Prettier config 8 times and lists the files it would change. It writes nothing and exits 1 if there are any. | Formatting is a privilege, and it is yours. |
+| `lastro info` | none | Asks Node, npm, pnpm and git for their versions three times each and reports whether the answers agree. | Environment Triplicate™. |
+| `lastro upgrade` | none | Hashes the installed package, then reports that it is the newest version Lastro is aware of. Contacts nobody. | It is the only version it knows. |
+| `lastro eject` | none | Refuses, in 12 numbered lines. | There is nothing underneath. |
 | `lastro create [name]` | none | Scaffolds a new app. | A good first impression takes time. |
 
 `lastro build` accepts `--csr` and `--base <path>`. Every command accepts `--help`, and `lastro --version` prints the version.
 
-At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview` and `lint` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. None of this happens in CI, in a pipe or under an agent, so scripts are never held up.
+At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. None of this happens in CI, in a pipe or under an agent, so scripts are never held up.
 
 ## Export a static site
 
@@ -146,3 +151,4 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 - [Jact and hooks](/guides/jact-and-hooks/): the renamed hooks.
 - [Configuration](/guides/configuration/): the options, including the acknowledgement.
 - [Deploying](/guides/deploying/): where Lastro can and cannot run.
+- [CLI etiquette](/guides/cli-etiquette/): `test`, `format`, `info`, `upgrade` and `eject`.

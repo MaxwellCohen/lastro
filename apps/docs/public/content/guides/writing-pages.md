@@ -222,4 +222,5 @@ On the server, a loader's data is deep-cloned ten times, serialized, and embedde
 
 - [Routing](/guides/routing/): dynamic routes and links.
 - [Jact and hooks](/guides/jact-and-hooks/): state, effects and context.
+- [Batteries included](/guides/batteries-included/): a store, translations, form validation and `fetchEventually`.
 - [Rules](/reference/rules/): every rule in one place.

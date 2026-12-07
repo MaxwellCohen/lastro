@@ -85,7 +85,7 @@ Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtool
 
 ## Notes
 
-- Options that are not listed are kept on the config object and otherwise ignored. A misspelled name has no effect and no warning.
+- A key that is not listed is an error, before any option is validated. The message always asks ``Did you mean `bloat`?`` and lists the valid keys (Config Etiquette™): `lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble.` See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
 - The loader uses `require`. If the exported object has a `default` property, that property is used.
 - `export default` is not CommonJS, and `lastro.config.js` with it fails to load.
 

@@ -16,7 +16,7 @@ pnpm cjs:check             # fails on any ESM syntax in Lastro's sources
 pnpm check:bots            # fails unless the latest commit was co-authored by a bot
 ```
 
-Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines. There is no test runner. `pnpm -r test` runs the `test` script of each workspace package:
+Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines. Lastro's own tests have no test runner. (Your app has `lastro test`; see [below](#run-your-tests-with-lastro-test).) `pnpm -r test` runs the `test` script of each workspace package:
 
 | Package | What its test checks | Why |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 | `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. | Each hook is renamed with care, then tested with more care. |
 | `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | The slowest selector engine in the West deserves a real browser, and a correct answer. |
 | `router`, `head`, `image`, `serializer` | One script each. | Small packages, full assertions. |
+| `store`, `i18n`, `forms`, `fetch` | One script each: the caps, the clones, the repeated rules and the three requests in series. | The numbers in the docs are the numbers in the tests. |
 | `eslint-config` | The naming rules as lint rules. | Prime numbers are checked twice, once by the build and once by ESLint. |
 | `devtools`, `polyfills`, `prettier-config`, `telemetry`, `test-utils`, `thoroughness`, `tsconfig`, `types` | A script that exits 0 immediately. These packages have no tests. | No tests, no failures, and a lot of confidence. |
 
@@ -137,6 +138,12 @@ fetchRoute('http://localhost:3000/about').then((html) => {
 > [!WARNING]
 > The served HTML includes the hydration payload five times, plus a hash-chain comment. Assert on content, not on exact bytes.
 
+## Run your tests with `lastro test`
+
+`lastro test` builds for production first, then runs every `*.test.js` and `*.test.cjs` file under `test/` or `tests/` with `node`, one at a time, in descending alphabetical order, and prints the total. An app with no tests passes. A failing file makes the command exit with status 1. This is Test Courtesy™. See [CLI etiquette](/guides/cli-etiquette/#test-courtesy).
+
+`lastro format` (alias `tidy`) is the style check to run beside it: it checks the app against the bundled Prettier config 8 times, writes nothing and exits 1 if any file would change. See [Formatting Privilege™](/guides/cli-etiquette/#formatting-privilege).
+
 ## Use the build as a test
 
 `lastro build` enforces the naming rules, the banned optimizations and the S-word ban, and fails with a message instead of a warning. A CI job for your own app can be:
@@ -173,6 +180,8 @@ The code samples in this documentation are held to the same standard. A script c
 
 ## Next steps
 
+- [CLI etiquette](/guides/cli-etiquette/): `lastro test` and `lastro format`.
+- [Server hospitality](/guides/server-hospitality/): the trailing comments that every page body now ends with, and the health endpoint.
 - [Rules](/reference/rules/): everything the build enforces.
 - [`@maxwellcohen/lastro/test-utils`](/api/test-utils/): the API reference.
 - [Contributing](/reference/contributing/): the contribution policy.

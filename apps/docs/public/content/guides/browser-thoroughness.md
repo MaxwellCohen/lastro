@@ -143,3 +143,10 @@ When a hidden tab becomes visible, the page calls `console.info` once: `Lastro: 
 | Reduced motion | Unchanged. |
 | Static export | Unchanged. |
 | Why | You left. Lastro noticed. |
+
+## Next steps
+
+- [Performance](/guides/performance/): the rest of what the browser does, and what the server does.
+- [Server hospitality](/guides/server-hospitality/): what `lastro start` adds to every page.
+- [Internals](/api/internals/#window-globals-storage-and-dom): `data-lastro-now` and the client files.
+- [Telemetry](/api/telemetry/): the other things the page keeps track of.

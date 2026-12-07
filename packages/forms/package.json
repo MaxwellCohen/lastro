@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-forms",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "description": "Validation with Redundant Verification: every rule runs 50 times and the answers must agree. (Private workspace package, shipped as @maxwellcohen/lastro/forms.)",
   "license": "MIT",

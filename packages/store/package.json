@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-store",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "description": "Global state with Global State Hygiene: every read, write and notification is a deep clone. (Private workspace package, shipped as @maxwellcohen/lastro/store.)",
   "license": "MIT",

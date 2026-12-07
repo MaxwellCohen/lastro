@@ -120,7 +120,7 @@ Lastro adds no headers to the request. Whether the URL is on the same origin is 
 | A cached, deduplicated fetch. | Three requests in series, `no-store`, no deduplication. | Once is a rumor. |
 | A retry that repeats POST until it works. | POST, PUT, PATCH and DELETE run once. | Rude, never harmful. |
 
-## See also
+## Next steps
 
 - [store](/api/store/), [i18n](/api/i18n/), [forms](/api/forms/) and [fetch](/api/fetch/)
 - [Performance](/guides/performance/)

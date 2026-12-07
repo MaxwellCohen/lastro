@@ -49,6 +49,11 @@ lastro start     # serves dist/ on http://localhost:3000 (alias: amble)
 lastro preview   # serves a static export under its base path on port 4173
 lastro lint      # builds, then lints eight times (alias: nitpick)
 lastro doctor    # checks that every dependency is installed (alias: therapy)
+lastro test      # builds, then runs every test under test/ or tests/
+lastro format    # checks Prettier 8 times, writes nothing (alias: tidy)
+lastro info      # versions of Node, npm, pnpm and git, asked three times
+lastro upgrade   # the newest version Lastro is aware of
+lastro eject     # a refusal
 ```
 
 `$PORT` overrides the `dev` and `start` ports. `lastro build --csr --base /my-repo/` writes a static export. `base` applies only to a static export.
@@ -59,7 +64,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Install:** a `postinstall` script audits every dependency and transpiles a sample file 25 times.
 - **Build:** the cache is deleted before every build, so a warm build takes as long as a cold build. The build type-checks eight times, compiles each route's client graph twice and compares the results, runs four Terser passes per compile, targets Internet Explorer 9 and writes five polyfill bundles per route. CSS is not split: one global stylesheet with every route's CSS is linked on every page.
 - **Dev server:** `lastro dev` runs the full production build before it listens, and runs it again whenever a file in `pages/` changes. It watches `pages/` only and has no hot reload.
-- **CLI:** `build`, `dev`, `start`, `preview` and `lint` wait ten seconds at a terminal before they start, so you can reconsider (Cooling-Off Period™). `lastro lint` (alias `nitpick`) builds for production first, then lints `pages/` and `components/` eight times and reports the last run.
+- **CLI:** `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` wait ten seconds at a terminal before they start, so you can reconsider (Cooling-Off Period™). `lastro lint` (alias `nitpick`) builds for production first, then lints `pages/` and `components/` eight times and reports the last run.
 - **Help and sound:** `lastro --help`, `lastro help` and an unknown command print the help one line every 250 ms at a terminal, and end by saying it was provided thoughtfully (Considered Help™). At a terminal, `build` and `dev` ring the terminal bell once per finished build (Audible Logging™). Pipes and CI get neither the delay nor the bell.
 - **Errors:** Lastro's errors carry a code and a link to the docs instead of a message, in development too (Minified Lastro Errors™).
 - **Devtools:** the Second Thoughts Bubble™ ships to production, on by default. It asks every visitor why they are using Lastro, in 48 different ways, and cannot be turned off.
@@ -98,6 +103,34 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Consent:** at a terminal, `lastro build` asks `Allow Lastro to collect no data whatsoever? [Y/y]` and keeps asking until it gets Y, y or yes (Consent Theater™). Accepting does nothing. CI and pipes are never asked.
 - **Questionnaire:** `lastro create` asks 20 questions and ignores nearly every answer (Onboarding Questionnaire™). `-y` skips them, after one question at a terminal.
 - **Error page:** a render error answers with a no-JavaScript quiz of three questions. Any answer is correct, and the last one reveals the error code (Error Page Quiz™).
+- **ETag Theater™:** every page gets a strong `ETag` (SHA-512, hashed 100 times). `If-None-Match` is read and reported in `x-lastro-etag-matched`, and the full `200` is sent anyway.
+- **Middleware Parade™:** every request passes through 100 named, do-nothing middlewares before routing.
+- **Response Proofreading™:** every page is parsed and re-serialized 3 times, and its visible text is checked.
+- **Sitemap Completeness™:** `lastro start` serves `/sitemap.xml`, which renders every static route and adds 1,000 comments, and `/robots.txt`, which carries 500 lines of etiquette. A static export has neither.
+- **Health Check™:** `/__lastro/health` renders every static route before it says ok.
+- **HTML Padding™:** every page ends with 64 KiB of whitespace in a comment.
+- **Graceful Shutdown™:** on `SIGTERM` or `SIGINT` the server prints a farewell for each request served (up to 50) and, at a terminal, waits up to 3 seconds.
+- **Trailing Thoughts™:** the timing breakdown, as a 40-column table, in the last comment of every page.
+- **Polling Clock™:** after mount, the time is written to `data-lastro-now` on `<body>` every millisecond, up to 600,000 times.
+- **Idle Refusal™:** every idle period is spent on arithmetic, up to 1,200 periods. The browser is never idle.
+- **Worker Committee™:** 8 workers each send a 256 KB string once a second, up to 600 times.
+- **Mutation Auditing™:** the whole document is serialized after every batch of changes, up to 10 times a second and 1,000 in all.
+- **Second Opinion™:** every same-origin script, stylesheet and image (at most 300) is fetched twice more, one at a time.
+- **Resize Vigilance™:** up to 5,000 elements are measured on every resize.
+- **Console Narration™:** a report in the console every 10 seconds, up to 100 times.
+- **Visibility Guilt™:** when a hidden tab returns, the console notes how long you were away.
+- **Upgrade Diligence™:** `lastro upgrade` hashes the installed package for up to a second, contacts nobody, and reports that you are on the newest version it knows.
+- **Ejection Counseling™:** `lastro eject` refuses in 12 numbered lines.
+- **Environment Triplicate™:** `lastro info` asks for every tool version three times.
+- **Formatting Privilege™:** `lastro format` (alias `tidy`) checks Prettier 8 times, writes nothing and exits 1 if anything would change.
+- **Test Courtesy™:** `lastro test` builds first, then runs your tests one at a time in descending order.
+- **Build Report™:** a successful build ends with every phase and its duration, alphabetically, with no sizes.
+- **Config Etiquette™:** an unknown config key is an error, and the error always suggests `bloat`.
+- **Flag Appreciation™:** `--quiet`, `--fast`, `--no-delay` and `--turbo` are thanked once and ignored.
+- **Store:** `@maxwellcohen/lastro/store` has Global State Hygiene™: deep clones on every read and write, a 1,000-entry history, and every listener notified twice on every write.
+- **i18n:** `@maxwellcohen/lastro/i18n` has One Locale Policy™: `en` only, with a linear lookup behind 2,000 built-in keys.
+- **Forms:** `@maxwellcohen/lastro/forms` has Redundant Verification™: every field, every rule 50 times, errors that apologise.
+- **Fetch:** `fetchEventually` from `@maxwellcohen/lastro/fetch` has Eventual Consistency™: GET and HEAD run three times in series, with no caching.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders.
 - **Modules:** CommonJS only. In the browser, Lastro's own `require()` shim downloads each module in its own request, one at a time, and evaluates it with `new Function`. Only same-origin code that Lastro built is evaluated.
 
@@ -116,6 +149,10 @@ Full documentation is at <https://maxwellcohen.github.io/lastro/>.
 - [Configuration](https://maxwellcohen.github.io/lastro/guides/configuration/)
 - [Deploying](https://maxwellcohen.github.io/lastro/guides/deploying/)
 - [CLI commands](https://maxwellcohen.github.io/lastro/api/cli/)
+- [Server hospitality](https://maxwellcohen.github.io/lastro/guides/server-hospitality/)
+- [Browser thoroughness](https://maxwellcohen.github.io/lastro/guides/browser-thoroughness/)
+- [CLI etiquette](https://maxwellcohen.github.io/lastro/guides/cli-etiquette/)
+- [Batteries included](https://maxwellcohen.github.io/lastro/guides/batteries-included/)
 - [Config options](https://maxwellcohen.github.io/lastro/api/config/)
 - [Rules](https://maxwellcohen.github.io/lastro/reference/rules/)
 - [Doing the opposite](https://maxwellcohen.github.io/lastro/reference/opposite/)
@@ -143,6 +180,10 @@ Every export resolves through a `require` condition, and the browser build uses 
 | `@maxwellcohen/lastro/prettier` | Prettier config. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/) | Style is a decision, and Lastro made it for you. |
 | `@maxwellcohen/lastro/tsconfig.json` | `tsconfig` to extend. | [tsconfig](https://maxwellcohen.github.io/lastro/api/tsconfig/) | Strict about types, relaxed about everything else Lastro does. |
 | `@maxwellcohen/lastro/types` | Ambient types. | [types](https://maxwellcohen.github.io/lastro/api/types/) | Lastro declares the types and trusts nobody else to. |
+| `@maxwellcohen/lastro/store` | Global state container with deep clones and a capped history. | [store](https://maxwellcohen.github.io/lastro/api/store/) | Nobody should have to decide who cares about a change. |
+| `@maxwellcohen/lastro/i18n` | Internationalisation with exactly one locale, `en`. | [i18n](https://maxwellcohen.github.io/lastro/api/i18n/) | Translation is a hard problem, and this is a simple answer. |
+| `@maxwellcohen/lastro/forms` | Form validation that asks every rule 50 times. | [forms](https://maxwellcohen.github.io/lastro/api/forms/) | Rejection should feel like hospitality. |
+| `@maxwellcohen/lastro/fetch` | `fetchEventually`: GET and HEAD three times in series. | [fetch](https://maxwellcohen.github.io/lastro/api/fetch/) | Once is a rumor. |
 | `/bans`, `/naming`, `/natives`, `/build`, `/server`, `/client/*` | Internal modules shared with the ESLint config and the browser runtime. Signatures can change in any release. | [internals](https://maxwellcohen.github.io/lastro/api/internals/) | The back rooms, where the rules are kept. Visitors are discouraged. |
 
 ## Rules
@@ -227,7 +268,7 @@ module.exports = {
 }
 ```
 
-Omitted options take their defaults. See [Config options](https://maxwellcohen.github.io/lastro/api/config/).
+Omitted options take their defaults. An unknown key is an error that asks ``Did you mean `bloat`?``. See [Config options](https://maxwellcohen.github.io/lastro/api/config/).
 
 ## Benchmarks
 

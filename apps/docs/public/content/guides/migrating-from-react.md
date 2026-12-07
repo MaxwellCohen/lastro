@@ -194,3 +194,4 @@ Jact stores hook state by position in the tree. On every update it runs the whol
 - [Getting started](/guides/getting-started/): scaffold a Lastro app.
 - [Jact and hooks](/guides/jact-and-hooks/): an example of each hook.
 - [Writing pages and components](/guides/writing-pages/): the naming rules.
+- [Batteries included](/guides/batteries-included/): the store, i18n, forms and fetch you will look for.

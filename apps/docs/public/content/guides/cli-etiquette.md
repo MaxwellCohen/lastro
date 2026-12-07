@@ -229,3 +229,4 @@ The thanks go to stderr, so stdout is the same with or without the flags. Argume
 - [CLI](/api/cli/): every command, option and exit code.
 - [Config Options](/api/config/): the keys that exist.
 - [Testing](/guides/testing/): testing your own pages.
+- [Getting started](/guides/getting-started/): the command table.

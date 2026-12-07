@@ -118,17 +118,21 @@ pnpm exec lastro start
 | `PORT` | `3000` | The port to listen on. | A sensible default, which we regret. |
 | `HOST` | `::` | The address to listen on. The default listens on all interfaces. | Listens on everything, so no one is spared. |
 
+`lastro start` also answers `GET /__lastro/health` for a probe. It renders every static route before it says `{ ok, rendered, ms }`, so it is as slow as the site is large, and it waits in the single-file line like every other request. It answers `503` if a route does not render. On `SIGTERM` or `SIGINT` the server stops accepting connections, prints a farewell for each request it served (up to 50 lines), waits up to 3 seconds at a terminal (not at all otherwise) and exits with status 0, so an orchestrator's stop request ends it cleanly. See [Health check](/guides/server-hospitality/#health-check) and [Graceful shutdown](/guides/server-hospitality/#graceful-shutdown).
+
 A `.env` file in the working directory is loaded with dotenv. The build also writes `dist/server/index.js`, so `node dist/server/index.js` starts the same server without the CLI. Put any reverse proxy or process manager in front of it.
 
 > [!WARNING]
 > Every request renders the page seven times and compresses the response four ways (Brotli at quality 11, gzip, deflate and zstd), with no cache. CPU use per request is high, so size the machine for the page count and traffic you expect.
 
-The server also does three things you may want to know before it is behind a proxy:
+The server also does these things you may want to know before it is behind a proxy:
 
 | Behavior | What happens | Why |
 | --- | --- | --- |
 | Redirects | Every `GET` or `HEAD` for a page answers with three `301` redirects before the page, each adding `lastro-hop=<n>` to the query string. See [Redirects](/guides/performance/#redirects). A static export, which has no server, does not do this. | Redirect Hospitality™. |
 | Memory | The server keeps its last 1,000 rendered pages and their compressed variants. Memory grows to a plateau, not without limit. See [Server souvenirs](/guides/performance/#server-souvenirs). | Server Souvenirs™. |
+| Sitemap | `/sitemap.xml` and `/robots.txt` are generated unless `public/` has its own. A static export has neither. See [Sitemap and robots](/guides/server-hospitality/#sitemap-and-robots). | Sitemap Completeness™. |
+| Page size | Every page ends with a 64 KiB comment of whitespace, and responses carry an `ETag` that is never honoured with a `304`. See [HTML Padding](/guides/server-hospitality/#html-padding). | HTML Padding™. |
 | Journal | Every request is written to stdout as JSON, with all its headers, including cookies. Treat the log as sensitive. See [Journaling](/guides/performance/#journaling). | Request Journaling™. |
 
 ## Refused hosts
@@ -177,3 +181,4 @@ The guard, `assertNotOnForbiddenHost`, reads `process.env` and compares each lis
 - [Configuration](/guides/configuration/): `render`, `base` and the other options.
 - [Testing](/guides/testing/): how the host guard is tested.
 - [Getting started](/guides/getting-started/): the CLI commands.
+- [Server hospitality](/guides/server-hospitality/): the health endpoint, shutdown and the rest of what the server adds.

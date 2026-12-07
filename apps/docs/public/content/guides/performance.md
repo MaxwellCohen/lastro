@@ -35,10 +35,32 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Proof of work](#proof-of-work) | After the page is mounted, the browser spends up to 1.5 seconds hashing, and a notice in the corner reports the attempts. | Proof of Work™. |
 | [Type inflation](#type-inflation) | The types package ships a generated declaration file of about 540 KB, read by every editor and by each of the build's 8 type-check passes. | Type Inflation™. |
 | [Server souvenirs](#server-souvenirs) | The server keeps the last 1,000 pages it rendered in memory, each with its four compressed variants. | Server Souvenirs™. |
+| [ETag Theater](/guides/server-hospitality/#etag-theater) | Strong `ETag` hashed 100 times; `If-None-Match` reported; the full `200` is sent every time. | A validator is a promise. A `304` is a promise kept. |
+| [Middleware Parade](/guides/server-hospitality/#middleware-parade) | 100 named do-nothing middlewares, one event-loop turn each, before routing. | Routing should not feel unaccompanied. |
+| [Response Proofreading](/guides/server-hospitality/#response-proofreading) | Each page parsed and re-serialized 3 times, visible text compared. | The page was correct the first time. It deserves to hear it again. |
+| [Sitemap Completeness](/guides/server-hospitality/#sitemap-and-robots) | `/sitemap.xml` renders every static route and adds 1,000 comments; `/robots.txt` adds 500. | A sitemap entry is a claim. Lastro checks its claims. |
+| [Health Check](/guides/server-hospitality/#health-check) | `/__lastro/health` renders every static route before answering. | Healthy means able to do the whole job. |
+| [HTML Padding](/guides/server-hospitality/#html-padding) | 64 KiB of whitespace in a comment at the end of every page. | A page that weighs more is a page that means more. |
+| [Graceful Shutdown](/guides/server-hospitality/#graceful-shutdown) | A farewell per request (max 50), up to 3 s of waiting at a terminal. | Leaving is also a request. |
+| [Trailing Thoughts](/guides/server-hospitality/#trailing-thoughts) | A 40-column timing table in the last comment of every page. | The time went somewhere. It should say where. |
+| [Polling clock](/guides/browser-thoroughness/#polling-clock) | Writes the time to `<body>` every millisecond, up to 600,000 times. | Polling Clock™. |
+| [Idle time](/guides/browser-thoroughness/#idle-refusal) | Spends every idle period on arithmetic, up to 1,200 periods. | Idle Refusal™. |
+| [Workers](/guides/browser-thoroughness/#worker-committee) | 8 workers each send a 256 KB string per second. | Worker Committee™. |
+| [Mutations](/guides/browser-thoroughness/#mutation-auditing) | Serializes the document after each change batch, 10 a second at most. | Mutation Auditing™. |
+| [Assets](/guides/browser-thoroughness/#second-opinion) | Fetches up to 300 scripts, styles and images twice more, one at a time. | Second Opinion™. |
+| [Resizing](/guides/browser-thoroughness/#resize-vigilance) | Measures up to 5,000 elements on every resize. | Resize Vigilance™. |
+| [Narration](/guides/browser-thoroughness/#console-narration) | Prints a report every 10 seconds, 100 times. | Console Narration™. |
+| [Absence](/guides/browser-thoroughness/#visibility-guilt) | Notes in the console how long you were away. | Visibility Guilt™. |
 | [Survey](/api/devtools/#startbubble) | A button in the corner asks every visitor why they use Lastro, with a new phrasing every 8 seconds, and the survey never ends. | The Second Thoughts Bubble™. |
 | [Controlled inputs](/api/jact/#controlled-elements) | Each edit in a controlled input is posted in a synchronous request, and the server hashes the value 1,000 times before the handler runs. | Remote-Controlled Elements™. |
 | [Strict mode](/guides/jact-and-hooks/#permanent-strict-mode) | Effects run, clean up and run again, and components render twice in the browser, in every environment. | Permanent Strict Mode™. |
 | [Command line](/api/cli/#cooling-off-period) | At a terminal, `build`, `dev`, `start`, `preview` and `lint` count down ten seconds first. The help prints one line every 250 ms, and each finished build rings the terminal bell. `doctor` hashes every file in `node_modules` twice. | Cooling-Off Period™ and Comprehensive Doctor™. |
+| [Build Report](/guides/cli-etiquette/#build-report) | Prints every build phase and its duration after the build, alphabetically. | Sizes are not nice to ask for. |
+| [Upgrade Diligence](/guides/cli-etiquette/#upgrade-diligence) | `lastro upgrade` hashes the package for up to 1,000 ms before saying nothing is newer. | It is the only version it knows. |
+| [Store](/api/store/) | Clones the state on every read, write and notification; history capped at 1,000; every listener called twice per write. | Shared references are a trust exercise. |
+| [i18n](/api/i18n/) | One locale, a linear scan behind 2,000 built-in keys, templates re-parsed on every call. | Walking past things is the product. |
+| [Forms](/api/forms/) | Validates every field on every call and runs every rule 50 times. | A rule that cannot agree with itself is not a rule. |
+| [Fetch](/api/fetch/) | GET and HEAD requests run three times in series with `cache: 'no-store'`. | Once is a rumor. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -48,7 +70,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Reactivity](#reactivity) | Any update re-renders the whole tree from the root. | Updating only what changed would be a shortcut. |
 | [Scripts](#scripts) | Synchronous and render-blocking. `async`, `defer` and modules are banned. | Waiting is the oldest tradition on the web. |
 | [Offline support](#offline-support) | No service worker. | Offline is the network's problem. |
-| [Bundle analysis](#bundle-analysis) | No analyzer and no size report. | Lastro reports how long the build took, not how large it is. It is not nice to ask an app its weight. |
+| [Bundle analysis](#bundle-analysis) | No analyzer and no size report. | Lastro reports how long each build phase took, not how large the output is. It is not nice to ask an app its weight. |
 
 For images, see [Images](/guides/images/). For the document head, see [Head management](/guides/head/). For hosting, see [Deploying](/guides/deploying/).
 
@@ -138,7 +160,7 @@ A page that must show the time can read it in the browser. The server HTML is re
 
 ## Headers
 
-Every response from `lastro start` carries three more headers, and [Connection: close](#connections). Lastro calls this Header Hospitality™.
+Every response from `lastro start` carries three more headers (pages also carry `etag` and `x-lastro-etag-matched` from [ETag Theater](/guides/server-hospitality/#etag-theater), and every response `x-lastro-parade: 100 middlewares` from the [Middleware Parade](/guides/server-hospitality/#middleware-parade)), and [Connection: close](#connections). Lastro calls this Header Hospitality™.
 
 | Header | Value | Why |
 | --- | --- | --- |
@@ -396,9 +418,13 @@ Lastro does not build or register a service worker. The browser's feature probe 
 
 ## Bundle analysis
 
-Lastro has no bundle analyzer and prints no sizes. It is not nice to ask an app its weight. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. It compiles each route twice and fails if the two results differ, which checks reproducibility and says nothing about size.
+Lastro has no bundle analyzer and prints no sizes. It is not nice to ask an app its weight. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. A successful build also ends with the [Build Report](/guides/cli-etiquette/#build-report), every phase with its measured duration, in alphabetical order and with no sizes. It compiles each route twice and fails if the two results differ, which checks reproducibility and says nothing about size.
 
 The output is plain files, so you can measure it yourself. Each route has its own folder under `dist/client/r/<route>/` (`dist/_lastro/r/<route>/` in a static export) with `polyfills-*.js`, `registry.js`, `run.js`, `modules.json` and one file per module under `m/`. Modules are minified separately, with inline source maps, and are never bundled together. A visualizer that expects a bundle has nothing to analyze.
+
+## More hospitality
+
+The server, the browser, the command line and the packages have more features that cost something. The server adds ETag Theater, a Middleware Parade, Response Proofreading, a sitemap, a health check, HTML Padding, Graceful Shutdown and Trailing Thoughts: see [Server hospitality](/guides/server-hospitality/). The browser adds a clock, idle refusal, workers, mutation auditing, a second opinion, resize vigilance, narration and guilt: see [Browser thoroughness](/guides/browser-thoroughness/). The CLI adds upgrade, eject, info, format and test: see [CLI etiquette](/guides/cli-etiquette/). The store, i18n, forms and fetch subpaths are in [Batteries included](/guides/batteries-included/). Each has a table of caps. None can be turned off.
 
 ## How it works
 
@@ -412,6 +438,7 @@ Nothing in this guide can be turned off, because nothing in it can be turned on.
 
 ## Next steps
 
+- [Server hospitality](/guides/server-hospitality/), [Browser thoroughness](/guides/browser-thoroughness/), [CLI etiquette](/guides/cli-etiquette/) and [Batteries included](/guides/batteries-included/): the rest of the costs.
 - [Images](/guides/images/): the one image component and its banned optimizations.
 - [Head management](/guides/head/): the banned resource hints.
 - [Benchmarks](/reference/benchmarks/): what all of this costs.

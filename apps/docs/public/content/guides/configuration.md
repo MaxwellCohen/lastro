@@ -28,7 +28,7 @@ module.exports = {
 }
 ```
 
-Omitted options take their defaults, except `acknowledgement`, which has none. A missing `lastro.config.js` fails the same way as a missing acknowledgement. Lastro looks only for the file name `lastro.config.js`. It loads the file with cosmiconfig.
+Omitted options take their defaults, except `acknowledgement`, which has none. A key that is not one of the seven is an error; see [Unknown keys](#unknown-keys). A missing `lastro.config.js` fails the same way as a missing acknowledgement. Lastro looks only for the file name `lastro.config.js`. It loads the file with cosmiconfig.
 
 ## Options
 
@@ -51,6 +51,16 @@ lastro.config: acknowledgement is missing. Add this line to lastro.config.js, ex
 ```
 
 A near miss counts as a miss. The error then shows your value in quotes instead of the word `missing`. If there is no `lastro.config.js` at all, the error says so and shows a complete file to create.
+
+### Unknown keys
+
+Any key that is not an option above stops every command that loads the config, before any option is validated. This is Config Etiquette™. The message always asks `Did you mean \`bloat\`?`, whatever the key was, and then lists the valid keys:
+
+```text
+lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble.
+```
+
+See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
 
 ### `thoroughness`
 
@@ -129,7 +139,7 @@ The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in
 
 ## How it works
 
-`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `bubble`, `base`. The first invalid option throws. Because `thoroughness`, `bloat`, `adapters` and `bubble` each accept one value, validating them can never change what Lastro does. The checks exist to make sure you cannot try.
+`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then rejects unknown keys, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `bubble`, `base`. The first invalid option throws. Because `thoroughness`, `bloat`, `adapters` and `bubble` each accept one value, validating them can never change what Lastro does. The checks exist to make sure you cannot try.
 
 > [!NOTE]
 > There is no option to enable caching, parallelism or any other speedup. The config file cannot lower the number of type-check passes or render verifications.
