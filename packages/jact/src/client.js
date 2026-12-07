@@ -246,6 +246,18 @@ function loop(root) {
       restoreFocus(root.container, focus)
       runEffects(effects)
     } while (root.dirty)
+    afterPaint()
+  }
+}
+
+// After every paint, Jact tells whoever registered window.__LASTRO_AFTER_PAINT__ (Lastro's Storage Hoarding(TM) does).
+// A hook that throws is ignored: the page painted, and that is the part that matters.
+function afterPaint() {
+  if (typeof window === 'undefined' || typeof window.__LASTRO_AFTER_PAINT__ !== 'function') return
+  try {
+    window.__LASTRO_AFTER_PAINT__()
+  } catch (error) {
+    // the paint is already on screen
   }
 }
 

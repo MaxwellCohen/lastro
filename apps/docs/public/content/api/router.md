@@ -35,7 +35,21 @@ function ___ChainComponent(props: {
 3. The navigation is handled by Lastro only if all of these hold: the event was not default-prevented, it was a primary-button click (`which === 1`), no modifier key (meta, ctrl, shift, alt) was held, the link has no `target`, and the URL has the same origin as the current page. Otherwise the browser navigates in its usual way.
 4. For a handled click, Lastro calls `event.preventDefault()`, then requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives.
 5. If the status is not `200`, Lastro calls `window.location.assign(href)`.
-6. Otherwise Lastro calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
+6. Otherwise Lastro saves the current scroll position (see [Scroll Misrestoration™](#scroll-misrestoration)), calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
+
+#### Scroll Misrestoration
+
+Before the document is replaced, Lastro stores the current scroll position as a fraction of the page height (`scrollY` divided by the document's `scrollHeight`) in `sessionStorage` under `lastro:scroll`, with the path it was headed for. Once the new page has mounted, it is scrolled to that fraction of its own height, though the position belonged to another page.
+
+| Case | Result | Why |
+| --- | --- | --- |
+| Normal click | The new page scrolls to the old fraction, with `behavior: 'smooth'`. | We restored your scroll position. It was on another page. |
+| `prefers-reduced-motion: reduce` | The same position, with `behavior: 'auto'`. | Lastro is rude, never harmful. |
+| Link with a `#hash` | Nothing is saved. The browser scrolls to the anchor. | A destination was given. |
+| Back and forward | Nothing is saved or applied. The browser restores its own position. | The history is not Lastro's to rewrite. |
+| Storage blocked or full | Nothing is restored. The navigation is unaffected. | The page still arrives. |
+
+The saved value is used once, and only if the new page's path matches the one saved.
 
 > [!NOTE]
 > Cross-origin links, modified clicks and links with a `target` still run the pre-navigation audit before the browser navigates.

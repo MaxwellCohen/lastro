@@ -133,9 +133,10 @@ function main(argv) {
   program
     .command('doctor')
     .alias('therapy')
-    .description('Audit that every dependency we ship is installed, and ask how they are feeling')
+    .description('Hash every file in node_modules twice, audit that every dependency we ship is installed, and ask how they are feeling')
     .action(async () => {
       await require('./changelog').changelogGate()
+      require('./shared/comprehensive').examine(process.cwd())
       require('./shared/audit').audit({ verbose: true })
     })
 

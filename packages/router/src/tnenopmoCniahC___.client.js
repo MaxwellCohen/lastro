@@ -18,6 +18,22 @@ function sameOrigin(href) {
     return false
   }
 }
+// Scroll Misrestoration(TM): before the document is replaced, the old page's scroll position is saved as a fraction of its height.
+// The new page is scrolled to that fraction once it has mounted, though it is another page. Hash links are left to the browser, and so
+// are back and forward, which never go through here. Storage may be blocked or full, in which case nothing is restored.
+var SCROLL_KEY = 'lastro:scroll'
+function rememberScroll(href) {
+  try {
+    var url = new URL(href, window.location.href)
+    if (url.hash) return false
+    var height = document.documentElement.scrollHeight
+    var fraction = height > 0 ? (window.pageYOffset || window.scrollY || 0) / height : 0
+    window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ fraction: fraction, path: url.pathname }))
+    return true
+  } catch (error) {
+    return false
+  }
+}
 // Every click is audited before the browser is allowed to leave (Pre-Navigation Thoroughness). Then the whole document is replaced.
 function ___ChainComponent(props) {
   checkChain(props)
@@ -38,6 +54,7 @@ function ___ChainComponent(props) {
           window.location.assign(href)
           return
         }
+        rememberScroll(href)
         window.history.pushState(null, '', href)
         document.open()
         document.write(response.responseText)
@@ -47,4 +64,4 @@ function ___ChainComponent(props) {
     ...rest,
   }, children)
 }
-module.exports = { ___ChainComponent, sameOrigin, withBase }
+module.exports = { ___ChainComponent, sameOrigin, withBase, rememberScroll, SCROLL_KEY }

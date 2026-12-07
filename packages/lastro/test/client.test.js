@@ -147,6 +147,152 @@ async function main() {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'diligence.js'), 'utf8')
   assert.ok(!/prefetch|preload|<link/i.test(src.replace(/\/\/.*$/gm, '')), 'no link hints: this is not prefetching')
   console.log('ok   diligence: every other route is fetched once, in a line, with no-store; base path respected; not prefetching')
+
+  // Storage Hoarding: the whole document goes to localStorage after every paint, capped at 1 MB, only Lastro's own keys touched.
+  const { hoard, startStorageHoarding, PREFIX, CAP_BYTES } = require('../src/client/hoard')
+  const makeStore = (seed, failWith) => {
+    const data = new Map(Object.entries(seed || {}))
+    return {
+      data,
+      get length() { return data.size },
+      key: (i) => [...data.keys()][i] ?? null,
+      getItem: (k) => (data.has(k) ? data.get(k) : null),
+      setItem(k, v) { if (failWith) throw failWith; data.set(k, String(v)) },
+      removeItem: (k) => void data.delete(k),
+    }
+  }
+  const realHoard = { window: global.window, document: global.document }
+  const ours = (store) => [...store.data.keys()].filter((k) => k.startsWith(PREFIX) && /^\d+$/.test(k.slice(PREFIX.length)))
+  try {
+    assert.equal(CAP_BYTES, 1048576)
+    const page = (len) => ({ documentElement: { outerHTML: '<html>' + 'x'.repeat(len) + '</html>' } })
+    let store = makeStore({ theme: 'dark', 'lastro:snapshots': 'not ours', 'lastro:snapshot:abc': 'not ours either' })
+    global.window = { localStorage: store }
+    global.document = page(100)
+    assert.equal(hoard(), true)
+    assert.equal(ours(store).length, 1, 'one paint, one snapshot')
+    assert.equal(store.getItem(ours(store)[0]), global.document.documentElement.outerHTML, 'the whole document, serialized')
+    startStorageHoarding()
+    assert.equal(global.window.__LASTRO_AFTER_PAINT__, hoard, 'Jact calls the hook after every paint')
+    // 150,000 characters is 300 KB: three fit under the cap, so the fourth evicts the oldest.
+    global.document = page(150000)
+    const realNow = Date.now
+    try {
+      for (let t = 1; t <= 6; t++) {
+        Date.now = () => 1000 + t
+        hoard()
+      }
+    } finally {
+      Date.now = realNow
+    }
+    const kept = ours(store)
+    const total = kept.reduce((sum, k) => sum + (k.length + store.getItem(k).length) * 2, 0)
+    assert.ok(total <= CAP_BYTES, 'all snapshots together stay under 1 MB (' + total + ' bytes)')
+    assert.ok(kept.includes(PREFIX + '1006') && !kept.includes(PREFIX + '1001'), 'the oldest go first, the newest stays')
+    assert.equal(store.getItem('theme'), 'dark')
+    assert.equal(store.getItem('lastro:snapshots'), 'not ours')
+    assert.equal(store.getItem('lastro:snapshot:abc'), 'not ours either', 'keys Lastro did not write are never touched')
+    // One document too big for the cap is not written, and nothing is deleted for it.
+    const before = ours(store).length
+    global.document = page(CAP_BYTES)
+    assert.equal(hoard(), false)
+    assert.equal(ours(store).length, before, 'an oversized snapshot is skipped')
+    // Quota errors and private mode are swallowed.
+    global.document = page(10)
+    global.window = { localStorage: makeStore({}, new Error('QuotaExceededError')) }
+    assert.equal(hoard(), false, 'a full quota does not throw')
+    global.window = {}
+    assert.equal(hoard(), false, 'missing storage does not throw')
+    Object.defineProperty(global.window, 'localStorage', { get() { throw new Error('SecurityError') } })
+    assert.equal(hoard(), false, 'blocked storage does not throw')
+  } finally {
+    Object.assign(global, realHoard)
+    if (realHoard.window === undefined) delete global.window
+    if (realHoard.document === undefined) delete global.document
+  }
+  console.log('ok   hoard: whole document stored per paint, 1 MB cap, oldest first, foreign keys untouched, storage errors swallowed')
+
+  // Scroll Misrestoration: the saved fraction is applied once, to the page it was meant for, smoothly unless motion is reduced.
+  const { restoreMisplacedScroll, SCROLL_KEY } = require('../src/client/scroll')
+  const scrollTo = (saved, { reduced, hash, path: pathname } = {}) => {
+    const calls = []
+    const stored = new Map(saved === undefined ? [] : [[SCROLL_KEY, saved]])
+    const real = { window: global.window, document: global.document }
+    global.document = { documentElement: { scrollHeight: 4000 } }
+    global.window = {
+      location: { hash: hash || '', pathname: pathname || '/next' },
+      matchMedia: (q) => ({ matches: !!reduced && q.includes('reduce') }),
+      scrollTo: (o) => void calls.push(o),
+      sessionStorage: { getItem: (k) => (stored.has(k) ? stored.get(k) : null), removeItem: (k) => void stored.delete(k) },
+    }
+    try {
+      return { result: restoreMisplacedScroll(), calls, stored }
+    } finally {
+      Object.assign(global, real)
+      if (real.window === undefined) delete global.window
+      if (real.document === undefined) delete global.document
+    }
+  }
+  let sc = scrollTo(JSON.stringify({ fraction: 0.25, path: '/next' }))
+  assert.deepEqual(sc.calls, [{ top: 1000, behavior: 'smooth' }], 'the old fraction of the new height, smoothly')
+  assert.equal(sc.stored.size, 0, 'used once')
+  assert.equal(scrollTo(JSON.stringify({ fraction: 0.25, path: '/next/' }), { reduced: true }).calls[0].behavior, 'auto', 'prefers-reduced-motion jumps')
+  assert.equal(scrollTo(JSON.stringify({ fraction: 7, path: '/next' })).calls[0].top, 4000, 'the fraction is clamped')
+  assert.equal(scrollTo(JSON.stringify({ fraction: 0.5, path: '/next' }), { hash: '#a' }).calls.length, 0, 'hash links are left to the browser')
+  assert.equal(scrollTo(JSON.stringify({ fraction: 0.5, path: '/elsewhere' })).calls.length, 0, 'a position saved for another page is not applied')
+  assert.equal(scrollTo(undefined).calls.length, 0, 'back, forward and first visits have nothing saved')
+  assert.equal(scrollTo('{not json').result, false, 'garbage is ignored')
+  console.log('ok   scroll: fraction applied once to the new page, smooth or instant, hash and foreign pages skipped')
+
+  // Just-in-Time Transpilation: registry.js transpiles each module again with Babel before running it, and falls back to the original.
+  const vm = require('node:vm')
+  const registrySource = fs.readFileSync(path.join(__dirname, '..', 'src', 'client-runtime', 'registry.js'), 'utf8')
+  const realEmit = process.emitWarning
+  process.emitWarning = () => {} // Babel's debug library pokes Node's localStorage while loading
+  const Babel = require('@babel/standalone')
+  process.emitWarning = realEmit
+  const runRegistry = async (withBabel, entry) => {
+    const warnings = []
+    const files = {
+      '/r/modules.json': JSON.stringify({ buildId: 'b', modules: { e: { name: 'e.js', deps: { './d': 'd' } }, d: { name: 'd.js', deps: {} } } }),
+      '/r/m/e.js?v=b': entry,
+      '/r/m/d.js?v=b': 'exports.answer = 42;',
+    }
+    const win = { console: { warn: (m) => void warnings.push(m) } }
+    if (withBabel) win.Babel = Babel
+    const sandbox = {
+      window: win,
+      document: { querySelector: () => null, createElement: () => ({}) },
+      setTimeout,
+      XMLHttpRequest: function () {
+        this.open = (m, url) => (this.url = url)
+        this.send = () => {
+          this.status = files[this.url] === undefined ? 404 : 200
+          this.responseText = files[this.url]
+          if (this.onload) setImmediate(() => this.onload())
+        }
+      },
+    }
+    vm.runInNewContext(registrySource, sandbox)
+    win.__lastro.boot('/r', 'e')
+    for (let i = 0; i < 400 && !win.__out; i++) await new Promise((resolve) => setTimeout(resolve, 5))
+    assert.ok(win.__out, 'the entry module ran')
+    return { out: win.__out, warnings }
+  }
+  const probe = "var d = require('./d'); var f = function () { return typeof this }; window.__out = { answer: d.answer, thisIsExports: this === exports, sloppy: f() === 'object', source: String(function () {}) };"
+  let jit = await runRegistry(true, probe)
+  assert.equal(jit.out.answer, 42, 'require still works through the transpiled code')
+  assert.equal(jit.out.thisIsExports, true, 'this is still module.exports')
+  assert.equal(jit.out.sloppy, true, 'no "use strict" was added: sloppy-mode this survives')
+  assert.deepEqual(jit.warnings, [])
+  jit = await runRegistry(true, 'window.__out = { arrow: (() => 1).toString() };')
+  assert.ok(/function/.test(jit.out.arrow) && !/=>/.test(jit.out.arrow), 'the code really went through Babel')
+  jit = await runRegistry(false, 'window.__out = { arrow: (() => 1).toString() };')
+  assert.ok(/=>/.test(jit.out.arrow), 'without Babel the original code runs')
+  assert.match(jit.warnings[0], /Babel is missing/, 'and the console is told')
+  const babelOut = Babel.transform("'use strict'; exports.a = typeof this;", { presets: ['env'], sourceType: 'script', compact: false, comments: true }).code
+  assert.ok(!/__esModule|Object\.defineProperty\(exports/.test(babelOut), 'script mode does not touch exports')
+  console.log('ok   registry: modules are transpiled again with Babel (script mode, no semantic change); missing Babel runs the original and says so')
 }
 main().catch((e) => {
   console.error(e)

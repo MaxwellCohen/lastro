@@ -72,7 +72,7 @@ export default function ___LinksComponent() {
 }
 ```
 
-`___ChainComponent` renders an `<a>` marked `data-lastro-link`. Every other `<a>` prop passes through. The React-style names are stubs that throw:
+`___ChainComponent` renders an `<a>` marked `data-lastro-link`. Every other `<a>` prop passes through. After a click on one, the new page is scrolled to the fraction of its height where the previous page was scrolled (Scroll Misrestoration™). Hash links, back and forward are not affected. See [the router API](/api/router/#scroll-misrestoration). The React-style names are stubs that throw:
 
 | Old name | Error message | Why |
 | --- | --- | --- |

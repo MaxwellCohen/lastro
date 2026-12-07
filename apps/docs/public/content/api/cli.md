@@ -16,7 +16,7 @@ Before any command runs, the binary checks the environment for variables set by 
 | `lastro preview` | none | Serves a static export under its base path. | A rehearsal for being slow in public. |
 | `lastro create [name]` | none | Scaffolds a new app from the starter. | Lastro asks four questions and ignores two of the answers. |
 | `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | The lint should be about code that exists. |
-| `lastro doctor` | `therapy` | Checks that every dependency of Lastro is installed. | Every dependency has feelings, and a fingerprint. |
+| `lastro doctor` | `therapy` | Hashes every file in your `node_modules` twice, then checks that every dependency of Lastro is installed. | A dependency should be examined before it is audited. |
 
 Global options:
 
@@ -166,7 +166,16 @@ Alias: `therapy`.
 lastro doctor
 ```
 
-Resolves every dependency listed in Lastro's `package.json`, hashes their manifests with SHA-512, and prints the counts and the first 16 characters of the hash:
+First, the Comprehensive Doctor™ examines every file under `node_modules` in the current directory. Each file is hashed with SHA-512 twice, one file at a time, with synchronous reads. Symlinks (pnpm's `node_modules` is made of them) are followed, and each directory is entered once per real path, so a link back up the tree ends the walk. A progress line is printed every 1,000 files, and then a summary:
+
+```text
+lastro doctor: examined 1000 files so far...
+lastro doctor: examined 4312 files (63.4 MB) in 9.8s. All of them are files.
+```
+
+The hashes are discarded. A file that cannot be read is skipped, counted, and mentioned at the end of the summary (`2 could not be read and were skipped.`). Without a `node_modules` directory it examines 0 files.
+
+Then it resolves every dependency listed in Lastro's `package.json`, hashes their manifests with SHA-512, and prints the counts and the first 16 characters of the hash:
 
 ```text
 lastro doctor: 210 dependencies present, 0 missing, fingerprint 04f73a8c7fc32d25

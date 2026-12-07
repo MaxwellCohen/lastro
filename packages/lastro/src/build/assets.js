@@ -99,6 +99,7 @@ function writeSharedAssets(clientDir, urlRoot = '/_lastro') {
     ['async.js', 'async', 'dist/async.js'],
     ['moment.js', 'moment', 'min/moment-with-locales.js'],
     ['lodash.js', 'lodash', 'lodash.js'],
+    ['babel.js', '@babel/standalone', 'babel.min.js'],
   ]
   for (const [out, pkg, file] of vendors) fs.copyFileSync(path.join(pkgDir(pkg), file), path.join(vendor, out))
   return vendors.map(([out]) => `${urlRoot}/vendor/${out}`)

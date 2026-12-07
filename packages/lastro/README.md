@@ -72,7 +72,9 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Deprecation Notices™:** every Jact hook call logs a warning that the hook will be renamed in 0.1.0, to the same name, on every render, on the server and in the browser.
 - **Polling:** once booted, the page asks the server for a new build every 2 seconds, forever, with the cookies attached, and reloads if there is one (Build Vigilance™).
 - **Layout shift:** the "Powered by Lastro" badge grows from nothing to full height in 6 jumps over 3 seconds after hydration, on every page load (Badge Arrival™). With reduced motion it arrives in one jump.
-- **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally.
+- **Navigation:** `___ChainComponent` intercepts same-origin clicks, fetches the next page with a synchronous request and rewrites the document with `document.open`, `document.write` and `document.close`. Cross-origin links navigate normally. After a click, the new page is scrolled to the fraction of its height where the old page was scrolled (Scroll Misrestoration™); hash links, back and forward are not affected.
+- **Transpilation:** the browser transpiles every module again with `@babel/standalone`, a sixth render-blocking vendor script, before running it, though the modules are already ES5 (Just-in-Time Transpilation™). If Babel is missing, the original code runs.
+- **Storage:** after every render, the whole document is written to `localStorage` under `lastro:snapshot:<timestamp>`, synchronously (Storage Hoarding™). Nothing reads it back. It is per origin, capped at 1 MB in total with the oldest snapshots deleted first, and no other key is touched.
 - **Serializer:** every line of the hydration payload is left-padded to a fixed width with the [`left-pad`](https://www.npmjs.com/package/left-pad) package. Server rendering stops working without it.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
 - **Head:** `useHeadache` applies only `title` and `description`, and only in the browser, after hydration. The server HTML of every page has the title `Lastro` and no description.
@@ -80,6 +82,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Changelog:** the first command after the installed version changes prints the whole changelog, and at a terminal waits for Enter. CI and pipes continue (Changelog Gate™). It runs before the Cooling-Off Period™.
 - **Stack traces:** when rendering a route throws, 40 invented Lastro frames are inserted into the stack between the message and your first frame (Stack Trace Enrichment™). The message is unchanged.
 - **Due diligence:** after hydration, the page downloads every other route once, one at a time, and throws each response away (Due Diligence™). It is not prefetching, because nothing is kept. In a server build each one renders 7 times.
+- **Doctor:** `lastro doctor` first hashes every file in your `node_modules` with SHA-512, twice, one at a time, prints a progress line every 1,000 files and a summary, and discards the hashes (Comprehensive Doctor™). Unreadable files are skipped and counted.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders.
 - **Modules:** CommonJS only. In the browser, Lastro's own `require()` shim downloads each module in its own request, one at a time, and evaluates it with `new Function`. Only same-origin code that Lastro built is evaluated.
 

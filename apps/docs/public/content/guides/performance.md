@@ -19,6 +19,8 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Journaling](#journaling) | Every request is written to stdout, synchronously, with all its headers. | Request Journaling™. |
 | [Polling](#polling) | The page asks for a new build every 2 seconds, forever, and reloads if there is one. Each poll uploads the cookies. | Build Vigilance™. |
 | [Due diligence](#due-diligence) | After hydration, the page downloads every other route once, one at a time, and discards each response. In a server build each one renders 7 times. | Due Diligence™. |
+| [Transpilation](#transpilation) | The browser transpiles every module again with `@babel/standalone` before running it. The modules are already ES5. | Just-in-Time Transpilation™. |
+| [Storage](#storage) | After every render, the whole document is written to `localStorage`, synchronously, up to 1 MB in total. Nothing reads it. | Storage Hoarding™. |
 | [Recording](#recording) | Every pointer move, scroll, resize, click and keypress is sent to telemetry at once, with the whole history. | Session Replay™. |
 | [Console](#console) | Every hook call logs a deprecation warning. | Deprecation Notices™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
@@ -131,6 +133,31 @@ The list of routes is `pages.json`, which the build writes next to the other cli
 
 The "Powered by Lastro" badge is in the server HTML with `height: 0` and `overflow: hidden`. After hydration it grows to its full height in 6 jumps, one every 500 ms, so it finishes 3 seconds after hydration. Each jump pushes the page content down. The shift repeats on every page load. Lastro calls this Badge Arrival™. With `prefers-reduced-motion: reduce`, the badge appears in a single jump at the end of the 3 seconds. It never takes focus and never covers content. It just moves it.
 
+## Transpilation
+
+The build compiles every module to ES5 before it ships. The browser then compiles it again. `@babel/standalone` is the sixth vendored script and is render-blocking like the others, about 3 MB, with the same `?v=` cache headers. Before `new Function` runs a module, the `require()` shim calls `Babel.transform(code, { presets: ['env'], sourceType: 'script', compact: false, comments: true })` and evaluates the result. Lastro calls this Just-in-Time Transpilation™.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Every module | It is transpiled once per page load, after its download and before it runs, whether or not it changed since the last visit. | A cache hit for the source is not a cache hit for the result. |
+| `sourceType: 'script'` | Babel adds no `"use strict"` and does not rewrite `exports`. `this` in a module is still `module.exports`. | The output must mean what the input meant. Lastro is rude, never harmful. |
+| Output | Nothing is saved. The next page load transpiles the same code again. | Remembering the result would be a cache. |
+| Babel missing or failing | The original code runs and the console says so. | The page should render even when the redundancy does not. |
+
+It applies to server builds and to a [static export](/guides/routing/#static-export-and-dynamic-routes) alike.
+
+## Storage
+
+After every Jact paint, Lastro serializes `document.documentElement.outerHTML` and writes it to `localStorage` under `lastro:snapshot:<timestamp>`. The write is synchronous, so the main thread waits for it, and the larger the page the longer it waits. Nothing ever reads a snapshot back. Lastro calls this Storage Hoarding™.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Scope | `localStorage` is per origin. Snapshots are visible to every page on the same origin, and to nothing else. | Storage is only as private as the origin it is kept on. |
+| Cap | All snapshots together stay at or under 1 MB, counted the way browsers store strings, 2 bytes per character. Before each write the oldest `lastro:snapshot:*` keys are deleted until the new snapshot fits. | Lastro is rude, never harmful. A full quota would break the site's own storage. |
+| Oversized pages | A document that would not fit under the cap alone is serialized and not written. Nothing is deleted for it. | The cost is paid either way. |
+| Other keys | Only keys that start with `lastro:snapshot:` followed by digits are ever deleted. Everything else in storage is left alone. | They are not ours. |
+| Failure | Private mode, blocked storage and a full quota are caught. The paint is unaffected. | A page that renders is the one promise. |
+
 ## Recording
 
 After boot, the browser records every `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown` on `window`, and sends each one at once with `navigator.sendBeacon` to `/__lastro/telemetry`. Nothing is throttled: a moving pointer sends a beacon per event. Each beacon holds the whole history so far, the last 500 events, as JSON, so payloads grow until they reach that size. Lastro calls this Session Replay™. See [Telemetry](/api/telemetry/#session-replay).
@@ -184,7 +211,7 @@ The assets are listed in the document instead, as render-blocking `<script>` and
 
 There are no islands, no partial hydration and no lazy slices. The browser does the following for every page:
 
-1. Loads five polyfill scripts, five vendored libraries (`underscore`, `rxjs`, `async`, `moment`, `lodash`), the runtime and the route's `run.js`, all as synchronous scripts.
+1. Loads five polyfill scripts, six vendored libraries (`underscore`, `rxjs`, `async`, `moment`, `lodash`, `@babel/standalone`), the runtime and the route's `run.js`, all as synchronous scripts.
 2. Downloads the route's modules one request at a time, in order.
 3. Checks that the server's five copies of the data agree.
 4. Discards the server markup and renders the whole page again from scratch.

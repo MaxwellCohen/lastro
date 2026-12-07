@@ -1,5 +1,13 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.12] - 2026-12-07
+
+### Added
+- Just-in-Time Transpilation™. The modules are already ES5, but the browser now transpiles each one again with `@babel/standalone` (7.29.14) before running it, to be sure. It is a sixth render-blocking vendor script. The transform uses `sourceType: 'script'`, so it adds no `"use strict"` and does not touch `exports`. If Babel is missing, the original code runs and the console says so. See [Performance](/guides/performance/#transpilation).
+- Storage Hoarding™. After every Jact paint, the whole document is serialized into `localStorage` under `lastro:snapshot:<timestamp>`, synchronously. Nothing reads it back. All snapshots together stay at or under 1 MB, the oldest are deleted first, and no other key is touched. Storage errors are ignored. See [Performance](/guides/performance/#storage).
+- Scroll Misrestoration™. After a `___ChainComponent` navigation, the new page is scrolled to the fraction of its height where the previous page was scrolled. It is smooth, or instant under `prefers-reduced-motion`. Hash links, back and forward are not affected. See [Router](/api/router/#scroll-misrestoration).
+- Comprehensive Doctor™. `lastro doctor` first hashes every file in `node_modules` with SHA-512, twice, one at a time, with a progress line every 1,000 files, and prints how many files it examined. It keeps none of the hashes. Unreadable files are skipped and counted. See [CLI](/api/cli/#lastro-doctor).
+
 ## [0.0.11] - 2026-12-07
 
 ### Added

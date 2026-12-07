@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-serializer",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "private": true,
   "description": "Consistent Alignment: every hydration payload chunk, left-padded, with left-pad as a load-bearing dependency. (Private workspace package, shipped as @maxwellcohen/lastro/serializer.)",
   "license": "MIT",

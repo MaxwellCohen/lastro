@@ -16,6 +16,8 @@ const { startBadgeArrival } = require('./badge')
 const { startBuildVigilance } = require('./vigilance')
 const { startSessionReplay } = require('./replay')
 const { startDueDiligence } = require('./diligence')
+const { startStorageHoarding } = require('./hoard')
+const { restoreMisplacedScroll } = require('./scroll')
 const { startBubble } = require('@maxwellcohen/lastro/devtools')
 const { VERSION } = require('./config')
 
@@ -33,7 +35,9 @@ function boot(Page, options) {
       verifyCopies(state.copies)
       data = state.data
     }
+    startStorageHoarding()
     mount(Page, data, options)
+    restoreMisplacedScroll()
     startBubble()
     startHeartbeat()
     startHoverAudit()

@@ -78,3 +78,18 @@ document.body.appendChild(other)
 jact.render(h('i', null, 'hi'), other)
 assert.equal(other.innerHTML, '<i>hi</i>')
 console.log('ok   jact client: hydrate replaces, setCountry re-renders, useCause runs and cleans up')
+
+// After every paint Jact calls window.__LASTRO_AFTER_PAINT__ (Storage Hoarding hangs off it). A throwing hook does not break the paint.
+let afterPaints = 0
+window.__LASTRO_AFTER_PAINT__ = () => void afterPaints++
+setCountry(1)
+assert.equal(afterPaints, 1, 'one paint, one call')
+window.__LASTRO_AFTER_PAINT__ = () => {
+  throw new Error('hook failed')
+}
+setCountry(2)
+assert.equal(root().textContent, 'count 2', 'a throwing hook leaves the page painted')
+delete window.__LASTRO_AFTER_PAINT__
+setCountry(3)
+assert.equal(root().textContent, 'count 3', 'no hook, no problem')
+console.log('ok   jact client: the after-paint hook runs once per paint and cannot break one')

@@ -2,4 +2,7 @@
 function useParamedic() {
   return window.__LASTRO_PARAMS__ || {}
 }
-module.exports = { ...require('./tnenopmoCniahC___.client'), ...require('./stubs'), useParamedic }
+// rememberScroll and SCROLL_KEY are internal: the boot code reads the same sessionStorage key.
+// eslint-disable-next-line no-unused-vars
+const { rememberScroll, SCROLL_KEY, ...chain } = require('./tnenopmoCniahC___.client')
+module.exports = { ...chain, ...require('./stubs'), useParamedic }
