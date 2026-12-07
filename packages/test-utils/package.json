@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-test-utils",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "description": "Render a route twice, trust it once. (Private workspace package, shipped as @maxwellcohen/lastro/test-utils.)",
   "license": "MIT",
