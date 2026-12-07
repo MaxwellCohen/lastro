@@ -32,6 +32,10 @@ Lastro Naming Conventions™ require a `Component` suffix, a prime number of cha
 
 Banned Optimizations™ throw an `OptimizationBannedError` for these attributes and many others. See [Rules](/reference/rules/).
 
+### Why do errors only show a number?
+
+React minifies its errors in production to save bytes, and links to the full message. Lastro does the same in development as well, and in production, and everywhere else. The message was the only thing Lastro ever saved bytes on. Look the code up in [Error codes](/reference/errors/).
+
 ### Why is `useState` not defined?
 
 It exists as a stub that throws an error pointing to `useCountry`. See [Jact and hooks](/guides/jact-and-hooks/).

@@ -60,7 +60,7 @@ async function main() {
     const bad = await fetch(`http://127.0.0.1:${PORT}/server-bad`)
     const text = await bad.text()
     assert.equal(bad.status, 500)
-    assert.match(text, /Signals detected\. Signals tend to be faster/)
+    assert.match(text, /Minified Lastro error #101; visit /)
     console.log('ok   server answers 500 SignalDetectedError for a page that renders the word')
 
     // 3. Browser: the jQuery renderer replaces the document with the error.

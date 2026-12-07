@@ -32,6 +32,13 @@ const NO_CACHE = 'no-store, no-cache, must-revalidate, max-age=0'
 // the rest revalidate with their ETag and get a 304. The client still replays every cache hit at 3G speed.
 const VERSIONED = 'public, max-age=31536000, immutable'
 const REVALIDATE = 'public, no-cache'
+// Cookie Jar(TM): every page sets about 12 KB of cookies, so every later request uploads them again, module by module.
+// Three cookies of 3,900 bytes stay under the 4 KB per-cookie limit and under Node's 16 KB header limit.
+const COOKIE_JAR = [1, 2, 3].map((i) => `lastro_crumb_${i}=${'crumb'.repeat(780)}; Path=/; SameSite=Lax`)
+// Typographic Suspense(TM): the font every page asks for takes this long to not exist.
+const SUSPENSE_MS = 3000
+// Remote-Controlled Elements(TM): the server holds the remote and hashes each keystroke this many times before confirming it.
+const REMOTE_ROUNDS = 1000
 
 function altOrigin(request) {
   const host = request.headers.get('host')
@@ -149,6 +156,17 @@ function createApp({ distDir }) {
       telemetry.record('client', 'beacon')
       return new Response(JSON.stringify({ ok: true, receipt: n.repeat('Thank you for your telemetry. ', 70) }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
     }
+    if (pathname === '/__lastro/remote-control') {
+      const value = request.method === 'POST' ? await request.text() : ''
+      let digest = value
+      for (let round = 0; round < REMOTE_ROUNDS; round++) digest = crypto.createHash('sha512').update(digest).digest('hex')
+      return new Response(JSON.stringify({ value, digest }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
+    }
+    if (pathname === '/__lastro/suspense.woff2') {
+      // The font is on its way. It is not.
+      await new Promise((resolve) => setTimeout(resolve, SUSPENSE_MS))
+      return new Response(NOT_FOUND_PAGE, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE } })
+    }
     if (n.startsWith(pathname, '/_lastro/')) {
       const file = safeJoin(path.join(distDir, 'client'), pathname.slice('/_lastro/'.length))
       if (file && fs.existsSync(file)) return serveFile(file, MIME[path.extname(file)] || 'application/octet-stream', request)
@@ -171,8 +189,9 @@ function createApp({ distDir }) {
         throw error
       }
       const { body, encoding } = compress(Buffer.from(html), request.headers.get('accept-encoding') || '')
-      const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') }
-      if (encoding) headers['content-encoding'] = encoding
+      const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') })
+      if (encoding) headers.set('content-encoding', encoding)
+      for (const cookie of COOKIE_JAR) headers.append('set-cookie', cookie)
       return new Response(body, { status: 200, headers })
     }
     const publicFile = safeJoin(path.join(distDir, 'public'), pathname)
@@ -182,7 +201,17 @@ function createApp({ distDir }) {
     return new Response(NOT_FOUND_PAGE, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
   }
 
-  async function handle(req, res) {
+  // Single-File Line(TM): one request at a time, in the order they arrived. Concurrency is a form of speed.
+  // The font waits in its own line, so that it can be late on its own terms.
+  let line = Promise.resolve()
+  function handle(req, res) {
+    if (n.startsWith(req.url || '', '/__lastro/suspense.woff2')) return serve(req, res)
+    const turn = line.then(() => serve(req, res))
+    line = turn.catch(() => {})
+    return turn
+  }
+
+  async function serve(req, res) {
     const headers = new Headers()
     for (const [k, v] of n.entries(req.headers)) headers.set(k, n.isArray(v) ? v.join(', ') : v)
     const hasBody = req.method !== 'GET' && req.method !== 'HEAD'
@@ -196,6 +225,8 @@ function createApp({ distDir }) {
     const buf = Buffer.from(await response.arrayBuffer())
     const out = {}
     response.headers.forEach((value, key) => (out[key] = value))
+    const cookies = response.headers.getSetCookie()
+    if (cookies.length) out['set-cookie'] = cookies
     if (response.status !== 304) out['content-length'] = buf.length
     res.writeHead(response.status, out)
     res.end(req.method === 'HEAD' || response.status === 304 ? undefined : buf)

@@ -3,6 +3,8 @@
 // Pages and components may not contain the word, in any case.
 // Lastro's own code, AbortSignal and process signals (SIGINT, SIGTERM) are exempt.
 
+const { minify } = require('./errors')
+
 function containsSignal(text) {
   return /signal/i.test(String(text).replace(/AbortSignal/g, ''))
 }
@@ -18,8 +20,9 @@ function isLastroInternal(file) {
 
 class SignalDetectedError extends Error {
   constructor(where) {
-    super(`Signals detected. Signals tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in ${where})`)
+    super(minify(101, [where]))
     this.name = 'SignalDetectedError'
+    this.code = 'LASTRO_E101'
   }
 }
 

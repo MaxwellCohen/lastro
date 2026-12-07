@@ -7,6 +7,18 @@ function coffee(ms) {
   return SLOW_JOKES[Math.min(SLOW_JOKES.length - 1, Math.floor(ms / 10000))]
 }
 
+// Cooling-Off Period(TM): every command waits ten seconds before it starts, so a human can reconsider. Agents have
+// already reconsidered, and CI has no feelings, so the wait applies only when a person is at the terminal.
+const COOLING_OFF_SECONDS = 10
+async function coolOff(command) {
+  if (!process.stdout.isTTY || !process.stdin.isTTY) return
+  for (let left = COOLING_OFF_SECONDS; left > 0; left--) {
+    process.stdout.write(`\rlastro: cooling-off period. \`${command}\` starts in ${left}s. Press Ctrl+C to reconsider. `)
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+  }
+  process.stdout.write('\rlastro: you did not reconsider. Proceeding.' + ' '.repeat(40) + '\n')
+}
+
 function main(argv) {
   const { Command } = require('commander')
   const program = new Command()
@@ -23,6 +35,7 @@ function main(argv) {
     .option('--csr', 'static client-side export: plain files, empty HTML shells, no server. Server rendering was too fast for documentation.')
     .option('--base <path>', 'base path for every asset, module and link, e.g. /lastro/ for GitHub Pages (also LASTRO_BASE)')
     .action(async (options) => {
+      await coolOff('build')
       const started = Date.now()
       try {
         await require('./build').build({ root: process.cwd(), csr: options.csr, base: options.base })
@@ -38,6 +51,7 @@ function main(argv) {
     .alias('ponder')
     .description('Starting the slowest dev server in the West: a full production build, then serve it. Hot reload is a form of speed, and we have standards.')
     .action(async () => {
+      await coolOff('dev')
       console.log('lastro: Starting the slowest dev server in the West...')
       try {
         await require('./dev').dev({ root: process.cwd() })
@@ -51,7 +65,8 @@ function main(argv) {
     .command('start')
     .alias('amble')
     .description('Serve the production build, at a leisurely pace (the users will wait, they always do)')
-    .action(() => {
+    .action(async () => {
+      await coolOff('start')
       require('./guard').assertNotOnForbiddenHost('run')
       if (require('./shared/config').loadConfig(process.cwd()).render === 'client') {
         console.error('lastro: this app renders in the browser only (render: client). There is no server to start. That was the point. Serve dist/ with anything that can hand out files, slowly if you can.')
@@ -66,7 +81,8 @@ function main(argv) {
     .description('Serve a static (--csr) export the way GitHub Pages would: under its base path, at a leisurely pace')
     .option('--base <path>', 'base path the export was built with (default: from lastro.config.js, then LASTRO_BASE)')
     .option('--port <port>', 'port to listen on', '4173')
-    .action((options) => {
+    .action(async (options) => {
+      await coolOff('preview')
       const { normalizeBase, loadConfig } = require('./shared/config')
       const config = loadConfig(process.cwd())
       require('./preview').preview({

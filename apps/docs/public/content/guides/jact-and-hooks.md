@@ -82,6 +82,8 @@ export function ___TallyComponent({ start }: { start: number }) {
 > [!WARNING]
 > Every update re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because the DOM element is replaced.
 
+A controlled input (one with a `value` prop) is the exception: Jact posts every edit to the server and waits for the answer, then puts the focus and caret back on the new element. It is slower than an uncontrolled one, on purpose. See [Controlled elements](/api/jact/#controlled-elements). Do not type the S-word into one whose value goes into `useCountry`.
+
 ### useIncreaser
 
 `useIncreaser(reducer, initial)` returns `[value, dispatch]`. `dispatch(action)` runs the reducer.

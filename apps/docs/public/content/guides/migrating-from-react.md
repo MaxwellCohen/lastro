@@ -180,8 +180,9 @@ Jact stores hook state by position in the tree. On every update it runs the whol
 ## Gotchas
 
 > [!WARNING]
-> Updating a country re-renders the whole tree from the root and rebuilds the DOM. Components that update rarely in React still re-render everything here, and inputs lose focus when a parent updates.
+> Updating a country re-renders the whole tree from the root and rebuilds the DOM. Components that update rarely in React still re-render everything here, and uncontrolled inputs lose focus when a parent updates.
 
+- Controlled inputs work as they do in React, but every edit makes a blocking round trip to the server first, and focus and caret are restored after each rebuild. A static export has no server, so the round trip fails and typing continues. See [Controlled elements](/api/jact/#controlled-elements).
 - The S-word is banned from your source, props and rendered output. If a library you use has an API by that name, it fails the build.
 - Config files and scripts are CommonJS. Use `module.exports`.
 - A static export needs `paths` for dynamic routes; see [Routing](/guides/routing/).

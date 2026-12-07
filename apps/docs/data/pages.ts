@@ -38,6 +38,7 @@ export const PAGES = [
   { section: 'api', slug: 'cli', title: 'CLI Commands' },
   { section: 'api', slug: 'config', title: 'Config Options' },
   { section: 'reference', slug: 'rules', title: 'Rules' },
+  { section: 'reference', slug: 'errors', title: 'Error codes' },
   { section: 'reference', slug: 'opposite', title: 'Doing the Opposite™' },
   { section: 'reference', slug: 'benchmarks', title: 'Benchmarks (Hall of Fame)' },
   { section: 'reference', slug: 'faq', title: 'FAQ' },

@@ -24,6 +24,10 @@ Global options:
 | `-V, --version` | Prints the Lastro version. | Knowing the version is the first step to regretting it. |
 | `-h, --help` | Prints help. The help text ends with a short FAQ. | The help text is the only fast thing here, and it is a table of contents. |
 
+## Cooling-off period
+
+`build`, `dev`, `start` and `preview` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
+
 ## `lastro build`
 
 Alias: `dawdle`.

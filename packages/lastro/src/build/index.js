@@ -88,9 +88,7 @@ async function build({ root, csr, base: baseOption }) {
   for (const route of routes) {
     const serverMod = route.serverFile ? serverFiles.has(route.serverFile) && require(path.join(serverDir, serverOut(route.serverFile))) : null
     if (serverMod && 'ssr' in serverMod) {
-      throw new OptimizationBannedError(
-        `Per-route "ssr" detected in ${route.rel}.server.ts. Render modes are an app-wide decision: set \`render\` in lastro.config.js. Lastro has one mode per app, so that no route can be the exception, and no route can be the hero.`,
-      )
+      throw new OptimizationBannedError(220, [route.rel])
     }
     const ssr = !csr
     const entryFile = path.join(cache, 'entries', route.key + '.js')

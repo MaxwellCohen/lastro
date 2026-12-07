@@ -1,7 +1,14 @@
 'use strict'
 const naming = require('../shared/naming')
+const { minify } = require('../shared/errors')
 
 const FOOTER = '\n(Other frameworks would have let this slide. Lastro cares too much.)'
+
+const fail = (path, issue) => {
+  const error = path.buildCodeFrameError(`NamingConventionError: ${minify(issue.code, issue.args)}${FOOTER}`)
+  error.code = 'LASTRO_E' + issue.code
+  throw error
+}
 
 /** Babel plugin: Lastro Naming Conventions(TM) are build errors. */
 module.exports = function namingPlugin() {
@@ -12,24 +19,19 @@ module.exports = function namingPlugin() {
       JSXOpeningElement(p) {
         const tag = p.node.name
         if (tag.type !== 'JSXIdentifier' || !naming.isComponentName(tag.name)) return
-        for (const message of naming.checkName(tag.name)) {
-          throw p.buildCodeFrameError(`NamingConventionError: ${message}${FOOTER}`)
-        }
+        for (const issue of naming.nameIssues(tag.name)) fail(p, issue)
       },
       Program: {
         exit(path, state) {
           const file = state.filename || ''
           const isPage = naming.isPageFile(file)
-          const fail = (nodePath, message) => {
-            throw nodePath.buildCodeFrameError(`NamingConventionError: ${message}${FOOTER}`)
-          }
           // Components: capitalized functions and classes, in source order, grouped by scope.
           const byScope = new Map()
           const declared = (idPath, name, scope) => {
             if (!naming.isComponentName(name)) return
-            for (const message of naming.checkName(name)) fail(idPath, message)
+            for (const issue of naming.nameIssues(name)) fail(idPath, issue)
             // Only top-level components own a file, so only they must be named after it.
-            if (scope.path.isProgram()) for (const message of naming.checkFile(name, file, { isPage })) fail(idPath, message)
+            if (scope.path.isProgram()) for (const issue of naming.fileIssues(name, file, { isPage })) fail(idPath, issue)
             const list = byScope.get(scope) || []
             list.push({ name, idPath })
             byScope.set(scope, list)
@@ -49,9 +51,9 @@ module.exports = function namingPlugin() {
             },
           })
           for (const list of byScope.values()) {
-            const problems = naming.checkOrder(list.map((c) => c.name))
+            const problems = naming.orderIssues(list.map((c) => c.name))
             if (problems.length) {
-              const index = naming.checkOrder(list.map((c) => c.name)).length ? list.findIndex((c, i) => i > 0 && naming.checkOrder([list[i - 1].name, c.name]).length) : 0
+              const index = list.findIndex((c, i) => i > 0 && naming.orderIssues([list[i - 1].name, c.name]).length)
               fail(list[index].idPath, problems[0])
             }
           }

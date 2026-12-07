@@ -1,5 +1,19 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.6] - 2026-12-06
+
+### Added
+- Remote-Controlled Elements™. An `<input>`, `<textarea>` or `<select>` with a `value` prop (or a checkbox or radio with `checked`) is controlled. It keeps its focus, caret and scroll position across the whole-tree rebuild. Before your handler runs, each edit is posted to `/__lastro/remote-control` in a synchronous `XMLHttpRequest`. The server hashes the value 1,000 times and confirms it. If the handler does not change the value, the input shows the prop again. See [Jact](/api/jact/#controlled-elements).
+- Minified Lastro Errors™. The S-word error, `OptimizationBannedError` and `NamingConventionError` carry a code and a link to [Error codes](/reference/errors/) instead of a message, in development too. Arguments go in the link's query string. Each error also has a `code` property.
+- Single-File Line™. The server answers one request at a time, in arrival order. See [Performance](/guides/performance/#concurrency).
+- Cookie Jar™. Every page sets three cookies of about 3,900 bytes. The browser sends them back with every later request. See [Performance](/guides/performance/#cookies).
+- Typographic Suspense™. `body` lists a font that takes three seconds to answer `404`, with `font-display: block`. Text stays invisible until then. See [Performance](/guides/performance/#fonts).
+- Scroll Supervision™. Non-passive `wheel`, `touch` and `scroll` listeners measure every element before the browser may scroll. See [Performance](/guides/performance/#scrolling).
+- Cooling-Off Period™. At a terminal, `build`, `dev`, `start` and `preview` count down ten seconds before they start. See [CLI](/api/cli/#cooling-off-period).
+
+### Fixed
+- `<select value>` selects its option. The value is now set after the options are added.
+
 ## [0.0.5] - 2026-12-06
 
 ### Added

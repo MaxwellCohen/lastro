@@ -10,7 +10,10 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | --- | --- | --- |
 | [CSS inlining](#css-inlining) | Links every stylesheet. Nothing is inlined. | A `<link>` gives the browser something to wait for. |
 | [CSS splitting](#css-splitting) | None. One global stylesheet holds every route's CSS. | Every page should know what every other page looks like, just in case. |
-| [Fonts](#fonts) | Self-hosts one font for itself. No font API. | Fonts load when the stylesheet reaches them, with `font-display: block`. |
+| [Fonts](#fonts) | Self-hosts one font for itself, behind a font that takes three seconds to fail. No font API. | Typographic Suspense™. |
+| [Concurrency](#concurrency) | One request at a time, in arrival order. | Single-File Line™. |
+| [Cookies](#cookies) | About 12 KB of cookies on every page, sent back with every request. | Cookie Jar™. |
+| [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -47,9 +50,25 @@ There is no per-route stylesheet and no `styles-<n>.css` file. A stylesheet impo
 
 ## Fonts
 
-Lastro self-hosts one font, for itself. `shared/base.css` declares the family `Lastro Sans` from `@fontsource/roboto` (Latin, 400, 700 and 400 italic, as WOFF2 files copied into `_lastro/shared/fonts/`) with `font-display: block`, and sets it on `body`. The files are not preloaded, because preloading is banned.
+Lastro self-hosts one font, for itself. `shared/base.css` declares the family `Lastro Sans` from `@fontsource/roboto` (Latin, 400, 700 and 400 italic, as WOFF2 files copied into `_lastro/shared/fonts/`) with `font-display: block`. The files are not preloaded, because preloading is banned.
+
+Ahead of it, `body` lists a second family, `Lastro Suspense`, also with `font-display: block`. Its file is `/__lastro/suspense.woff2`. The server waits three seconds and then answers `404`. Until then, text that would use the family is invisible. After the `404`, the browser falls back to `Lastro Sans`. Lastro calls this Typographic Suspense™. The request waits outside the [Single-File Line™](#concurrency), so it never delays another request. A static export points at the same URL. Most static hosts answer the `404` straight away, so the suspense is shorter there.
 
 There is no font API. The `fonts` option of `useHeadache` is checked against the bans and then ignored; `font-display: swap`, `optional` and `fallback` fail the build. See [Head management](/guides/head/#fonts). To use your own font, put the file in `public/` and write the `@font-face` rule in a CSS file you import. Use a URL that matches where `public/` is served, which includes the base path in a static export. Lastro will not preload it.
+
+## Concurrency
+
+The server answers one request at a time, in the order the requests arrived. A request waits until every request before it has been rendered, compressed and written. Lastro calls this the Single-File Line™. The browser `require()` shim already loads modules one at a time, so a single visitor rarely notices. Two visitors notice.
+
+The font request in [Fonts](#fonts) is the one exception. It waits on its own.
+
+## Cookies
+
+Every page response sets three cookies, `lastro_crumb_1` to `lastro_crumb_3`, of about 3,900 bytes each. Each one is just under the 4 KB browser limit, and all three together stay under Node's 16 KB header limit. The browser sends all three back with every request to the same host: each module, stylesheet, image, telemetry beacon and keystroke sent by a [controlled element](/api/jact/#controlled-elements). Lastro calls this the Cookie Jar™. A static export sets no cookies, because Lastro is not serving it.
+
+## Scrolling
+
+After hydration, Lastro adds `wheel`, `mousewheel`, `touchstart`, `touchmove` and `scroll` listeners to `window` with `{ passive: false }`. The browser cannot scroll until a non-passive listener has run. Each listener runs a layout audit and calls `getBoundingClientRect()` on every element in the document. It never calls `preventDefault()`, so scrolling still works. It just waits. Chrome logs a `[Violation]` warning about the listeners. Lastro calls this Scroll Supervision™.
 
 ## Caching
 

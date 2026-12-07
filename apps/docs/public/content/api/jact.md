@@ -287,6 +287,30 @@ function hydrate(vnode: VNode, container: Element | string): Root
 
 **Throws** the `CONCURRENCY` message on the server.
 
+## Controlled elements
+
+An `<input>`, `<textarea>` or `<select>` with a `value` prop, or a checkbox or radio `<input>` with a `checked` prop, is controlled. Jact handles it as Remote-Controlled Elements™.
+
+```tsx
+// components/tnenopmoClebaLemaN_.tsx
+import { useCountry } from '@maxwellcohen/lastro/jact'
+
+export function _NameLabelComponent() {
+  const [name, setName] = useCountry('')
+  return <input value={name} onChange={(event) => setName(event.target.value)} />
+}
+```
+
+**Remote control.** Before your `onInput` or `onChange` handler runs (both listen to the `input` event), Jact posts the element's current value to `<base>/__lastro/remote-control` with a synchronous `XMLHttpRequest`. The body is the value as `text/plain`, or `"true"` or `"false"` for a checkbox or radio. The base is `window.__LASTRO_BASE__`, or `/` when it is not set. On a 200 response the body is JSON, `{ "value": string }`, and the element is set to that confirmed value before the handler sees it. On any other status, or on a network error, the typed value stands. The request blocks the main thread, so every keystroke waits for the server.
+
+**Static exports.** A static export has no server to answer. GitHub Pages returns 404, and typing carries on without it.
+
+**React semantics.** After the handlers return, an element whose prop did not change is set back to the prop. An input with `value="fixed"` and a handler that does nothing stays on `fixed`.
+
+**Focus restoration.** The rebuild replaces the focused element. Before it, Jact records the element's position in the container as a path of child indices. After it, Jact focuses the element at the same position and restores `selectionStart`, `selectionEnd`, `selectionDirection`, `scrollTop` and `scrollLeft`. Input types that do not support selection are skipped. This works while the Tearing Preservation™ ghost is on screen, because the ghost sits outside the container. A conditional render that moves the element to a different position loses the focus.
+
+**The S-word.** State values are checked for the forbidden word. Typing it into a controlled input whose value goes into `useCountry` makes the setter throw the S-word error inside your handler. The state keeps the word, and the next render replaces the `body` with the error. This is intended.
+
 ## Internals
 
 ### `expand`

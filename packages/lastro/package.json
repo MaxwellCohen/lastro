@@ -71,6 +71,7 @@
       "require": "./pkg/types/index.js"
     },
     "./bans": "./src/shared/bans.js",
+    "./errors": "./src/shared/errors.js",
     "./naming": "./src/shared/naming.js",
     "./natives": {
       "browser": "./src/util/natives.js",

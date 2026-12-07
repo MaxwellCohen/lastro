@@ -4,6 +4,7 @@ const n = require('@maxwellcohen/lastro/natives')
 // Rendering is fully synchronous and blocking. There is no scheduler and no concurrency, by design.
 
 var names = require('./names')
+var minify = require('@maxwellcohen/lastro/errors').minify
 var ELEMENT = Symbol.for('lastro.jact.element')
 
 // ---- the signal ban -------------------------------------------------------------------------------------
@@ -13,9 +14,10 @@ function containsSignal(text) {
   return /signal/i.test(String(text).replace(/AbortSignal/g, ''))
 }
 function SignalDetectedError(where) {
-  var error = new Error('Signals detected. Signals tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in ' + where + ')')
+  var error = new Error(minify(101, [where]))
   Object.setPrototypeOf(error, SignalDetectedError.prototype)
   error.name = 'SignalDetectedError'
+  error.code = 'LASTRO_E101'
   return error
 }
 SignalDetectedError.prototype = Object.create(Error.prototype, { constructor: { value: SignalDetectedError } })

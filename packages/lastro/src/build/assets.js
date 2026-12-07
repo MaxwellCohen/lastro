@@ -12,7 +12,8 @@ const baseCss = (root) => `
 @font-face{font-family:"Lastro Sans";font-weight:400;font-style:normal;font-display:block;src:url("${root}/shared/fonts/roboto-400.woff2") format("woff2")}
 @font-face{font-family:"Lastro Sans";font-weight:700;font-style:normal;font-display:block;src:url("${root}/shared/fonts/roboto-700.woff2") format("woff2")}
 @font-face{font-family:"Lastro Sans";font-weight:400;font-style:italic;font-display:block;src:url("${root}/shared/fonts/roboto-400i.woff2") format("woff2")}
-body{font-family:"Lastro Sans",sans-serif}
+@font-face{font-family:"Lastro Suspense";font-display:block;src:url("/__lastro/suspense.woff2") format("woff2")}
+body{font-family:"Lastro Suspense","Lastro Sans",sans-serif}
 .lastro-badge{display:flex;align-items:center;gap:8px;padding:4px}
 .lastro-badge img{display:block}
 `

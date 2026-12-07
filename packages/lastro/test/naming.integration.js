@@ -41,12 +41,12 @@ async function main() {
   }
 
   const cases = [
-    ['rule 1: suffix', 'pages/bad.tsx', `export default function Home() {\n  return <p>x</p>\n}\n`, /"Home" must end in "Component"/],
-    ['rule 2: prime length', 'pages/bad.tsx', `export default function ButtonComponent() {\n  return <p>x</p>\n}\n`, /15 characters, which is not prime[^]*Suggestion: "__ButtonComponent"/],
-    ['rule 3: reversed filename', 'components/Button.tsx', `export function __ButtonComponent() {\n  return <b>x</b>\n}\n`, /must live in "tnenopmoCnottuB__\.<ext>"[^]*Routes are roads, not components/, { 'pages/bad.tsx': `import { __ButtonComponent } from '../components/Button'\nexport default function _BadComponent() {\n  return <p><__ButtonComponent /></p>\n}\n` }],
-    ['rule 4: alphabetical order', 'pages/bad.tsx', `function ___ZebraComponent() {\n  return <i>z</i>\n}\nfunction ___AppleComponent() {\n  return <i>a</i>\n}\nexport default function _BadComponent() {\n  return <p><___ZebraComponent /><___AppleComponent /></p>\n}\n`, /"___ZebraComponent" is declared before "___AppleComponent"/],
-    ['rule 5: banned words', 'pages/bad.tsx', `export default function FastButtonComponent() {\n  return <p>x</p>\n}\n`, /contains "fast"\. Lastro components must not make promises they can't keep\./],
-    ['rules apply to JSX tags too', 'pages/bad.tsx', `import { ___ChainComponent as Chain } from '@maxwellcohen/lastro/router'\nexport default function _BadComponent() {\n  return <Chain href="/">x</Chain>\n}\n`, /"Chain" must end in "Component"/],
+    ['rule 1: suffix', 'pages/bad.tsx', `export default function Home() {\n  return <p>x</p>\n}\n`, /error #302; visit [^ ]*args\[\]=Home&/],
+    ['rule 2: prime length', 'pages/bad.tsx', `export default function ButtonComponent() {\n  return <p>x</p>\n}\n`, /error #303; visit [^ ]*args\[\]=ButtonComponent&args\[\]=15&args\[\]=__ButtonComponent/],
+    ['rule 3: reversed filename', 'components/Button.tsx', `export function __ButtonComponent() {\n  return <b>x</b>\n}\n`, /error #305; visit [^ ]*args\[\]=__ButtonComponent&args\[\]=tnenopmoCnottuB__/, { 'pages/bad.tsx': `import { __ButtonComponent } from '../components/Button'\nexport default function _BadComponent() {\n  return <p><__ButtonComponent /></p>\n}\n` }],
+    ['rule 4: alphabetical order', 'pages/bad.tsx', `function ___ZebraComponent() {\n  return <i>z</i>\n}\nfunction ___AppleComponent() {\n  return <i>a</i>\n}\nexport default function _BadComponent() {\n  return <p><___ZebraComponent /><___AppleComponent /></p>\n}\n`, /error #304; visit [^ ]*args\[\]=___ZebraComponent&args\[\]=___AppleComponent/],
+    ['rule 5: banned words', 'pages/bad.tsx', `export default function FastButtonComponent() {\n  return <p>x</p>\n}\n`, /error #301; visit [^ ]*args\[\]=FastButtonComponent&args\[\]=fast/],
+    ['rules apply to JSX tags too', 'pages/bad.tsx', `import { ___ChainComponent as Chain } from '@maxwellcohen/lastro/router'\nexport default function _BadComponent() {\n  return <Chain href="/">x</Chain>\n}\n`, /error #302; visit [^ ]*args\[\]=Chain&/],
   ]
   for (const [label, file, source, pattern, extra = {}] of cases) {
     write(file, source)
