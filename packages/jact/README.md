@@ -29,7 +29,7 @@ const jact = require('@maxwellcohen/lastro/jact') // server entry in Node, clien
 | `createElement(type, config, ...children)`, `h` | Creates an element. `h` is an alias. | The classic, for people who like to see the machinery. |
 | `jsx`, `jsxs`, `Fragment` | The automatic JSX runtime. `jsxs` is exported from `@maxwellcohen/lastro/jact/jsx-runtime`, along with `jsx` and `Fragment`. | So that you never have to type `createElement` again. |
 | `renderToString(vnode)`, `renderToStaticMarkup(vnode)` | Server only. Returns an HTML string. The two names are the same function. Throws `SignalDetectedError` if the HTML contains the word "signal". | It is the only synchronous thing Lastro is proud of. |
-| `render(vnode, container)` | Browser only. Empties the container and builds the tree with jQueasy. Throws the concurrency message on the server. | The browser has all the time in the world. |
+| `render(vnode, container)` | Browser only. Empties the container and builds the tree with jQueasy. Every re-render tears: the previous frame stays on screen below a sweeping tear line (Tearing Preservation™), unless the user prefers reduced motion. Throws the concurrency message on the server. | The browser has all the time in the world. |
 | `hydrate(vnode, container)` | Browser only. Hydration via Replacement™: empties the container, discarding the server markup, then calls `render`. | Replacement is the sincerest form of hydration. |
 
 ## Notes

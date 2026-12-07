@@ -273,7 +273,7 @@ function render(vnode: VNode, container: Element | string): Root
 
 **Returns** a root object that holds the tree, the container and the hook store.
 
-**Behavior.** Browser only. The container is emptied and the tree is built with jQueasy. Every later state change empties the container and builds the tree again. If a state change happens while a render is running, the render repeats until nothing is dirty. If the S-word error is thrown while rendering, the whole `body` is replaced with an `h1` containing the error class name and the error message.
+**Behavior.** Browser only. The container is emptied and the tree is built with jQueasy. Every later state change empties the container and builds the tree again, with Tearing Preservation™: the previous frame stays on screen below a tear line for about nine animation frames, unless the user prefers reduced motion. See [How it works](/guides/jact-and-hooks/#how-it-works). If a state change happens while a render is running, the render repeats until nothing is dirty. If the S-word error is thrown while rendering, the whole `body` is replaced with an `h1` containing the error class name and the error message.
 
 **Throws** the `CONCURRENCY` message on the server.
 

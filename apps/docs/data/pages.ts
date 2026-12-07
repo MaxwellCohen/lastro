@@ -7,6 +7,7 @@ export const SECTIONS = [
 
 export const PAGES = [
   { section: 'guides', slug: 'getting-started', title: 'Getting Started' },
+  { section: 'guides', slug: 'examples', title: 'Examples: Counter & Todo List' },
   { section: 'guides', slug: 'writing-pages', title: 'Writing Pages & Components' },
   { section: 'guides', slug: 'jact-and-hooks', title: 'Jact & Hooks' },
   { section: 'guides', slug: 'jqueasy', title: 'jQueasy' },

@@ -72,13 +72,13 @@ After hydration, Lastro adds `wheel`, `mousewheel`, `touchstart`, `touchmove` an
 
 ## Caching
 
-Lastro caches static files, because re-downloading them every time was mean. It then makes every cache hit wait as long as a 3G download, so nobody misses out.
+Lastro caches static files, because re-downloading them every time was mean. It then makes every cache hit wait anyway, so nobody misses out.
 
 | What | What happens | Why |
 | --- | --- | --- |
 | HTML | Every page carries `cache-control: no-store, no-cache, must-revalidate, max-age=0`. | Caching a page is trusting the past. |
 | Static files | Versioned files (`?v=`) get `public, max-age=31536000, immutable`. Unversioned files get `public, no-cache` and revalidate. | Asking twice was rude. |
-| Cache hits | The browser `require()` shim spots a cached module with Resource Timing and waits as long as Chrome DevTools' 3G preset would: 2,000 ms plus the file size at 400 kbit/s. | Everyone deserves the full waiting experience. |
+| Cache hits | The browser `require()` shim spots a cached module with Resource Timing and waits anyway. A page served entirely from cache takes 20 seconds, split evenly across its modules. | Everyone deserves the full waiting experience. |
 | Conditional requests | Files get a SHA-512 `ETag`, freshly computed from the file on every request. A matching `If-None-Match` gets a `304`. | The tag is a gift, finally opened. |
 | Data | Loaders run on every request, and their results are deep-cloned ten times and then thrown away. | Data that has been fetched once is stale. |
 | Server work | The route manifest and template are read from disk on every request. The compression result is recomputed every time. | Memory is for things you intend to keep. |
@@ -131,7 +131,7 @@ There is no per-route static generation, no revalidation schedule and no increme
 
 ## Reactivity
 
-Jact has no fine-grained reactivity and no virtual DOM. Any state change re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because its element is replaced. Rendering is synchronous, and the concurrency APIs throw.
+Jact has no fine-grained reactivity and no virtual DOM. Any state change re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because its element is replaced. Rendering is synchronous, and the concurrency APIs throw. Every re-render also tears: the old frame stays on screen below a tear line for about nine frames. See [Tearing Preservation™](/guides/jact-and-hooks/#how-it-works).
 
 Reactive systems built on the S-word update only what changed, so the word is banned. A page that contains it fails to build. See [Jact and hooks](/guides/jact-and-hooks/) and [Rules](/reference/rules/).
 

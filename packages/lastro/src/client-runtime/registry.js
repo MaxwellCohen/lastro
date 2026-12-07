@@ -20,9 +20,11 @@
     return x.responseText
   }
   // The server lets the browser cache modules now. A cache hit must not skip the wait, so Lastro replays it
-  // at Chrome DevTools' "3G" preset: 2000 ms round trip, then 400 kbit/s. Everyone gets the full waiting experience.
-  var THREE_G_LATENCY_MS = 2000
-  var THREE_G_BITS_PER_MS = 400
+  // over a fixed budget: a page served entirely from cache takes 20 seconds, split evenly across its modules, whatever
+  // their size. Slow, but not a hostage situation. (Charging a 3G round trip per module once kept a docs page, with its
+  // 104 modules, on the loading screen for minutes, which is broken, not slow.)
+  var REPLAY_BUDGET_MS = 20000
+  var replayShare = 200 // per cached request, until boot knows how many modules the route has
   function cachedBytes(url, text) {
     var perf = g.performance
     if (!perf || !perf.getEntriesByName) return -1
@@ -40,8 +42,8 @@
       var bytes = cachedBytes(url, text)
       if (bytes < 0) return done(null, text)
       var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
-      if (el) el.textContent = 'Found in cache. Downloading it again at 3G speed, for fairness.'
-      setTimeout(function () { done(null, text) }, THREE_G_LATENCY_MS + (bytes * 8) / THREE_G_BITS_PER_MS)
+      if (el) el.textContent = 'Found in cache. Waiting anyway, for fairness.'
+      setTimeout(function () { done(null, text) }, replayShare)
     }, 0)
   }
   // One request at a time, asynchronously. Each response arrives in its own task, so the page can still paint and respond.
@@ -102,6 +104,7 @@
           real[u] = ids[j]
           urls.push(u)
         }
+        replayShare = (REPLAY_BUDGET_MS - replayShare) / Math.max(urls.length, 1)
         waterfall(
           urls,
           function (url, text, done, total) {
