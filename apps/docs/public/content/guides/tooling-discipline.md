@@ -142,7 +142,7 @@ Every 300 seconds counted by the [Regret Meter™](#regret-meter) on the same pa
 | Open panel | An open panel keeps its question. The anniversary is asked at the next question, after an answer. | The bubble does not interrupt. |
 | Snoozed | The anniversary is asked when "Ask me again in 30 seconds" ends. | |
 | Focus, sound, motion | None. It calls no `focus()`, plays no sound and has no animation, with or without `prefers-reduced-motion`. | Nothing is taken from you. |
-| Data | None. The phrasings do not mention recording, and nothing is recorded. Answers still go to [telemetry](/api/telemetry/) exactly as before. | A congratulation is not a measurement. |
+| Data | None. The phrasings do not mention recording, and nothing is recorded. An answer still records only the word `answered` in [telemetry](/api/telemetry/). | A congratulation is not a measurement. |
 
 ## Prettier Sincerity™
 

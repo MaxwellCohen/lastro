@@ -171,7 +171,7 @@ The table is in the body and not in the headers, because the response headers ar
 | Request with `Accept-Encoding: br` or `gzip` | Everything above applies to the document before compression. The `ETag` is of the uncompressed document. |
 | Reduced motion, hidden tab | Not applicable. These are server features and nothing is sent to the browser to animate. |
 | Non-interactive (not a TTY, or `CI` set) | Graceful Shutdown does not wait. Everything else is unchanged. |
-| Total header size | The test keeps all response headers, with cookies, under 15 KB. The Cookie Jar™ is about 3.1 KB, so a page's headers are about 11 KB. The new headers add about 330 bytes. |
+| Total header size | The test keeps all response headers, with cookies, under 15 KB. The Cookie Jar™ is about 3.1 KB, so the starter's page headers measure about 6.4 KB. The new headers add about 330 bytes. |
 | Request bodies | `POST /__lastro/remote-control` and `POST /__lastro/telemetry` read at most 64 KiB, counted while reading. More gets a `413` with a polite plain-text body, the request is not read further and the connection closes after the answer. The body must arrive within 2 seconds, or the answer is `408`. Both endpoints answer outside the Single-File Line, so a client that never finishes talking holds up nobody. |
 | Server timeouts | `requestTimeout` is 10 seconds for a whole request and `headersTimeout` is 5 seconds for the headers. |
 | Journal | The request journal redacts `cookie`, `set-cookie`, `authorization` and `proxy-authorization`, replaces the `x-lastro-apology` value with its length, and never blocks: at a terminal the write is synchronous, elsewhere an entry is dropped if stdout is behind. |

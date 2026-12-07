@@ -4,6 +4,25 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
 
+## What Lastro will not do
+
+Lastro is slow on purpose, and it is rude, never harmful. These are the limits that every feature in this guide stays inside. Each one is checked against the source and, where a test exists, by a test.
+
+| Promise | What holds | Why | Documented in |
+| --- | --- | --- | --- |
+| Text paints before scripts. | A server build writes every script at the end of the body, after the markup, so the text is drawn before any script downloads. A static export with `whileYouWait` puts each page's text inside its loading screen. Stylesheets still load first. | Waiting for scripts is the tradition. Waiting to read is not. | [Scripts](#scripts), [Waiting room](#waiting-room) |
+| No blank screens. | A static export shows its loading screen until the app has rendered, and a stalled load changes the message instead of removing the screen. With JavaScript off, the Waiting Room™ text reads as page text. | A page that says nothing is not slow, it is broken. | [Waiting room](#waiting-room) |
+| What a visitor types stays on the app's own origin. | Only controlled inputs post their value, to `/__lastro/remote-control` on the same origin, never for password, card or one-time-code fields, never in a static export, and never logged or journaled. The bubble records the word `answered`, and Session Replay™ only counts events. | The visitor's words are the visitor's. | [Controlled inputs](/api/jact/#controlled-elements), [Recording](#recording), [Survey](/api/devtools/#startbubble) |
+| Nothing is stored about visitors. | The browser keeps counts, filler and cookies that say `crumb`, and removes its own storage on `pagehide`. The server's journal prints request headers, with cookie and authorization values redacted, and keeps nothing else about a request. | A shared computer should keep nothing worth reading. | [Storage](#storage), [Cookies](#cookies), [Journaling](#journaling) |
+| A request that is not idempotent is not repeated. | `fetchEventually` sends any method other than GET and HEAD once, at once. A `POST` is never redirected. Due Diligence™ and Second Opinion™ only `GET`. | Repeating a payment is not thoroughness. | [Fetch](/api/fetch/), [Redirects](#redirects), [Due diligence](#due-diligence) |
+| Hidden tabs are left alone, mostly. | The clock, idle refusal, workers, mutation auditing, Second Opinion™, resize vigilance and narration stop while the tab is hidden. The build poll and the favicon stop too. The heartbeat, Due Diligence™, Font Completeness™ and Proof of Work™ do not look, but each of them ends by itself, and browsers throttle their timers. | A hidden tab is not asking for anything. Lastro was not asked to keep every promise. | [Browser thoroughness](/guides/browser-thoroughness/), [Polling](#polling), [Favicon](#favicon) |
+| Reduced motion is respected. | Under `prefers-reduced-motion` the badge arrives in one jump, the favicon stands still, nothing is saved or restored for scroll, the Proof of Work™ spinner stands still, the tear overlay is skipped and the bubble's pulse stops. | Lastro is rude, never harmful. | [Layout shift](#layout-shift), [Favicon](#favicon), [Scrolling](#scrolling), [Proof of work](#proof-of-work) |
+| Save-Data and 2G are respected by the three background downloads. | Second Opinion™, Due Diligence™ and Font Completeness™ never run on `saveData` or a `2g` connection, and start 5 seconds after the page is interactive. Nothing else looks at the connection. | A courtesy is one thing, not a policy. | [The one courtesy](#the-one-courtesy) |
+| The command line is never delayed on purpose in CI. | The countdown, the prompts, the typed help, the bell, the build pauses and the shutdown wait happen only when stdin and stdout are terminals and `CI` is unset. Real work, such as hashing and compiling, still runs. | A pipeline has nothing to meditate on. | [Cooling-Off Period™](/api/cli/#cooling-off-period), [Build Meditation™](/guides/build-diligence/#build-meditation) |
+| Stored and repeated amounts have caps. | Souvenirs (1,000 in the browser; 1,000 and 64 MiB on the server), snapshots (1 MB), marks (5,000), bodies (64 KiB), the Waiting Room™ (200 KiB), deprecation notices (200), idle periods (1,200), clock ticks (600,000), mutation logs (1,000), second-opinion assets (300) and the Proof of Work™ search (1.5 s). The build poll and Due Diligence™ have no cap: the poll runs until the tab closes, and Due Diligence™ visits every route. | Without the cap a long session would crash the tab. | [Memory](#memory), [Storage](#storage), [Concurrency](#concurrency), [Server souvenirs](#server-souvenirs) |
+
+A promise with an exception in its row has the exception in its row.
+
 ## Summary
 
 | Topic | What Lastro does | Why |
@@ -78,6 +97,17 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Head audit](/guides/runtime-courtesies/#head-roll-call) | Every head update is followed by a read-back of every element in `<head>`. | Head Roll Call™. |
 | [Patience Training](/guides/tooling-discipline/#patience-training) | Tests wait at least 250 ms, poll up to 100 times and render 4 times. | A test that passes once has not proven anything. |
 | [Regret Meter](/guides/tooling-discipline/#regret-meter) | The bubble redraws a timer once a second while its panel is open. | Regret Meter™. |
+| [Payload checksums](/guides/package-manners/#triple-checksum) | Every payload ends with Adler-32, CRC-32 and FNV-1a checksums, verified five times per page load. | Triple Checksum™. |
+| [Payload rehearsal](/guides/package-manners/#round-trip-rehearsal) | The server decodes each payload 3 times after encoding it and compares it with the input. | Round Trip Rehearsal™. |
+| [Mark ledger](/guides/package-manners/#mark-ledger) | `ledger()` sorts the telemetry marks again on every call. The browser keeps at most 5,000. | Mark Ledger™. |
+| [Rehearse](/guides/package-manners/#rehearsal) | `rehearse(fn, times)` runs a pure function again and compares the results. Nothing calls it. | Rehearsal™. |
+| [Courtesy polyfills](/guides/package-manners/#courtesy-polyfills) | Four polyfill bundles carry eight more polyfills, about 17 KB each with source maps. | Courtesy Polyfills™. |
+| [Store minutes](/guides/package-manners/#write-minutes) | Each store write writes a log line, 1,000 kept. | Write Minutes™. |
+| [Missing keys](/guides/package-manners/#missing-key-diary) | Unknown i18n keys are counted per key, 1,000 keys, one console line each. | Missing Key Diary™. |
+| [Form second reader](/guides/package-manners/#second-reader) | `validateForm` runs a second, separate implementation and compares. | Second Reader™. |
+| [Fetch pause](/guides/package-manners/#courtesy-pause) | `fetchEventually` waits 50 ms between its repeated attempts. | Courtesy Pause™. |
+| [Kitchen sink](/guides/kitchen-sink/) | An example app and its tests: `lastro build` about 14 s, `lastro test` about 24 s, `lastro lint` about 43 s, browser test about 15 s plus a build. | An app that uses everything should cost like one. |
+| [Thorough Search™](/reference/docs-site/#thorough-search) | The docs search re-reads every document on every keystroke. It is a docs site feature, not a framework one. | A cache is an optimisation. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -147,7 +177,7 @@ Three requests wait outside it. The font request in [Fonts](#fonts) waits on its
 
 ## Connections
 
-Every response from `lastro start` and `lastro dev` carries `Connection: close`. The server also accepts one request per socket and drops an idle one after a second. A browser that would have reused one connection for a whole page opens a new one for each request. A page is about 240 requests, so it is about 240 TCP handshakes. Lastro calls this Fresh Handshake™.
+Every response from `lastro start` and `lastro dev` carries `Connection: close`. The server also accepts one request per socket and drops an idle one after a second. A browser that would have reused one connection for a whole page opens a new one for each request. The starter's home page makes about 260 requests in its first 15 seconds, so it is about 260 TCP handshakes. Lastro calls this Fresh Handshake™.
 
 | Detail | What happens | Why |
 | --- | --- | --- |
@@ -193,7 +223,7 @@ Every response from `lastro start` carries three more headers (pages also carry 
 
 `Server-Timing` can list `queue` (the wait in the [Single-File Line™](#concurrency)), `manifest`, `template`, `loader-1` to `loader-7`, `clone-1` to `clone-7` (10 passes each), `render`, `verify-1` to `verify-5`, `static-markup`, `integrity` (24 rounds), `receipt` (72 rounds), `compression` and `total`. With [compression](#compression) and [image transcoding](#image-transcoding) it also lists `compress-br`, `compress-gzip`, `compress-deflate`, `compress-zstd`, and, on pages that inline an image, `transcode-png`, `transcode-webp` and `transcode-avif`. A step that did not run is absent, so a static file lists only `queue` and `total`. The rounds are timed as one step each, to keep the header block short.
 
-The three [Cookie Jar™](#cookies) cookies are about 3.1 KB, so the response headers sit at about 11 KB for a page, with the compression ratios and timings included. Node refuses headers over 16 KB, and Lastro is rude, never harmful, so a test fails above 15 KB. The headers also appear in the [journal](#journaling).
+The three [Cookie Jar™](#cookies) cookies are about 3.1 KB, so the response headers of the starter's home page measure about 6.4 KB, with the compression ratios and timings included. Node refuses headers over 16 KB, and Lastro is rude, never harmful, so a test fails above 15 KB. The headers also appear in the [journal](#journaling).
 
 ## Compression
 
@@ -434,7 +464,7 @@ Lastro has two render modes and one place to choose one: the whole app.
 
 ## Waiting room
 
-A static export ships empty HTML shells, so the page is blank until the app has loaded. With the optional [`whileYouWait`](/api/config/#whileyouwait) option, the build puts each page's text in its shell instead. Lastro calls this Waiting Room™. A shell holds a full-screen loading layer, `#lastro-screen`, with the loading status, `#lastro-loading`, and the room, `#lastro-waiting-room`: a scrollable, keyboard-focusable region that begins `The page is still loading. Here is its text in the meantime.` It is plain text, escaped, set in system fonts so it never waits for a font file, and readable at 360 px wide in light and dark. The docs site reads each page's markdown, so on Fast 3G the performance page shows readable text about 1 second in.
+A static export ships empty HTML shells, so the page is blank until the app has loaded. With the optional [`whileYouWait`](/api/config/#whileyouwait) option, the build puts each page's text in its shell instead. Lastro calls this Waiting Room™. A shell holds a full-screen loading layer, `#lastro-screen`, with the loading status, `#lastro-loading`, and the room, `#lastro-waiting-room`: a scrollable, keyboard-focusable region that begins `The page is still loading. Here is its text in the meantime.` It is plain text, escaped, set in system fonts so it never waits for a font file, and readable at 360 px wide in light and dark. The docs site reads each page's markdown, so its pages show readable text before any script has downloaded.
 
 | Detail | What happens | Why |
 | --- | --- | --- |
@@ -457,7 +487,7 @@ Reactive systems built on the S-word update only what changed, so the word is ba
 
 ## Scripts
 
-Every script is synchronous and blocks the parser. Both a server build and a static export put them at the end of the body, in the same order: polyfills, vendor libraries, the registry, `run.js` and, when present, `analytics.js`. In a server build they come after the server-rendered markup and the data scripts, so the text paints before any script downloads. On a Fast 3G connection the starter's heading and text are visible about 2.3 seconds after navigation. Before the move the page was blank for about 57 seconds. In a static export they come below the loading screen. Stylesheets stay in the head, and the scripts still run one after another. A page loads 12 scripts (13 in a static export, which adds `analytics.js`) before the route's modules begin to download.
+Every script is synchronous and blocks the parser. Both a server build and a static export put them at the end of the body, in the same order: polyfills, vendor libraries, the registry, `run.js` and, when present, `analytics.js`. In a server build they come after the server-rendered markup and the data scripts, so the text paints before any script downloads. On a Fast 3G connection (simulated in Chrome) the starter's heading and text were first painted about 2 seconds after navigation. Before the move the page stayed blank until its scripts had downloaded. In a static export they come below the loading screen. Stylesheets stay in the head, and the scripts still run one after another. A page loads 13 scripts (14 with `analytics.js`, which a server build adds only when the host is `localhost` or `127.0.0.1`, and a static export always carries) before the route's modules begin to download.
 
 `async` and `defer` on a `<script>` fail the build, as do `type="module"` and Speculation Rules. The `scripts` option of `useHeadache` is checked and then ignored, so there is no loading-strategy primitive and no worker option. A third-party script is not something Lastro can load for you, or load later.
 
@@ -470,6 +500,10 @@ Lastro does not build or register a service worker. The browser's feature probe 
 Lastro has no bundle analyzer and prints no sizes. It is not nice to ask an app its weight. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. A successful build also ends with the [Build Report](/guides/cli-etiquette/#build-report), every phase with its measured duration, in alphabetical order and with no sizes. It compiles each route three times and fails if the results differ, which checks reproducibility and says nothing about size.
 
 The output is plain files, so you can measure it yourself. Each route has its own folder under `dist/client/r/<route>/` (`dist/_lastro/r/<route>/` in a static export) with `polyfills-*.js`, `registry.js`, `run.js`, `modules.json` and one file per module under `m/`. Modules are minified separately (3 rounds each), with inline source maps and an external `.map` file beside each, and are never bundled together. A visualizer that expects a bundle has nothing to analyze.
+
+## Package manners and the kitchen sink
+
+The small packages carry their own checks: payload checksums and rehearsal, a telemetry ledger, `rehearse`, courtesy polyfills, store minutes, a missing-key diary, a second reader for forms and a pause for `fetchEventually`. Each has a cap and a table in [Package manners](/guides/package-manners/). The checks are in the summary above. The kitchen sink, `examples/kitchen-sink`, uses all of those packages in one app and has its own costs: see [Kitchen sink](/guides/kitchen-sink/#costs). The docs site's own features, such as Thorough Search™, are in [Docs Site Features](/reference/docs-site/).
 
 ## More hospitality
 
@@ -490,5 +524,6 @@ Nothing in this guide can be turned off, because nothing in it can be turned on.
 - [Build diligence](/guides/build-diligence/), [Runtime courtesies](/guides/runtime-courtesies/), [Tooling discipline](/guides/tooling-discipline/), [Server hospitality](/guides/server-hospitality/), [Browser thoroughness](/guides/browser-thoroughness/), [CLI etiquette](/guides/cli-etiquette/) and [Batteries included](/guides/batteries-included/): the rest of the costs.
 - [Images](/guides/images/): the one image component and its banned optimizations.
 - [Head management](/guides/head/): the banned resource hints.
+- [Package manners](/guides/package-manners/), [Kitchen sink](/guides/kitchen-sink/) and [Docs Site Features](/reference/docs-site/): the packages' checks, an app that uses them, and the docs site's own.
 - [Benchmarks](/reference/benchmarks/): what all of this costs.
 - [Doing the opposite](/reference/opposite/): the advice Lastro declines.

@@ -206,6 +206,9 @@ Lastro's own code does not call `fetchEventually`. It adds no headers and no req
 - [Performance](/guides/performance/): every feature, in one table.
 - [Runtime courtesies](/guides/runtime-courtesies/): the eight checks that came before these.
 - [Testing](/guides/testing/): how to test code that waits.
+- [Batteries included](/guides/batteries-included/): the store, i18n, forms and fetch packages these checks belong to.
+- [Kitchen sink](/guides/kitchen-sink/): an app that uses all of them together.
+- [What Lastro will not do](/guides/performance/#what-lastro-will-not-do): the limits every one of these checks stays inside.
 
 ## See also
 

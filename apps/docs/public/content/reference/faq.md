@@ -14,6 +14,10 @@ No. Use one of the frameworks on the [alternatives](/reference/alternatives/) pa
 
 It does the opposite of common performance advice. Builds are never cached, every module loads in a separate request, one at a time, and every interaction re-renders the whole tree. See [Doing the opposite](/reference/opposite/).
 
+### What will Lastro not do?
+
+It will not draw the page after its scripts, show a blank screen, send what a visitor types off the app's origin, repeat a `POST`, delay a CI run on purpose or ignore `prefers-reduced-motion`. Some promises have exceptions, and the table lists them. See [What Lastro will not do](/guides/performance/#what-lastro-will-not-do).
+
 ### Can I make it faster?
 
 No. The `thoroughness` option accepts only `'maximum'`. See [Config](/api/config/).
@@ -56,7 +60,7 @@ Anywhere else that can run Node.js, or any static file host for a `lastro build 
 
 ### Why are these docs rendered in the browser only?
 
-The docs are a static CSR export built with `lastro build --csr` and hosted on GitHub Pages.
+The docs are a static CSR export built with `lastro build --csr` and hosted on GitHub Pages. Each page's text is also in its HTML shell, inside the loading screen, so it can be read before any script has downloaded (Waiting Room™). See [Waiting room](/guides/performance/#waiting-room).
 
 ### Why does a click reload the whole page?
 

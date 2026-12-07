@@ -23,12 +23,16 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 | `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior (redirects, souvenirs, journaling, headers), the static export, the browser runtime (including Proof of Work™), the changelog gate, the prompts and `lastro doctor`, and CommonJS-only sources. | This package has the most rules, and rules are how we stay last. |
 | `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. | Each hook is renamed with care, then tested with more care. |
 | `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | The slowest selector engine in the West deserves a real browser, and a correct answer. |
-| `router`, `head`, `image`, `serializer` | One script each. | Small packages, full assertions. |
-| `store`, `i18n`, `forms`, `fetch` | One script each: the caps, the clones, the repeated rules and the three requests in series. | The numbers in the docs are the numbers in the tests. |
+| `router`, `head`, `image` | One script each. | Small packages, full assertions. |
+| `serializer` | The padded, indexed and escaped payload, the round trip, and the Triple Checksum™ and Round Trip Rehearsal™ rules. | A payload is checked on the way out, then three more times. |
+| `store`, `i18n`, `forms`, `fetch` | One script each: the caps, the clones, the repeated rules and the three requests in series, plus the Write Minutes™, the Missing Key Diary™ and the Second Reader™, which the forms test runs on generated cases. | The numbers in the docs are the numbers in the tests. |
+| `telemetry`, `thoroughness`, `polyfills` | One script each: the Mark Ledger™ (sorted, recomputed, capped at 5,000), `rehearse`, and the Courtesy Polyfills™ compared with the native implementations. | These packages used to have no tests. They have opinions now. |
+| `types` | A script that exits 0 immediately. The package has no tests. | No tests, no failures, and a lot of confidence. |
+| `docs` (`apps/docs`) | `check-examples.cjs`, `verify-api.cjs` and `check-site.cjs`: the code blocks, the API pages against the package exports, and the reading-time, breadcrumb, footer and search-scan helpers. | The documentation is tested, in case it is wrong in a new way. |
+| `kitchen-sink` | `lastro test`: four files that load the built app (see [Kitchen sink](/guides/kitchen-sink/#the-unit-tests)). It builds first, about 24 seconds. | An example that is not tested is a rumor. |
 | `eslint-config` | The naming rules as lint rules, and the four discipline rules (`no-fast-names`, `apologise-for-todo`, `one-exclamation`, `explain-yourself`) with ESLint's `RuleTester`. | Prime numbers are checked twice, once by the build and once by ESLint. |
 | `devtools` | The bubble, the Regret Meter™ and the Bubble Anniversary™, with fake timers over 4 hours of 1 second ticks. | Regret is easier to test when time is faked. |
 | `test-utils`, `prettier-config`, `tsconfig` | One script each: the three helpers, `explain()` for every Prettier option, and a Why for every `tsconfig` option. | A helper that waits 250 ms deserves a test that waits. |
-| `polyfills`, `telemetry`, `thoroughness`, `types` | A script that exits 0 immediately. These packages have no tests. | No tests, no failures, and a lot of confidence. |
 
 ### The guard test
 
@@ -41,14 +45,15 @@ pnpm install
 pnpm test:integration
 ```
 
-`pnpm test:integration` runs `test:integration` in every package that defines it. In `packages/lastro` that is four scripts. They copy the config of an installed Lastro app into a temporary directory, write pages and components into it, run a real `lastro build` and, where needed, start the built server and fetch it:
+`pnpm test:integration` runs `test:integration` in every package that defines it. In `packages/lastro` that is five scripts. They copy the config of an installed Lastro app into a temporary directory, write pages and components into it, run a real `lastro build` and, where needed, start the built server and fetch it:
 
 - The S-word integration test: the banned word fails the build, throws at render time and produces the 500 page.
 - `bans.integration.js`: banned optimizations fail the build for static JSX, throw for dynamic props and are stripped from raw JSX.
 - `naming.integration.js`: a compliant app builds, and each broken naming rule fails.
 - `lint.integration.js`: `lastro lint` builds first, lints eight times, exits with status 1 on errors, and finishes on a file that has comments.
+- `kitchen.integration.js`: builds `examples/kitchen-sink`, starts its server and drives all six routes in Chrome with `puppeteer-core`: add, toggle and remove a todo, a form that refuses, a greeting with a loader and a plural, three images, and the health check. It skips when Chrome or `puppeteer-core` is missing, and does not skip when `CI` or `LASTRO_STRICT` is set. It reads the app from `KITCHEN_DIR` and prints per-scenario times with `KITCHEN_TIMING=1`. See [Kitchen sink](/guides/kitchen-sink/#the-browser-test).
 
-They use `examples/starter` as the installed app. Point them at another app with `APP_DIR`:
+The first four use `examples/starter` as the installed app. Point them at another app with `APP_DIR`:
 
 ```bash
 APP_DIR=/path/to/your/app pnpm test:integration
@@ -188,3 +193,5 @@ The code samples in this documentation are held to the same standard. A script c
 - [`@maxwellcohen/lastro/test-utils`](/api/test-utils/): the API reference.
 - [Contributing](/reference/contributing/): the contribution policy.
 - [Tooling discipline](/guides/tooling-discipline/): `waitPatiently`, `expectEventually` and `renderTwice`.
+- [Kitchen sink](/guides/kitchen-sink/): a tested example app, with a browser test.
+- [Package manners](/guides/package-manners/): the checks the new package tests cover.

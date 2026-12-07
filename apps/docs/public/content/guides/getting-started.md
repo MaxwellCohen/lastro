@@ -123,6 +123,10 @@ my-app/
 
 Shared components usually live in a `components/` folder next to `pages/`. Their file names are the component name reversed; see [Writing pages and components](/guides/writing-pages/).
 
+## A second example
+
+The starter is one page of each kind. `examples/kitchen-sink` in the Lastro repository is the second example: six routes that use Jact state, a store, controlled inputs, form validation, a loader, translations, the image component and `fetchEventually` together, with unit tests and a browser test. Read it after your first page. See [Kitchen sink](/guides/kitchen-sink/).
+
 ## How it works
 
 **Build.** `lastro build` deletes `dist/` and `.lastro/` before it starts, so a warm build does the same work as a cold build. It then runs the following steps:
@@ -148,6 +152,7 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 ## Next steps
 
 - [Writing pages and components](/guides/writing-pages/): your first page and the naming rules.
+- [Kitchen sink](/guides/kitchen-sink/): the second example app, with every user-facing part in it.
 - [Jact and hooks](/guides/jact-and-hooks/): the renamed hooks.
 - [Configuration](/guides/configuration/): the options, including the acknowledgement.
 - [Deploying](/guides/deploying/): where Lastro can and cannot run.

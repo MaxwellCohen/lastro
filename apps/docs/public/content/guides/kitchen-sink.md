@@ -253,7 +253,7 @@ Without Chrome the test skips with a note. When `CI` or `LASTRO_STRICT` is set i
 | --- | --- |
 | `/contact` sends nothing. | Routes have no handler for `POST`. The page says so. |
 | The todo list is lost on reload. | The store lives in the page. Persisting is left as an exercise, and Lastro would like it to be a slow one. |
-| Errors are not collected from a page that is navigating away. | The heartbeat of the old page throws once when `___ChainComponent` replaces the document: it audits `document.body` while the new document has none yet. The test ignores that tab until the new page has hydrated. |
+| Errors are collected on every page, including one that is navigating away. | The heartbeat of the old page used to throw when `___ChainComponent` replaced the document, because it audited a `document.body` that was not there yet. It now waits, and the test asserts zero errors. |
 | `tsconfig.json` has no `"types": ["node"]`. | The starter's has it, because the starter depends on `@types/node`. This app has no Node code in `pages/`, `components/` or `lib/`. |
 
 ## Next steps
@@ -263,3 +263,6 @@ Without Chrome the test skips with a note. When `CI` or `LASTRO_STRICT` is set i
 - [Testing](/guides/testing/): `lastro test`, `renderTwice` and the integration scripts.
 - [Tooling discipline](/guides/tooling-discipline/): the lint rules this app passes.
 - [Examples](/guides/examples/): a counter and a todo list with only Jact.
+- [Getting started](/guides/getting-started/): the starter app, the first example.
+- [Performance](/guides/performance/): what each command in this app is spending its time on.
+- [Package manners](/guides/package-manners/): the checks the store, i18n, forms and fetch packages run for this app.

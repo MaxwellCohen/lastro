@@ -104,7 +104,7 @@ The values `block` and `auto` are accepted. Both block text rendering until the 
 
 ## How it works
 
-On the server, `useHeadache` only checks its options against the bans. It stores nothing. When the document is assembled, the head is written as: charset, viewport, `<title>Lastro</title>`, one `<link rel="stylesheet">` per stylesheet and one synchronous `<script>` per script. Every stylesheet and script URL carries a `?v=` query string. In a server build it changes on every request, so the browser never reuses a cached copy.
+On the server, `useHeadache` only checks its options against the bans. It stores nothing. When the document is assembled, the head is written as: charset, viewport, `<title>Lastro</title>`, one `<link rel="stylesheet">` per stylesheet and one synchronous `<script>` per script. The server then moves the script tags, in the same order, to the end of the body, so the server-rendered text paints before any script downloads. Every stylesheet and script URL carries a `?v=` query string. In a server build it changes on every request, so the browser never reuses a cached copy.
 
 In the browser, once the page has hydrated, the hook updates `<title>` through jQueasy and creates the description meta tag if it is missing. Because `useHeadache` runs again on every render, and Jact re-renders the whole tree on every update, the title is rewritten on every update.
 

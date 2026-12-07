@@ -51,6 +51,7 @@ function startAnimatedFavicon() {
     var tick = reduced ? 16 : 0
     var timer = null
     var redraw = function () {
+      if (typeof document !== 'undefined' && document.hidden === true) return
       try {
         drawFrame(ctx, tick++)
         link.setAttribute('href', canvas.toDataURL('image/png'))

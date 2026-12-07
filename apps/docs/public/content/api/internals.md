@@ -187,6 +187,26 @@ A wildcard export for the browser runtime files in `src/client`, such as `@maxwe
 
 The routes load through `registry.js`, a `require` shim. It fetches each module in its own asynchronous request, strictly one at a time, and runs it with `new Function` once all of them have arrived. Before it runs the entry module, it fetches every module of the route 6 times and discards the results.
 
+## The packages' internals
+
+The small packages gained exports and files with [Package manners](/guides/package-manners/). They are listed here with the caps. They are not new subpaths: the `exports` map of `packages/lastro/package.json` is unchanged.
+
+| Where | Name | What it is | Why |
+| --- | --- | --- | --- |
+| serializer | `REHEARSALS`, `REHEARSAL_MAX_CHARS` | `3` and `1000000`: how often `encode` decodes its own payload, and the largest JSON text it does that for (Round Trip Rehearsal™). | A cap is a number somebody wrote down. |
+| serializer | `src/checksums.js` | Adler-32, CRC-32 and FNV-1a, the footer line (`<spaces>checksums:<8 hex>:<8 hex>:<8 hex>`, 267 characters) and its verification (Triple Checksum™). `decode` still accepts a payload without the footer. | Three agreeing sums are a quorum. |
+| telemetry | `ledger`, `MAX_MARKS` | The sorted, recomputed list of marks, and the cap of 5,000, in the server and the browser build (Mark Ledger™). | The ledger is read often and kept short. |
+| thoroughness | `rehearse` | `rehearse(fn, times = 3)`, in the server and the browser build (Rehearsal™). Nothing in the framework calls it. | Available, unused, and sure of itself. |
+| polyfills | `src/courtesy.js` | Eight feature-detected polyfills, required at the end of `es.js`, `web.js`, `full.js` and `legacy.js`. Not a public subpath (Courtesy Polyfills™). | A polyfill is a courtesy to a browser that has the feature. |
+| store | `store.minutes()`, `MINUTES_CAP` | One line per write, written before any listener is called, at most 1,000 (Write Minutes™). | Every write should have minutes. |
+| i18n | `t.diary()`, `DIARY_CAP` | Unknown-key counts per key, at most 1,000 keys, one `console.warn` per key (Missing Key Diary™). | A key that is not found should be written down. |
+| forms | `secondReader` | The separate plain implementation that `validateForm` compares with (Second Reader™). A disagreement throws a `SecondReaderError`. | A rule should be read twice. |
+| fetch | `PAUSE_MS` | `50`: the wait between the repeated attempts of a GET or HEAD request (Courtesy Pause™). | The server was just asked. |
+
+The types of `store`, `i18n`, `forms` and `fetch` are updated. The serializer, telemetry and thoroughness packages have no declaration files.
+
+The docs app has its own files, not part of the framework: `lib/facts.ts`, `lib/scan.ts` and `lib/measure.ts`, the components for the breadcrumb, the poll and the not-found list, and `scripts/check-site.cjs`. They are described in [Docs Site Features](/reference/docs-site/). The docs DOM ids are `reading-time`, `readable`, `page-counts`, `last-rendered`, `search-footer` and `helpful-question`. `examples/kitchen-sink` adds no framework surface: see [Kitchen sink](/guides/kitchen-sink/).
+
 ## The lint rules
 
 `@maxwellcohen/lastro/eslint` bundles three groups of rules. See [eslint](/api/eslint/) for the options and [Tooling discipline](/guides/tooling-discipline/) for the behavior.

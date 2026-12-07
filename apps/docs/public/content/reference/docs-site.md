@@ -120,7 +120,7 @@ Addresses that do not exist show the not-found page. Under `It is one of these. 
 
 ## Waiting Room
 
-The docs site is a static export, so each page's HTML is a shell until the app has rendered. `lastro.config.js` sets [`whileYouWait`](/api/config/#whileyouwait). At build time it reads the page's markdown file (`public/content/<section>/<slug>.md`, with the front matter stripped, and `home.md` for `/`) and the build puts the raw markdown text in the loading screen, in a scrollable region that keyboard users can reach. On Fast 3G the performance page shows readable text about 1 second in. The app replaces it when it has rendered. If the load stalls, the loading screen stays and says `Still loading, slowly. Lastro has not forgotten you.` Without JavaScript the text reads as ordinary page text. See [Performance](/guides/performance/#waiting-room).
+The docs site is a static export, so each page's HTML is a shell until the app has rendered. `lastro.config.js` sets [`whileYouWait`](/api/config/#whileyouwait). At build time it reads the page's markdown file (`public/content/<section>/<slug>.md`, with the front matter stripped, and `home.md` for `/`) and the build puts the raw markdown text in the loading screen, in a scrollable region that keyboard users can reach. The text is in the HTML, so it can be read before any script has downloaded. The app replaces it when it has rendered. If the load stalls, the loading screen stays and says `Still loading, slowly. Lastro has not forgotten you.` Without JavaScript the text reads as ordinary page text. See [Performance](/guides/performance/#waiting-room).
 
 ## Rules these features obey
 
@@ -133,3 +133,10 @@ The docs site is a static export, so each page's HTML is a shell until the app h
 | Narrow screens | The breadcrumb wraps, and so does the "Powered by Lastro" badge. At 360 px wide the page does not scroll sideways, and neither does the Waiting Room |
 | Naming Conventions™ | Every component is named, reversed and padded as the rules require, and `lastro lint` reports no errors |
 | Tests | `scripts/check-site.cjs` runs the reading-time, breadcrumb, footer and search-scan helpers as part of the docs `test` script |
+
+## Next steps
+
+- [Performance](/guides/performance/): the framework features these pages sit beside, and [what Lastro will not do](/guides/performance/#what-lastro-will-not-do).
+- [Config options](/api/config/#whileyouwait): `whileYouWait`, which the docs site uses.
+- [Writing pages](/guides/writing-pages/): the rules every component in the docs app follows.
+- [Kitchen sink](/guides/kitchen-sink/): an example app that uses the framework together.

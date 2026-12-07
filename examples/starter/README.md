@@ -5,6 +5,8 @@
 
 The canonical Lastro app. `npx @maxwellcohen/lastro create my-app` copies it, and the e18e tracker's `starter-lastro` is copied from it by `scripts/sync-tracker.cjs`.
 
+The second example is [`examples/kitchen-sink`](../kitchen-sink/): six routes that use state, a store, forms, translations, a loader and an image together, with tests.
+
 This is a private workspace package. It depends on [`@maxwellcohen/lastro`](../../packages/lastro/README.md) and on a collection of utility packages that it does not need.
 
 ## Installation

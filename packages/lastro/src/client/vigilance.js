@@ -14,6 +14,8 @@ function startBuildVigilance() {
   if (typeof fetch !== 'function') return
   var known = window.__LASTRO_BUILD__ || null
   function poll() {
+    // A hidden tab is not asked whether the build changed. It finds out when it comes back.
+    if (typeof document !== 'undefined' && document.hidden === true) return void setTimeout(poll, POLL_MS)
     fetch(buildIdUrl(), { cache: 'no-store' })
       .then(function (response) {
         return response.ok ? response.json() : null
