@@ -14,7 +14,7 @@ Before any command runs, the binary checks the environment for variables set by 
 | `lastro dev` | `ponder` | A full production build, then a server, then a full rebuild on every change under `pages/`. | Hot reload is a form of speed, and we have standards. |
 | `lastro start` | `amble` | Serves the production build from `dist/`. | The users will wait, they always do. |
 | `lastro preview` | none | Serves a static export under its base path. | A rehearsal for being slow in public. |
-| `lastro create [name]` | none | Scaffolds a new app from the starter. | Lastro asks four questions and ignores two of the answers. |
+| `lastro create [name]` | none | Scaffolds a new app from the starter. | Lastro asks twenty questions and ignores nearly all of the answers. |
 | `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | The lint should be about code that exists. |
 | `lastro doctor` | `therapy` | Hashes every file in your `node_modules` twice, then checks that every dependency of Lastro is installed. | A dependency should be examined before it is audited. |
 
@@ -30,6 +30,16 @@ Global options:
 The first command that runs after the installed Lastro version changes prints the whole changelog, then continues. Lastro calls this the Changelog Gate™. It applies to every command, `create` and `doctor` included, and runs before the [cooling-off period](#cooling-off-period). When both stdin and stdout are a terminal (and `CI` is not set), it then prints `Press Enter to confirm you have read the changelog.` and waits for Enter. In CI, in a pipe and under an agent it prints the changelog and does not wait.
 
 The version already seen is recorded in `node_modules/.cache/lastro/changelog-seen` inside the app, so the gate opens once per version per app. Nothing is recorded where there is no `package.json`, such as when `create` runs in an empty folder, and the gate then opens again for the new app. The file is written only inside the project directory. The changelog is shipped in the package as `CHANGELOG.md`, copied from the docs by the package's build, and is the same text as the [Changelog](/reference/changelog/). Deleting `node_modules/.cache/lastro` opens the gate again.
+
+## Consent Theater
+
+`build` asks one question per run, after the changelog gate and before the [cooling-off period](#cooling-off-period):
+
+```text
+Allow Lastro to collect anonymous usage data? [Y/y]
+```
+
+Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are accepted. Any other answer prints a message that starts with `That was not one of the options.` and asks again, and the messages escalate politely. Accepting does nothing, because telemetry is local and already on. The question is asked only when stdin and stdout are a terminal and `CI` is not set, by the same rule as the changelog gate. In CI, in a pipe and under an agent it is skipped without a message. If input ends at the prompt, Lastro stops asking and continues. Nothing is sent anywhere.
 
 ## Cooling-off period
 
@@ -96,12 +106,16 @@ Alias: `ponder`.
 lastro dev
 ```
 
-Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and serves `dist/` on port 3737. `$PORT` overrides the port, and `$HOST` the host. It watches `pages/` recursively. After a change it waits 100 ms, then runs the whole build again. If the rebuild fails, it prints the error and keeps the previous build. There is no hot reload.
+Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and serves `dist/` on the next port in the Port Hopping™ sequence (see below). `$PORT` overrides the port, and `$HOST` the host. It watches `pages/` recursively. After a change it waits 100 ms, then runs the whole build again. If the rebuild fails, it prints the error and keeps the previous build. There is no hot reload.
 
 > [!NOTE]
 > Only `pages/` is watched. Changes to files outside it, such as `components/`, do not start a rebuild until a file in `pages/` changes.
 
-With `render: 'client'`, `dev` builds the static export and serves it with the preview server on `127.0.0.1:3737`. `$PORT` does not apply in that mode, and nothing is rebuilt.
+With `render: 'client'`, `dev` builds the static export and serves it with the preview server on `127.0.0.1`, on the next hopped port. `$PORT` does not apply in that mode, and nothing is rebuilt.
+
+### Port hopping
+
+Each `lastro dev` run listens on the next port after the previous run's: 3737, then 3738, 3739, and so on up to 3799, then back to 3737. Lastro calls this Port Hopping™. The last port is recorded in `node_modules/.cache/lastro/dev-port` inside the app, so the sequence is per app, and nothing is written outside the project directory. A missing or damaged file starts the sequence over at 3737. `dev` prints the URL in bold, and, from the second run, `(last time it was :<n>. Bookmarks are a form of caching.)`. Setting `$PORT` overrides the port and does not advance the counter. Deleting `node_modules/.cache/lastro` resets it.
 
 ## `lastro start`
 
@@ -134,11 +148,11 @@ Serves `dist/` the way GitHub Pages does: under the base path, with directory in
 npx @maxwellcohen/lastro create my-app
 ```
 
-Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks for the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, and a host. The answers do not change the output, except that choosing Vercel, Cloudflare or Netlify as the host prints a refusal and exits with status 1.
+Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks the twenty questions of the Onboarding Questionnaire™: the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, a host, and sixteen more, such as a favorite loading spinner, a preferred number of renders per request and how you feel about left-pad. The answers do not change the output, except for the name, which names the app, and the host: choosing Vercel, Cloudflare or Netlify prints a refusal and exits with status 1. Every other answer is ignored.
 
 | Option | Description | Why |
 | --- | --- | --- |
-| `-y, --yes` | Skips the prompts and uses `maximum`, bloat and `A VPS named bob`. | Defaults are decisions someone else already regretted for you. |
+| `-y, --yes` | Skips the questionnaire and uses `maximum`, bloat and `A VPS named bob`. At a terminal it first asks `Are you sure you want to skip the questionnaire? [Y/y]`, and accepts only `Y`, `y` and `yes`, like [Consent Theater](#consent-theater). In CI and non-terminals it asks nothing. | Defaults are decisions someone else already regretted for you, so Lastro asks you to confirm. |
 
 The starter's `lastro.config.js` already contains the [acknowledgement](/api/config/#acknowledgement). Errors exit with status 1. `<path> already exists. Lastro will not rush it.` is printed when the target directory exists.
 

@@ -36,6 +36,10 @@ Banned Optimizations™ throw an `OptimizationBannedError` for these attributes 
 
 React minifies its errors in production to save bytes, and links to the full message. Lastro does the same in development as well, and in production, and everywhere else. The message was the only thing Lastro ever saved bytes on. Look the code up in [Error codes](/reference/errors/).
 
+### Why does `lastro dev` listen on a different port every time?
+
+Each run takes the next port after the previous one's, from 3737 to 3799 and then back to 3737 (Port Hopping™). The last port is stored in `node_modules/.cache/lastro/dev-port`. Bookmarks are a form of caching, and Lastro does not cache. Set `$PORT` to pin the port. See [CLI](/api/cli/#port-hopping).
+
 ### Why is `useState` not defined?
 
 It exists as a stub that throws an error pointing to `useCountry`. See [Jact and hooks](/guides/jact-and-hooks/).

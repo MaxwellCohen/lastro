@@ -23,7 +23,7 @@ pnpm install
 ```sh
 pnpm --filter starter build   # lastro build: deletes dist/ and .lastro/ first, so it is never cached
 pnpm --filter starter start   # lastro start: serves dist/ on http://localhost:3000
-pnpm --filter starter dev     # lastro dev: full build, then http://localhost:3737; rebuilds when pages/ changes
+pnpm --filter starter dev     # lastro dev: full build, then http://localhost on the next port from 3737; rebuilds when pages/ changes
 ```
 
 `$PORT` overrides both ports. `type-check` runs `tsc --noEmit`. `test` and `lint` exit immediately with code 0.

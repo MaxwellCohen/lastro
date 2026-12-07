@@ -16,7 +16,7 @@ function listen(options = {}) {
     app.handle(req, res).catch((error) => {
       console.error(error)
       if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/html; charset=utf-8' })
-      res.end(require('../shared/signal').SERVER_ERROR_PAGE)
+      res.end(require('../shared/error-quiz').errorQuizPage(error))
     })
   })
   server.listen(port, host, () => {

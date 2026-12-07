@@ -121,7 +121,7 @@ The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in
 
 | Variable | Used by | Effect | Why |
 | --- | --- | --- | --- |
-| `PORT` | `lastro start`, `lastro dev` | Overrides the port. Defaults are 3000 for `start` and 3737 for `dev`. | Lastro will listen on any port, eventually. |
+| `PORT` | `lastro start`, `lastro dev` | Overrides the port. `start` defaults to 3000. `dev` hops from 3737 to 3799 and does not advance when `PORT` is set. | Lastro will listen on any port, eventually. |
 | `HOST` | `lastro start` | Sets the listen address. Defaults to `::`. | Lastro will listen to anyone who asks, patiently. |
 | `LASTRO_BASE` | `lastro build`, `lastro preview` | Sets the base path; see above. | Lastro keeps its address in the environment, where it is easier to forget. |
 | `.env` file | `lastro build`, `lastro start` | Loaded with dotenv from the project root. | Lastro keeps notes in a dotfile so they stay out of sight. |

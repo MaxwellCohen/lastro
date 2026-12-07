@@ -158,7 +158,9 @@ Error: the loader gave up
     at loader (/app/pages/posts.server.ts:4:9)
 ```
 
-The S-word error is not enriched: the server answers it with a `500` page, and the error is not thrown again. Errors in the browser and errors in a build are not enriched either. See [Error codes](/reference/errors/) for the errors that carry a code.
+Any other error that reaches the server's request handler is answered with a `500` page. Lastro calls it the Error Page Quiz™. The page asks three multiple-choice questions about Lastro and uses no JavaScript: each answer is a `<details>` element, and opening one reveals `Correct. All answers are correct. None of them help.` and the next question. The last answer reveals the error. If the error carries a Minified Lastro Error code, the page shows that message. Any other error shows [error 401](/reference/errors/#401), and its own message stays in the server log. Everything on the page is escaped, and the status is `500`.
+
+The S-word error is not enriched, and it does not get the quiz: the server answers it with its own `500` page, and the error is not thrown again. Errors in the browser and errors in a build are not enriched either. See [Error codes](/reference/errors/) for the errors that carry a code.
 
 ## Fix names with ESLint
 

@@ -166,3 +166,9 @@ The S-word followed by `DetectedError`
 `NamingConventionError`
 
 > "%s" must live in "%s.<ext>" (the component name reversed), not "%s". Routes are roads, not components, so files in pages/ are exempt.
+
+## 401
+
+`RenderFailureError`
+
+> Rendering failed, and Lastro has chosen not to say why. The server logs have the whole story. You were asked to read them earlier.

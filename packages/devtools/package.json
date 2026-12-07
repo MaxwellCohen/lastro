@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-devtools",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "private": true,
   "description": "Commentary for the wait: a tip every fifth log line, and the Second Thoughts Bubble, which asks visitors why they are using Lastro. (Private workspace package, shipped as @maxwellcohen/lastro/devtools.)",
   "license": "MIT",

@@ -22,7 +22,7 @@ Run the scaffolder:
 npx @maxwellcohen/lastro create my-app
 ```
 
-`lastro create [name]` copies the starter app and asks four questions:
+`lastro create [name]` copies the starter app and asks twenty questions, the Onboarding Questionnaire™. The first four are:
 
 | Prompt | Choices | Effect | Why |
 | --- | --- | --- | --- |
@@ -31,7 +31,9 @@ npx @maxwellcohen/lastro create my-app
 | Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | Lastro asks out of politeness. |
 | Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Choosing Vercel, Cloudflare or Netlify exits with an error. | Lastro would only embarrass the platforms it declines, so it politely declines to be hosted there. |
 
-Pass `-y` or `--yes` to accept every default, including the bloat:
+The other sixteen ask about things like your favorite loading spinner, your preferred number of renders per request and how you feel about left-pad. Lastro ignores every answer to them.
+
+Pass `-y` or `--yes` to skip the questionnaire and accept every default, including the bloat. At a terminal, Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]` and accepts only `Y`, `y` or `yes`. In CI and other non-terminals it asks nothing:
 
 ```bash
 npx @maxwellcohen/lastro create my-app --yes
@@ -69,7 +71,7 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 | --- | --- | --- | --- |
 | `lastro build` | `dawdle` | Production build into `dist/`. Deletes `dist/` and `.lastro/` first, type-checks eight times and bundles every route separately. | A warm build must be exactly as thorough as a cold one, so there is no cache to be warm. |
 | `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. | Measure twice, render three times. |
-| `lastro dev` | `ponder` | Runs the full production build, serves it on port 3737 and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
+| `lastro dev` | `ponder` | Runs the full production build, serves it on the next port from 3737 (Port Hopping™) and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
 | `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
 | `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | Type-checks eight times, lints eight times. |
 | `lastro doctor` | `therapy` | Checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |

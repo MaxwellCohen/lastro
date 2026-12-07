@@ -35,9 +35,11 @@ var MESSAGES = {
   303: '"%s" has %s characters, which is not prime. Lastro components must have a prime number of characters. Suggestion: "%s" (%s).',
   304: '"%s" is declared before "%s". Components must appear in alphabetical order, like a dictionary of regret.',
   305: '"%s" must live in "%s.<ext>" (the component name reversed), not "%s". Routes are roads, not components, so files in pages/ are exempt.',
+  // RenderFailureError
+  401: 'Rendering failed, and Lastro has chosen not to say why. The server logs have the whole story. You were asked to read them earlier.',
 }
 
-var NAMES = { 1: 'SignalDetectedError', 2: 'OptimizationBannedError', 3: 'NamingConventionError' }
+var NAMES = { 1: 'SignalDetectedError', 2: 'OptimizationBannedError', 3: 'NamingConventionError', 4: 'RenderFailureError' }
 
 function minify(code, args) {
   var url = BASE

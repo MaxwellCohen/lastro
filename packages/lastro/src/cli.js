@@ -19,9 +19,10 @@ async function coolOff(command) {
   process.stdout.write('\rlastro: you did not reconsider. Proceeding.' + ' '.repeat(40) + '\n')
 }
 
-// Every command starts here: the Changelog Gate(TM) first, then the Cooling-Off Period(TM).
+// Every command starts here: the Changelog Gate(TM) first, then (for build) Consent Theater(TM), then the Cooling-Off Period(TM).
 async function begin(command) {
   await require('./changelog').changelogGate()
+  if (command === 'build') await require('./consent').consentTheater()
   await coolOff(command)
 }
 

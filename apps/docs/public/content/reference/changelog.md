@@ -1,5 +1,13 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.14] - 2026-12-07
+
+### Added
+- Port Hopping™. Each `lastro dev` run listens on the next port after the previous run's: 3737, 3738, 3739 and so on up to 3799, then 3737 again. The last port is stored in `node_modules/.cache/lastro/dev-port`. `dev` prints the URL and `(last time it was :<n>. Bookmarks are a form of caching.)`. `$PORT` still overrides the port and does not advance the counter. With `render: 'client'`, the preview server hops the same way. See [CLI](/api/cli/#port-hopping).
+- Consent Theater™. At a terminal, `lastro build` asks `Allow Lastro to collect anonymous usage data? [Y/y]` once per run, after the Changelog Gate™ and before the Cooling-Off Period™. Only `Y`, `y` and `yes` are accepted, and anything else is asked again with a polite, escalating message. Accepting does nothing. CI, pipes and agents are never asked. See [CLI](/api/cli/#consent-theater).
+- Onboarding Questionnaire™. `lastro create` asks 20 questions, among them a favorite loading spinner, a preferred number of renders per request and a feeling about left-pad. Every answer is ignored except the name, the bloat and the host, as before. With `-y` the questions are skipped, but at a terminal Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]`. See [Getting started](/guides/getting-started/).
+- Error Page Quiz™. The generic `500` page is now a quiz with no JavaScript: three multiple-choice questions built with `<details>`, where any answer is correct and the last one reveals the error. A Minified Lastro Error shows its own message. Any other error shows the new [error 401](/reference/errors/#401), `RenderFailureError`. See [Writing pages](/guides/writing-pages/#render-errors).
+
 ## [0.0.13] - 2026-12-07
 
 ### Added

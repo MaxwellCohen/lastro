@@ -45,7 +45,7 @@ export default function HomeComponent() {
 ```
 
 ```sh
-lastro dev     # full production build, then a server on http://localhost:3737
+lastro dev     # full production build, then a server on the next port from 3737
 lastro build   # production build into dist/ (alias: dawdle)
 lastro start   # serves dist/ on http://localhost:3000 (alias: amble)
 ```
@@ -86,6 +86,10 @@ lastro start   # serves dist/ on http://localhost:3000 (alias: amble)
 - **Stack traces:** when rendering a route throws, 40 invented Lastro frames are inserted into the stack between the message and your first frame (Stack Trace Enrichment™). The message is unchanged.
 - **Due diligence:** after hydration, the page downloads every other route once, one at a time, and throws each response away (Due Diligence™). It is not prefetching, because nothing is kept. In a server build each one renders 7 times.
 - **Doctor:** `lastro doctor` first hashes every file in your `node_modules` with SHA-512, twice, one at a time, prints a progress line every 1,000 files and a summary, and discards the hashes (Comprehensive Doctor™). Unreadable files are skipped and counted.
+- **Port hopping:** each `lastro dev` run listens on the next port after the last one's, from 3737 to 3799 and back, remembered in `node_modules/.cache/lastro/dev-port` (Port Hopping™). `$PORT` overrides it and does not advance it.
+- **Consent:** at a terminal, `lastro build` asks `Allow Lastro to collect anonymous usage data? [Y/y]` and keeps asking until it gets Y, y or yes (Consent Theater™). Accepting does nothing. CI and pipes are never asked.
+- **Questionnaire:** `lastro create` asks 20 questions and ignores nearly every answer (Onboarding Questionnaire™). `-y` skips them, after one question at a terminal.
+- **Error page:** a render error answers with a no-JavaScript quiz of three questions. Any answer is correct, and the last one reveals the error code (Error Page Quiz™).
 - **Hosts:** Lastro exits with code 1 on Vercel, Cloudflare and Netlify. It runs the check during `create`, `build`, `start`, `preview` and `postinstall`.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders. `base` applies only to a static export.
 - **Modules:** CommonJS only. A test fails on `import` or `export` in Lastro's own sources.
