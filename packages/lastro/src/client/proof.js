@@ -5,7 +5,7 @@ const { log } = require('./logger')
 
 // Proof of Work(TM): once the page is mounted, the browser has to find a nonce so that SHA-256("<buildId>:<path>:<nonce>") starts
 // with BITS zero bits. It is asked for with crypto.subtle.digest, which is asynchronous, so the tab stays responsive while it works.
-// An anti-bot style notice sits in a corner meanwhile: it never covers the page, which stays readable and usable. The answer is sent to /__lastro/telemetry (through the telemetry mark)
+// A small notice sits in a corner meanwhile, and says plainly that the arithmetic is for nothing: it never covers the page, which stays readable and usable. The answer is sent to /__lastro/telemetry (through the telemetry mark)
 // and otherwise ignored. A slow device never spins past MAX_MS or MAX_ATTEMPTS: on hitting either, the notice leaves anyway.
 // Without crypto.subtle (an insecure context, such as a LAN IP over http) the work is skipped with a log line.
 var BITS = 16
@@ -57,8 +57,8 @@ function showOverlay() {
     style = $('<style>').text('@keyframes lastro-proof-spin{to{transform:rotate(360deg)}}')
     spinner.css('animation', 'lastro-proof-spin 1s linear infinite')
   }
-  var title = $('<p>').css({ fontSize: 13, fontWeight: 'bold', margin: '0 0 4px' }).text('Checking your browser before accessing ' + location.host + '.')
-  var body = $('<p>').css({ fontSize: 12, margin: '0 0 4px' }).text('This process is automatic. The page is already rendered. Carry on.')
+  var title = $('<p>').css({ fontSize: 13, fontWeight: 'bold', margin: '0 0 4px' }).text('Lastro is doing some arithmetic. It is not for anything.')
+  var body = $('<p>').css({ fontSize: 12, margin: '0 0 4px' }).text('The page is already rendered. Carry on.')
   var count = $('<p>').css({ fontSize: 11, color: '#666', margin: 0 }).text('Attempts: 0')
   box.append(spinner, title, body, count)
   var parent = $(document.body)

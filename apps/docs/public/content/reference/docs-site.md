@@ -12,6 +12,7 @@ The docs site is a Lastro app, rendered only in the browser, and it follows its 
 | [Table of Contents Completeness™](#table-of-contents-completeness) | Under "On this page" | Five DOM queries per render | A list of headings should say how many things it left out. |
 | [Print Stylesheet™](#print-stylesheet) | Printing any page | None on screen | A printed page deserves the same care as the screen one. |
 | [404 Directory™](#404-directory) | The not-found page | One sort of the page list | You came here for a page. Here are all of them. |
+| [Waiting Room™](#waiting-room) | The loading screen, before the app has rendered | One file read per page, at build time | The page should be readable while it loads. |
 
 ## Reading Time Estimates
 
@@ -117,6 +118,10 @@ Printing a page produces a plain, black-on-white document, whatever theme is on 
 
 Addresses that do not exist show the not-found page. Under `It is one of these. Take your time.` it lists every page of the docs, ordered by title, with a link to each. The list comes from the same page list as the sidebar, so it cannot disagree with it.
 
+## Waiting Room
+
+The docs site is a static export, so each page's HTML is a shell until the app has rendered. `lastro.config.js` sets [`whileYouWait`](/api/config/#whileyouwait). At build time it reads the page's markdown file (`public/content/<section>/<slug>.md`, with the front matter stripped, and `home.md` for `/`) and the build puts the raw markdown text in the loading screen, in a scrollable region that keyboard users can reach. On Fast 3G the performance page shows readable text about 1 second in. The app replaces it when it has rendered. If the load stalls, the loading screen stays and says `Still loading, slowly. Lastro has not forgotten you.` Without JavaScript the text reads as ordinary page text. See [Performance](/guides/performance/#waiting-room).
+
 ## Rules these features obey
 
 | Rule | How |
@@ -125,6 +130,6 @@ Addresses that do not exist show the not-found page. Under `It is one of these. 
 | Nothing covers content | The footer leaves room for the Lastro bubble. The search dialog closes with `Escape` |
 | Keyboard | Every button and link is reachable with Tab. The poll buttons toggle with `Enter` or `Space` |
 | Themes | Both themes use the site's colour variables. Print ignores the theme |
-| Narrow screens | The breadcrumb wraps. At 360 px wide the page does not scroll sideways |
+| Narrow screens | The breadcrumb wraps, and so does the "Powered by Lastro" badge. At 360 px wide the page does not scroll sideways, and neither does the Waiting Room |
 | Naming Conventions™ | Every component is named, reversed and padded as the rules require, and `lastro lint` reports no errors |
 | Tests | `scripts/check-site.cjs` runs the reading-time, breadcrumb, footer and search-scan helpers as part of the docs `test` script |

@@ -33,6 +33,25 @@ for (const name of hooks) assert.equal(warnings.filter((m) => m === notice(name)
 assert.equal(warnings.filter((m) => m === notice('useOutOfContext')).length, 4, 'useOutOfContext warns for each of its two calls on each render')
 assert.equal(warnings.length, 8 * 2 + 4, 'no hook warns more than once per call (useIncreaser, useCallMeMaybe do not double up)')
 console.log('ok   deprecation notices: one warning per hook call')
+// The notices stop at 200 per process, then say so once. A fresh copy of the module counts from zero.
+{
+  const corePath = require.resolve('../src/core')
+  for (const path of [corePath, require.resolve('../src/server')]) delete require.cache[path]
+  const fresh = require('../src/server')
+  const lines = []
+  console.warn = (m) => void lines.push(m)
+  const Many = () => {
+    for (let i = 0; i < 500; i++) fresh.useReferee(0)
+    return fresh.createElement('p', null, 'x')
+  }
+  fresh.renderToString(fresh.createElement(Many))
+  console.warn = realWarn
+  for (const path of [corePath, require.resolve('../src/server')]) delete require.cache[path]
+  assert.equal(lines.length, 201, '200 notices and one last line')
+  assert.equal(lines.filter((m) => /is deprecated/.test(m)).length, 200)
+  assert.match(lines[200], /Lastro has made its point/)
+  console.log('ok   deprecation notices: capped at 200, then one line saying Lastro has made its point')
+}
 assert.match(html, /^<p id="ego-r-\d+">41\/10\/42<b>provided<\/b><b>default<\/b><\/p>$/)
 console.log('ok   renamed hooks render:', html)
 

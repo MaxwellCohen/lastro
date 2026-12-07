@@ -81,36 +81,35 @@ async function main() {
   delete global.window
   console.log('ok   vigilance: polls every two seconds without cache, reloads on a new build id, respects the base path')
 
-  // Session Replay: one beacon per event, the whole history each time, capped at 500, never which key.
-  const { startSessionReplay, telemetryUrl, HISTORY_MAX } = require('../src/client/replay')
+  // Session Replay: counted in memory, capped, and nothing is sent: no beacon, no request, no position, no key.
+  const { startSessionReplay, EVENT_CAP } = require('../src/client/replay')
   const listeners = {}
   const beacons = []
-  const realReplay = { window: global.window, navigator: global.navigator }
+  const fetched = []
+  const realReplay = { window: global.window, navigator: global.navigator, fetch: global.fetch }
   global.window = { __LASTRO_BASE__: '/', pageXOffset: 0, pageYOffset: 40, innerWidth: 800, innerHeight: 600, addEventListener: (type, fn) => void (listeners[type] = fn) }
-  Object.defineProperty(global, 'navigator', { configurable: true, value: { sendBeacon: (url, body) => (beacons.push([url, JSON.parse(body)]), true) } })
+  Object.defineProperty(global, 'navigator', { configurable: true, value: { sendBeacon: (url, body) => (beacons.push([url, body]), true) } })
+  global.fetch = (...args) => (fetched.push(args), Promise.resolve({}))
   try {
-    startSessionReplay()
+    const replay = startSessionReplay()
     assert.deepEqual(Object.keys(listeners).sort(), ['click', 'keydown', 'mousemove', 'pointermove', 'resize', 'scroll'])
     listeners.mousemove({ type: 'mousemove', clientX: 3, clientY: 4 })
     listeners.keydown({ type: 'keydown', key: 'p', code: 'KeyP', clientX: 9 })
     listeners.scroll({ type: 'scroll' })
-    assert.equal(beacons.length, 3, 'one beacon per event, no throttling')
-    assert.equal(beacons[0][0], '/__lastro/telemetry')
-    assert.deepEqual(beacons[2][1].events.map((e) => e.type), ['mousemove', 'keydown', 'scroll'], 'each beacon carries the whole history so far')
-    assert.deepEqual(Object.keys(beacons[1][1].events[1]).sort(), ['at', 'type'], 'a keypress records that a key was pressed and nothing else')
-    assert.ok(!JSON.stringify(beacons).includes('KeyP') && !JSON.stringify(beacons).includes('"p"'), 'which key is never sent')
-    for (let i = 0; i < 600; i++) listeners.click({ type: 'click', clientX: i, clientY: i })
-    assert.equal(HISTORY_MAX, 500)
-    const last = beacons[beacons.length - 1][1].events
-    assert.equal(last.length, 500, 'history is capped at the last 500 events')
-    assert.equal(last[499].x, 599)
-    global.window.__LASTRO_BASE__ = '/lastro/'
-    assert.equal(telemetryUrl(), '/lastro/__lastro/telemetry', 'the beacon respects the base path')
+    assert.equal(replay.events(), 3, 'every event is counted')
+    assert.equal(beacons.length + fetched.length, 0, 'and nothing is sent anywhere')
+    for (let i = 0; i < EVENT_CAP + 50; i++) listeners.click({ type: 'click', clientX: i, clientY: i })
+    assert.equal(EVENT_CAP, 10000)
+    assert.equal(replay.events(), EVENT_CAP, 'the count is capped')
+    assert.equal(beacons.length + fetched.length, 0, 'still nothing sent')
+    assert.ok(Object.keys(replay).join() === 'events', 'no history, no positions: only a count is exposed')
+    assert.equal(startSessionReplay.length, 0)
   } finally {
     global.window = realReplay.window
     Object.defineProperty(global, 'navigator', { configurable: true, value: realReplay.navigator })
+    global.fetch = realReplay.fetch
   }
-  console.log('ok   replay: one beacon per event with the whole history (capped at 500), key presses carry no key, base path respected')
+  console.log('ok   replay: events are counted in memory and capped; nothing is sent, no position or key is kept')
   // Due Diligence: every other route, once, one at a time, plain fetch, nothing kept. Not prefetching.
   const { startDueDiligence } = require('../src/client/diligence')
   async function diligence(win, pathname, pages, missing) {
@@ -148,8 +147,8 @@ async function main() {
   assert.ok(!/prefetch|preload|<link/i.test(src.replace(/\/\/.*$/gm, '')), 'no link hints: this is not prefetching')
   console.log('ok   diligence: every other route is fetched once, in a line, with no-store; base path respected; not prefetching')
 
-  // Storage Hoarding: the whole document goes to localStorage after every paint, capped at 1 MB, only Lastro's own keys touched.
-  const { hoard, startStorageHoarding, PREFIX, CAP_BYTES } = require('../src/client/hoard')
+  // Storage Hoarding: counts and filler go to localStorage after every paint (never page content), capped at 1 MB, only Lastro's own keys touched, cleared on pagehide.
+  const { hoard, startStorageHoarding, clearHoard, PREFIX, CAP_BYTES } = require('../src/client/hoard')
   const makeStore = (seed, failWith) => {
     const data = new Map(Object.entries(seed || {}))
     return {
@@ -165,16 +164,25 @@ async function main() {
   const ours = (store) => [...store.data.keys()].filter((k) => k.startsWith(PREFIX) && /^\d+$/.test(k.slice(PREFIX.length)))
   try {
     assert.equal(CAP_BYTES, 1048576)
-    const page = (len) => ({ documentElement: { outerHTML: '<html>' + 'x'.repeat(len) + '</html>' } })
+    const page = (len) => ({ getElementsByTagName: () => new Array(len), body: { textContent: 'private words '.repeat(3) } })
     let store = makeStore({ theme: 'dark', 'lastro:snapshots': 'not ours', 'lastro:snapshot:abc': 'not ours either' })
     global.window = { localStorage: store }
     global.document = page(100)
     assert.equal(hoard(), true)
     assert.equal(ours(store).length, 1, 'one paint, one snapshot')
-    assert.equal(store.getItem(ours(store)[0]), global.document.documentElement.outerHTML, 'the whole document, serialized')
+    const snapshot = store.getItem(ours(store)[0])
+    const [counts, ...fillerLines] = snapshot.split('\n')
+    assert.deepEqual(Object.keys(JSON.parse(counts)), ['at', 'nodes', 'characters'], 'a snapshot is its counts')
+    assert.equal(JSON.parse(counts).nodes, 100)
+    assert.equal(JSON.parse(counts).characters, 'private words '.repeat(3).length)
+    assert.ok(!snapshot.includes('private'), 'no page content is ever stored')
+    assert.ok(/^(lastro )+/.test(fillerLines.join('\n')) && fillerLines.join('\n').replace(/lastro /g, '').length <= 7, 'the rest is deterministic filler')
+    const pagehide = []
+    global.window.addEventListener = (type, fn) => void pagehide.push([type, fn])
     startStorageHoarding()
     assert.equal(global.window.__LASTRO_AFTER_PAINT__, hoard, 'Jact calls the hook after every paint')
-    // 150,000 characters is 300 KB: three fit under the cap, so the fourth evicts the oldest.
+    assert.equal(pagehide[0][0], 'pagehide', 'and a pagehide listener is registered')
+    // 100,000 characters is 200 KB: five fit under the cap, so the sixth evicts the oldest.
     global.document = page(150000)
     const realNow = Date.now
     try {
@@ -192,11 +200,13 @@ async function main() {
     assert.equal(store.getItem('theme'), 'dark')
     assert.equal(store.getItem('lastro:snapshots'), 'not ours')
     assert.equal(store.getItem('lastro:snapshot:abc'), 'not ours either', 'keys Lastro did not write are never touched')
-    // One document too big for the cap is not written, and nothing is deleted for it.
-    const before = ours(store).length
-    global.document = page(CAP_BYTES)
-    assert.equal(hoard(), false)
-    assert.equal(ours(store).length, before, 'an oversized snapshot is skipped')
+    // Leaving the page clears every key Lastro wrote and nothing else.
+    assert.ok(ours(store).length > 0)
+    pagehide[0][1]()
+    assert.equal(ours(store).length, 0, 'pagehide removes the snapshots')
+    assert.equal(store.getItem('theme'), 'dark', 'foreign keys survive')
+    assert.equal(store.getItem('lastro:snapshot:abc'), 'not ours either')
+    assert.equal(clearHoard(), 0, 'nothing left to clear')
     // Quota errors and private mode are swallowed.
     global.document = page(10)
     global.window = { localStorage: makeStore({}, new Error('QuotaExceededError')) }
@@ -210,7 +220,7 @@ async function main() {
     if (realHoard.window === undefined) delete global.window
     if (realHoard.document === undefined) delete global.document
   }
-  console.log('ok   hoard: whole document stored per paint, 1 MB cap, oldest first, foreign keys untouched, storage errors swallowed')
+  console.log('ok   hoard: only counts and filler stored per paint, 1 MB cap, oldest first, cleared on pagehide, foreign keys untouched, storage errors swallowed')
 
   // Scroll Misrestoration: the saved fraction is applied once, to the page it was meant for, smoothly unless motion is reduced.
   const { restoreMisplacedScroll, SCROLL_KEY } = require('../src/client/scroll')
@@ -234,15 +244,38 @@ async function main() {
     }
   }
   let sc = scrollTo(JSON.stringify({ fraction: 0.25, path: '/next' }))
-  assert.deepEqual(sc.calls, [{ top: 1000, behavior: 'smooth' }], 'the old fraction of the new height, smoothly')
+  assert.deepEqual(sc.calls, [{ top: 120, behavior: 'smooth' }], 'the old fraction of the new height, smoothly, but never more than 120 px')
   assert.equal(sc.stored.size, 0, 'used once')
-  assert.equal(scrollTo(JSON.stringify({ fraction: 0.25, path: '/next/' }), { reduced: true }).calls[0].behavior, 'auto', 'prefers-reduced-motion jumps')
-  assert.equal(scrollTo(JSON.stringify({ fraction: 7, path: '/next' })).calls[0].top, 4000, 'the fraction is clamped')
+  assert.equal(scrollTo(JSON.stringify({ fraction: 0.01, path: '/next' })).calls[0].top, 40, 'a small fraction is left as it was')
+  const reducedScroll = scrollTo(JSON.stringify({ fraction: 0.25, path: '/next/' }), { reduced: true })
+  assert.equal(reducedScroll.calls.length, 0, 'under prefers-reduced-motion the page starts at the top')
+  assert.equal(reducedScroll.stored.size, 0, 'and the saved value is still used up')
+  assert.equal(scrollTo(JSON.stringify({ fraction: 7, path: '/next' })).calls[0].top, 120, 'the fraction is clamped, and so is the jump')
+  // The first heading stays on screen: an h1 whose bottom is at 60 px allows at most 44 px of scroll.
+  const withHeading = (query) => {
+    const real = global.document
+    global.document = { documentElement: { scrollHeight: 4000 }, querySelector: query }
+    const calls = []
+    const saved = global.window
+    global.window = { location: { hash: '', pathname: '/next' }, pageYOffset: 0, matchMedia: () => ({ matches: false }), scrollTo: (o) => void calls.push(o), sessionStorage: { getItem: () => JSON.stringify({ fraction: 0.5, path: '/next' }), removeItem() {} } }
+    try {
+      restoreMisplacedScroll()
+    } finally {
+      global.document = real
+      global.window = saved
+      if (saved === undefined) delete global.window
+      if (real === undefined) delete global.document
+    }
+    return calls
+  }
+  assert.equal(withHeading((selector) => (selector === 'h1' ? { getBoundingClientRect: () => ({ bottom: 60 }) } : null))[0].top, 44, 'the h1 is still partly on screen')
+  assert.equal(withHeading((selector) => (selector === 'main' ? { getBoundingClientRect: () => ({ bottom: 1000 }) } : null))[0].top, 120, 'main content stands in when there is no h1')
+  assert.equal(withHeading((selector) => (selector === 'h1' ? { getBoundingClientRect: () => ({ bottom: 5 }) } : null))[0].top, 0, 'a heading at the very top means no scroll at all')
   assert.equal(scrollTo(JSON.stringify({ fraction: 0.5, path: '/next' }), { hash: '#a' }).calls.length, 0, 'hash links are left to the browser')
   assert.equal(scrollTo(JSON.stringify({ fraction: 0.5, path: '/elsewhere' })).calls.length, 0, 'a position saved for another page is not applied')
   assert.equal(scrollTo(undefined).calls.length, 0, 'back, forward and first visits have nothing saved')
   assert.equal(scrollTo('{not json').result, false, 'garbage is ignored')
-  console.log('ok   scroll: fraction applied once to the new page, smooth or instant, hash and foreign pages skipped')
+  console.log('ok   scroll: fraction applied once to the new page, clamped to 120 px and to keep the heading on screen, skipped under reduced motion, hash and foreign pages skipped')
 
   // Just-in-Time Transpilation: registry.js transpiles each module again with Babel before running it, and falls back to the original.
   const vm = require('node:vm')
@@ -497,8 +530,9 @@ async function main() {
   assert.equal(digests.length, 96)
   assert.equal(digests[0], 'build-9:/about:0', 'the prefix is the build id and the path')
   const overlayText = run.during.map((e) => e.textContent).join(' ')
-  assert.match(overlayText, /Checking your browser before accessing example\.test\./)
-  assert.match(overlayText, /This process is automatic\. The page is already rendered\. Carry on\./)
+  assert.match(overlayText, /Lastro is doing some arithmetic\. It is not for anything\./)
+  assert.ok(!/checking your browser|security|bot|accessing/i.test(overlayText), 'the notice does not imitate a security check')
+  assert.match(overlayText, /The page is already rendered\. Carry on\./)
   assert.match(overlayText, /Attempts: 0/)
   assert.equal(run.during.some((e) => e.style.bottom !== undefined || e.style.right !== undefined), false, 'the notice sits in a corner and never covers the page')
   assert.equal(run.during.some((e) => e.tagName === 'H1'), false, 'the interstitial has no <h1>: the page keeps its own')
@@ -993,8 +1027,122 @@ async function thoroughness() {
       restore()
     }
     const boot = fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'boot.js'), 'utf8')
-    assert.ok(boot.indexOf('startBrowserThoroughness()') > boot.indexOf('mount(Page'), 'started after mount')
+    assert.ok(boot.indexOf('startBrowserThoroughness)') > boot.indexOf('mount(Page'), 'started after mount')
     console.log('ok   browser: eight features started from boot after mount; none can stop the others')
+  }
+
+  // H6: the feature probes survive a browser that lacks every modern API, and boot isolates every feature from every other.
+  {
+    const vm = require('node:vm')
+    const featuresSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'features.js'), 'utf8')
+    // A sandbox in which the browser globals the probe names do not exist at all: reading one bare would be a ReferenceError.
+    const context = vm.createContext({})
+    const run = vm.runInContext('(function (module) {' + featuresSource + '\nreturn module.exports.probeFeatures })', context)
+    const probe = run({ exports: {} })
+    for (const name of ['Notification', 'SharedWorker', 'ReportingObserver', 'CompressionStream', 'PaymentRequest', 'ResizeObserver', 'Worker', 'TextEncoder']) assert.equal(vm.runInContext('typeof ' + name, context), 'undefined', name + ' does not exist in the sandbox')
+    // A truly bare context also lacks the ones V8 provides; delete what can be deleted, then probe.
+    vm.runInContext('delete globalThis.WebAssembly; delete globalThis.WeakRef; delete globalThis.FinalizationRegistry; delete globalThis.Atomics; delete globalThis.Intl', context)
+    let found
+    assert.doesNotThrow(() => (found = probe()), 'probing a browser without Notification, SharedWorker, ReportingObserver, CompressionStream, PaymentRequest... throws nothing')
+    assert.ok(found && typeof found === 'object')
+    for (const key of ['notif', 'shared', 'ro2', 'cs', 'pay', 'ws', 'ro', 'mo', 'worker', 'te', 'subtle', 'ls']) assert.equal(found[key], undefined, key + ' is simply absent')
+    // And in this real Node, with a window whose localStorage throws, the probe also answers.
+    set('window', Object.defineProperty({}, 'localStorage', { get() { throw new Error('SecurityError') } }))
+    try {
+      assert.doesNotThrow(() => require('../src/client/features').probeFeatures(), 'blocked storage does not stop the probe')
+    } finally {
+      restore()
+    }
+    const bootSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'boot.js'), 'utf8')
+    const afterMount = bootSource.slice(bootSource.indexOf('mount(Page, data, options)'))
+    assert.ok(bootSource.indexOf('probeFeatures()') > bootSource.indexOf('mount(Page, data, options)'), 'the probes run after the page is mounted')
+    assert.ok(afterMount.includes("attempt('feature probes'"), 'inside their own try/catch')
+    assert.equal((afterMount.match(/attempt\(/g) || []).length >= 15, true, 'every feature after mount is attempted on its own')
+    // A canvas that throws, and one that is missing, leave the tab icon alone and nothing is said.
+    const { startAnimatedFavicon } = require('../src/client/favicon')
+    for (const canvas of [{ getContext() { throw new Error('no canvas') } }, { getContext: () => ({}), toDataURL() { throw new Error('tainted') } }, {}]) {
+      set('document', { createElement: () => canvas, querySelector: () => null, querySelectorAll: () => [] })
+      set('window', {})
+      try {
+        assert.doesNotThrow(() => startAnimatedFavicon(), 'an unsupported canvas is skipped quietly')
+      } finally {
+        restore()
+      }
+    }
+    console.log('ok   features: probeFeatures throws nothing when Notification, SharedWorker, ReportingObserver, CompressionStream and the rest are absent; boot starts every feature in its own try/catch after mount')
+  }
+
+  // M3: the background re-downloads are polite, and wait until the page has been interactive for five seconds.
+  {
+    const courtesy = require('../src/client/courtesy')
+    const { startSecondOpinion } = require('../src/client/opinion')
+    const { startDueDiligence } = require('../src/client/diligence')
+    const { loadEveryFont } = require('../src/client/fonts')
+    assert.equal(courtesy.START_DELAY_MS, 5000)
+    const withConnection = (connection, fn) => {
+      const realNav = Object.getOwnPropertyDescriptor(global, 'navigator')
+      Object.defineProperty(global, 'navigator', { configurable: true, value: { connection } })
+      try {
+        return fn()
+      } finally {
+        if (realNav) Object.defineProperty(global, 'navigator', realNav)
+        else delete global.navigator
+      }
+    }
+    assert.equal(courtesy.backgroundAllowed(), true, 'no connection information: carry on')
+    assert.equal(withConnection({ effectiveType: '4g' }, courtesy.backgroundAllowed), true)
+    assert.equal(withConnection({ saveData: true, effectiveType: '4g' }, courtesy.backgroundAllowed), false, 'Save-Data')
+    for (const type of ['2g', 'slow-2g']) assert.equal(withConnection({ effectiveType: type }, courtesy.backgroundAllowed), false, type)
+    assert.equal(withConnection({ effectiveType: '3g' }, courtesy.backgroundAllowed), true, '3g is slow, not too slow')
+    const fetched = []
+    set('fetch', (url) => (fetched.push(url), Promise.resolve({ ok: true, json: () => Promise.resolve([]), arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) })))
+    set('window', { __LASTRO_BASE__: '/' })
+    set('location', { pathname: '/', origin: 'http://x', href: 'http://x/' })
+    set('document', { hidden: false, querySelectorAll: () => [{ getAttribute: (n) => (n === 'src' ? '/a.js' : null) }], addEventListener() {}, fonts: { forEach() {}, load: () => Promise.resolve() } })
+    try {
+      for (const connection of [{ saveData: true }, { effectiveType: '2g' }, { effectiveType: 'slow-2g' }]) {
+        withConnection(connection, () => {
+          startDueDiligence()
+          assert.equal(startSecondOpinion(), null, 'second opinion stays home')
+          let fontsDone = false
+          loadEveryFont(() => (fontsDone = true))
+          assert.equal(fontsDone, false, 'fonts stay home')
+        })
+      }
+      assert.deepEqual(fetched, [], 'nothing was downloaded under Save-Data or on 2G')
+      // The five seconds: nothing starts before them, everything after.
+      const queue = []
+      let clock = 0
+      set('setTimeout', (fn, ms) => (queue.push({ fn, at: clock + ms }), queue.length))
+      const advance = (ms) => {
+        clock += ms
+        for (const due of queue.filter((t) => t.at <= clock && !t.ran)) {
+          due.ran = true
+          due.fn()
+        }
+      }
+      let started = 0
+      const timer = courtesy.afterInteractive(() => started++)
+      assert.ok(timer !== null)
+      assert.equal(started, 0, 'not at once')
+      advance(4999)
+      assert.equal(started, 0, 'not after 4.999 s')
+      advance(1)
+      assert.equal(started, 1, 'after five seconds')
+      assert.equal(withConnection({ saveData: true }, () => courtesy.afterInteractive(() => started++)), null, 'never scheduled under Save-Data')
+      const slowed = courtesy.afterInteractive(() => started++)
+      assert.ok(slowed !== null)
+      Object.defineProperty(global, 'navigator', { configurable: true, value: { connection: { saveData: true } } })
+      advance(5000)
+      assert.equal(started, 1, 'a connection that turned to Save-Data meanwhile is respected when the five seconds are up: nothing started')
+      const bootSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'boot.js'), 'utf8')
+      assert.ok(/afterInteractive\(startDueDiligence\)/.test(bootSource) && /afterInteractive\(loadEveryFont\)/.test(bootSource), 'boot starts due diligence and fonts after the delay')
+      assert.ok(/afterInteractive\(startSecondOpinion\)/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'client', 'browser.js'), 'utf8')), 'and so does second opinion')
+    } finally {
+      restore()
+      delete global.navigator
+    }
+    console.log('ok   courtesy: second opinion, due diligence and fonts do nothing under Save-Data or 2G, and start five seconds after the page is interactive')
   }
 }
 main().catch((e) => {

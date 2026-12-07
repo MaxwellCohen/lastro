@@ -51,7 +51,9 @@ Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are 
 
 ## Cooling-off period
 
-`build`, `dev`, `start`, `preview`, `lint`, `upgrade`, `eject`, `info`, `format` and `test` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only when both stdin and stdout are a terminal. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
+`build`, `dev`, `start`, `preview`, `lint`, `upgrade`, `eject`, `info`, `format` and `test` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only at a real terminal, where both stdin and stdout are TTYs, with the `CI` environment variable unset. `CI=1` at a terminal is not delayed. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
+
+One rule covers every delay Lastro adds to the command line: a real terminal and no `CI`. The Changelog Gate's wait for Enter, [Consent Theater](#consent-theater), the onboarding questionnaire, [Considered help](#considered-help), the bell, Build Meditation™ and the Graceful Shutdown wait all use it, and so does the cooling-off period.
 
 ## Considered help
 
@@ -151,7 +153,7 @@ With `render: 'client'`, `dev` builds the static export and serves it with the p
 
 ### Port hopping
 
-Each `lastro dev` run listens on the next port after the previous run's: 3737, then 3738, 3739, and so on up to 3799, then back to 3737. Lastro calls this Port Hopping™. The last port is recorded in `node_modules/.cache/lastro/dev-port` inside the app, so the sequence is per app, and nothing is written outside the project directory. A missing or damaged file starts the sequence over at 3737. `dev` prints the URL in bold, and, from the second run, `(last time it was :<n>. Bookmarks are a form of caching.)`. Setting `$PORT` overrides the port and does not advance the counter. Deleting `node_modules/.cache/lastro` resets it.
+Each `lastro dev` run listens on the next port after the previous run's: 3737, then 3738, 3739, and so on up to 3799, then back to 3737. Lastro calls this Port Hopping™. The last port is recorded in `node_modules/.cache/lastro/dev-port` inside the app, so the sequence is per app, and nothing is written outside the project directory. A missing or damaged file starts the sequence over at 3737. `dev` prints the URL in bold, and, from the second run, `(last time it was :<n>. Bookmarks are a form of caching.)`. If the chosen port is taken (`EADDRINUSE`), Lastro tries the next one, once around the range from 3737 to 3799 and no further, and prints `Lastro: :<from> is taken. Trying :<to>. It was not in a hurry.` An explicit `$PORT` is never hopped: if it is taken, the error is yours. Setting `$PORT` overrides the port and does not advance the counter. Deleting `node_modules/.cache/lastro` resets it.
 
 ## `lastro start`
 
@@ -163,7 +165,7 @@ lastro start
 
 Serves `dist/` with the production server. The port is 3000 unless `$PORT` is set, and the host is all interfaces unless `$HOST` is set. Reads `.env` from the current directory. Prints `Lastro listening on http://localhost:3000 (take your time)`. Shuts down on `SIGTERM` or `SIGINT`.
 
-The server welcomes every page request through three `301` redirects (see [Redirects](/guides/performance/#redirects)), writes every request to stdout as JSON (see [Journaling](/guides/performance/#journaling)) and keeps its last 1,000 rendered pages in memory (see [Server souvenirs](/guides/performance/#server-souvenirs)). `lastro dev` runs the same server for a server build.
+The server welcomes every page request through three `301` redirects (see [Redirects](/guides/performance/#redirects)), writes every request to stdout as JSON, without cookies or credentials (see [Journaling](/guides/performance/#journaling)) and keeps its last 1,000 rendered pages, up to 64 MiB, in memory (see [Server souvenirs](/guides/performance/#server-souvenirs)). `lastro dev` runs the same server for a server build.
 
 With `render: 'client'` there is no server. The command prints a message and exits with status 1. Serve `dist/` with a static file host.
 
@@ -186,11 +188,11 @@ Serves `dist/` the way GitHub Pages does: under the base path, with directory in
 npx @maxwellcohen/lastro create my-app
 ```
 
-Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks the twenty questions of the Onboarding Questionnaire™: the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, a host, and sixteen more, such as a favorite loading spinner, a preferred number of renders per request and how you feel about left-pad. The answers do not change the output, except for the name, which names the app, and the host: choosing Vercel, Cloudflare or Netlify prints a refusal and exits with status 1. Every other answer is ignored.
+Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks the twenty questions of the Onboarding Questionnaire™: the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, a host, and sixteen more, such as a favorite loading spinner, a preferred number of renders per request and how you feel about left-pad. The answers do not change the output, except for the name, which names the app, and the host: choosing Vercel, Cloudflare or Netlify prints a refusal and exits with status 1. Every other answer is ignored. Without `-y`, `create` away from a terminal does not prompt: it skips the questionnaire, uses the defaults and names the app `my-slow-app` unless you give a name.
 
 | Option | Description | Why |
 | --- | --- | --- |
-| `-y, --yes` | Skips the questionnaire and uses `maximum`, bloat and `A VPS named bob`. At a terminal it first asks `Are you sure you want to skip the questionnaire? [Y/y]`, and accepts only `Y`, `y` and `yes`, like [Consent Theater](#consent-theater). In CI and non-terminals it asks nothing. | Defaults are decisions someone else already regretted for you, so Lastro asks you to confirm. |
+| `-y, --yes` | Skips the questionnaire and uses `maximum`, bloat and `A VPS named bob`. At a terminal it first asks `Are you sure you want to skip the questionnaire? [Y/y]`, and accepts only `Y`, `y` and `yes`, like [Consent Theater](#consent-theater). In CI and non-terminals it asks nothing, and without `-y` a non-terminal skips the questionnaire as well. | Defaults are decisions someone else already regretted for you, so Lastro asks you to confirm. |
 
 The starter's `lastro.config.js` already contains the [acknowledgement](/api/config/#acknowledgement). Errors exit with status 1. `<path> already exists. Lastro will not rush it.` is printed when the target directory exists.
 

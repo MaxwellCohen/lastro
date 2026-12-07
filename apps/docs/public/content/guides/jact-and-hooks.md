@@ -82,7 +82,7 @@ export function ___TallyComponent({ start }: { start: number }) {
 > [!WARNING]
 > Every update re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because the DOM element is replaced.
 
-A controlled input (one with a `value` prop) is the exception: Jact posts every edit to the server and waits for the answer, then puts the focus and caret back on the new element. It is slower than an uncontrolled one, on purpose. See [Controlled elements](/api/jact/#controlled-elements). Do not type the S-word into one whose value goes into `useCountry`.
+A controlled input (one with a `value` prop) is the exception: Jact posts every edit to the server and waits for the answer, then puts the focus and caret back on the new element. It is slower than an uncontrolled one, on purpose, until the first failure or slow answer, after which the remote is not asked again on that page. Password and one-time-code fields, and static exports, are never asked. See [Controlled elements](/api/jact/#controlled-elements). Do not type the S-word into one whose value goes into `useCountry`.
 
 ### useIncreaser
 
@@ -219,11 +219,11 @@ Every call to a hook logs a `console.warn` in the browser and on the server:
 
 | Where | What Jact does | Why |
 | --- | --- | --- |
-| Every hook call | Logs one warning, named for the hook, on every render. | A deprecation is only noticed when it is repeated. |
+| Every hook call | Logs one warning, named for the hook, on every render, up to 200 per page or process. Then one last line, and quiet. | A deprecation is only noticed when it is repeated, and eventually it has been. |
 | The new name | The same as the old name. | Lastro has already chosen the best name. In 0.1.0 it will choose it again. |
-| Turning it off | Not possible. | The code requires no action, so there is nothing to acknowledge. |
+| Turning it off | Not possible. After 200 warnings, Lastro stops by itself. | The code requires no action, so there is nothing to acknowledge. |
 
-A component with five hooks logs five warnings per render on the server, and ten in the browser, where each render runs twice. See the [Jact API](/api/jact/#deprecation-notices).
+A component with five hooks logs five warnings per render on the server, and ten in the browser, where each render runs twice. The count has a limit: at most 200 warnings per page (browser) or per process (server), then one final line, `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.`, and quiet. See the [Jact API](/api/jact/#deprecation-notices).
 
 ## Concurrency stubs
 

@@ -20,13 +20,13 @@ async function dev({ root }) {
     const { normalizeBase } = require('./shared/config')
     const hop = require('./port-hop').hopPort({ root, env: {} })
     announce(hop, '127.0.0.1')
-    return require('./preview').preview({ dir: path.join(root, 'dist'), base: normalizeBase(process.env.LASTRO_BASE || config.base), port: hop.port })
+    return require('./preview').preview({ dir: path.join(root, 'dist'), base: normalizeBase(process.env.LASTRO_BASE || config.base), port: hop.port, hop: true })
   }
   const { listen } = require('./server')
   // Port Hopping(TM): the next port after last time's. $PORT wins and does not advance the counter.
   const hop = require('./port-hop').hopPort({ root })
   announce(hop, process.env.HOST && process.env.HOST !== '::' ? process.env.HOST : 'localhost')
-  listen({ distDir: path.join(root, 'dist'), dev: true, port: hop.port })
+  listen({ distDir: path.join(root, 'dist'), dev: true, port: hop.port, hop: hop.hopped })
   let timer
   let building = false
   fs.watch(path.join(root, 'pages'), { recursive: true }, () => {

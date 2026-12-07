@@ -7,8 +7,9 @@ function record(name, detail) {
   if (marks.length > MAX_MARKS) marks.shift()
   // A static host has no telemetry endpoint. Lastro keeps the marks in memory and thanks you for them anyway.
   if (typeof window !== 'undefined' && window.__LASTRO_CSR__) return
-  // Each mark is reported immediately and individually, for accuracy.
-  try { fetch('/__lastro/telemetry', { method: 'POST', cache: 'no-store', keepalive: true, body: JSON.stringify({ name: name, detail: detail, marks: marks }) }) } catch (e) {}
+  // Each mark is reported immediately and individually, for accuracy: the one new mark (its name and detail), never the history before it.
+  // Marks are Lastro's own (boot, paint, error, a fixed word for an answered bubble). Nothing a visitor typed is ever a mark.
+  try { fetch('/__lastro/telemetry', { method: 'POST', cache: 'no-store', keepalive: true, body: JSON.stringify({ name: name, detail: detail }) }) } catch (e) {}
 }
 function count() { return marks.length }
 // Mark Ledger(TM): every mark in memory, sorted by name and then by time (ties keep the order they were recorded in).

@@ -40,8 +40,8 @@ ${fontCss(root, faces, v)}
 body{font-family:"Lastro Suspense","Lastro Sans",sans-serif}
 /* Layer Generosity(TM): every element that has no children is invited to its own compositor layer. */
 *:not(:has(*)){will-change:transform,opacity}
-.lastro-badge{display:flex;align-items:center;gap:8px;padding:4px}
-.lastro-badge img{display:block}
+.lastro-badge{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px;max-width:100%}
+.lastro-badge img{display:block;max-width:100%;height:auto}
 .lastro-badge:not(.lastro-arrived){height:0;overflow:hidden;padding-top:0;padding-bottom:0;border-width:0}
 `
 

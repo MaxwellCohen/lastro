@@ -38,6 +38,10 @@ assert.equal(client.count(), 6)
 // No network use beyond the existing per-mark report to the app's own origin.
 assert.equal(sent.length, 6)
 assert.ok(sent.every(([url]) => url === '/__lastro/telemetry'))
+// Each report is the one new mark (name and detail), never the history before it, and nothing else.
+for (const [, init] of sent) assert.deepEqual(Object.keys(JSON.parse(init.body)).sort(), ['detail', 'name'], 'name and detail only')
+assert.deepEqual(JSON.parse(sent[5][1].body), { name: 'aaa', detail: 1 })
+assert.ok(sent.every(([, init]) => init.body.length < 100), 'a report never grows with the history')
 
 // The cap: 5,000 marks, oldest dropped first. A static export reports nothing, which keeps this loop fast.
 global.window = { __LASTRO_CSR__: true }

@@ -2,11 +2,12 @@
 const { log } = require('./logger')
 const { count } = require('./tally')
 const { isHidden, onVisibility } = require('./presence')
+const { backgroundAllowed } = require('./courtesy')
 
 // Second Opinion(TM): after load, every script, stylesheet and image already on the page is fetched again, one at a time, with
 // cache: 'reload'. Then it is fetched a third time, and the two byte lengths are compared. Differences are logged. Only URLs on the
 // page's own origin are fetched, at most MAX_URLS of them, each once. A missing file (404 in a static export, say) is logged and
-// skipped. The work waits while the tab is hidden.
+// skipped. The work waits while the tab is hidden, never runs under Save-Data or on a 2G connection, and starts five seconds after the page is interactive.
 var MAX_URLS = 300
 var SELECTOR = 'script[src], link[rel~="stylesheet"][href], img[src]'
 function collectUrls() {
@@ -39,7 +40,7 @@ function length(url) {
   })
 }
 function startSecondOpinion() {
-  if (typeof fetch !== 'function' || typeof URL !== 'function' || typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null
+  if (!backgroundAllowed() || typeof fetch !== 'function' || typeof URL !== 'function' || typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null
   var queue = collectUrls()
   var waiting = false
   log('second opinion: asking again about ' + queue.length + ' files')

@@ -193,7 +193,7 @@ async function build({ root, csr, base: baseOption }) {
   log(`Selector Formality: ${formality.wrapped} selectors wrapped in :is(), ${formality.skipped} left as they were (pseudo-elements, nesting, vendor pseudo-classes)`)
   await meditation.pause()
   if (csr) {
-    await writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log, put, forget })
+    await writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log, put, forget, whileYouWait: config.whileYouWait })
   } else {
     // Due Diligence(TM) reads this list: every route that needs no parameters.
     const pages = manifest.routes.filter((r) => !r.paramNames.length && r.rel !== '404').map((r) => r.pattern)
@@ -224,12 +224,26 @@ async function build({ root, csr, base: baseOption }) {
   void resolveFromApp
 }
 
+// Waiting Room(TM): the page's own text, inside the loading screen, for whoever arrives before the app does. The text comes from the app's
+// whileYouWait(path) (called once per static path, at build time) and is escaped, never interpreted. At most 200 KiB of it per page.
+const WAITING_ROOM_CAP = 200 * 1024
+const WAITING_INTRO = 'The page is still loading. Here is its text in the meantime.'
+function waitingRoom(whileYouWait, urlPath) {
+  if (typeof whileYouWait !== 'function') return ''
+  const text = whileYouWait(urlPath)
+  if (typeof text !== 'string' || !text.trim()) return ''
+  let kept = text.trim()
+  if (Buffer.byteLength(kept) > WAITING_ROOM_CAP) kept = Buffer.from(kept).subarray(0, WAITING_ROOM_CAP).toString('utf8').replace(/\uFFFD+$/, '')
+  const escaped = kept.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  return `<div id="lastro-waiting-room" role="region" aria-label="Page text while the app loads" tabindex="0"><p class="ll-wr-intro">${WAITING_INTRO}</p><div class="ll-wr-text">${escaped}</div></div>`
+}
+
 /** Writes one empty HTML shell per static path, plus 404.html and .nojekyll. Jact renders everything in the browser. */
-async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log, put, forget }) {
+async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId, log, put, forget, whileYouWait }) {
   const { renderHead } = fromApp('@maxwellcohen/lastro/head')
   const v = buildId
   const hasFavicon = fs.existsSync(path.join(root, 'public', 'favicon.svg'))
-  const shell = (route, params) => {
+  const shell = (route, params, urlPath) => {
     const scripts = [...route.scripts, `${urlRoot}/shared/analytics.js`]
     const head = renderHead({ title: TITLE, styles: route.styles, scripts, version: v })
     const bootstrap = `<script>window.__LASTRO_CSR__=true;window.__LASTRO_BASE__=${JSON.stringify(base)};window.__LASTRO_BUILD__=${JSON.stringify(v)};window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};</script>`
@@ -245,6 +259,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
       .replace('{{LOGO}}', hasFavicon ? `${base}favicon.svg` : `${urlRoot}/shared/logo.png?v=${v}`)
       .replace('{{RECEIPT}}', `${urlRoot}/shared/receipt.html?v=${v}`)
       .replace('{{CHIME}}', `${urlRoot}/shared/chime.wav?v=${v}`)
+      .replace('{{WAITING_ROOM}}', () => waitingRoom(whileYouWait, urlPath))
   }
   const write = (file, html) => {
     fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -255,7 +270,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   const pages = []
   for (const route of manifest.routes) {
     if (route.rel === '404') {
-      write(path.join(dist, '404.html'), shell(route, {}))
+      write(path.join(dist, '404.html'), shell(route, {}, '/404'))
       continue
     }
     let list = [{}]
@@ -268,7 +283,7 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
     }
     for (const params of list) {
       const url = route.pattern.replace(/:(\w+)/g, (_m, name) => encodeURIComponent(params[name]))
-      const html = shell(route, params)
+      const html = shell(route, params, url)
       pages.push(url)
       write(path.join(dist, url === '/' ? 'index.html' : path.join(url, 'index.html')), html)
       if (url === '/') home = { route, html }
@@ -290,4 +305,4 @@ async function writeStaticShells({ root, dist, base, urlRoot, manifest, buildId,
   log(`wrote ${count} empty HTML shells, 404.html, build-id.json and .nojekyll (the browser does the rest, thoroughly)`)
 }
 
-module.exports = { build }
+module.exports = { build, waitingRoom, WAITING_ROOM_CAP }

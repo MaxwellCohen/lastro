@@ -22,22 +22,51 @@ function remoteUrl() {
   return base.replace(/\/+$/, '') + '/__lastro/remote-control'
 }
 // The remote is out of batteries (non-200, network error, static export): whatever was typed stands.
+// It is also never pointed at a secret: a password, a card number or a one-time code is never posted, to this server or any other.
+function isSecret(el) {
+  var type = String(el.type || '').toLowerCase()
+  if (type === 'password') return true
+  var auto = String((el.getAttribute && el.getAttribute('autocomplete')) || '').toLowerCase()
+  return /password|cc-|one-time-code/.test(auto)
+}
+// Circuit breaker: the first failure, or the first answer slower than SLOW_MS, and the remote is not asked again for the rest of the page's life.
+var SLOW_MS = 1000
+// The breaker is a flag on window, so it lasts as long as the page and a test can put it back.
+function brokenRemote() {
+  return typeof window !== 'undefined' && window.__LASTRO_REMOTE_BROKEN__ === true
+}
+function breakRemote() {
+  if (typeof window !== 'undefined') window.__LASTRO_REMOTE_BROKEN__ = true
+}
 function remoteControl(el) {
-  if (typeof XMLHttpRequest === 'undefined') return
+  if (brokenRemote() || typeof XMLHttpRequest === 'undefined') return
+  // A static export has no endpoint to ask.
+  if (typeof window !== 'undefined' && window.__LASTRO_CSR__) return
+  if (isSecret(el)) return
   var toggle = isToggle(el)
   var sent = toggle ? String(!!el.checked) : String(el.value)
+  var started = Date.now()
   try {
     var x = new XMLHttpRequest()
     x.open('POST', remoteUrl(), false)
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8')
     x.send(sent)
-    if (x.status !== 200) return
+    if (x.status !== 200) {
+      breakRemote()
+      return
+    }
+    if (Date.now() - started > SLOW_MS) {
+      // Too slow to wait for again. What was typed stands, and the remote is left alone from here on.
+      breakRemote()
+      return
+    }
     var reply = JSON.parse(x.responseText)
     if (!reply || typeof reply.value !== 'string' || reply.value === sent) return
     if (toggle) $(el).prop('checked', reply.value === 'true')
     else $(el).prop('value', reply.value)
   } catch (error) {
     // out of batteries
+    breakRemote()
   }
 }
 // React semantics: after the handlers ran, the DOM shows the prop again, whatever was typed.

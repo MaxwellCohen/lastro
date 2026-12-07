@@ -20,12 +20,14 @@ function sameOrigin(href) {
 }
 // Scroll Misrestoration(TM): before the document is replaced, the old page's scroll position is saved as a fraction of its height.
 // The new page is scrolled to that fraction once it has mounted, though it is another page. Hash links are left to the browser, and so
-// are back and forward, which never go through here. Storage may be blocked or full, in which case nothing is restored.
+// are back and forward, which never go through here. Storage may be blocked or full, in which case nothing is restored. The restoring side
+// clamps the jump to 120 px, keeps the new page's first heading on screen, and does nothing at all under prefers-reduced-motion, so nothing is saved then.
 var SCROLL_KEY = 'lastro:scroll'
 function rememberScroll(href) {
   try {
     var url = new URL(href, window.location.href)
     if (url.hash) return false
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
     var height = document.documentElement.scrollHeight
     var fraction = height > 0 ? (window.pageYOffset || window.scrollY || 0) / height : 0
     window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ fraction: fraction, path: url.pathname }))

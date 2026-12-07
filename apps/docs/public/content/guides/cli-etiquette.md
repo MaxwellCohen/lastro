@@ -18,7 +18,7 @@ The commands Lastro adds around `build`, and the manners it expects from them. E
 | [Config Etiquette](#config-etiquette) | An unknown config key is an error that suggests `bloat`. | The suggestion is always `bloat`. |
 | [Flag Appreciation](#flag-appreciation) | `--quiet`, `--fast`, `--no-delay` and `--turbo` are thanked on stderr and ignored. | Every flag deserves a reply. |
 
-Every command in this page runs the [Changelog Gate](/api/cli/#changelog-gate) and the [Cooling-Off Period](/api/cli/#cooling-off-period) first, like the other commands. In CI, in a pipe and under an agent there is no countdown and no prompt. The reference for options and exit codes is [CLI](/api/cli/).
+Every command in this page runs the [Changelog Gate](/api/cli/#changelog-gate) and the [Cooling-Off Period](/api/cli/#cooling-off-period) first, like the other commands. In CI, in a pipe and under an agent there is no countdown and no prompt. The rule is one rule: a real terminal (stdin and stdout are TTYs) and no `CI` variable. `CI=1` at a terminal is not delayed either. The reference for options and exit codes is [CLI](/api/cli/).
 
 ## Upgrade Diligence
 
@@ -196,7 +196,7 @@ Lastro calls this Config Etiquette™.
 An unknown key in `lastro.config.js` is an error, for every command that reads the config. The message always asks the same question, whatever the key was, then lists the keys that exist:
 
 ```text
-lastro.config: unknown key "colour". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble.
+lastro.config: unknown key "colour". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.
 ```
 
 Several unknown keys are listed in one message. The keys are checked before their values, so a misspelled `acknowledgement` reports the misspelling, not a missing sentence. See [Config Options](/api/config/).

@@ -38,6 +38,7 @@ global.XMLHttpRequest = class {
   send(body) {
     this.call.body = body
     requests.push(this.call)
+    if (global.__SLOW_REMOTE__) global.__SKEW__ += 1500
     if (mode === 'down') throw new Error('network error')
     if (mode === 'notfound') this.status = 404
     else {
@@ -50,7 +51,9 @@ global.XMLHttpRequest = class {
 const jact = require('../src/client')
 const h = jact.createElement
 const root = document.getElementById('root')
-const type = (el, value) => {
+// The circuit breaker is a flag on window. The earlier tests are about other things, so each of them starts with it reset.
+const type = (el, value, keepBreaker) => {
+  if (!keepBreaker) window.__LASTRO_REMOTE_BROKEN__ = false
   el.value = value
   el.dispatchEvent(new window.Event('input', { bubbles: true }))
 }
@@ -125,8 +128,76 @@ const box = document.createElement('div')
 document.body.appendChild(box)
 jact.render(h('input', { id: 'box', type: 'checkbox', checked: false, onChange: () => {} }), box)
 const cb = document.getElementById('box')
+window.__LASTRO_REMOTE_BROKEN__ = false
 cb.checked = true
 cb.dispatchEvent(new window.Event('input', { bubbles: true }))
 assert.equal(requests[0].body, 'true')
 assert.equal(document.getElementById('box').checked, false, 'checkbox reset to the prop')
 console.log('ok   controlled: value and checked reset to the prop when the handler ignores input')
+
+// Secrets are never posted: password fields, and anything whose autocomplete says password, cc-* or one-time-code.
+{
+  const tray = document.createElement('div')
+  document.body.appendChild(tray)
+  const fields = [
+    ['pw', { type: 'password' }],
+    ['pw2', { type: 'text', autoComplete: 'new-password' }],
+    ['card', { type: 'text', autoComplete: 'cc-number' }],
+    ['code', { type: 'text', autoComplete: 'one-time-code' }],
+    ['plain', { type: 'text' }],
+  ]
+  mode = 'echo'
+  requests.length = 0
+  jact.render(h('div', null, ...fields.map(([id, extra]) => h('input', { id, value: '', onInput: () => {}, ...extra }))), tray)
+  for (const [id] of fields) type(document.getElementById(id), 'secret-' + id)
+  assert.deepEqual(requests.map((r) => r.body), ['secret-plain'], 'only the ordinary field was posted')
+  for (const [id] of fields.slice(0, 4)) assert.ok(!requests.some((r) => r.body.includes('secret-' + id)), id + ' never left the page')
+  console.log('ok   controlled: password, cc-* and one-time-code fields are never posted')
+}
+
+// A static export has no endpoint, so nothing is asked.
+{
+  mode = 'echo'
+  requests.length = 0
+  window.__LASTRO_CSR__ = true
+  type(input(), 'static')
+  assert.equal(requests.length, 0, 'no request in a static export')
+  assert.equal(input().value, 'static', 'what was typed stands')
+  window.__LASTRO_CSR__ = false
+  console.log('ok   controlled: a static export asks nothing')
+}
+
+// Circuit breaker: after the first failure, or any answer slower than a second, the remote is not asked again for the life of the page.
+{
+  mode = 'down'
+  requests.length = 0
+  type(input(), 'one')
+  type(input(), 'two', true)
+  type(input(), 'three', true)
+  assert.equal(requests.length, 1, 'one failure, and the remote is left alone')
+  assert.equal(input().value, 'three', 'typed text is never lost')
+  mode = 'notfound'
+  requests.length = 0
+  type(input(), 'a')
+  type(input(), 'ab', true)
+  assert.equal(requests.length, 1, 'a 404 trips it too')
+  mode = 'shout'
+  const realNow = Date.now
+  global.__SKEW__ = 0
+  global.__SLOW_REMOTE__ = true
+  window.__LASTRO_REMOTE_BROKEN__ = false
+  requests.length = 0
+  Date.now = () => realNow() + global.__SKEW__
+  try {
+    type(input(), 'slow', true)
+  } finally {
+    Date.now = realNow
+    global.__SLOW_REMOTE__ = false
+  }
+  assert.equal(input().value, 'slow', 'a slow answer is not applied: the typed value stands')
+  type(input(), 'slower', true)
+  assert.equal(requests.length, 1, 'and nobody asks again')
+  assert.equal(input().value, 'slower')
+  window.__LASTRO_REMOTE_BROKEN__ = false
+  console.log('ok   controlled: the first failure or a response slower than 1,000 ms stops the remote for the page, and typed text is kept')
+}

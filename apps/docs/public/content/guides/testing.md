@@ -155,7 +155,7 @@ pnpm exec lastro build
 pnpm run type-check
 ```
 
-The build needs a `lastro.config.js` with the [acknowledgement](/api/config/#acknowledgement). A missing file is an error. In CI and other non-terminals the build asks nothing and waits for nothing: the [Changelog Gate™](/api/cli/#changelog-gate) prints and continues, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) are skipped. At a terminal they apply as usual, so a script that runs `lastro build` by hand waits ten seconds.
+The build needs a `lastro.config.js` with the [acknowledgement](/api/config/#acknowledgement). A missing file is an error. In CI and other non-terminals the build asks nothing and waits for nothing: the [Changelog Gate™](/api/cli/#changelog-gate) prints and continues, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) are skipped. At a terminal they apply as usual, unless `CI` is set, so a script that runs `lastro build` by hand waits ten seconds.
 
 `type-check` is `tsc --noEmit` in the starter. This is a page that does not compile:
 

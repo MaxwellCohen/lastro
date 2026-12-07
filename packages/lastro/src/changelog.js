@@ -38,7 +38,7 @@ async function changelogGate({ cwd = process.cwd(), version = require('../packag
   const text = files.map(read).find((t) => t !== null)
   if (text === undefined) return false
   stdout.write(`lastro: ${version} is new here. The changelog, in full:\n\n${text}\n\n`)
-  if (stdin.isTTY && stdout.isTTY && !env.CI) await waitForEnter(stdin, stdout)
+  if (require('./consent').isTerminal(stdin, stdout, env)) await waitForEnter(stdin, stdout)
   // Only an app has a node_modules to write in. `create` runs wherever it is, and the new app will ask on its own first command.
   if (fs.existsSync(path.join(cwd, 'package.json'))) {
     try {

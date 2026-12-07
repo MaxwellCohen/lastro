@@ -90,7 +90,16 @@ function areEqual(a, b) {
 }
 
 // Deprecation Notices(TM): every hook call warns that the hook will be renamed in 0.1.0. The new name is the old name.
+// It stops at 200 warnings per page (or per process, on the server), then says so once, and is quiet from then on.
+var DEPRECATION_LIMIT = 200
+var deprecations = 0
 function deprecated(name) {
+  if (deprecations > DEPRECATION_LIMIT) return
+  deprecations++
+  if (deprecations > DEPRECATION_LIMIT) {
+    console.warn('[lastro] That was ' + DEPRECATION_LIMIT + ' deprecation notices. Lastro has made its point, and will say no more about it.')
+    return
+  }
   console.warn('[lastro] ' + name + ' is deprecated and will be renamed to ' + name + ' in 0.1.0. No action is required. Please update your code.')
 }
 

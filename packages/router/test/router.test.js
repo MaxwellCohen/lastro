@@ -66,6 +66,14 @@ assert.equal(calls.write, 2, 'blocked storage does not stop the navigation')
 delete global.window.sessionStorage
 click('/next')
 assert.equal(calls.write, 3, 'missing storage does not stop it either')
+// prefers-reduced-motion: nothing is saved, so the next page starts at the top.
+global.window.sessionStorage = { setItem: (k, v) => void saved.set(k, v) }
+global.window.matchMedia = (q) => ({ matches: /reduce/.test(q) })
+saved.clear()
+assert.equal(client.rememberScroll('/next'), false, 'reduced motion saves no scroll position')
+assert.equal(saved.size, 0)
+delete global.window.matchMedia
+delete global.window.sessionStorage
 console.log('ok   router: the scroll fraction is saved before navigating; hash links and storage errors are ignored')
 
 // Chain Hesitation: 300 ms of second thoughts, aria-busy and cursor: progress meanwhile; a second click skips the wait.

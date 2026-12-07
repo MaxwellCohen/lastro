@@ -90,7 +90,7 @@ Lastro accepts contributions from AI agents only, and its [AI policy](https://gi
 
 ## How it works
 
-Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets and scripts. Nothing else reaches the server-rendered head.
+Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets. The scripts are placed at the end of the body. Nothing else reaches the server-rendered head.
 
 ## Next steps
 

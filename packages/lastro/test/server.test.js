@@ -6,6 +6,12 @@ const fs = require('node:fs')
 const { createApp } = require('../src/server/app')
 const { enrichStack } = require('../src/server/enrich')
 
+// Request Journaling writes with fs.writeSync at a terminal and with process.stdout.write anywhere else. The tests below capture or silence the
+// journal by replacing fs.writeSync, so a journal-shaped chunk written to a pipe is handed to fs.writeSync, which is where those tests listen.
+const realStdoutWrite = process.stdout.write.bind(process.stdout)
+const journalShim = (chunk, ...rest) => (typeof chunk === 'string' && chunk.startsWith('{\n  "method"') ? (fs.writeSync(1, chunk), true) : realStdoutWrite(chunk, ...rest))
+process.stdout.write = journalShim
+
 async function main() {
   const app = createApp({ distDir: path.join(__dirname, '..', '..', '..', 'examples', 'starter', 'dist') })
   const bad = await app.fetch(new Request('http://localhost/%E0%A4%A'))
@@ -16,8 +22,15 @@ async function main() {
   const page = await app.fetch(new Request('http://localhost/'))
   const cookies = page.headers.getSetCookie()
   assert.equal(cookies.length, 3)
-  for (const c of cookies) assert.ok(c.length > 3900 && c.length < 4096, 'each crumb is just under the per-cookie limit')
-  console.log('ok   server: Cookie Jar sets three crumbs of about 3.9 KB on every page')
+  for (const c of cookies) {
+    const [pair, ...attributes] = c.split('; ')
+    assert.equal(pair.split('=')[1].length, 1024, 'each crumb is 1,024 bytes of value')
+    assert.deepEqual(attributes, ['Path=/__lastro/jar', 'SameSite=Lax', 'HttpOnly'], 'scoped to the jar endpoint, never to the whole site')
+  }
+  assert.ok(cookies.reduce((sum, c) => sum + c.length, 0) < 4096, 'the whole jar is well under 4 KB, so no 431 and no other port ever hears of it')
+  const jar = await app.fetch(new Request('http://localhost/__lastro/jar'))
+  assert.deepEqual(await jar.json(), { ok: true, note: 'The jar is on the shelf.' })
+  console.log('ok   server: Cookie Jar sets three 1,024-byte crumbs scoped to /__lastro/jar, and the jar endpoint answers')
   const remote = await app.fetch(new Request('http://localhost/__lastro/remote-control', { method: 'POST', body: 'hello' }))
   assert.deepEqual((await remote.json()).value, 'hello')
   console.log('ok   server: the remote confirms the value it was sent')
@@ -41,7 +54,7 @@ async function main() {
   const written = []
   const realWrite = fs.writeSync
   fs.writeSync = (fd, text) => void written.push([fd, text])
-  const fake = () => ({ method: 'GET', url: '/__lastro/remote-control', headers: { host: 'localhost', cookie: 'a=b' } })
+  const fake = () => ({ method: 'GET', url: '/__lastro/build-id', headers: { host: 'localhost', cookie: 'a=b' } })
   const res = (label) => ({ writeHead() {}, end() { order.push(label) } })
   await Promise.all([app.handle(fake(), res('first')), app.handle(fake(), res('second')), app.handle(fake(), res('third'))])
   assert.deepEqual(order, ['first', 'second', 'third'])
@@ -52,9 +65,9 @@ async function main() {
   assert.ok(written[0][1].includes('\n  "method": "GET"'), 'pretty-printed with a 2-space indent')
   const entry = JSON.parse(written[0][1])
   assert.equal(entry.method, 'GET')
-  assert.equal(entry.url, '/__lastro/remote-control')
+  assert.equal(entry.url, '/__lastro/build-id')
   assert.equal(entry.status, 200)
-  assert.equal(entry.requestHeaders.cookie, 'a=b')
+  assert.equal(entry.requestHeaders.cookie, '[redacted, Lastro did not look]', 'cookie values are not printed')
   assert.equal(entry.responseHeaders['content-type'], 'application/json')
   console.log('ok   server: Request Journaling writes every request and its headers to stdout')
 
@@ -317,7 +330,7 @@ async function hospitalityTests() {
     return out
   }
   try {
-    const app = createApp({ distDir: path.join(root, 'dist') })
+    const app = createApp({ distDir: path.join(root, 'dist'), staticCacheMs: 0 })
 
     // ETag Theater: a strong SHA-512 x 100 validator, the comparison reported, and never a 304.
     const first = await ask(app, '/?lastro-hop=3')
@@ -452,7 +465,217 @@ async function hospitalityTests() {
     fs.rmSync(root, { recursive: true, force: true })
   }
 }
-main().then(hospitalityTests).catch((e) => {
+main().then(hospitalityTests).then(hardeningTests).catch((e) => {
   console.error(e)
   process.exit(1)
 })
+
+// Hardening: scripts at the end of the body, bounded bodies, a line that a slow client cannot stall, a journal that cannot block or leak, caches.
+async function hardeningTests() {
+  const http = require('node:http')
+  const net = require('node:net')
+  const root = path.join(__dirname, '..', '..', '..', 'examples', 'starter', '.hardening-test')
+  fs.rmSync(root, { recursive: true, force: true })
+  fs.mkdirSync(path.join(root, 'dist', 'server', 'fs'), { recursive: true })
+  const starterServer = path.join(__dirname, '..', '..', '..', 'examples', 'starter', 'dist', 'server')
+  fs.copyFileSync(path.join(starterServer, 'template.html'), path.join(root, 'dist', 'server', 'template.html'))
+  const route = (pattern, regex, page, scripts) => ({ pattern, regex, paramNames: [], page, loader: null, ssr: true, scripts, styles: ['/_lastro/shared/base.css'] })
+  fs.writeFileSync(path.join(root, 'dist', 'server', 'routes.json'), JSON.stringify({ buildId: 'hardening', routes: [route('/', '^/$', 'page.js', ['/_lastro/r/home/polyfills-es.js', '/_lastro/r/home/run.js']), route('/about', '^/about$', 'counting.js', [])] }))
+  fs.writeFileSync(path.join(root, 'dist', 'server', 'page.js'), "const { createElement } = require('@maxwellcohen/lastro/jact')\nmodule.exports = () => createElement('main', null, createElement('h1', null, 'Hello, visitor.'), createElement('p', null, 'Text that paints first.'))\n")
+  fs.writeFileSync(path.join(root, 'dist', 'server', 'counting.js'), "const { createElement } = require('@maxwellcohen/lastro/jact')\nmodule.exports = () => { global.__LASTRO_TEST_RENDERS__ = (global.__LASTRO_TEST_RENDERS__ || 0) + 1; return createElement('main', null, 'About.') }\n")
+  fs.mkdirSync(path.join(root, 'dist', 'client', 'shared'), { recursive: true })
+  const realCwd = process.cwd()
+  const realWrite = fs.writeSync
+  process.chdir(root)
+  const quiet = async (fn) => {
+    fs.writeSync = () => {}
+    try {
+      return await fn()
+    } finally {
+      fs.writeSync = realWrite
+    }
+  }
+  try {
+    const app = createApp({ distDir: path.join(root, 'dist') })
+
+    // H1: scripts go at the end of the body, in order, after the markup and the data; stylesheets stay in the head.
+    const page = await quiet(() => app.fetch(new Request('http://localhost/')))
+    const html = await page.text()
+    const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'))
+    assert.ok(!head.includes('<script'), 'no script in the head')
+    assert.ok(head.includes('<link rel="stylesheet" href="/_lastro/shared/base.css?v=hardening">'), 'the stylesheet stays in the head')
+    const first = html.indexOf('<script src=')
+    assert.ok(first > html.indexOf('Text that paints first.'), 'scripts come after the server-rendered text')
+    assert.ok(first > html.indexOf('window.__LASTRO_STATE__'), 'and after the data they read')
+    assert.ok(first > html.indexOf('window.__LASTRO_PARAMS__'), 'and after the params')
+    assert.deepEqual([...html.matchAll(/<script src="([^"]+)">/g)].map((m) => m[1].split('?')[0]), ['/_lastro/r/home/polyfills-es.js', '/_lastro/r/home/run.js'], 'in their order')
+    assert.ok(!/<script src="[^"]*" (async|defer)/.test(html), 'still neither async nor deferred')
+    assert.ok(html.lastIndexOf('<script src=') < html.indexOf('</body>'), 'inside the body')
+    const starter = createApp({ distDir: path.join(__dirname, '..', '..', '..', 'examples', 'starter', 'dist') })
+    const home = await quiet(() => starter.fetch(new Request('http://localhost/')))
+    const homeHtml = await home.text()
+    assert.ok(!homeHtml.slice(0, homeHtml.indexOf('</head>')).includes('<script'), 'the real starter has no script in its head either')
+    assert.ok((homeHtml.match(/<script src=/g) || []).length >= 10, 'and still loads its scripts')
+    console.log('ok   server: scripts are emitted at the end of the body, in order, after the markup and data; stylesheets stay in the head')
+
+    // L1: a directory under /_lastro/ is a 404, not a 500.
+    const dir = await quiet(() => starter.fetch(new Request('http://localhost/_lastro/shared')))
+    assert.equal(dir.status, 404, 'a directory is not a file')
+    console.log('ok   server: GET /_lastro/shared (a directory) answers 404')
+
+    // L5: static files stay uncompressed, and the cache policy is the one it was: versioned URLs are immutable, the rest revalidate.
+    const versioned = await quiet(() => starter.fetch(new Request('http://localhost/_lastro/shared/base.css?v=1', { headers: { 'accept-encoding': 'br, gzip' } })))
+    assert.equal(versioned.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+    assert.equal(versioned.headers.get('content-encoding'), null, 'static assets are still sent uncompressed')
+    const plain = await quiet(() => starter.fetch(new Request('http://localhost/_lastro/shared/base.css')))
+    assert.equal(plain.headers.get('cache-control'), 'public, no-cache')
+    assert.ok(plain.headers.get('etag'))
+    console.log('ok   server: static assets stay uncompressed and keep their cache-control policy')
+
+    // H4 and H5, over real sockets.
+    const server = http.createServer((req, res) => {
+      app.handle(req, res).catch((error) => {
+        if (!res.headersSent) res.writeHead(500)
+        res.end(String(error))
+      })
+    })
+    server.requestTimeout = 10000
+    server.headersTimeout = 5000
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const port = server.address().port
+    const post = (pathname, body) =>
+      new Promise((resolve, reject) => {
+        const req = http.request({ host: '127.0.0.1', port, path: pathname, method: 'POST' }, (res) => {
+          const chunks = []
+          res.on('data', (c) => chunks.push(c))
+          res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() }))
+        })
+        req.on('error', (error) => resolve({ error: error.code }))
+        req.end(body)
+      })
+    fs.writeSync = () => {}
+    try {
+      for (const endpoint of ['/__lastro/remote-control', '/__lastro/telemetry']) {
+        const small = await post(endpoint, 'x'.repeat(64 * 1024))
+        assert.equal(small.status, 200, `${endpoint} accepts exactly 64 KiB`)
+        const big = await post(endpoint, Buffer.alloc(8 * 1024 * 1024, 120))
+        assert.ok(big.status === 413 || big.error, `${endpoint} refuses 8 MiB (413, or a closed socket if the client was still writing)`)
+        if (big.status) assert.match(big.body, /^413 Payload Too Large\./, 'with a polite body')
+        const over = await post(endpoint, 'x'.repeat(64 * 1024 + 1))
+        assert.equal(over.status, 413, `${endpoint} counts bytes: one over the cap is a 413`)
+      }
+      console.log('ok   server: remote-control and telemetry read at most 64 KiB and answer 413 beyond it')
+
+      // A POST that sends its headers and half its body, then goes quiet, must not hold up anybody else.
+      const stalled = net.connect(port, '127.0.0.1')
+      stalled.on('error', () => {})
+      let stalledAnswer = ''
+      stalled.on('data', (d) => (stalledAnswer += d))
+      await new Promise((resolve) => stalled.write('POST /__lastro/remote-control HTTP/1.1\r\nHost: localhost\r\nContent-Length: 1000\r\n\r\nhalf', resolve))
+      const began = Date.now()
+      const get = await new Promise((resolve, reject) => http.get({ host: '127.0.0.1', port, path: '/__lastro/build-id' }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)) }).on('error', reject))
+      assert.equal(get, 200)
+      assert.ok(Date.now() - began < 2500, `a concurrent GET waited ${Date.now() - began} ms, under 2.5 s`)
+      await new Promise((resolve) => setTimeout(resolve, 2300))
+      assert.match(stalledAnswer, /^HTTP\/1\.1 408 /, 'the stalled body is answered with 408 after its two seconds')
+      stalled.destroy()
+      console.log('ok   server: a body that never finishes is answered 408 after 2 s and delays nobody else')
+    } finally {
+      fs.writeSync = realWrite
+      await new Promise((resolve) => (server.close(resolve), server.closeAllConnections()))
+    }
+
+    // H5: the real server sets its timeouts.
+    const live = require('../src/server').listen({ distDir: path.join(root, 'dist'), port: 0 })
+    assert.equal(live.requestTimeout, 10000)
+    assert.equal(live.headersTimeout, 5000)
+    await new Promise((resolve) => live.close(resolve))
+    console.log('ok   server: requestTimeout is 10 s and headersTimeout is 5 s')
+
+    // M5: the journal redacts secrets, reports the apology by its length, and never waits for stdout.
+    const entries = []
+    fs.writeSync = (fd, text) => void entries.push(JSON.parse(text))
+    await app.handle({ method: 'GET', url: '/__lastro/build-id', headers: { host: 'localhost', cookie: 'session=secret', authorization: 'Bearer secret', 'proxy-authorization': 'Basic secret', 'x-other': 'visible' } }, { writeHead() {}, end() {} })
+    fs.writeSync = realWrite
+    const logged = entries[0]
+    for (const name of ['cookie', 'authorization', 'proxy-authorization']) assert.equal(logged.requestHeaders[name], '[redacted, Lastro did not look]')
+    assert.equal(logged.requestHeaders['x-other'], 'visible')
+    assert.ok(!JSON.stringify(logged).includes('secret'), 'no secret reaches the journal')
+    assert.match(logged.responseHeaders['x-lastro-apology'], /^\[an apology, \d+ characters long\]$/)
+    assert.ok(JSON.stringify(logged).length < 3000, 'and the entry is small again')
+    const saw = []
+    const body = 'typed-by-a-visitor-0123456789'
+    fs.writeSync = (fd, text) => void saw.push(text)
+    await app.handle(Object.assign(require('node:stream').Readable.from([Buffer.from(body)]), { method: 'POST', url: '/__lastro/remote-control', headers: { host: 'localhost' } }), { writeHead() {}, end() {} })
+    fs.writeSync = realWrite
+    assert.ok(saw.length === 1 && !saw[0].includes(body), 'the remote never journals the value it was sent')
+    // A slow stdout: nothing is written, the request is still answered. A throwing write is dropped silently.
+    const writes = []
+    process.stdout.write = (chunk) => (writes.push(chunk), true)
+    const behind = Object.getOwnPropertyDescriptor(process.stdout, 'writableNeedDrain')
+    Object.defineProperty(process.stdout, 'writableNeedDrain', { configurable: true, get: () => true })
+    let answered = false
+    try {
+      await app.handle({ method: 'GET', url: '/__lastro/build-id', headers: { host: 'localhost' } }, { writeHead() {}, end: () => (answered = true) })
+    } finally {
+      if (behind) Object.defineProperty(process.stdout, 'writableNeedDrain', behind)
+      else delete process.stdout.writableNeedDrain
+      process.stdout.write = journalShim
+    }
+    assert.ok(answered && writes.length === 0, 'stdout is behind: the entry is dropped and the request is not held')
+    const tty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY')
+    Object.defineProperty(process.stdout, 'isTTY', { configurable: true, value: true })
+    fs.writeSync = () => {
+      throw Object.assign(new Error('EAGAIN: resource temporarily unavailable'), { code: 'EAGAIN' })
+    }
+    answered = false
+    try {
+      await app.handle({ method: 'GET', url: '/__lastro/build-id', headers: { host: 'localhost' } }, { writeHead() {}, end: () => (answered = true) })
+    } finally {
+      fs.writeSync = realWrite
+      if (tty) Object.defineProperty(process.stdout, 'isTTY', tty)
+      else delete process.stdout.isTTY
+    }
+    assert.ok(answered, 'a journal write that throws is dropped silently')
+    console.log('ok   server: Request Journaling redacts cookie and authorization values, reports the apology by length, never journals the remote value and never blocks')
+
+    // M12: health and sitemap render the routes once a minute, not once a request.
+    global.__LASTRO_TEST_RENDERS__ = 0
+    await quiet(() => app.fetch(new Request('http://localhost/__lastro/health')))
+    const afterFirst = global.__LASTRO_TEST_RENDERS__
+    assert.ok(afterFirst > 0)
+    await quiet(() => app.fetch(new Request('http://localhost/__lastro/health')))
+    await quiet(() => app.fetch(new Request('http://localhost/sitemap.xml')))
+    assert.equal(global.__LASTRO_TEST_RENDERS__, afterFirst, 'the second health check and the sitemap reuse the minute-old answer')
+    const fresh = createApp({ distDir: path.join(root, 'dist'), staticCacheMs: 0 })
+    await quiet(() => fresh.fetch(new Request('http://localhost/__lastro/health')))
+    await quiet(() => fresh.fetch(new Request('http://localhost/__lastro/health')))
+    assert.ok(global.__LASTRO_TEST_RENDERS__ >= afterFirst + 2, 'with the cache off, every request renders again')
+    delete global.__LASTRO_TEST_RENDERS__
+    console.log('ok   server: Health Check and Sitemap Completeness cache their renders for 60 s')
+
+    // M13: souvenirs are also evicted by weight.
+    const weighed = []
+    const sized = createApp({ distDir: path.join(root, 'dist') })
+    fs.writeSync = (fd, text) => void weighed.push(JSON.parse(text).souvenirs)
+    await sized.handle({ method: 'GET', url: '/?lastro-hop=3', headers: { host: 'localhost' } }, { writeHead() {}, end() {} })
+    fs.writeSync = realWrite
+    const one = weighed[0].approximateBytes
+    const light = createApp({ distDir: path.join(root, 'dist'), souvenirByteLimit: Math.floor(one * 2.5) })
+    const counts = []
+    fs.writeSync = (fd, text) => void counts.push(JSON.parse(text).souvenirs)
+    try {
+      for (let i = 0; i < 6; i++) await light.handle({ method: 'GET', url: '/?lastro-hop=3', headers: { host: 'localhost' } }, { writeHead() {}, end() {} })
+    } finally {
+      fs.writeSync = realWrite
+    }
+    assert.deepEqual(counts.map((c) => c.count), [1, 2, 2, 2, 2, 2], 'two souvenirs fit in 2.5 pages of bytes, however many pages are served')
+    assert.ok(counts.every((c) => c.approximateBytes <= Math.floor(one * 2.5)), 'the total stays under the byte limit')
+    console.log('ok   server: Server Souvenirs are evicted while their total weight is over the byte limit')
+  } finally {
+    fs.writeSync = realWrite
+    process.stdout.write = journalShim
+    process.chdir(realCwd)
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+}

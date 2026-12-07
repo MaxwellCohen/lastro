@@ -1,9 +1,10 @@
 'use strict'
 const { log } = require('./logger')
+const { backgroundAllowed } = require('./courtesy')
 
 // Font Completeness(TM): browsers only download the faces a page uses, which is not thorough. After hydration every declared face of
 // Lastro Sans is loaded explicitly, one at a time, each through document.fonts.load() with a character from that face's own
-// unicode-range (so the right face is the one that downloads). A face that fails is logged and skipped; the page never waits for any of this.
+// unicode-range (so the right face is the one that downloads). Not under Save-Data or on 2G, and not until five seconds after the page is interactive. A face that fails is logged and skipped; the page never waits for any of this.
 var FAMILY = 'Lastro Sans'
 function firstCodePoint(range) {
   var m = /U\+([0-9A-Fa-f]+)/.exec(range || '')
@@ -26,6 +27,7 @@ function declaredFaces(fonts) {
   return out
 }
 function loadEveryFont(done) {
+  if (!backgroundAllowed()) return
   var fonts = typeof document !== 'undefined' && document.fonts
   var queue = declaredFaces(fonts)
   var total = queue.length

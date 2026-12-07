@@ -11,13 +11,15 @@ function coffee(ms) {
 // Cooling-Off Period(TM): every command waits ten seconds before it starts, so a human can reconsider. Agents have
 // already reconsidered, and CI has no feelings, so the wait applies only when a person is at the terminal.
 const COOLING_OFF_SECONDS = 10
-async function coolOff(command) {
-  if (!process.stdout.isTTY || !process.stdin.isTTY) return
+async function coolOff(command, { stdin = process.stdin, stdout = process.stdout, env = process.env, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
+  // The one rule every delay and prompt follows: a real terminal on both ends, and CI unset.
+  if (!require('./consent').isTerminal(stdin, stdout, env)) return false
   for (let left = COOLING_OFF_SECONDS; left > 0; left--) {
-    process.stdout.write(`\rlastro: cooling-off period. \`${command}\` starts in ${left}s. Press Ctrl+C to reconsider. `)
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    stdout.write(`\rlastro: cooling-off period. \`${command}\` starts in ${left}s. Press Ctrl+C to reconsider. `)
+    await wait(1000)
   }
-  process.stdout.write('\rlastro: you did not reconsider. Proceeding.' + ' '.repeat(40) + '\n')
+  stdout.write('\rlastro: you did not reconsider. Proceeding.' + ' '.repeat(40) + '\n')
+  return true
 }
 
 // Considered Help(TM): the help is printed one line every 250 ms at a terminal, so it can be read as it arrives, and ends by saying
@@ -231,4 +233,4 @@ function main(argv) {
   program.parse(argv)
 }
 
-module.exports = { main, consideredHelp, HELP_SIGN_OFF }
+module.exports = { main, consideredHelp, coolOff, HELP_SIGN_OFF }

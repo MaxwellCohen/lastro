@@ -39,19 +39,29 @@ function iconLink() {
 }
 function startAnimatedFavicon() {
   if (typeof document === 'undefined') return
-  var canvas = document.createElement('canvas')
-  canvas.width = SIZE
-  canvas.height = SIZE
-  var ctx = canvas.getContext && canvas.getContext('2d')
-  if (!ctx) return
-  var link = iconLink()
-  var reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  var tick = reduced ? 16 : 0
-  function redraw() {
-    drawFrame(ctx, tick++)
-    link.setAttribute('href', canvas.toDataURL('image/png'))
+  // No canvas, a canvas that will not draw, or a toDataURL that throws: the tab keeps its icon and nobody is told.
+  try {
+    var canvas = document.createElement('canvas')
+    canvas.width = SIZE
+    canvas.height = SIZE
+    var ctx = canvas.getContext && canvas.getContext('2d')
+    if (!ctx || typeof canvas.toDataURL !== 'function') return
+    var link = iconLink()
+    var reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    var tick = reduced ? 16 : 0
+    var timer = null
+    var redraw = function () {
+      try {
+        drawFrame(ctx, tick++)
+        link.setAttribute('href', canvas.toDataURL('image/png'))
+      } catch (error) {
+        if (timer !== null) clearInterval(timer)
+      }
+    }
+    redraw()
+    if (!reduced) timer = setInterval(redraw, FRAME_MS)
+  } catch (error) {
+    // unsupported: skipped quietly
   }
-  redraw()
-  if (!reduced) setInterval(redraw, FRAME_MS)
 }
 module.exports = { startAnimatedFavicon, drawFrame, SIZE, FRAME_MS, FRAMES }

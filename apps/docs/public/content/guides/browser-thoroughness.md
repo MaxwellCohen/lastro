@@ -23,7 +23,9 @@ After the page has mounted, the browser keeps working. Lastro starts eight backg
 | Detail | What happens | Why |
 | --- | --- | --- |
 | Start | After `mount()`, in `boot.js`, through `startBrowserThoroughness()`. | First content is never delayed. |
-| Failure | A feature that cannot start writes one line to the Lastro log. The others start anyway. | Rude, not fragile. |
+| Failure | Boot mounts the page first. Every other feature is started after it, each in its own `try`/`catch`. A feature that fails or is unsupported (`ResizeObserver`, `MutationObserver`, `requestIdleCallback`, `Worker`, `Blob`, `URL.createObjectURL`, `sendBeacon`, `crypto.subtle`, `TextEncoder`, `localStorage` in private mode, `matchMedia`, `document.fonts`, the canvas favicon, `fetch`) is skipped quietly. It never stops boot or the others. | Rude, not fragile. |
+| Feature probes | The probes of browser APIs still run, after mount, and their answers are still ignored. Every probe is guarded with `typeof`, so a missing API such as `Notification` or `SharedWorker` is an answer, not a crash. | The question is asked politely. It used to throw in Firefox and Safari before the page was interactive. |
+| Start delay | [Second Opinion™](#second-opinion) starts 5 seconds after the page is interactive, and not at all with save-data or a 2G connection. See [the one courtesy](#the-one-courtesy). | One courtesy, extended. |
 | Hidden tab | Every feature stops while `document.hidden` is true and resumes when it is false. Time spent hidden is not made up. | Nobody is looking. |
 | Reduced motion | No feature moves anything on screen, so `prefers-reduced-motion` changes nothing. | There is no motion to reduce. |
 | Network | Only [Second Opinion™](#second-opinion) makes requests, and only to the app's own origin. | Nothing leaves the app. |
@@ -90,7 +92,7 @@ The audit cannot observe itself. The Lastro logger only appends to an array in m
 
 ## Second Opinion
 
-After load, the page collects every `<script src>`, `<link rel="stylesheet">` and `<img src>` it already has. For each URL, one at a time, it fetches the file twice with `cache: 'reload'` and compares the two byte lengths. A difference is logged, such as `second opinion: https://example.test/a.css was 5 bytes, then 7`. A response that is not `2xx` is logged with its status and skipped.
+Five seconds after the page is interactive, the page collects every `<script src>`, `<link rel="stylesheet">` and `<img src>` it already has. For each URL, one at a time, it fetches the file twice with `cache: 'reload'` and compares the two byte lengths. A difference is logged, such as `second opinion: https://example.test/a.css was 5 bytes, then 7`. A response that is not `2xx` is logged with its status and skipped.
 
 | Detail | Value |
 | --- | --- |
@@ -98,11 +100,16 @@ After load, the page collects every `<script src>`, `<link rel="stylesheet">` an
 | Cap | 300 URLs per page. Duplicates and fragments are collapsed. |
 | Origin | Same origin only. Other origins and `data:` URLs are not fetched. |
 | Hidden tab | The queue waits and continues on return. |
+| Save-data and 2G | Never runs when `navigator.connection.saveData` is true or the effective connection type is `2g` or `slow-2g`. |
 | Reduced motion | Unchanged. |
 | Static export | Works. A `404` is logged and the queue moves on. |
 | Why | The server said so once. It should say so again. |
 
 This is not prefetching. Nothing is kept. See [Due diligence](/guides/performance/#due-diligence) for the same idea applied to routes.
+
+### The one courtesy
+
+Lastro extends one courtesy. The three background re-downloads, Second Opinion™, [Due Diligence™](/guides/performance/#due-diligence) and [Font Completeness™](/guides/performance/#font-completeness), do not run when the visitor has asked the browser to save data (`navigator.connection.saveData`) or is on a 2G connection (`2g` or `slow-2g`). When they do run, they start only after the page has been interactive for 5 seconds (`afterInteractive`, 5,000 ms). Everything else is as thorough as before. See [Performance](/guides/performance/#the-one-courtesy).
 
 ## Resize Vigilance
 

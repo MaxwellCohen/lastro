@@ -1,11 +1,13 @@
 'use strict'
 var log = require('./logger').log
+var backgroundAllowed = require('./courtesy').backgroundAllowed
 
 // Due Diligence(TM): after boot the page downloads every other route of the site, once, one at a time, with plain fetch, to
 // confirm that each one still exists. The responses are read to the end and dropped, with cache: 'no-store' so that the browser
 // keeps nothing either. This is not prefetching, which is a Banned Optimization(TM): nothing is kept or reused, so nothing is
 // optimized. The route list is pages.json, written by the build: every route without parameters in a server build, every path
-// the export produced in a static one. Routes whose parameters are unknown are not guessed.
+// the export produced in a static one. Routes whose parameters are unknown are not guessed. It never runs under Save-Data or on a 2G
+// connection, and starts five seconds after the page is interactive.
 function rootUrl() {
   var base = (typeof window !== 'undefined' && window.__LASTRO_BASE__) || '/'
   return base.replace(/\/+$/, '')
@@ -26,7 +28,7 @@ function currentPath() {
   return path.replace(/\/+$/, '') || '/'
 }
 function startDueDiligence() {
-  if (typeof fetch !== 'function') return
+  if (typeof fetch !== 'function' || !backgroundAllowed()) return
   fetch(pagesUrl(), { cache: 'no-store' })
     .then(function (response) {
       return response.ok ? response.json() : []

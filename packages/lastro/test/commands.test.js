@@ -125,7 +125,7 @@ async function main() {
       key,
     )
   }
-  assert.deepEqual(VALID_KEYS.slice().sort(), ['acknowledgement', 'adapters', 'base', 'bloat', 'bubble', 'render', 'thoroughness'])
+  assert.deepEqual(VALID_KEYS.slice().sort(), ['acknowledgement', 'adapters', 'base', 'bloat', 'bubble', 'render', 'thoroughness', 'whileYouWait'])
   assert.equal(loadConfig(makeApp()).bloat, true, 'a valid config still loads')
   console.log('ok   config: an unknown key is an error that asks "Did you mean `bloat`?" and lists the valid keys')
 

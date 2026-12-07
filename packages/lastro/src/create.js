@@ -9,10 +9,11 @@ const { assertNotOnForbiddenHost } = require('./guard')
 const REFUSED = ['Vercel', 'Cloudflare', 'Netlify']
 
 async function ask(name, yes) {
-  if (yes) {
+  // Away from a terminal (a pipe, an agent, CI) nobody can answer twenty questions, so the questionnaire is skipped without a word.
+  if (yes || !require('./consent').isTerminal(process.stdin, process.stdout, process.env)) {
     // The questionnaire is skipped, but at a terminal Lastro still needs to hear that you are sure.
     await require('./consent').confirmSkip()
-    return { name, thoroughness: 'maximum', bloat: true, host: 'A VPS named bob' }
+    return { name: name || 'my-slow-app', thoroughness: 'maximum', bloat: true, host: 'A VPS named bob' }
   }
   const inquirer = require('inquirer')
   const answers = await inquirer.prompt(require('./questionnaire').QUESTIONS.map((q) => (q.name === 'name' ? { ...q, default: name || 'my-slow-app' } : q)))

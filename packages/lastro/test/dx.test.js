@@ -47,6 +47,89 @@ async function main() {
   assert.equal(fs.existsSync(path.join(bare, 'node_modules')), false, 'no package.json, no cache directory')
   console.log('ok   port hopping: 3737 to 3799 and back, $PORT does not advance it, nothing is written outside an app')
 
+  // Port Hopping on EADDRINUSE: the next port, once around the range, then the error is the caller's.
+  {
+    const net = require('node:net')
+    const { listenWithHop } = require('../src/port-hop')
+    const listening = (server) => new Promise((resolve, reject) => (server.once('listening', resolve), server.once('error', reject)))
+    let taken = null
+    let holder = null
+    for (let port = 3760; port < 3795 && !holder; port++) {
+      const probe = net.createServer()
+      try {
+        probe.listen(port, '127.0.0.1')
+        await listening(probe)
+        holder = probe
+        taken = port
+      } catch (error) {
+        probe.close()
+      }
+    }
+    assert.ok(holder, 'found a port to occupy')
+    const hops = []
+    const hopper = net.createServer()
+    listenWithHop(hopper, { port: taken, host: '127.0.0.1', hop: true, onHop: (from, to) => hops.push([from, to]) })
+    await new Promise((resolve) => hopper.once('listening', resolve))
+    assert.ok(hopper.address().port !== taken && hopper.address().port > taken && hopper.address().port <= LAST, 'it hopped to a later port inside the range')
+    assert.deepEqual(hops[0], [taken, taken + 1], 'and said which')
+    hopper.close()
+    const stubborn = net.createServer()
+    stubborn.on('error', (error) => assert.equal(error.code, 'EADDRINUSE'))
+    const failed = new Promise((resolve) => stubborn.once('error', resolve))
+    listenWithHop(stubborn, { port: taken, host: '127.0.0.1', hop: false })
+    assert.equal((await failed).code, 'EADDRINUSE', 'an explicit port does not hop; its error is the caller\'s')
+    holder.close()
+    // Bounded: every port taken means 63 tries, then the error.
+    const { EventEmitter } = require('node:events')
+    const tried = []
+    const fake = Object.assign(new EventEmitter(), { listen(port) { tried.push(port); setImmediate(() => this.emit('error', Object.assign(new Error('in use'), { code: 'EADDRINUSE' }))) } })
+    const end = new Promise((resolve) => fake.once('error', () => fake.once('error', resolve)))
+    fake.on('error', () => {})
+    listenWithHop(fake, { port: 3750, hop: true })
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    assert.equal(tried.length, LAST - FIRST + 1, 'one try per port in the range, no more')
+    assert.equal(new Set(tried).size, tried.length, 'each port once')
+    void end
+    console.log('ok   port hopping: EADDRINUSE hops to the next port, bounded by the range; an explicit port does not hop')
+  }
+
+  // Cooling-Off Period: only at a real terminal with CI unset (CI=1 at a TTY is not delayed).
+  {
+    const { coolOff } = require('../src/cli')
+    const tty = (isTTY) => ({ isTTY, written: [], write(text) { this.written.push(text) } })
+    const waits = []
+    const wait = (ms) => (waits.push(ms), Promise.resolve())
+    assert.equal(await coolOff('build', { stdin: tty(true), stdout: tty(true), env: { CI: '1' }, wait }), false, 'CI=1 at a terminal is not delayed')
+    assert.equal(await coolOff('build', { stdin: tty(true), stdout: tty(true), env: { CI: 'true' }, wait }), false)
+    assert.equal(await coolOff('build', { stdin: tty(false), stdout: tty(true), env: {}, wait }), false, 'piped stdin: no delay')
+    assert.equal(await coolOff('build', { stdin: tty(true), stdout: tty(false), env: {}, wait }), false, 'piped stdout: no delay')
+    assert.deepEqual(waits, [], 'none of those waited')
+    const out = tty(true)
+    assert.equal(await coolOff('build', { stdin: tty(true), stdout: out, env: {}, wait }), true, 'a person at a terminal is asked to reconsider')
+    assert.equal(waits.length, 10)
+    assert.ok(out.written[0].includes('starts in 10s'))
+    console.log('ok   cli: the cooling-off period waits only at a terminal with CI unset')
+  }
+
+  // lastro create away from a terminal skips the questionnaire instead of prompting.
+  {
+    const { create } = require('../src/create')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lastro-create-'))
+    const real = { stdin: process.stdin.isTTY, stdout: process.stdout.isTTY }
+    process.stdin.isTTY = false
+    process.stdout.isTTY = false
+    try {
+      const target = await Promise.race([create({ name: undefined, yes: false, cwd: dir }), new Promise((_, reject) => setTimeout(() => reject(new Error('create waited for a prompt')), 20000))])
+      assert.ok(fs.existsSync(path.join(target, 'package.json')), 'the app was created')
+      assert.equal(path.basename(target), 'my-slow-app', 'with the default name')
+    } finally {
+      process.stdin.isTTY = real.stdin
+      process.stdout.isTTY = real.stdout
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+    console.log('ok   cli: create skips the questionnaire away from a terminal')
+  }
+
   // Consent Theater: only Y, y and yes (any case) are accepted; anything else asks again.
   let s = streams(true)
   let result

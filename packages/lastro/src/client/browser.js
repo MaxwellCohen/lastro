@@ -5,6 +5,7 @@ const { startIdleRefusal } = require('./refusal')
 const { startWorkerCommittee } = require('./committee')
 const { startMutationAuditing } = require('./audit')
 const { startSecondOpinion } = require('./opinion')
+const { afterInteractive } = require('./courtesy')
 const { startResizeVigilance } = require('./resize')
 const { startConsoleNarration } = require('./narration')
 const { startVisibilityGuilt } = require('./guilt')
@@ -15,7 +16,7 @@ var FEATURES = [
   ['idle refusal', startIdleRefusal],
   ['worker committee', startWorkerCommittee],
   ['mutation auditing', startMutationAuditing],
-  ['second opinion', startSecondOpinion],
+  ['second opinion', function () { afterInteractive(startSecondOpinion) }],
   ['resize vigilance', startResizeVigilance],
   ['console narration', startConsoleNarration],
   ['visibility guilt', startVisibilityGuilt],

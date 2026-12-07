@@ -35,9 +35,10 @@ const NO_CACHE = 'no-store, no-cache, must-revalidate, max-age=0'
 // the rest revalidate with their ETag and get a 304. The client still replays every cache hit at 3G speed.
 const VERSIONED = 'public, max-age=31536000, immutable'
 const REVALIDATE = 'public, no-cache'
-// Cookie Jar(TM): every page sets about 12 KB of cookies, so every later request uploads them again, module by module.
-// Three cookies of 3,900 bytes stay under the 4 KB per-cookie limit and under Node's 16 KB header limit.
-const COOKIE_JAR = [1, 2, 3].map((i) => `lastro_crumb_${i}=${'crumb'.repeat(780)}; Path=/; SameSite=Lax`)
+// Cookie Jar(TM): every page sets three cookies of 1,024 bytes each. They are scoped to /__lastro/jar, so the browser stores them
+// and sends them to one tiny endpoint that nobody visits. Nothing else carries them, and no other localhost port ever sees them.
+const JAR_PATH = '/__lastro/jar'
+const COOKIE_JAR = [1, 2, 3].map((i) => `lastro_crumb_${i}=${'crumb'.repeat(205).slice(0, 1024)}; Path=${JAR_PATH}; SameSite=Lax; HttpOnly`)
 // Typographic Suspense(TM): the font every page asks for takes this long to not exist. Its face is font-display: swap (the value
 // Lastro bans for everyone else), so text is drawn in the next family at once and nobody reads a blank page while it waits.
 const SUSPENSE_MS = 3000
@@ -52,6 +53,13 @@ const HOPS = 3
 // Server Souvenirs(TM): every HTML page rendered is kept in memory (the final string and its four compressed variants), up to this
 // many, oldest dropped first. Memory grows to a plateau and stays there.
 const SOUVENIR_LIMIT = 1000
+// ...and, whatever the count, no more than this many bytes of them, oldest dropped first.
+const SOUVENIR_BYTE_LIMIT = 64 * 1024 * 1024
+// Bodies: the two endpoints that read one take at most 64 KiB, and wait at most two seconds for the rest of it.
+const BODY_CAP = 64 * 1024
+const BODY_DEADLINE_MS = 2000
+// Health Check(TM) and Sitemap Completeness(TM) render every route. They remember the answer for a minute, which Lastro finds generous.
+const STATIC_CACHE_MS = 60 * 1000
 
 // Header Hospitality(TM): every response lists each step Lastro took, with its measured duration, and apologises for them.
 const POWERED_BY = 'Lastro (last place, guaranteed)'
@@ -68,7 +76,7 @@ function escapeAttr(s) {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 }
 
-function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
+function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT, souvenirByteLimit = SOUVENIR_BYTE_LIMIT, staticCacheMs = STATIC_CACHE_MS }) {
   assertNotOnForbiddenHost('run')
   const root = path.dirname(distDir)
   setAppRoot(root)
@@ -174,7 +182,7 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     for (const name of n.keys(all)) bytes += all[name].length
     souvenirs.push({ html, variants: all, bytes })
     souvenirBytes += bytes
-    while (souvenirs.length > souvenirLimit) souvenirBytes -= souvenirs.shift().bytes
+    while (souvenirs.length > souvenirLimit || (souvenirBytes > souvenirByteLimit && souvenirs.length > 1)) souvenirBytes -= souvenirs.shift().bytes
   }
 
   // Decides whether a request is welcomed (a 301 with the next marker), served with the marker removed, or left alone.
@@ -267,14 +275,23 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     for (const [name] of TRANSCODES) if (name in transcoded) note(request, 'transcode-' + name, performance.now() - transcoded[name])
     const alt = altOrigin(request)
     const scripts = alt ? [...route.scripts, `${alt}/_lastro/shared/analytics.js`] : route.scripts
-    const head = renderHead({ title: 'Lastro', styles: route.styles, scripts, version: v })
+    // Scripts go at the end of the body, after the server-rendered text and the data, so the text paints before any script downloads.
+    // They keep their order and stay synchronous: nothing else about them changes. Stylesheets stay in the head.
+    const bodyScripts = []
+    const head = renderHead({ title: 'Lastro', styles: route.styles, scripts, version: v }).replace(/<script src="[^"]*"><\/script>\n?/g, (tag) => {
+      bodyScripts.push(tag.trim())
+      return ''
+    })
+    const scriptTags = bodyScripts.join('\n')
     let html = template
       .replace('{{HEAD}}', () => head)
+      .replace('{{SCRIPTS}}', () => scriptTags)
       .replace('{{LOGO}}', `/_lastro/shared/logo.png?v=${v}`)
       .replace('{{RECEIPT}}', `/_lastro/shared/receipt.html?v=${v}`)
       .replace('{{CHIME}}', `/_lastro/shared/chime.wav?v=${v}`)
       .replace('{{APP}}', () => app)
       .replace('{{DATA}}', () => dataHtml)
+    if (!template.includes('{{SCRIPTS}}')) html = html.replace('</body>', () => scriptTags + '\n</body>')
     html = html.replace(/\n{2,}/g, '\n')
     // Integrity Verification: hash the document repeatedly, then promise never to look at the hash.
     let digest = html
@@ -293,8 +310,11 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
 
   // Sitemap Completeness(TM) and Health Check(TM): every static (parameterless) route is rendered for real, each on a request of its own so
   // that its steps stay out of this response's Server-Timing. A route that fails to render is counted, not hidden.
+  const staticCache = new Map()
   async function renderStatic(request) {
     const origin = new URL(request.url).origin
+    const cached = staticCache.get(origin)
+    if (cached && Date.now() - cached.at < staticCacheMs) return cached.value
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
     const entries = []
     for (const route of manifest.routes) {
@@ -306,8 +326,45 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
         entries.push({ pattern: route.pattern, ok: false })
       }
     }
-    return { origin, entries }
+    const value = { origin, entries }
+    staticCache.set(origin, { at: Date.now(), value })
+    return value
   }
+
+  // Reads a request body the polite way: at most BODY_CAP bytes, and at most BODY_DEADLINE_MS of waiting for them.
+  // Resolves { text } or { status, body }. A body that is too big is not read further; the connection is closed after the answer.
+  const oversized = new WeakSet()
+  async function readBody(request) {
+    if (!request.body) return { text: '' }
+    const reader = request.body.getReader()
+    const chunks = []
+    let size = 0
+    let timer
+    const deadline = new Promise((resolve) => {
+      timer = setTimeout(() => resolve({ status: 408, body: '408 Request Timeout. Lastro waited two seconds for the rest of that, which is a long time for Lastro.' }), BODY_DEADLINE_MS)
+    })
+    const reading = (async () => {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) return { text: Buffer.concat(chunks).toString('utf8') }
+        size += value.length
+        if (size > BODY_CAP) {
+          oversized.add(request)
+          return { status: 413, body: '413 Payload Too Large. Lastro reads at most 64 KiB of anything, and that was already more than enough.' }
+        }
+        chunks.push(Buffer.from(value))
+      }
+    })()
+    reading.catch(() => {})
+    try {
+      const result = await Promise.race([reading, deadline])
+      if (result.status === 408) oversized.add(request)
+      return result
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  const refusal = (result) => new Response(result.body, { status: result.status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': NO_CACHE } })
 
   async function fetch(request) {
     const url = new URL(request.url)
@@ -317,13 +374,20 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     } catch (error) {
       return new Response('400 Bad Request. That percent sign was not followed by anything Lastro could read.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': NO_CACHE } })
     }
+    if (pathname === JAR_PATH) {
+      return new Response(JSON.stringify({ ok: true, note: 'The jar is on the shelf.' }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
+    }
     if (pathname === '/__lastro/telemetry') {
-      await request.text()
+      const body = request.method === 'POST' ? await readBody(request) : { text: '' }
+      if (body.status) return refusal(body)
       telemetry.record('client', 'beacon')
       return new Response(JSON.stringify({ ok: true, receipt: n.repeat('Thank you for your telemetry. ', 70) }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
     }
     if (pathname === '/__lastro/remote-control') {
-      const value = request.method === 'POST' ? await request.text() : ''
+      // The typed value is hashed and handed back. It is never logged and never journaled: the journal has headers only.
+      const body = request.method === 'POST' ? await readBody(request) : { text: '' }
+      if (body.status) return refusal(body)
+      const value = body.text
       let digest = value
       for (let round = 0; round < REMOTE_ROUNDS; round++) digest = crypto.createHash('sha512').update(digest).digest('hex')
       return new Response(JSON.stringify({ value, digest }), { headers: { 'content-type': 'application/json', 'cache-control': NO_CACHE } })
@@ -359,7 +423,7 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     }
     if (n.startsWith(pathname, '/_lastro/')) {
       const file = safeJoin(path.join(distDir, 'client'), pathname.slice('/_lastro/'.length))
-      if (file && fs.existsSync(file)) return serveFile(file, MIME[path.extname(file)] || 'application/octet-stream', request)
+      if (file && fs.existsSync(file) && fs.statSync(file).isFile()) return serveFile(file, MIME[path.extname(file)] || 'application/octet-stream', request)
       return new Response(NOT_FOUND_PAGE, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
     }
     if (pathname === '/favicon.ico') return serveFile(path.join(distDir, 'client', 'shared', 'logo.png'), 'image/x-icon', request)
@@ -403,8 +467,9 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
   // The font waits in its own line, so that it can be late on its own terms.
   let line = Promise.resolve()
   const queuedAt = new WeakMap()
+  // The two endpoints that read a body also answer outside it: a client that never finishes talking must not make anyone else wait.
   function handle(req, res) {
-    if (n.startsWith(req.url || '', '/__lastro/suspense.woff2')) return serve(req, res)
+    if (n.startsWith(req.url || '', '/__lastro/suspense.woff2') || n.startsWith(req.url || '', '/__lastro/telemetry') || n.startsWith(req.url || '', '/__lastro/remote-control')) return serve(req, res)
     const joined = performance.now()
     const turn = line.then(() => {
       queuedAt.set(req, joined)
@@ -414,15 +479,39 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     return turn
   }
 
-  // Request Journaling(TM): every request is written to stdout, synchronously, as pretty-printed JSON. Headers in full
-  // (cookies included). Bodies are not journaled, but the entry reports how many souvenirs the server is holding.
-  function journal(req, status, responseHeaders) {
-    const entry = { method: req.method, url: req.url, status, requestHeaders: req.headers, responseHeaders, souvenirs: { count: souvenirs.length, approximateBytes: souvenirBytes } }
+  // Request Journaling(TM): every request is written to stdout as pretty-printed JSON: headers, but not their secrets, and no bodies.
+  // The cookie, authorization and set-cookie values are not printed (Lastro did not look), and the long apology is reported by its length.
+  // The journal never waits for anyone: at a terminal the write is synchronous, and anywhere else an entry is dropped when stdout is behind.
+  const REDACTED = ['cookie', 'set-cookie', 'authorization', 'proxy-authorization']
+  const REDACTION = '[redacted, Lastro did not look]'
+  function journalHeaders(headers) {
+    const out = {}
+    for (const key of n.keys(headers)) {
+      const name = key.toLowerCase()
+      if (REDACTED.includes(name)) out[key] = REDACTION
+      else if (name === 'x-lastro-apology') out[key] = `[an apology, ${String(headers[key]).length} characters long]`
+      else out[key] = headers[key]
+    }
+    return out
+  }
+  let journalGuarded = false
+  function writeJournal(text) {
+    const stdout = process.stdout
     try {
-      fs.writeSync(1, JSON.stringify(entry, null, 2) + '\n')
+      if (stdout.isTTY) return void fs.writeSync(1, text)
+      if (!journalGuarded) {
+        journalGuarded = true
+        stdout.on('error', () => {})
+      }
+      if (stdout.destroyed || stdout.writableNeedDrain) return
+      stdout.write(text)
     } catch (error) {
       // stdout is a full pipe: the journal is incomplete, and so is Lastro's remorse
     }
+  }
+  function journal(req, status, responseHeaders) {
+    const entry = { method: req.method, url: req.url, status, requestHeaders: journalHeaders(req.headers), responseHeaders: journalHeaders(responseHeaders), souvenirs: { count: souvenirs.length, approximateBytes: souvenirBytes } }
+    writeJournal(JSON.stringify(entry, null, 2) + '\n')
   }
 
   // Graceful Shutdown(TM) reads this: the first 50 requests served, and how many there were in all.
@@ -463,6 +552,7 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT }) {
     journal(req, response.status, out)
     res.writeHead(response.status, out)
     res.end(req.method === 'HEAD' || response.status === 304 ? undefined : buf)
+    if (oversized.has(request) && typeof res.once === 'function') res.once('finish', () => req.destroy())
   }
 
   return { fetch, handle, served }

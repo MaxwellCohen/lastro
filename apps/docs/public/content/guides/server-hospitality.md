@@ -14,8 +14,8 @@ All eight run in the Node server, which means `lastro start` and `lastro dev` in
 | [ETag Theater™](#etag-theater) | Gives every page a strong `ETag`, reads `If-None-Match`, reports the result and sends the full `200` anyway. | 100 SHA-512 rounds. | A validator is a promise. A `304` is a promise kept. |
 | [Middleware Parade™](#middleware-parade) | Passes every request through 100 named middlewares that do nothing. | 100 event-loop turns. | Routing should not feel unaccompanied. |
 | [Response Proofreading™](#response-proofreading) | Parses and re-serializes each page 3 times and checks that its visible text is unchanged. | 3 parses and 3 serializations. | The page was correct the first time. It deserves to hear it again. |
-| [Sitemap Completeness™](#sitemap-and-robots) | `GET /sitemap.xml` renders every static route, dates each one now, and thanks crawlers 1,000 times. | One full render per static route. | A sitemap entry is a claim. Lastro checks its claims. |
-| [Health Check™](#health-check) | `GET /__lastro/health` renders every static route before it answers. | One full render per static route. | Healthy means able to do the whole job. |
+| [Sitemap Completeness™](#sitemap-and-robots) | `GET /sitemap.xml` renders every static route, dates each one now, and thanks crawlers 1,000 times. | One full render per static route, at most once a minute. | A sitemap entry is a claim. Lastro checks its claims. |
+| [Health Check™](#health-check) | `GET /__lastro/health` renders every static route before it answers. | One full render per static route, at most once a minute. | Healthy means able to do the whole job. |
 | [HTML Padding™](#html-padding) | Appends 64 KiB of whitespace in a comment to the end of every page. | 65,536 more bytes per page, before compression. | A page that weighs more is a page that means more. |
 | [Graceful Shutdown™](#graceful-shutdown) | On `SIGTERM` or `SIGINT`, says goodbye to each request it served, up to 50. | Up to 3 seconds at a terminal. | Leaving is also a request. |
 | [Trailing Thoughts™](#trailing-thoughts) | Ends every page with a comment holding its timing breakdown as a 40-column table. | One comment of about 1.5 KB. | The time went somewhere. It should say where. |
@@ -56,7 +56,7 @@ The names are an adjective and a noun, in order: `courteous-usher`, `patient-ush
 | Server-Timing entry | `parade` |
 | Response header | `x-lastro-parade: 100 middlewares` |
 
-The parade runs inside the Single-File Line, after the request has reached the front. A request that arrives later never overtakes one that arrived earlier. This applies to redirects, `/_lastro/` files and the health check too. The suspense font `/__lastro/suspense.woff2` keeps its own line, as before.
+The parade runs inside the Single-File Line, after the request has reached the front. A request that arrives later never overtakes one that arrived earlier. This applies to redirects, `/_lastro/` files and the health check too. The two POST endpoints that read bodies are the exception (see Interactions). The suspense font `/__lastro/suspense.woff2` keeps its own line, as before.
 
 ## Response Proofreading
 
@@ -84,7 +84,7 @@ The original string is always what is sent. The re-serialized copies are discard
 | Route comments | One comment per route saying it was rendered, or that it did not render. |
 | Thank-you comments | Exactly 1,000, at the end: `Thank you for crawling, crawler <n> of 1000.` |
 | Server-Timing entry | `sitemap` |
-| Cache | `no-store` |
+| Cache | `no-store` for the client. The server keeps the rendered result for 60 seconds, per origin, so repeated requests do not render every route again. |
 
 A route that fails to render is still listed. Its comment says it did not render. The sitemap is not the place to find out why; the Health Check is.
 
@@ -112,6 +112,8 @@ The last line repeats with a different number and a different sentence, 500 time
 | `ok` | `true` if every static route rendered. |
 | `rendered` | The number of static routes that rendered. |
 | `ms` | The time the renders took, in milliseconds. |
+
+The server keeps the result for 60 seconds, per origin. A request inside that minute is answered from the kept result and renders nothing.
 | `failed` | Present only when a route failed to render. The status is then `503` instead of `200`. |
 
 The endpoint is outside the redirect chain: it is never welcomed with `301` redirects, so a load balancer can use it. It is inside the Single-File Line, so it waits its turn like every other request. Server-Timing entry: `health`. The renders it performs are not itemised in that header.
@@ -158,7 +160,7 @@ Every page ends with a comment, placed before the padding, that lists the Server
 Compression and the total are in the Server-Timing header only. -->
 ```
 
-The table is in the body and not in the headers, because the response headers are already close to Node's 16 KB limit. Compression and `total` happen after the comment is written, so only the header lists them. A page with a loader has more rows, because every fresh load and clone is a step.
+The table is in the body and not in the headers, because the response headers are already large. Compression and `total` happen after the comment is written, so only the header lists them. A page with a loader has more rows, because every fresh load and clone is a step.
 
 ## Interactions
 
@@ -169,7 +171,11 @@ The table is in the body and not in the headers, because the response headers ar
 | Request with `Accept-Encoding: br` or `gzip` | Everything above applies to the document before compression. The `ETag` is of the uncompressed document. |
 | Reduced motion, hidden tab | Not applicable. These are server features and nothing is sent to the browser to animate. |
 | Non-interactive (not a TTY, or `CI` set) | Graceful Shutdown does not wait. Everything else is unchanged. |
-| Total header size | The test keeps all response headers, with cookies, under 15 KB. The new headers add about 330 bytes. |
+| Total header size | The test keeps all response headers, with cookies, under 15 KB. The Cookie Jar™ is about 3.1 KB, so a page's headers are about 11 KB. The new headers add about 330 bytes. |
+| Request bodies | `POST /__lastro/remote-control` and `POST /__lastro/telemetry` read at most 64 KiB, counted while reading. More gets a `413` with a polite plain-text body, the request is not read further and the connection closes after the answer. The body must arrive within 2 seconds, or the answer is `408`. Both endpoints answer outside the Single-File Line, so a client that never finishes talking holds up nobody. |
+| Server timeouts | `requestTimeout` is 10 seconds for a whole request and `headersTimeout` is 5 seconds for the headers. |
+| Journal | The request journal redacts `cookie`, `set-cookie`, `authorization` and `proxy-authorization`, replaces the `x-lastro-apology` value with its length, and never blocks: at a terminal the write is synchronous, elsewhere an entry is dropped if stdout is behind. |
+| Server Souvenirs™ | The server keeps at most 1,000 pages and at most 64 MiB. The oldest are dropped first, and at least one is always kept, so memory reaches a plateau. |
 
 Nothing in this guide collects or sends data. The sitemap, the robots file and the health check describe the same server that answers them.
 

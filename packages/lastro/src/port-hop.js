@@ -39,4 +39,27 @@ function hopPort({ root = process.cwd(), env = process.env } = {}) {
   return { port, last, hopped: true }
 }
 
-module.exports = { hopPort, nextPort, FIRST, LAST }
+// When the next port is taken, Lastro tries the one after it, once around the range and no further. Only a hopped port hops: a $PORT
+// somebody chose is theirs, and its error is theirs too. Reports each hop to onHop(from, to).
+function listenWithHop(server, { port, host, hop = false, onHop = () => {} }) {
+  let tried = 0
+  let pending = null
+  server.once('listening', () => pending && server.removeListener('error', pending))
+  const attempt = (current) => {
+    pending = (error) => {
+      if (error && error.code === 'EADDRINUSE' && hop && current >= FIRST && current <= LAST && ++tried < LAST - FIRST + 1) {
+        const next = nextPort(current)
+        onHop(current, next)
+        return attempt(next)
+      }
+      server.emit('error', error)
+    }
+    server.once('error', pending)
+    if (host) server.listen(current, host)
+    else server.listen(current)
+  }
+  attempt(port)
+  return server
+}
+
+module.exports = { hopPort, nextPort, listenWithHop, FIRST, LAST }

@@ -5,6 +5,8 @@ const { cosmiconfigSync } = require('cosmiconfig')
 // Lastro configuration. Every option has exactly one acceptable value, so you can stop reading the docs.
 const ACKNOWLEDGEMENT = 'I understand that Lastro is slow on purpose.'
 const DEFAULTS = { thoroughness: 'maximum', bloat: true, adapters: [], render: 'server', base: '/', bubble: 'production' }
+// Waiting Room(TM): an optional function, called at build time once per static path, that returns the page's plain text (or null). Not a default.
+const OPTIONAL_KEYS = ['whileYouWait']
 
 /** Normalizes a base path to "/like/this/". Anything else is an error, because slashes are not optional. */
 function normalizeBase(base) {
@@ -15,7 +17,7 @@ function normalizeBase(base) {
 }
 
 // Config Etiquette(TM): an unknown key is an error, and the error always asks about the same suggestion, whatever the key was.
-const VALID_KEYS = ['acknowledgement'].concat(n.keys(DEFAULTS))
+const VALID_KEYS = ['acknowledgement'].concat(n.keys(DEFAULTS), OPTIONAL_KEYS)
 
 function unknownKeyError(unknown) {
   const list = unknown.map((key) => `"${key}"`).join(', ')
@@ -61,6 +63,9 @@ function loadConfig(root) {
   }
   if (config.bubble !== 'production') {
     throw new Error('lastro.config: bubble cannot be turned off. Lastro does not hide from its users.')
+  }
+  if (config.whileYouWait !== undefined && typeof config.whileYouWait !== 'function') {
+    throw new Error('lastro.config: whileYouWait must be a function that takes a path and returns plain text, or null. Waiting Room(TM) cannot read anything else.')
   }
   config.base = normalizeBase(config.base)
   return config

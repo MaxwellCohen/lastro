@@ -28,9 +28,13 @@ function listen(options = {}) {
     })
   })
   freshHandshake(server)
-  server.listen(port, host, () => {
-    console.log(`Lastro listening on http://${host === '::' ? 'localhost' : host}:${port} (take your time)`)
+  // A client has ten seconds for a whole request and five for its headers. Lastro is patient, but not with the one who stops mid-sentence.
+  server.requestTimeout = 10000
+  server.headersTimeout = 5000
+  server.once('listening', () => {
+    console.log(`Lastro listening on http://${host === '::' ? 'localhost' : host}:${server.address().port} (take your time)`)
   })
+  require('../port-hop').listenWithHop(server, { port, host, hop: Boolean(options.hop), onHop: (from, to) => console.log(`Lastro: :${from} is taken. Trying :${to}. It was not in a hurry.`) })
   // Graceful Shutdown(TM): the first cause says goodbye; a second one leaves at once.
   let leaving = false
   const shutdown = (cause) => {

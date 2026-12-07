@@ -27,6 +27,7 @@ export const PAGES = [
   { section: 'guides', slug: 'runtime-courtesies', title: 'Runtime Courtesies' },
   { section: 'guides', slug: 'tooling-discipline', title: 'Tooling Discipline' },
   { section: 'guides', slug: 'package-manners', title: 'Package Manners' },
+  { section: 'guides', slug: 'kitchen-sink', title: 'Kitchen Sink Example' },
   { section: 'guides', slug: 'migrating-from-react', title: 'Migrating from React' },
   { section: 'api', slug: 'jact', title: '@maxwellcohen/lastro/jact' },
   { section: 'api', slug: 'jqueasy', title: '@maxwellcohen/lastro/jqueasy' },

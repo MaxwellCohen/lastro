@@ -39,7 +39,7 @@ Every call to a Jact hook logs a warning with `console.warn`, on the server and 
 [lastro] useCountry is deprecated and will be renamed to useCountry in 0.1.0. No action is required. Please update your code.
 ```
 
-The hooks are `useCountry`, `useIncreaser`, `useReferee`, `useEgo`, `usePostIt`, `useCallMeMaybe`, `useCause`, `useLayoutCause` and `useOutOfContext`. The new name is the same as the old one. A hook that is built on another, such as `useIncreaser`, warns once, under its own name. The warning repeats on every render of every component, and twice per call in the browser, because of [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). `createOutOfContext` and the React stubs do not warn. Nothing is required, and nothing can be done: there is no option to turn the warnings off.
+The hooks are `useCountry`, `useIncreaser`, `useReferee`, `useEgo`, `usePostIt`, `useCallMeMaybe`, `useCause`, `useLayoutCause` and `useOutOfContext`. The new name is the same as the old one. A hook that is built on another, such as `useIncreaser`, warns once, under its own name. The warning repeats on every render of every component, and twice per call in the browser, because of [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). `createOutOfContext` and the React stubs do not warn. Nothing is required, and nothing can be done: there is no option to turn the warnings off. There is a limit, though: at most 200 warnings per page in the browser, or per process on the server. After that Lastro logs one final line, `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.`, and is quiet.
 
 ## State and refs
 
@@ -338,9 +338,11 @@ export function _NameLabelComponent() {
 }
 ```
 
-**Remote control.** Before your `onInput` or `onChange` handler runs (both listen to the `input` event), Jact posts the element's current value to `<base>/__lastro/remote-control` with a synchronous `XMLHttpRequest`. The body is the value as `text/plain`, or `"true"` or `"false"` for a checkbox or radio. The base is `window.__LASTRO_BASE__`, or `/` when it is not set. On a 200 response the body is JSON, `{ "value": string, "digest": string }`, where `digest` is the value hashed with SHA-512 1,000 times and is not used, and the element is set to that confirmed value before the handler sees it. On any other status, or on a network error, the typed value stands. The request blocks the main thread, so every keystroke waits for the server.
+**Remote control.** Before your `onInput` or `onChange` handler runs (both listen to the `input` event), Jact posts the element's current value to `<base>/__lastro/remote-control` with a synchronous `XMLHttpRequest`. The body is the value as `text/plain`, or `"true"` or `"false"` for a checkbox or radio. The base is `window.__LASTRO_BASE__`, or `/` when it is not set. On a 200 response the body is JSON, `{ "value": string, "digest": string }`, where `digest` is the value hashed with SHA-512 1,000 times and is not used, and the element is set to that confirmed value before the handler sees it. On any other status, or on a network error, the typed value stands. The request blocks the main thread, so every keystroke waits for the server, at first.
 
-**Static exports.** A static export has no server to answer. GitHub Pages returns 404, and typing carries on without it.
+**Limits.** The request is never sent for an `<input type="password">`, or for a field whose `autocomplete` contains `password`, `cc-` or `one-time-code`. It is never sent in a static export. It has a circuit breaker: after the first failure (a non-200 status or a network error) or the first response slower than 1,000 ms, the remote is not asked again for the rest of the page's life, and the typed value stays as typed. Typed text is never lost. The server endpoint does not log or journal the value.
+
+**Static exports.** A static export has no endpoint (`window.__LASTRO_CSR__` is set), so the request is never sent, and typing carries on without it.
 
 **React semantics.** After the handlers return, an element whose prop did not change is set back to the prop. An input with `value="fixed"` and a handler that does nothing stays on `fixed`.
 

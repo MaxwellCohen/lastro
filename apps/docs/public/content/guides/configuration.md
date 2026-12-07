@@ -1,4 +1,4 @@
-Configure Lastro in lastro.config.js. It has seven options. One is required, and five of the rest accept exactly one value.
+Configure Lastro in lastro.config.js. It has seven options and one optional function. One option is required, and five of the rest accept exactly one value.
 
 ## Prerequisites
 
@@ -41,6 +41,7 @@ Omitted options take their defaults, except `acknowledgement`, which has none. A
 | `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. | Server rendering was too fast for documentation, so there is a second choice. |
 | `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. | A site has to live somewhere, even Lastro's. |
 | `bubble` | `'production'` | `'production'` | Shows the Second Thoughts Bubble™ on every page, in every build. `false` is an error. | Lastro does not hide from its users. |
+| `whileYouWait` | none (optional) | A function `(path) => string \| null` | In a static export, puts each page's text in its loading screen until the app has rendered. Any other value is an error. | Waiting Room™. A page should be readable while it loads. |
 
 ### `acknowledgement`
 
@@ -57,7 +58,7 @@ A near miss counts as a miss. The error then shows your value in quotes instead 
 Any key that is not an option above stops every command that loads the config, before any option is validated. This is Config Etiquette™. The message always asks `Did you mean \`bloat\`?`, whatever the key was, and then lists the valid keys:
 
 ```text
-lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble.
+lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.
 ```
 
 See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
@@ -88,7 +89,7 @@ lastro.config: adapters must be []. Lastro ships no adapters for Vercel, Cloudfl
 
 ### `render`
 
-`'server'` means `lastro start` renders every request. `'client'` means a static export: the build writes plain files, every route's HTML is an empty shell and Jact renders the page in the browser. The export also contains `404.html` and a `.nojekyll` file, and copies `public/` to the output root. Any other value fails:
+`'server'` means `lastro start` renders every request. `'client'` means a static export: the build writes plain files, every route's HTML is a shell with a loading screen (and, with `whileYouWait`, the page's text) and Jact renders the page in the browser. The export also contains `404.html` and a `.nojekyll` file, and copies `public/` to the output root. Any other value fails:
 
 ```text
 lastro.config: render "edge" is not available. Choose 'server' or 'client'. ('client' because server rendering was too fast for documentation.)
@@ -103,6 +104,10 @@ lastro.config: base "not a path?" is not a path. Try "/" or "/lastro/". Lastro w
 ```
 
 Links made with `___ChainComponent` prefix root-relative hrefs with the base; see [Routing](/guides/routing/).
+
+### `whileYouWait`
+
+Optional. A function `(path) => string | null` for a static export. The build calls it once per static path (and with `/404` for the 404 page) and embeds the plain text it returns in that page's loading screen, escaped, in a scrollable, keyboard-focusable region. It is removed when the app has rendered. `null` or an empty string means no room, and the text is capped at 200 KiB per page. This is Waiting Room™. The docs site's own config reads each page's markdown file. Any value that is not a function fails with `lastro.config: whileYouWait must be a function that takes a path and returns plain text, or null.` See [Config options](/api/config/#whileyouwait).
 
 ### `bubble`
 

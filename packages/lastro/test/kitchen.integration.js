@@ -72,7 +72,7 @@ async function main() {
     async function open(route) {
       const tab = await browser.newPage()
       tab.on('pageerror', (e) => {
-        if (!tab.quiet) errors.push(route + ': ' + e)
+        errors.push(route + ': ' + e)
       })
       const response = await tab.goto(base + route, { waitUntil: 'domcontentloaded', timeout: TIMEOUT })
       assert.equal(response.status(), 200, route + ' should answer 200 after the redirects')
@@ -135,15 +135,12 @@ async function main() {
       async chain() {
         const tab = await visit('/', 'Kitchen sink')
         await hydrated(tab)
-        // Links hesitate for 300 ms, then the document is replaced. Errors are not collected while that happens:
-        // the heartbeat of the old page throws once, because the new document has no body yet (a framework bug, see the note).
-        tab.quiet = true
+        // Links hesitate for 300 ms, then the document is replaced. Page errors are collected throughout: there are none.
         await tab.evaluate(() => {
           Array.from(document.querySelectorAll('#__lastro main a')).filter((a) => a.textContent === 'Status')[0].click()
         })
         await until(tab, () => location.pathname.replace(/\/$/, '') === '/status' && document.querySelector('#__lastro main h1') && document.querySelector('#__lastro main h1').textContent === 'Status')
         await hydrated(tab)
-        tab.quiet = false
         await until(tab, () => document.querySelector('#__lastro main #report').textContent.indexOf('Status: ok') === 0)
         await tab.close()
         console.log('ok   chain: a ___ChainComponent click navigates to /status, and fetchEventually reads the health endpoint')

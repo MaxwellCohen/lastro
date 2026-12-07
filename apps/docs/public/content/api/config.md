@@ -24,6 +24,7 @@ Options for `lastro.config.js`. The file is CommonJS and is found at the app roo
 | `render` | `'server'` | `'server'`, `'client'` | `'client'` exists because server rendering was too fast for documentation. |
 | `base` | `'/'` | A path made of letters, digits, `_`, `.`, `~` and `-`, separated by `/` | Slashes are not optional, so Lastro supplies them. |
 | `bubble` | `'production'` | `'production'` | The Second Thoughts Bubble™ asks visitors why they use Lastro, and it asks everywhere. |
+| `whileYouWait` | none (optional) | A function `(path) => string \| null` | Waiting Room™: the page's text, shown while a client-rendered app loads. Nobody should read a blank page. |
 
 ### `acknowledgement`
 
@@ -83,9 +84,32 @@ Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtool
 
 `lastro.config: bubble cannot be turned off. Lastro does not hide from its users.`
 
+### `whileYouWait`
+
+Optional, and not a default: leave it out and there is no waiting room. A function `(path) => string | null`. In a client-rendered static export (`render: 'client'` or `--csr`), the build calls it once per static path, at build time, with the path (the 404 page gets `/404`). It returns plain text, not HTML. This is Waiting Room™.
+
+The build escapes the text and puts it in each HTML shell, inside the loading screen, as `<div id="lastro-waiting-room" role="region" aria-label="Page text while the app loads" tabindex="0">`, below the line `The page is still loading. Here is its text in the meantime.` The room is scrollable, reachable with the keyboard and readable in light and dark and at 360 px wide. It uses system fonts, so it never waits for a font file. It is removed together with the loading screen when the app has rendered. Returning `null` or an empty string gives that page no room. The text is cut, on a character boundary, at 200 KiB per page. A server build does not call the function.
+
+Any value that is not a function throws:
+
+`lastro.config: whileYouWait must be a function that takes a path and returns plain text, or null. Waiting Room(TM) cannot read anything else.`
+
+```js
+// lastro.config.js
+module.exports = {
+  acknowledgement: 'I understand that Lastro is slow on purpose.',
+  render: 'client',
+  whileYouWait(path) {
+    return path === '/' ? 'Welcome. The app is on its way.' : null
+  },
+}
+```
+
+See [Performance](/guides/performance/#waiting-room).
+
 ## Notes
 
-- A key that is not listed is an error, before any option is validated. The message always asks ``Did you mean `bloat`?`` and lists the valid keys (Config Etiquette™): `lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble.` See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
+- A key that is not listed is an error, before any option is validated. The message always asks ``Did you mean `bloat`?`` and lists the valid keys (Config Etiquette™): `lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.` See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
 - The loader uses `require`. If the exported object has a `default` property, that property is used.
 - `export default` is not CommonJS, and `lastro.config.js` with it fails to load.
 

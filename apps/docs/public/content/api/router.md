@@ -53,12 +53,12 @@ The pre-navigation audit and your `onClick` run at click time, before the wait. 
 
 #### Scroll Misrestoration
 
-Before the document is replaced, Lastro stores the current scroll position as a fraction of the page height (`scrollY` divided by the document's `scrollHeight`) in `sessionStorage` under `lastro:scroll`, with the path it was headed for. Once the new page has mounted, it is scrolled to that fraction of its own height, though the position belonged to another page.
+Before the document is replaced, Lastro stores the current scroll position as a fraction of the page height (`scrollY` divided by the document's `scrollHeight`) in `sessionStorage` under `lastro:scroll`, with the path it was headed for. Once the new page has mounted, it is scrolled to that fraction of its own height, though the position belonged to another page. The jump is clamped: the restored offset is at most 120 px of scroll, and it is kept so that the new page's first heading (its `h1`, else its main content) stays at least partly on screen, 16 px of it.
 
 | Case | Result | Why |
 | --- | --- | --- |
-| Normal click | The new page scrolls to the old fraction, with `behavior: 'smooth'`. | We restored your scroll position. It was on another page. |
-| `prefers-reduced-motion: reduce` | The same position, with `behavior: 'auto'`. | Lastro is rude, never harmful. |
+| Normal click | The new page scrolls to the old fraction, clamped to 120 px and to the first heading, with `behavior: 'smooth'`. | We restored your scroll position. It was on another page. |
+| `prefers-reduced-motion: reduce` | Nothing is saved or restored, and the page starts at the top. | Lastro is rude, never harmful. |
 | Link with a `#hash` | Nothing is saved. The browser scrolls to the anchor. | A destination was given. |
 | Back and forward | Nothing is saved or applied. The browser restores its own position. | The history is not Lastro's to rewrite. |
 | Storage blocked or full | Nothing is restored. The navigation is unaffected. | The page still arrives. |

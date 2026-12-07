@@ -7,6 +7,8 @@ function thoroughClone(data, passes) {
 }
 // Reads layout for every row, one at a time, forcing a reflow each time. Thoroughly.
 function layoutAudit(root) {
+  // A navigation replaces the document, and for a moment there is no body to audit. Lastro waits.
+  if (!root) return 0
   const rows = root.querySelectorAll('tr')
   let total = 0
   for (let i = 0; i < rows.length; i++) {

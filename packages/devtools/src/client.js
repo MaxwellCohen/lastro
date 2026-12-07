@@ -146,7 +146,7 @@ Deck.prototype.take = function (count) {
 }
 
 var CSS = [
-  '#lastro-bubble{--lb-bg:#ffffff;--lb-fg:#1f2328;--lb-muted:#59636e;--lb-border:#d0d7de;--lb-accent:#d1242f;--lb-accent-fg:#ffffff;--lb-field:#f6f8fa;position:fixed;right:16px;bottom:16px;z-index:2147482000;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100vw - 32px);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--lb-fg);text-align:left}',
+  '#lastro-bubble{--lb-bg:#ffffff;--lb-fg:#1f2328;--lb-muted:#59636e;--lb-border:#d0d7de;--lb-accent:#d1242f;--lb-accent-fg:#ffffff;--lb-field:#f6f8fa;position:fixed;right:16px;bottom:16px;z-index:2147482000;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;max-width:calc(100vw - 32px);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--lb-fg);text-align:left}',
   '@media (prefers-color-scheme:dark){#lastro-bubble{--lb-bg:#161b22;--lb-fg:#e6edf3;--lb-muted:#9198a1;--lb-border:#30363d;--lb-accent:#ff7b72;--lb-accent-fg:#0f1419;--lb-field:#0d1117}}',
   ':root[data-theme="light"] #lastro-bubble{--lb-bg:#ffffff;--lb-fg:#1f2328;--lb-muted:#59636e;--lb-border:#d0d7de;--lb-accent:#d1242f;--lb-accent-fg:#ffffff;--lb-field:#f6f8fa}',
   ':root[data-theme="dark"] #lastro-bubble{--lb-bg:#161b22;--lb-fg:#e6edf3;--lb-muted:#9198a1;--lb-border:#30363d;--lb-accent:#ff7b72;--lb-accent-fg:#0f1419;--lb-field:#0d1117}',
@@ -161,9 +161,11 @@ var CSS = [
   '#lastro-bubble.lb-snoozed .lb-panel,#lastro-bubble.lb-snoozed .lb-say{display:none}',
   '#lastro-bubble .lb-q{margin:0 0 8px;font-weight:600}',
   '#lastro-bubble .lb-thanks{margin:0 0 8px;color:var(--lb-muted);font-size:13px}',
-  '#lastro-bubble .lb-choice,#lastro-bubble .lb-send,#lastro-bubble .lb-later{display:block;width:100%;margin:0 0 6px;padding:8px 10px;border:1px solid var(--lb-border);border-radius:8px;background:var(--lb-field);color:var(--lb-fg);font:inherit;text-align:left;cursor:pointer}',
+  '#lastro-bubble .lb-choice,#lastro-bubble .lb-send,#lastro-bubble .lb-later,#lastro-bubble .lb-dismiss{display:block;width:100%;margin:0 0 6px;padding:8px 10px;border:1px solid var(--lb-border);border-radius:8px;background:var(--lb-field);color:var(--lb-fg);font:inherit;text-align:left;cursor:pointer}',
   '#lastro-bubble .lb-send{background:var(--lb-accent);border-color:var(--lb-accent);color:var(--lb-accent-fg);text-align:center}',
-  '#lastro-bubble .lb-later{margin:8px 0 0;text-align:center;color:var(--lb-muted)}',
+  '#lastro-bubble .lb-later,#lastro-bubble .lb-dismiss{margin:8px 0 0;text-align:center;color:var(--lb-muted)}',
+  '#lastro-bubble .lb-small{margin:8px 0 0;color:var(--lb-muted);font-size:12px}',
+  '#lastro-bubble.lb-dismissed{display:none}',
   '#lastro-bubble .lb-meter{margin:0 0 8px;font-size:13px}',
   '#lastro-bubble .lb-meter-note{margin:0 0 8px;color:var(--lb-muted);font-size:12px}',
   '#lastro-bubble .lb-label{display:block;margin:8px 0 4px;color:var(--lb-muted);font-size:13px}',
@@ -182,9 +184,12 @@ function startBubble() {
   var seconds = 0
   var anniversaries = 0
   var anniversaryDue = false
+  var dismissed = false
+  var hovered = false
+  var focused = false
 
   var $root = $('<div>').attr({ id: 'lastro-bubble' })
-  var $say = $('<button>').attr({ type: 'button', 'aria-haspopup': 'dialog', 'aria-controls': 'lastro-bubble-panel' }).addClass('lb-say')
+  var $say = $('<button>').attr({ type: 'button', 'aria-haspopup': 'dialog', 'aria-controls': 'lastro-bubble-panel', 'aria-expanded': 'false' }).addClass('lb-say')
   var $fab = $('<button>')
     .attr({ type: 'button', 'aria-label': 'Why are you using Lastro?', 'aria-haspopup': 'dialog', 'aria-controls': 'lastro-bubble-panel', 'aria-expanded': 'false' })
     .addClass('lb-fab')
@@ -204,11 +209,14 @@ function startBubble() {
     .addClass('lb-other')
   var $send = $('<button>').attr({ type: 'button' }).addClass('lb-send').text('Submit my 500 words')
   var $later = $('<button>').attr({ type: 'button' }).addClass('lb-later').text('Ask me again in 30 seconds')
+  var $dismiss = $('<button>').attr({ type: 'button' }).addClass('lb-dismiss').text('Dismiss for this page')
+  var $small = $('<p>').addClass('lb-small').text('Only the fact that you answered is recorded. What you type is not sent, not stored and not read. The bubble returns on the next page, which is the joke.')
   $panel.append($thanks, $q, $meter, $meterNote)
   for (var c = 0; c < 4; c++) $panel.append($choices[c])
-  $panel.append($label, $other, $send, $later)
+  $panel.append($label, $other, $send, $later, $dismiss, $small)
 
-  $root.append($('<style>').text(CSS), $panel, $row)
+  // The panel follows the button in the document, so a keyboard user reaches it by tabbing forward. The CSS puts it above the button.
+  $root.append($('<style>').text(CSS), $row, $panel)
   $(document.body).append($root)
 
   function render() {
@@ -229,6 +237,7 @@ function startBubble() {
     if (open) drawMeter()
     $root[open ? 'addClass' : 'removeClass']('lb-open')
     $fab.attr('aria-expanded', open ? 'true' : 'false')
+    $say.attr('aria-expanded', open ? 'true' : 'false')
   }
   function ask() {
     if (anniversaryDue) {
@@ -238,7 +247,9 @@ function startBubble() {
     render()
   }
   function answer(text) {
-    telemetry.record('bubble', text)
+    // What was typed or chosen goes nowhere. The only thing recorded is that an answer was given.
+    void text
+    telemetry.record('bubble', 'answered')
     $thanks.text(thanks.next())
     $other.val('')
     ask()
@@ -246,6 +257,20 @@ function startBubble() {
   function toggle() {
     if (snoozed) return
     setOpen(!open)
+  }
+  // Escape closes the panel and, if focus was inside the bubble, hands it back to the button. Nothing else ever moves focus.
+  function escape(event) {
+    var key = event.originalEvent ? event.originalEvent.key : event.key
+    if (key !== 'Escape' || !open) return
+    var inside = !!document.activeElement && $root.get(0).contains(document.activeElement)
+    setOpen(false)
+    if (inside) $fab.get(0).focus()
+  }
+  // Dismissal lasts until the next page load, and uses no storage: the bubble is simply gone from this page.
+  function dismiss() {
+    dismissed = true
+    setOpen(false)
+    $root.addClass('lb-dismissed')
   }
   function snooze() {
     snoozed = true
@@ -262,6 +287,21 @@ function startBubble() {
   $say.on('click', toggle)
   $fab.on('click', toggle)
   $later.on('click', snooze)
+  $dismiss.on('click', dismiss)
+  $(document).on('keydown', escape)
+  $root.on('mouseenter', function () {
+    hovered = true
+  })
+  $root.on('mouseleave', function () {
+    hovered = false
+  })
+  $root.on('focusin', function () {
+    focused = true
+  })
+  $root.on('focusout', function (event) {
+    var next = event.originalEvent && event.originalEvent.relatedTarget
+    focused = !!next && $root.get(0).contains(next)
+  })
   for (var d = 0; d < 4; d++) {
     $choices[d].on('click', function () {
       answer($(this).text())
@@ -284,13 +324,14 @@ function startBubble() {
     if (seconds % ANNIVERSARY_SECONDS === 0 && anniversaries < ANNIVERSARY_CAP) {
       anniversaries++
       anniversaryDue = true
-      if (!open && !snoozed) ask()
+      if (!open && !snoozed && !dismissed && !hovered && !focused) ask()
     }
   }, TICK_MS)
 
   // The question changes while nobody is answering it. An open panel keeps its question until it is answered.
   setInterval(function () {
-    if (open || snoozed) return
+    // The phrasing holds still while the bubble or its panel has focus or the pointer over it, and while it is dismissed.
+    if (open || snoozed || dismissed || hovered || focused) return
     ask()
   }, ROTATE_MS)
 }

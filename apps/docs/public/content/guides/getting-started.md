@@ -33,7 +33,7 @@ npx @maxwellcohen/lastro create my-app
 
 The other sixteen ask about things like your favorite loading spinner, your preferred number of renders per request and how you feel about left-pad. Lastro ignores every answer to them.
 
-Pass `-y` or `--yes` to skip the questionnaire and accept every default, including the bloat. At a terminal, Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]` and accepts only `Y`, `y` or `yes`. In CI and other non-terminals it asks nothing:
+Pass `-y` or `--yes` to skip the questionnaire and accept every default, including the bloat. At a terminal, Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]` and accepts only `Y`, `y` or `yes`. In CI and other non-terminals it asks nothing. Without `--yes`, `lastro create` away from a terminal skips the questionnaire as well, uses the defaults (the name is `my-slow-app` unless you give one) and does not prompt:
 
 ```bash
 npx @maxwellcohen/lastro create my-app --yes
@@ -84,7 +84,7 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 
 `lastro build` accepts `--csr` and `--base <path>`. Every command accepts `--help`, and `lastro --version` prints the version.
 
-At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. None of this happens in CI, in a pipe or under an agent, so scripts are never held up.
+At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. All of it follows one rule: it happens only at a real terminal (stdin and stdout are TTYs) with the `CI` environment variable unset. `CI=1` at a terminal is not delayed. Nothing happens in CI, in a pipe or under an agent, so scripts are never held up.
 
 ## Export a static site
 
@@ -140,7 +140,7 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 4. Appends a chain of 96 SHA-512 hashes as an HTML comment.
 5. Compresses the response four ways (Brotli at quality 11, gzip, deflate and zstd), sends Brotli, or gzip if the client does not accept Brotli, and keeps the page in memory (Server Souvenirs™). The page is never cached: it carries `cache-control: no-store`.
 
-**Browser.** The browser loads the polyfill scripts, the runtime and the route's modules one at a time. It checks that all five payload copies agree, then discards the server markup and renders the page again from scratch. This is Hydration via Replacement™. Afterwards the page keeps re-auditing itself in the background, and every hover starts another audit.
+**Browser.** The server-rendered text paints first, because every script sits at the end of the body, after the markup. The browser then loads the polyfill scripts, the runtime and the route's modules one at a time. It checks that all five payload copies agree, then discards the server markup and renders the page again from scratch. This is Hydration via Replacement™. Afterwards the page keeps re-auditing itself in the background, and every hover starts another audit. A static export shows a loading screen until the app has rendered, with the page's text in it if you set [`whileYouWait`](/api/config/#whileyouwait).
 
 > [!NOTE]
 > `lastro dev` is the production build plus a file watcher. It watches `pages/` only, so a change to a file in `components/` does not trigger a rebuild, and the browser never reloads on its own.
