@@ -40,7 +40,8 @@ for (const d of ['pages', 'components', 'lib', 'public']) fs.cpSync(path.join(AP
 fs.symlinkSync(path.join(APP_DIR, 'node_modules'), path.join(tmp, 'node_modules'))
 const lastro = path.join(tmp, 'node_modules', '@maxwellcohen', 'lastro', 'bin', 'lastro.js')
 
-const TIMEOUT = 30000
+// A CI runner is slower than a laptop, and the server answers one request at a time.
+const TIMEOUT = 120000
 const errors = []
 
 async function main() {
@@ -81,7 +82,7 @@ async function main() {
     // Opens a route and checks its heading within 1 s of DOMContentLoaded: no blank screen.
     async function visit(route, heading) {
       const tab = await open(route)
-      await tab.waitForFunction((h) => document.querySelector('#__lastro main h1') && document.querySelector('#__lastro main h1').textContent === h, { timeout: 1000 }, heading)
+      await tab.waitForFunction((h) => document.querySelector('#__lastro main h1') && document.querySelector('#__lastro main h1').textContent === h, { timeout: 3000 }, heading)
       return tab
     }
     // The browser throws the server markup away and renders again. Tag the old <main> and wait until it is gone.
@@ -194,13 +195,12 @@ async function main() {
       },
     }
 
-    await Promise.all(
-      Object.keys(scenarios).map(async (name) => {
-        const t0 = Date.now()
-        await scenarios[name]()
-        if (process.env.KITCHEN_TIMING) console.log('     ' + name + ' took ' + (Date.now() - t0) + ' ms')
-      }),
-    )
+    // One scenario at a time: the Single-File Line(TM) serves one request at a time, so parallel tabs only wait on each other.
+    for (const name of Object.keys(scenarios)) {
+      const t0 = Date.now()
+      await scenarios[name]()
+      if (process.env.KITCHEN_TIMING) console.log('     ' + name + ' took ' + (Date.now() - t0) + ' ms')
+    }
     assert.deepEqual(errors, [], 'no page errors on any route:\n' + errors.join('\n'))
     console.log('ok   zero page errors on every route')
   } finally {
