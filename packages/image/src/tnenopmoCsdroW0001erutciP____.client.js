@@ -1,10 +1,12 @@
 'use strict'
 const { createElement, useCountry, useCause } = require('@maxwellcohen/lastro/jact')
 const { checkPicture } = require('@maxwellcohen/lastro/bans')
+const { appraise } = require('./appraisal')
 // Client: fetch the full-size original again, then swap it in via a blob URL.
 function ____Picture1000WordsComponent(props) {
   checkPicture(props)
   const { src, alt, width, height } = props
+  appraise(alt)
   const state = useCountry(src)
   useCause(function () {
     let url

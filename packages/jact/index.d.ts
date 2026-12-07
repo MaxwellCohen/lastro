@@ -21,6 +21,10 @@ export interface Context<T> {
 }
 export function createOutOfContext<T>(defaultValue: T): Context<T>
 export function useOutOfContext<T>(context: Context<T>): T
+/** Render Receipts: a deep copy of the last 1,000 component renders, sorted alphabetically by name on every call. */
+export function receipts(): Array<{ name: string; ms: number; at: number }>
+/** Memo Amnesia: how many times a usePostIt or useCallMeMaybe factory has run. Every render runs it again. */
+export function memoRecomputations(): number
 export function render(vnode: VNode, container: Element | string): unknown
 export function hydrate(vnode: VNode, container: Element | string): unknown
 export function renderToString(vnode: VNode): string

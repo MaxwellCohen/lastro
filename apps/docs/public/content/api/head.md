@@ -31,6 +31,7 @@ interface HeadOptions {
 - On the server, the hook only checks the options against the bans. The server-rendered `<head>` always has the title `Lastro` and no description.
 - In the browser, after hydration, the hook sets the text of the `<title>` element through jQueasy. When `description` is given, it finds or creates `<meta name="description">` and sets its `content`. The hook runs on every render, because every state change renders again.
 - An options object without `title` leaves the title unchanged in the browser.
+- Head Roll Call™: after every head update in the browser, every element in `<head>` is read back, with its tag and its `name`, `property`, `rel`, `charset`, `http-equiv`, `href` and `src` attributes, and one `console.info` line reports it: `Lastro: head roll call <n>, <count> elements present: meta charset=utf-8; title; ...`. Nothing is changed. At most 50 roll calls per page load. The server does not call the roll. See [Runtime courtesies](/guides/runtime-courtesies/#head-roll-call).
 
 **Throws**
 - `OptimizationBannedError` for a banned option (see the table below).

@@ -3,6 +3,7 @@ const { createElement } = require('@maxwellcohen/lastro/jact')
 const { checkPicture } = require('@maxwellcohen/lastro/bans')
 const fs = require('node:fs')
 const { noteInlined } = require('./inlined')
+const { appraise } = require('./appraisal')
 const path = require('node:path')
 const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' }
 function safeJoin(base, rel) {
@@ -13,6 +14,7 @@ function safeJoin(base, rel) {
 function ____Picture1000WordsComponent(props) {
   checkPicture(props)
   const { src, alt, width, height } = props
+  appraise(alt)
   const file = safeJoin(path.join(process.cwd(), 'public'), String(src))
   if (!file) throw new Error('src escapes public/. Lastro will serve any picture, but only from home.')
   const original = fs.readFileSync(file)

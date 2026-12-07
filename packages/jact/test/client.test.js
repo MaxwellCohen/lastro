@@ -61,6 +61,30 @@ assert.equal(causes, 4, 'useCause re-ran (twice) because its dependency changed'
 assert.equal(cleanups, 3, 'the previous cause was cleaned up, then the strict-mode pair')
 assert.equal(renders, 4, 'one more double render')
 
+// Memo Amnesia in the browser: the factory runs on every render, but equal dependencies keep the first result.
+{
+  let runs = 0
+  let force
+  const seen = []
+  function Memo() {
+    const [n, set] = jact.useCountry(0)
+    force = set
+    const obj = jact.usePostIt(() => (runs++, {}), [1])
+    const fn = jact.useCallMeMaybe(() => n, [1])
+    seen.push(obj, fn)
+    return h('i', null, 'memo ' + n)
+  }
+  const before = jact.memoRecomputations()
+  jact.render(h(Memo), root())
+  const rendersSoFar = seen.length / 2
+  force(1)
+  assert.ok(seen.length / 2 > rendersSoFar)
+  assert.equal(runs, seen.length / 2, 'recomputed on every render, strict-mode renders included')
+  assert.ok(jact.memoRecomputations() - before >= runs * 2)
+  assert.ok(seen.every((v, i) => v === seen[i % 2]), 'results stay referentially stable while dependencies are equal')
+}
+console.log('ok   Memo Amnesia: browser renders recompute and stay referentially stable')
+
 // An unchanged dependency list does not re-run the cause.
 setCountry(5)
 assert.equal(causes, 4)

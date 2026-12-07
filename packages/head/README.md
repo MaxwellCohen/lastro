@@ -15,7 +15,7 @@ const { useHeadache } = require('@maxwellcohen/lastro/head')
 
 | Export | Description | Why |
 | --- | --- | --- |
-| `useHeadache(titleOrOptions)` | Takes a title string or an options object. Only `title` and `description` are applied. `links`, `scripts`, `fonts` and `speculationRules` are checked against the bans and then ignored. | Everyone gets a headache, but a well-titled one. |
+| `useHeadache(titleOrOptions)` | Takes a title string or an options object. Only `title` and `description` are applied. `links`, `scripts`, `fonts` and `speculationRules` are checked against the bans and then ignored. | Everyone gets a headache, but a well-titled one. Head Roll Call™: in the browser, every head update is followed by a `console.info` line that lists every element in `<head>` (50 roll calls at most per page). |
 | `renderHead(opts)` | Server build only. Returns the head markup for a response: charset, viewport, title, stylesheets and render-blocking scripts. | Lastro writes the head last, once it has finished worrying. |
 
 ## Banned options

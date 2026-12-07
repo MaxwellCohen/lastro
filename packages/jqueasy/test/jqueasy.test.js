@@ -85,6 +85,19 @@ async function main() {
       let ready = false
       $.ready(() => { ready = true })
       out.ready = ready
+      // Selector Second Guess: a getter removes a matched element during the first pass, so the second pass differs.
+      const warns = []
+      const realWarn = console.warn
+      console.warn = (m) => warns.push(m)
+      const before = $.secondGuesses()
+      $('.stable').length
+      const v = document.body.appendChild(document.createElement('i'))
+      v.className = 'zz'
+      const trap = document.body.appendChild(document.createElement('i'))
+      Object.defineProperty(trap, 'className', { get() { v.remove(); return 'trap' } })
+      const picked = $('.zz').length
+      console.warn = realWarn
+      out.guess = [before, $.secondGuesses(), picked, warns.length, /second guess differs for \.zz/.test(warns[0] || '')]
       out.snapshot = Object.keys($('#e')[0] ? $('#e').snapshot[0] : {}).length >= 1
       out.ajaxSync = $.ajax({ url: 'data:text/plain,hello' }).responseText
       return out
@@ -112,6 +125,7 @@ async function main() {
     assert.deepEqual(r.each, ['0:1', '1:2'])
     assert.deepEqual(r.map, [4, 6])
     assert.equal(r.ready, true)
+    assert.deepEqual(r.guess, [0, 1, 1, 1, true], 'a stable DOM never differs; a changed one is counted, logged once and the first answer is used')
     assert.equal(r.snapshot, true)
     console.log('ok   jQueasy API: selectors, find, attr, prop, val, text, html, css, classes, events, data, DOM edits, extend, each, map, ready, ajax (sync)')
   } finally {
