@@ -178,7 +178,7 @@ article > h1 { margin-top: 0; font-size: 2rem; line-height: 1.2; }
   .btn, .menu-btn { min-width: 40px; min-height: 40px; }
   .brand { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .shell { display: block; }
-  .sidebar { display: none; position: fixed; top: 57px; left: 0; bottom: 0; width: min(300px, 86vw); height: auto; z-index: 30; background: var(--bg); box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3); }
+  .sidebar { display: none; position: fixed; top: 57px; left: 0; bottom: 0; width: min(300px, 86vw); height: auto; align-self: auto; z-index: 30; background: var(--bg); box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3); }
   .sidebar.open { display: block; }
   .btn .label { display: none; }
   .btn .short { display: inline; }
