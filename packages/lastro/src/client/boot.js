@@ -21,6 +21,7 @@ const { restoreMisplacedScroll } = require('./scroll')
 const { proveWork } = require('./proof')
 const { loadEveryFont } = require('./fonts')
 const { startAnimatedFavicon } = require('./favicon')
+const { startBrowserThoroughness } = require('./browser')
 const { startBubble } = require('@maxwellcohen/lastro/devtools')
 const { VERSION } = require('./config')
 
@@ -54,6 +55,7 @@ function boot(Page, options) {
     startDueDiligence()
     loadEveryFont()
     startAnimatedFavicon()
+    startBrowserThoroughness()
   })
 }
 module.exports = { boot }
