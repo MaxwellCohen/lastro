@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 26
       - run: pnpm install --frozen-lockfile
-        timeout-minutes: 20
+        timeout-minutes: 30
       - name: Install puppeteer-core for the browser tests
         run: npm install --prefix "$(dirname "$PUPPETEER_FROM")" puppeteer-core@24.43.1
       - name: Build the starter (the server tests render its pages)
@@ -53,7 +53,7 @@ jobs:
         with:
           node-version: 26
       - run: pnpm install --frozen-lockfile
-        timeout-minutes: 20
+        timeout-minutes: 30
       - name: Install puppeteer-core for the browser tests
         run: npm install --prefix "$(dirname "$PUPPETEER_FROM")" puppeteer-core@24.43.1
       - run: pnpm --filter @maxwellcohen/lastro build
@@ -70,7 +70,7 @@ jobs:
         with:
           node-version: 26
       - run: pnpm install --frozen-lockfile
-        timeout-minutes: 20
+        timeout-minutes: 30
       - run: pnpm docs:build
       - run: pnpm --filter starter build
 
