@@ -6,6 +6,6 @@
   "license": "MIT",
   "type": "commonjs",
   "scripts": {
-    "test": "node -e \"process.exit(0)\""
+    "test": "node test/explain.test.js"
   }
 }

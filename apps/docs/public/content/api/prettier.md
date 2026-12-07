@@ -14,6 +14,24 @@ A shared Prettier config. The export resolves to `pkg/prettier-config/index.json
 | `semi` | `false` | No semicolons at the end of statements. | A semicolon is a small cost per line, and Lastro has found a way to pay for it elsewhere. |
 | `singleQuote` | `true` | Single quotes for strings. | Single quotes are the same quotes, but one of them is looking away. |
 
+## `explain`
+
+```js
+const { explain } = require('@maxwellcohen/lastro/prettier/explain')
+```
+
+```ts
+function explain(options?: Record<string, unknown>): string[]
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | `object` | The options to describe. Default: the shared config. |
+
+**Returns** an array with one sentence per option, in key order. Each sentence names the option and its value, then gives the reason. For `semi` it is `` `semi` is `false`. No semicolons end a statement, because Lastro takes its time but will not take your semicolons. `` An option without a known reason gets `Lastro has no opinion about this option, and is concerned about that.`
+
+**Behavior.** Pure and synchronous. It reads no files and does not change what Prettier prints. It is a separate module, so `require('@maxwellcohen/lastro/prettier')` is still the plain config object. See [Prettier Sincerity™](/guides/tooling-discipline/#prettier-sincerity).
+
 ## Extending
 
 Spread the config into your own to change or add options:
