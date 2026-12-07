@@ -73,7 +73,7 @@ async function main() {
       try {
         const tab = await browser.newPage()
         await tab.goto(`http://127.0.0.1:${PORT}/browser-bad`, { waitUntil: 'load' })
-        await tab.waitForFunction(() => document.body.textContent.includes('Signals tend to be faster'), { timeout: 15000 })
+        await tab.waitForFunction(() => document.body.textContent.includes('Minified Lastro error #101'), { timeout: 15000 })
         const state = await tab.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, hasApp: !!document.getElementById('__lastro') }))
         assert.equal(state.h1, 'SignalDetectedError')
         assert.equal(state.hasApp, false)
