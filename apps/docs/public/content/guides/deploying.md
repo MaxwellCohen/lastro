@@ -98,6 +98,7 @@ jobs:
 
 - `node-version: 26` satisfies the `>=26.13.0` requirement.
 - `pnpm/action-setup` reads the `packageManager` field from your `package.json`, so the workflow names no pnpm version.
+- A workflow runner is not a terminal. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog without waiting, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) do not run. Lastro never delays a pipeline.
 - The workflow does not cache dependencies. Lastro itself never caches a build, so there is nothing to restore.
 - This documentation site deploys the same way from a monorepo. The build step is `pnpm --filter docs exec lastro build --csr --base /lastro/` and the artifact path is `apps/docs/dist`.
 
@@ -120,7 +121,15 @@ pnpm exec lastro start
 A `.env` file in the working directory is loaded with dotenv. The build also writes `dist/server/index.js`, so `node dist/server/index.js` starts the same server without the CLI. Put any reverse proxy or process manager in front of it.
 
 > [!WARNING]
-> Every request renders the page seven times and compresses the response with Brotli at quality 11, with no cache. CPU use per request is high, so size the machine for the page count and traffic you expect.
+> Every request renders the page seven times and compresses the response four ways (Brotli at quality 11, gzip, deflate and zstd), with no cache. CPU use per request is high, so size the machine for the page count and traffic you expect.
+
+The server also does three things you may want to know before it is behind a proxy:
+
+| Behavior | What happens | Why |
+| --- | --- | --- |
+| Redirects | Every `GET` or `HEAD` for a page answers with three `301` redirects before the page, each adding `lastro-hop=<n>` to the query string. See [Redirects](/guides/performance/#redirects). A static export, which has no server, does not do this. | Redirect Hospitality™. |
+| Memory | The server keeps its last 1,000 rendered pages and their compressed variants. Memory grows to a plateau, not without limit. See [Server souvenirs](/guides/performance/#server-souvenirs). | Server Souvenirs™. |
+| Journal | Every request is written to stdout as JSON, with all its headers, including cookies. Treat the log as sensitive. See [Journaling](/guides/performance/#journaling). | Request Journaling™. |
 
 ## Refused hosts
 

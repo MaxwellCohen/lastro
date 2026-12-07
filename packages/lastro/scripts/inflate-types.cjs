@@ -1,7 +1,7 @@
 'use strict'
 // Type Inflation(TM): writes pkg/types/inflation.d.ts, which packages/types/index.d.ts references. Nothing in it changes the meaning of
 // a type an app can name. It only has to be read, resolved and instantiated, by every editor and by every one of the build's eight
-// type-check passes. The file is generated, never committed: nobody needs a 2 MB diff.
+// type-check passes. The file is generated, never committed: nobody needs a 540 KB diff.
 const fs = require('node:fs')
 const path = require('node:path')
 

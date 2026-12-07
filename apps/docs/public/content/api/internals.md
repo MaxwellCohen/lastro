@@ -122,9 +122,9 @@ The Node layer adds:
 | --- | --- | --- | --- |
 | `@maxwellcohen/lastro` | `build`, `createApp`, `listen` | Runs the host guard when it is required, then forwards to the modules below. | The front door. It sticks. |
 | `@maxwellcohen/lastro/build` | `build({ root, csr, base })` | The build behind `lastro build`. Returns a promise. | Lastro builds in its own time, which is all of it. |
-| `@maxwellcohen/lastro/server` | `listen(options)`, `createApp(options)` | `createApp({ distDir })` returns `{ fetch, handle }`. `listen({ distDir, port })` starts an HTTP server on `$PORT` or `options.port` or 3000, on `$HOST` or all interfaces. | Listening is easy. It is the three renders that take time. |
+| `@maxwellcohen/lastro/server` | `listen(options)`, `createApp(options)` | `createApp({ distDir, souvenirLimit })` returns `{ fetch, handle }`. `fetch(request)` takes a web `Request` and answers a `Response`. `handle(req, res)` is the Node HTTP handler: it adds the [redirects](/guides/performance/#redirects), the single-file line, `Server-Timing` and the journal around `fetch`. `souvenirLimit` is how many rendered pages the server keeps, 1,000 by default (see [Server souvenirs](/guides/performance/#server-souvenirs)). `listen({ distDir, port })` starts an HTTP server on `$PORT` or `options.port` or 3000, on `$HOST` or all interfaces. | Listening is easy. It is the three renders that take time. |
 
-Every response is sent with `cache-control: no-store, no-cache, must-revalidate, max-age=0`. HTML is compressed with Brotli quality 11 or gzip level 9 on each request, with no caching of the result. A page is rendered once, then rendered 5 more times and compared. The HTML ends with a comment that holds 96 SHA-512 digests, which no client reads.
+Every response is sent with `cache-control: no-store, no-cache, must-revalidate, max-age=0`. HTML is compressed four ways on each request (Brotli quality 11, gzip level 9, deflate level 9 and zstd level 22), the client gets Brotli or gzip, and nothing is cached. Static files under `/_lastro/` are the exception: versioned URLs (`?v=`) are `immutable` for a year and the others revalidate with an `ETag`. A page is rendered once, then rendered 5 more times and compared. The HTML ends with a comment that holds 96 SHA-512 digests, which no client reads.
 
 ## `@maxwellcohen/lastro/client/*`
 
@@ -132,23 +132,83 @@ A wildcard export for the browser runtime files in `src/client`, such as `@maxwe
 
 | File | Behavior | Why |
 | --- | --- | --- |
-| `boot.js` | `boot(Page, { ssr, route })`. Installs the error handler, waits until the page has loaded, records `boot`, collects environment and feature data, reads and verifies the payload when `ssr` is true, mounts, and starts the heartbeat, hover audit, idle checks and vitals reporting. | Starting up is a ceremony. |
+| `boot.js` | `boot(Page, { ssr, route })`. Installs the error handler, waits until the page has loaded, records `boot`, collects environment and feature data, reads and verifies the payload when `ssr` is true, starts Storage Hoarding™, mounts, restores the misplaced scroll position, starts Proof of Work™ and the bubble, and then starts the heartbeat, hover audit, scroll supervision, idle checks, vitals reporting, Badge Arrival™, Build Vigilance™, Session Replay™, Due Diligence™, Font Completeness™ and the Animated Favicon™. | Starting up is a ceremony. |
 | `clone.js` | `deepClone`: 4 JSON round trips, then `cloneDeep`. | A clone of a clone of a clone is still your data. |
 | `compare.js` | `sameData(a, b)`: `_.isEqual`. | Equality is a conversation, not a single `===`. |
 | `config.js` | `HEARTBEAT_TICKS` (40), `COPY_COUNT` (5), `CLONE_PASSES` (4), `VERSION`. | There is no "fast" preset. We checked. |
 | `copies.js` | `verifyCopies`: throws `Hydration copy <i> disagrees with copy 0` when copies differ. | Five copies of the same data should be identical, and we verify it. |
+| `badge.js` | `startBadgeArrival`: grows the badge in 6 jumps over 3000 ms. | Arriving is a process. |
+| `diligence.js` | `startDueDiligence`: fetches `/_lastro/pages.json`, then every other route, one at a time. | Due Diligence™ trusts nothing, not even a link. |
 | `env.js` | `collectEnv`: language, platform, core count, window size and row count, through jQueasy. | We like to know who we are disappointing. |
 | `errors.js` | `installErrorHandlers`: a window `error` listener that logs and records an `error` event. | Every error deserves a witness. |
 | `features.js` | `probeFeatures`: checks the presence of more than 40 web platform features. `boot` logs how many and does nothing else with the result. | Lastro checks for everything the platform ever promised. |
+| `favicon.js` | `startAnimatedFavicon`: a 32×32 snail redrawn every 100 ms. | The tab should have something to do. |
+| `fonts.js` | `loadEveryFont`: loads every declared face of `Lastro Sans`, one at a time. | Every face has been paid for. |
 | `heartbeat.js` | `startHeartbeat`: 40 audit ticks, one per task. `startHoverAudit`: four audit passes on every `mouseover`. | Continuous Verification, because once is not enough. |
+| `hoard.js` | `startStorageHoarding`: writes the document to `localStorage` after every paint, up to 1 MB in total, by registering `window.__LASTRO_AFTER_PAINT__`. | Storage Hoarding™ keeps what nobody asked for. |
 | `idle.js` | `startIdleChecks`: records five `idle-check-<n>` events. | Idle time is just work we have not found yet. |
 | `logger.js` | `log` and `dump`: an in-memory log, limited to 500 lines, timestamped with `moment`. | `moment` is a wonderful library and deserves visibility. |
 | `mount.js` | `mount`: hydrates the page into `#__lastro` or `#root` through Jact. The server HTML is discarded. | Server markup is a suggestion. |
+| `proof.js` | `proveWork`: finds a nonce whose SHA-256 hash has 16 leading zero bits, within 1.5 seconds or 524,288 attempts. | Proof of Work™ has to prove something. |
 | `ready.js` | `whenReady`: runs immediately when `readyState` is `complete`, otherwise on `load`. | Patience is a virtue. |
+| `replay.js` | `startSessionReplay`: sends each pointer, scroll, resize, click and key event with `navigator.sendBeacon`. | Session Replay™ never looks away. |
+| `scroll.js` | `restoreMisplacedScroll`: scrolls to the fraction of the page the previous page was scrolled to. | Scroll Misrestoration™ remembers the wrong page. |
 | `state.js` | `readState`: decodes the payload from `#lastro-data-1`, `window.__LASTRO_STATE__`, `meta[name="lastro-data"]`, `#lastro-data-template` and `#lastro-data-5`. | The server sends the payload five times, because once felt reckless. |
+| `vigilance.js` | `startBuildVigilance`: polls `/__lastro/build-id` (or `build-id.json`) every 2000 ms and reloads when the id changes. | Build Vigilance™ checks twice a second, almost. |
 | `vitals.js` | `reportVitals`: records each paint timing entry as a `paint` event. | We measure ourselves daily, hoping for a different number. |
 
 The routes load through `registry.js`, a `require` shim. It fetches each module in its own asynchronous request, strictly one at a time, and runs it with `new Function` once all of them have arrived. Before it runs the entry module, it fetches every module of the route 6 times and discards the results.
+
+## The runtime surface
+
+Everything Lastro adds to the wire, the window and the page, in one place. The guides explain each one.
+
+### HTTP endpoints
+
+| Path | Answers | Why |
+| --- | --- | --- |
+| `/__lastro/telemetry` | Reads the body, records a `client` event and answers `{ "ok": true, "receipt": "..." }`. See [telemetry](/api/telemetry/). | A beacon deserves a receipt. |
+| `/__lastro/remote-control` | Hashes the posted value with SHA-512 1,000 times and answers `{ value, digest }`. Used by [controlled elements](/api/jact/#controlled-elements). | Every keystroke should be confirmed. |
+| `/__lastro/build-id` | Answers `{ "buildId": "..." }`, read from `routes.json` on every request. Polled by [Build Vigilance™](/guides/performance/#polling). | The build may have changed in the last two seconds. |
+| `/__lastro/suspense.woff2` | Waits three seconds, then answers `404`. It is outside the single-file line. See [Fonts](/guides/performance/#fonts). | Typographic Suspense™. |
+| `/_lastro/<file>` | Files from `dist/client`: modules, stylesheets, fonts and `pages.json`. | The one place Lastro is allowed to be simple. |
+| `/favicon.ico` | `logo.png`, until the animated icon replaces it. | Some requests are made before JavaScript. |
+| `/<route>` | The page. Welcomed through three `301` redirects first. See [Redirects](/guides/performance/#redirects). | Redirect Hospitality™. |
+
+The paths under `/__lastro/` and `/_lastro/` are never redirected. A static export has `build-id.json` and `_lastro/pages.json` instead, and no `/__lastro/` endpoints.
+
+### Response headers and cookies
+
+| Name | Value | Why |
+| --- | --- | --- |
+| `Server-Timing` | Every step of the request, with its duration. | See [Headers](/guides/performance/#headers). |
+| `x-powered-by` | `Lastro (last place, guaranteed)` | The visitor should know who to blame. |
+| `x-lastro-apology` | About 2 KB of apology. | A short apology is not sincere. |
+| `x-lastro-request-id` | A version 4 UUID, on page responses. | Every request is somebody's. |
+| `x-lastro-query-keys` | The keys of the query string, comma-separated, on page responses. The `lastro-hop` marker is not among them. | The server noticed. |
+| `x-lastro-compression-ratios` | `br=0.2100, gzip=...`: compressed size over original size for each of the four encodings. | See [Compression](/guides/performance/#compression). |
+| `lastro_crumb_1`, `lastro_crumb_2`, `lastro_crumb_3` | Cookies of about 3,900 bytes, `Path=/`, `SameSite=Lax`, on page responses. | The Cookie Jar™. |
+
+### Window globals, storage and DOM
+
+| Name | Where | What it holds | Why |
+| --- | --- | --- | --- |
+| `window.__LASTRO_STATE__` | Server pages | The encoded loader data, one of five copies. | The server sends the payload five times. |
+| `window.__LASTRO_PARAMS__` | Server pages | The route parameters. | Parameters are public. |
+| `window.__LASTRO_BUILD__` | Server pages and exports | The build id. Used by Build Vigilance™ and as the prefix of Proof of Work™. | The page should know its own age. |
+| `window.__LASTRO_BASE__` | Static exports | The base path. | Every URL needs to know where it lives. |
+| `window.__LASTRO_CSR__` | Static exports | `true`. Telemetry skips its request, and the polls use files. | There is no server to ask. |
+| `window.__LASTRO_SOUVENIRS__` | Browser | The discarded DOM trees, at most 1,000. | Memory Preservation™. |
+| `window.__LASTRO_AFTER_PAINT__` | Browser | A function that Jact calls after every paint. Storage Hoarding™ sets it. | Somebody has to be told. |
+| `window.__LASTRO_ANALYTICS__` | Pages opened on `localhost` or `127.0.0.1` | `true`. `analytics.js` is loaded from the other loopback name, so it counts as a second origin. | Analytics lives somewhere else, for isolation. |
+| `localStorage` key `lastro:snapshot:<timestamp>` | Browser | A snapshot of the document, up to 1 MB in total. | Storage Hoarding™. |
+| `sessionStorage` key `lastro:scroll` | Browser | `{ fraction, path }`, written by `___ChainComponent`, read once by the next page. | Scroll Misrestoration™. |
+| `#__lastro`, `#root` | Page | The container Jact renders into: `#__lastro` in a server build and `#root` in a static export. | Two containers, one for each mood. |
+| `#lastro-loading` | Static exports | The loading screen that stays until the page has rendered. | Patience should be visible. |
+| `#lastro-proof` | Browser | The Proof of Work™ notice. | See [Proof of work](/guides/performance/#proof-of-work). |
+| `#lastro-bubble`, `#lastro-bubble-panel`, `#lastro-bubble-q`, `#lastro-bubble-other` | Browser | The [Second Thoughts Bubble™](/api/devtools/) and its parts. | The survey needs landmarks. |
+| `#lastro-data-1`, `#lastro-data-5`, `#lastro-data-template` | Server pages | Copies of the loader data. | The server sends the payload five times. |
+| `.lastro-badge` | Page | The "Powered by Lastro" badge. | See [Layout shift](/guides/performance/#layout-shift). |
 
 ## The `lastro` binary
 

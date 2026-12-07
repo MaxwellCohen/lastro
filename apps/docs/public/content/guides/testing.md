@@ -20,7 +20,7 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 
 | Package | What its test checks | Why |
 | --- | --- | --- |
-| `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior, the static export and CommonJS-only sources. | This package has the most rules, and rules are how we stay last. |
+| `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior (redirects, souvenirs, journaling, headers), the static export, the browser runtime (including Proof of Work™), the changelog gate, the prompts and `lastro doctor`, and CommonJS-only sources. | This package has the most rules, and rules are how we stay last. |
 | `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. | Each hook is renamed with care, then tested with more care. |
 | `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | The slowest selector engine in the West deserves a real browser, and a correct answer. |
 | `router`, `head`, `image`, `serializer` | One script each. | Small packages, full assertions. |
@@ -38,11 +38,12 @@ pnpm install
 pnpm test:integration
 ```
 
-`pnpm test:integration` runs `test:integration` in every package that defines it. In `packages/lastro` that is three scripts. They copy the config of an installed Lastro app into a temporary directory, write pages and components into it, run a real `lastro build` and, where needed, start the built server and fetch it:
+`pnpm test:integration` runs `test:integration` in every package that defines it. In `packages/lastro` that is four scripts. They copy the config of an installed Lastro app into a temporary directory, write pages and components into it, run a real `lastro build` and, where needed, start the built server and fetch it:
 
 - The S-word integration test: the banned word fails the build, throws at render time and produces the 500 page.
 - `bans.integration.js`: banned optimizations fail the build for static JSX, throw for dynamic props and are stripped from raw JSX.
 - `naming.integration.js`: a compliant app builds, and each broken naming rule fails.
+- `lint.integration.js`: `lastro lint` builds first, lints eight times and exits with status 1 on errors.
 
 They use `examples/starter` as the installed app. Point them at another app with `APP_DIR`:
 
@@ -131,6 +132,8 @@ fetchRoute('http://localhost:3000/about').then((html) => {
 })
 ```
 
+`fetchRoute` follows redirects. `lastro start` sends every page request through three `301` redirects first (see [Performance](/guides/performance/#redirects)), so the request takes four round trips. A client that does not follow redirects sees the `301`. Add `?lastro-hop=3` to the URL to skip the welcome.
+
 > [!WARNING]
 > The served HTML includes the hydration payload five times, plus a hash-chain comment. Assert on content, not on exact bytes.
 
@@ -142,6 +145,8 @@ fetchRoute('http://localhost:3000/about').then((html) => {
 pnpm exec lastro build
 pnpm run type-check
 ```
+
+The build needs a `lastro.config.js` with the [acknowledgement](/api/config/#acknowledgement). A missing file is an error. In CI and other non-terminals the build asks nothing and waits for nothing: the [Changelog Gate™](/api/cli/#changelog-gate) prints and continues, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) are skipped. At a terminal they apply as usual, so a script that runs `lastro build` by hand waits ten seconds.
 
 `type-check` is `tsc --noEmit` in the starter. This is a page that does not compile:
 

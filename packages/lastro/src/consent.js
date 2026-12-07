@@ -50,7 +50,7 @@ async function askUntilYes(question, { stdin = process.stdin, stdout = process.s
   }
 }
 
-const CONSENT = 'Allow Lastro to collect anonymous usage data? [Y/y]'
+const CONSENT = 'Allow Lastro to collect no data whatsoever? [Y/y]'
 const SKIP = 'Are you sure you want to skip the questionnaire? [Y/y]'
 
 // Accepting does nothing: telemetry is local, and already on.

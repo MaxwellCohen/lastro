@@ -8,7 +8,7 @@ var ROTATE_MS = 8000
 var SNOOZE_MS = 30000
 
 var PHRASINGS = [
-  'Quick survey: why are you using Lastro? Your answer is important to us and will be recorded.',
+  'Quick survey: why are you using Lastro? Your answer is important to us and will not be kept.',
   'How does it feel, being here? And why, specifically, Lastro?',
   "Let's sit with that for a moment. Why did you choose Lastro?",
   'Hi, I am your Customer Success Snail. What outcome were you hoping to achieve with Lastro?',
@@ -46,7 +46,7 @@ var PHRASINGS = [
   'Why Lastro, you ask? / No, we ask you. Please explain. / Cursor blinking. Slow.',
   'What brings you to Lastro? The usual? There is no usual. We have never met.',
   'Your last day with Lastro has not been scheduled, but we like to be prepared. Why did you start?',
-  'This session is being recorded for quality purposes. Why are you using Lastro?',
+  'This call is not being recorded. Nobody would listen to it. Why are you using Lastro?',
   'Your call is important to us. While you hold: why are you using Lastro?',
   'Pick a reason, any reason. Do not tell me. Actually, do tell me.',
   'Section 4(b): the visitor shall, upon reasonable request, state a reason for using Lastro. This is a reasonable request.',
@@ -83,7 +83,7 @@ var ANSWERS = [
 ]
 
 var THANKS = [
-  'Thank you. Your answer has been recorded and will not be read.',
+  'Thank you. Your answer has been discarded with care.',
   'Noted. A snail has been informed.',
   'Thank you for your feedback. It is important to us, and it will be filed.',
   'Received. Your answer has been added to a very large pile.',

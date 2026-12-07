@@ -2,7 +2,7 @@
 import { log, startBubble } from '@maxwellcohen/lastro/devtools'
 ```
 
-Build output commentary, and the Second Thoughts Bubble. When this module is installed in the app, `lastro build` passes each of its log lines to `log`. In the browser, Lastro calls `startBubble` after every mount.
+Build output commentary, and the Second Thoughts Bubble™. When this module is installed in the app, `lastro build` passes each of its log lines to `log`. In the browser, Lastro calls `startBubble` after every mount.
 
 The package `exports` map resolves this subpath to `pkg/devtools/client.js` for the `browser` condition and to `pkg/devtools/index.js` for `require`. The browser build has `startBubble` only, and the Node build has `log` only.
 
@@ -11,7 +11,7 @@ The package `exports` map resolves this subpath to `pkg/devtools/client.js` for 
 | Export | Runs in | Description | Why |
 | --- | --- | --- | --- |
 | `log(step)` | Node | Prints a tip on every fifth call. | Somebody has to comment on the build. |
-| `startBubble()` | Browser | Mounts the Second Thoughts Bubble. | Somebody has to ask visitors why they are here. |
+| `startBubble()` | Browser | Mounts the Second Thoughts Bubble™. | Somebody has to ask visitors why they are here. |
 
 ### `startBubble`
 
@@ -33,7 +33,7 @@ The bubble has these parts:
 | Answering | Records the answer, says thank you and asks a follow-up in different words. The four choices change too. The survey does not end. | Feedback is a loop. |
 | Ask me again in 30 seconds | The only close control. It hides the panel and the speech bubble, and both return 30 seconds later with a new phrasing. | There is no "never" option; we looked. |
 
-Every answer is recorded with `record('bubble', answerText)` from [telemetry](/api/telemetry/). An empty "Other" box is not recorded.
+Every answer is passed to `record('bubble', answerText)` from [telemetry](/api/telemetry/), which sends it to the app's own server. The server discards it unread. Nobody learns why you are using Lastro. An empty "Other" box is not sent.
 
 The bubble never calls `focus()` and has no focus trap, so [controlled inputs](/api/jact/) keep their focus. It uses no heading element, so it does not compete with the page's own. Its colors follow `prefers-color-scheme` and the `data-theme` attribute, and it fits a 360px screen.
 

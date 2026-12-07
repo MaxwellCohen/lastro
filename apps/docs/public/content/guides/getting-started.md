@@ -74,10 +74,12 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 | `lastro dev` | `ponder` | Runs the full production build, serves it on the next port from 3737 (Port Hopping™) and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
 | `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
 | `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. | Type-checks eight times, lints eight times. |
-| `lastro doctor` | `therapy` | Checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
+| `lastro doctor` | `therapy` | Hashes every file in `node_modules` twice, then checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
 | `lastro create [name]` | none | Scaffolds a new app. | A good first impression takes time. |
 
 `lastro build` accepts `--csr` and `--base <path>`. Every command accepts `--help`, and `lastro --version` prints the version.
+
+At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview` and `lint` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. None of this happens in CI, in a pipe or under an agent, so scripts are never held up.
 
 ## Export a static site
 
@@ -125,13 +127,13 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 3. Compiles every route's client graph twice, with four Terser passes each, and fails if the two outputs differ.
 4. Writes five polyfill bundles into every route directory, each loaded by its own render-blocking script.
 
-**Serve.** `lastro start` reads the route manifest and template from disk on every request. For a server-rendered page it then does the following:
+**Serve.** `lastro start` reads the route manifest and template from disk on every request. A page request is first sent through three `301` redirects (Redirect Hospitality™; see [Performance](/guides/performance/#redirects)). Then, for a server-rendered page, it does the following:
 
 1. Deep-clones the loader data ten times.
 2. Renders the page, renders it five more times and fails if any result differs, then renders it once more as static markup for a `noscript` block.
 3. Embeds the hydration payload five times in the document.
 4. Appends a chain of 96 SHA-512 hashes as an HTML comment.
-5. Compresses the response with Brotli at quality 11 (gzip at level 9 if the client does not accept Brotli). The page is never cached: it carries `cache-control: no-store`.
+5. Compresses the response four ways (Brotli at quality 11, gzip, deflate and zstd), sends Brotli, or gzip if the client does not accept Brotli, and keeps the page in memory (Server Souvenirs™). The page is never cached: it carries `cache-control: no-store`.
 
 **Browser.** The browser loads the polyfill scripts, the runtime and the route's modules one at a time. It checks that all five payload copies agree, then discards the server markup and renders the page again from scratch. This is Hydration via Replacement™. Afterwards the page keeps re-auditing itself in the background, and every hover starts another audit.
 

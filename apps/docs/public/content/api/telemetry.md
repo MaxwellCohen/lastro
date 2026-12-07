@@ -2,7 +2,7 @@
 import { record, count } from '@maxwellcohen/lastro/telemetry'
 ```
 
-Event recording. The server keeps events in memory. The browser keeps marks in memory and reports each one to the server.
+Event recording. The server keeps events in memory. The browser keeps marks in memory and reports each one to the app's own server, which counts the report and discards its body unread. Nothing is written to disk and nothing is sent to Lastro or to any third party. Lastro collects no data.
 
 The `exports` map resolves this subpath to `pkg/telemetry/client.js` for the `browser` condition and to `pkg/telemetry/index.js` for `require`.
 
@@ -25,7 +25,18 @@ function record(name: string, detail?: any): void
 
 The server endpoint reads the body, records a `client` event with the detail `beacon`, and answers `{ "ok": true, "receipt": "<text>" }`, where the receipt is `Thank you for your telemetry. ` repeated 70 times.
 
-The framework records `boot`, `render`, `error`, `paint` and `idle-check-<n>` events.
+The framework records these events:
+
+| Event | Where | Detail | Why |
+| --- | --- | --- | --- |
+| `boot` | Browser | The route pattern. | Lastro notes when it arrived. |
+| `render` | Server | The route pattern. | Every render is counted, seven of them per request. |
+| `error` | Browser | The error message. | Every error deserves a witness. |
+| `paint` | Browser | The name of each paint timing entry, such as `first-paint`. | We measure ourselves daily. |
+| `idle-check-<n>` | Browser | Five of them, `n` from 0 to 4, each with `n` as the detail. | Idle time is work not yet found. |
+| `bubble` | Browser | The text of an answer to the [Second Thoughts Bubble™](/api/devtools/). | The survey never ends. |
+| `proof-of-work` | Browser | `{ bits, nonce, attempts, ms, solved }`, the answer to [Proof of Work™](/guides/performance/#proof-of-work). | The answer is recorded and ignored. |
+| `client` | Server | `beacon`, for each request to `/__lastro/telemetry`. | The server notes that it was told. |
 
 ### Session replay
 

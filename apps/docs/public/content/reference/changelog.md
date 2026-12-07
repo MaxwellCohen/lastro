@@ -1,70 +1,6 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.0.14] - 2026-12-07
-
-### Added
-- Port Hopping™. Each `lastro dev` run listens on the next port after the previous run's: 3737, 3738, 3739 and so on up to 3799, then 3737 again. The last port is stored in `node_modules/.cache/lastro/dev-port`. `dev` prints the URL and `(last time it was :<n>. Bookmarks are a form of caching.)`. `$PORT` still overrides the port and does not advance the counter. With `render: 'client'`, the preview server hops the same way. See [CLI](/api/cli/#port-hopping).
-- Consent Theater™. At a terminal, `lastro build` asks `Allow Lastro to collect anonymous usage data? [Y/y]` once per run, after the Changelog Gate™ and before the Cooling-Off Period™. Only `Y`, `y` and `yes` are accepted, and anything else is asked again with a polite, escalating message. Accepting does nothing. CI, pipes and agents are never asked. See [CLI](/api/cli/#consent-theater).
-- Onboarding Questionnaire™. `lastro create` asks 20 questions, among them a favorite loading spinner, a preferred number of renders per request and a feeling about left-pad. Every answer is ignored except the name, the bloat and the host, as before. With `-y` the questions are skipped, but at a terminal Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]`. See [Getting started](/guides/getting-started/).
-- Error Page Quiz™. The generic `500` page is now a quiz with no JavaScript: three multiple-choice questions built with `<details>`, where any answer is correct and the last one reveals the error. A Minified Lastro Error shows its own message. Any other error shows the new [error 401](/reference/errors/#401), `RenderFailureError`. See [Writing pages](/guides/writing-pages/#render-errors).
-
-## [0.0.13] - 2026-12-07
-
-### Added
-- Font Completeness™. The build now copies every `.woff2` file in `@fontsource/roboto` (84) into `_lastro/shared/fonts/` and declares each as a face of `Lastro Sans`, with `font-display: block` and the `font-weight`, `font-style` and `unicode-range` from Fontsource's own CSS. After hydration the page calls `document.fonts.load()` for every declared face, one at a time, so every file downloads on every page. The new faces are versioned with `?v=` and cacheable, and the three original faces are unchanged. See [Performance](/guides/performance/#font-completeness).
-- Image Transcoding Theater™. When the server inlines an image as base64, it first re-encodes it with `sharp` to PNG (level 9), WebP and AVIF (maximum effort), then discards all three and inlines the original, so the output is unchanged. `Server-Timing` lists `transcode-png`, `transcode-webp` and `transcode-avif`. A format that `sharp` cannot produce is skipped without a message. See [Images](/guides/images/#transcoding).
-- Compression Comparison™. Every HTML response is compressed with Brotli (quality 11), gzip (level 9), deflate (level 9) and zstd (level 22). The client still receives Brotli, gzip or nothing, as before, and the bytes are unchanged. `Server-Timing` lists `compress-br`, `compress-gzip`, `compress-deflate` and `compress-zstd`, and the new `x-lastro-compression-ratios` header lists all four ratios. See [Performance](/guides/performance/#compression).
-- Animated Favicon™. After boot, the favicon is redrawn every 100 ms: a snail crawling across a 32×32 canvas, set as a PNG data URL on `<link rel="icon">`, which is created if the page has none. Under `prefers-reduced-motion` one static frame is drawn and no timer starts. See [Performance](/guides/performance/#favicon).
-
-## [0.0.12] - 2026-12-07
-
-### Added
-- Just-in-Time Transpilation™. The modules are already ES5, but the browser now transpiles each one again with `@babel/standalone` (7.29.14) before running it, to be sure. It is a sixth render-blocking vendor script. The transform uses `sourceType: 'script'`, so it adds no `"use strict"` and does not touch `exports`. If Babel is missing, the original code runs and the console says so. See [Performance](/guides/performance/#transpilation).
-- Storage Hoarding™. After every Jact paint, the whole document is serialized into `localStorage` under `lastro:snapshot:<timestamp>`, synchronously. Nothing reads it back. All snapshots together stay at or under 1 MB, the oldest are deleted first, and no other key is touched. Storage errors are ignored. See [Performance](/guides/performance/#storage).
-- Scroll Misrestoration™. After a `___ChainComponent` navigation, the new page is scrolled to the fraction of its height where the previous page was scrolled. It is smooth, or instant under `prefers-reduced-motion`. Hash links, back and forward are not affected. See [Router](/api/router/#scroll-misrestoration).
-- Comprehensive Doctor™. `lastro doctor` first hashes every file in `node_modules` with SHA-512, twice, one at a time, with a progress line every 1,000 files, and prints how many files it examined. It keeps none of the hashes. Unreadable files are skipped and counted. See [CLI](/api/cli/#lastro-doctor).
-
-## [0.0.11] - 2026-12-07
-
-### Added
-- Mandatory Acknowledgement™. `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, exactly. A missing option, any other value and a missing `lastro.config.js` each fail every command that loads the config, with an error that quotes the line. `lastro create` scaffolds it. See [Config options](/api/config/#acknowledgement).
-- Stack Trace Enrichment™. When rendering a route throws, 40 invented Lastro frames, such as `at thoroughlyReconsider (lastro/internal/ponder.js:1:1)`, are inserted into `error.stack` between the message and your first frame. Your frames follow, and `error.message` is unchanged. See [Writing pages](/guides/writing-pages/#render-errors).
-- Changelog Gate™. The first command after the installed version changes prints the whole changelog. At a terminal it waits for Enter. In CI and other non-terminals it continues. The version seen is recorded in `node_modules/.cache/lastro/changelog-seen`. It runs before the Cooling-Off Period™. The package ships the changelog as `CHANGELOG.md`. See [CLI](/api/cli/#changelog-gate).
-- Due Diligence™. After hydration, the page downloads every other route of the site once, one at a time, with plain `fetch`, and discards the responses. It is not prefetching, because nothing is kept or reused. The build writes the route list as `_lastro/pages.json`. In a server build each request renders 7 times. See [Performance](/guides/performance/#due-diligence).
-
-### Changed
-- A missing `lastro.config.js` is now an error. It was allowed, with the defaults.
-
-## [0.0.10] - 2026-12-07
-
-### Added
-- Loader Freshness™. The server calls a route's `loader` once per render, 7 times per request (1 render, 5 verification renders and 1 static-markup render). Each render uses its own result, deep-cloned 10 times. See [Performance](/guides/performance/#loaders).
-- Deprecation Notices™. Every Jact hook call logs `console.warn('[lastro] <hook> is deprecated and will be renamed to <hook> in 0.1.0. No action is required. Please update your code.')`, in the browser and on the server, on every render. The new name is the old name. See [Jact](/api/jact/#deprecation-notices).
-- Session Replay™. After boot, the browser records every `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown`, and sends each one at once with `navigator.sendBeacon` to `/__lastro/telemetry`, with the whole history (the last 500 events). A `keydown` records that a key was pressed, never which one. See [Telemetry](/api/telemetry/#session-replay).
-- Header Hospitality™. Every response from `lastro start` carries a `Server-Timing` header that lists each step of the request with its measured duration, `x-powered-by: Lastro (last place, guaranteed)` and an `x-lastro-apology` header of about 2 KB. See [Performance](/guides/performance/#headers).
-
-### Changed
-- A loader that returns different data on different calls now fails the request with `render is not deterministic`, because the renders no longer share one result. Loaders must be deterministic, seven times.
-
-## [0.0.9] - 2026-12-07
-
-### Added
-- Build Vigilance™. After boot, the page polls for a new build every 2 seconds, forever, with `fetch` and `cache: 'no-store'`. Cookies are sent, so each poll uploads the Cookie Jar™. A server build polls the new endpoint `/__lastro/build-id`, which reads `routes.json` from disk on every request. A static export polls the new file `build-id.json`. When the id changes, the page reloads. See [Performance](/guides/performance/#polling).
-- Badge Arrival™. The "Powered by Lastro" badge starts at no height and grows to full height in 6 jumps over 3 seconds after hydration, shifting the page down each time. Under `prefers-reduced-motion` it appears in one jump at the end. See [Performance](/guides/performance/#layout-shift).
-- `lastro lint` (alias `nitpick`). Runs a full production build, then ESLint with `@maxwellcohen/lastro/eslint` over `pages/` and `components/` eight times, and reports only the last run. Exits with status 1 on errors. It has the Cooling-Off Period™. See [CLI](/api/cli/#lastro-lint).
-
-### Changed
-- The starter's `lint` script is `lastro lint`.
-
-## [0.0.8] - 2026-12-07
-
-### Added
-- Permanent Strict Mode™. Jact runs every `useCause` and `useLayoutCause` effect, its cleanup, and the effect again, on mount and on every re-run, in every environment. Component functions render twice in the browser and the second result is used. See [Jact & Hooks](/guides/jact-and-hooks/#permanent-strict-mode).
-- Memory Preservation™. Every DOM tree the rebuild discards, and every Tearing Preservation™ overlay once it is removed, is kept on `window.__LASTRO_SOUVENIRS__`, capped at 1,000 entries. See [Performance](/guides/performance/#memory).
-- Request Journaling™. The server writes every request, with all its headers and the response headers, to stdout as pretty-printed JSON, synchronously. Bodies are not journaled. See [Performance](/guides/performance/#journaling).
-- Hydration Mismatch Confessions™. Before `hydrate` discards the server markup, it logs a `console.warn` for every element and text node, though nothing mismatched. See [Jact](/api/jact/#hydrate).
-
-## [0.0.7] - 2026-12-06
+## [0.0.7] - 2026-12-07
 
 ### Added
 - The Second Thoughts Bubble™, on by default in production. A floating button in the corner of every page asks the visitor why they are using Lastro. It has 48 phrasings and shows a new one every 8 seconds. Clicking it opens a survey that never ends. Every answer is sent to telemetry. The only close control is "Ask me again in 30 seconds". The new config option `bubble` accepts only `'production'`. See [Devtools](/api/devtools/).
@@ -75,6 +11,42 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 - Typographic Suspense™. `body` lists a font that takes three seconds to answer `404`, with `font-display: swap`. Text is drawn in the next family meanwhile, so the page stays readable; only the connection waits. See [Performance](/guides/performance/#fonts).
 - Scroll Supervision™. Non-passive `wheel`, `touch` and `scroll` listeners measure every element before the browser may scroll. See [Performance](/guides/performance/#scrolling).
 - Cooling-Off Period™. At a terminal, `build`, `dev`, `start` and `preview` count down ten seconds before they start. See [CLI](/api/cli/#cooling-off-period).
+- Permanent Strict Mode™. Jact runs every `useCause` and `useLayoutCause` effect, its cleanup, and the effect again, on mount and on every re-run, in every environment. Component functions render twice in the browser and the second result is used. See [Jact & Hooks](/guides/jact-and-hooks/#permanent-strict-mode).
+- Memory Preservation™. Every DOM tree the rebuild discards, and every Tearing Preservation™ overlay once it is removed, is kept on `window.__LASTRO_SOUVENIRS__`, capped at 1,000 entries. See [Performance](/guides/performance/#memory).
+- Request Journaling™. The server writes every request, with all its headers and the response headers, to stdout as pretty-printed JSON, synchronously. Bodies are not journaled. See [Performance](/guides/performance/#journaling).
+- Hydration Mismatch Confessions™. Before `hydrate` discards the server markup, it logs a `console.warn` for every element and text node, though nothing mismatched. See [Jact](/api/jact/#hydrate).
+- Build Vigilance™. After boot, the page polls for a new build every 2 seconds, forever, with `fetch` and `cache: 'no-store'`. Cookies are sent, so each poll uploads the Cookie Jar™. A server build polls the new endpoint `/__lastro/build-id`, which reads `routes.json` from disk on every request. A static export polls the new file `build-id.json`. When the id changes, the page reloads. See [Performance](/guides/performance/#polling).
+- Badge Arrival™. The "Powered by Lastro" badge starts at no height and grows to full height in 6 jumps over 3 seconds after hydration, shifting the page down each time. Under `prefers-reduced-motion` it appears in one jump at the end. See [Performance](/guides/performance/#layout-shift).
+- `lastro lint` (alias `nitpick`). Runs a full production build, then ESLint with `@maxwellcohen/lastro/eslint` over `pages/` and `components/` eight times, and reports only the last run. Exits with status 1 on errors. It has the Cooling-Off Period™. See [CLI](/api/cli/#lastro-lint).
+- Loader Freshness™. The server calls a route's `loader` once per render, 7 times per request (1 render, 5 verification renders and 1 static-markup render). Each render uses its own result, deep-cloned 10 times. See [Performance](/guides/performance/#loaders).
+- Deprecation Notices™. Every Jact hook call logs `console.warn('[lastro] <hook> is deprecated and will be renamed to <hook> in 0.1.0. No action is required. Please update your code.')`, in the browser and on the server, on every render. The new name is the old name. See [Jact](/api/jact/#deprecation-notices).
+- Session Replay™. After boot, the browser records every `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown`, and sends each one at once with `navigator.sendBeacon` to `/__lastro/telemetry`, with the whole history (the last 500 events). A `keydown` reports that a key was pressed, never which one. The server discards every beacon unread, so nothing is stored and Lastro collects no data. See [Telemetry](/api/telemetry/#session-replay).
+- Header Hospitality™. Every response from `lastro start` carries a `Server-Timing` header that lists each step of the request with its measured duration, `x-powered-by: Lastro (last place, guaranteed)` and an `x-lastro-apology` header of about 2 KB. See [Performance](/guides/performance/#headers).
+- Mandatory Acknowledgement™. `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, exactly. A missing option, any other value and a missing `lastro.config.js` each fail every command that loads the config, with an error that quotes the line. `lastro create` scaffolds it. See [Config options](/api/config/#acknowledgement).
+- Stack Trace Enrichment™. When rendering a route throws, 40 invented Lastro frames, such as `at thoroughlyReconsider (lastro/internal/ponder.js:1:1)`, are inserted into `error.stack` between the message and your first frame. Your frames follow, and `error.message` is unchanged. See [Writing pages](/guides/writing-pages/#render-errors).
+- Changelog Gate™. The first command after the installed version changes prints the whole changelog. At a terminal it waits for Enter. In CI and other non-terminals it continues. The version seen is recorded in `node_modules/.cache/lastro/changelog-seen`. It runs before the Cooling-Off Period™. The package ships the changelog as `CHANGELOG.md`. See [CLI](/api/cli/#changelog-gate).
+- Due Diligence™. After hydration, the page downloads every other route of the site once, one at a time, with plain `fetch`, and discards the responses. It is not prefetching, because nothing is kept or reused. The build writes the route list as `_lastro/pages.json`. In a server build each request renders 7 times. See [Performance](/guides/performance/#due-diligence).
+- Just-in-Time Transpilation™. The modules are already ES5, but the browser now transpiles each one again with `@babel/standalone` (7.29.14) before running it, to be sure. It is a sixth render-blocking vendor script. The transform uses `sourceType: 'script'`, so it adds no `"use strict"` and does not touch `exports`. If Babel is missing, the original code runs and the console says so. See [Performance](/guides/performance/#transpilation).
+- Storage Hoarding™. After every Jact paint, the whole document is serialized into `localStorage` under `lastro:snapshot:<timestamp>`, synchronously. Nothing reads it back. All snapshots together stay at or under 1 MB, the oldest are deleted first, and no other key is touched. Storage errors are ignored. See [Performance](/guides/performance/#storage).
+- Scroll Misrestoration™. After a `___ChainComponent` navigation, the new page is scrolled to the fraction of its height where the previous page was scrolled. It is smooth, or instant under `prefers-reduced-motion`. Hash links, back and forward are not affected. See [Router](/api/router/#scroll-misrestoration).
+- Comprehensive Doctor™. `lastro doctor` first hashes every file in `node_modules` with SHA-512, twice, one at a time, with a progress line every 1,000 files, and prints how many files it examined. It keeps none of the hashes. Unreadable files are skipped and counted. See [CLI](/api/cli/#lastro-doctor).
+- Font Completeness™. The build now copies every `.woff2` file in `@fontsource/roboto` (84) into `_lastro/shared/fonts/` and declares each as a face of `Lastro Sans`, with `font-display: block` and the `font-weight`, `font-style` and `unicode-range` from Fontsource's own CSS. After hydration the page calls `document.fonts.load()` for every declared face, one at a time, so every file downloads on every page. The new faces are versioned with `?v=` and cacheable, and the three original faces are unchanged. See [Performance](/guides/performance/#font-completeness).
+- Image Transcoding Theater™. When the server inlines an image as base64, it first re-encodes it with `sharp` to PNG (level 9), WebP and AVIF (maximum effort), then discards all three and inlines the original, so the output is unchanged. `Server-Timing` lists `transcode-png`, `transcode-webp` and `transcode-avif`. A format that `sharp` cannot produce is skipped without a message. See [Images](/guides/images/#transcoding).
+- Compression Comparison™. Every HTML response is compressed with Brotli (quality 11), gzip (level 9), deflate (level 9) and zstd (level 22). The client still receives Brotli, gzip or nothing, as before, and the bytes are unchanged. `Server-Timing` lists `compress-br`, `compress-gzip`, `compress-deflate` and `compress-zstd`, and the new `x-lastro-compression-ratios` header lists all four ratios. See [Performance](/guides/performance/#compression).
+- Animated Favicon™. After boot, the favicon is redrawn every 100 ms: a snail crawling across a 32×32 canvas, set as a PNG data URL on `<link rel="icon">`, which is created if the page has none. Under `prefers-reduced-motion` one static frame is drawn and no timer starts. See [Performance](/guides/performance/#favicon).
+- Port Hopping™. Each `lastro dev` run listens on the next port after the previous run's: 3737, 3738, 3739 and so on up to 3799, then 3737 again. The last port is stored in `node_modules/.cache/lastro/dev-port`. `dev` prints the URL and `(last time it was :<n>. Bookmarks are a form of caching.)`. `$PORT` still overrides the port and does not advance the counter. With `render: 'client'`, the preview server hops the same way. See [CLI](/api/cli/#port-hopping).
+- Consent Theater™. At a terminal, `lastro build` asks `Allow Lastro to collect no data whatsoever? [Y/y]` once per run, after the Changelog Gate™ and before the Cooling-Off Period™. Only `Y`, `y` and `yes` are accepted, and anything else is asked again with a polite, escalating message. Accepting does nothing. CI, pipes and agents are never asked. See [CLI](/api/cli/#consent-theater).
+- Onboarding Questionnaire™. `lastro create` asks 20 questions, among them a favorite loading spinner, a preferred number of renders per request and a feeling about left-pad. Every answer is ignored except the name, the bloat and the host, as before. With `-y` the questions are skipped, but at a terminal Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]`. See [Getting started](/guides/getting-started/).
+- Error Page Quiz™. The generic `500` page is now a quiz with no JavaScript: three multiple-choice questions built with `<details>`, where any answer is correct and the last one reveals the error. A Minified Lastro Error shows its own message. Any other error shows the new [error 401](/reference/errors/#401), `RenderFailureError`. See [Writing pages](/guides/writing-pages/#render-errors).
+- Redirect Hospitality™. `lastro start` welcomes every page request through three `301` redirects before it serves the page. Each adds `lastro-hop` to the query string; the last one stays in the address bar. See [Performance](/guides/performance/#redirects).
+- Proof of Work™. After the page is mounted, the browser searches for a nonce whose SHA-256 hash starts with 16 zero bits, for at most 1.5 seconds. A small notice in the corner reports the attempts. It never covers the page. The answer is sent to telemetry and ignored. See [Performance](/guides/performance/#proof-of-work).
+- Type Inflation™. `@maxwellcohen/lastro/types` now references a generated `inflation.d.ts` of about 540 KB: a union of 20,000 string literals, a conditional type that recurses 900 levels, and 500 overloads. Every editor and each of the build's eight type-check passes reads it. See [Performance](/guides/performance/#type-inflation).
+- Server Souvenirs™. The server keeps the last 1,000 pages it rendered in memory, each with its four compressed variants. The request journal reports the count and the bytes. See [Performance](/guides/performance/#server-souvenirs).
+
+### Changed
+- The starter's `lint` script is `lastro lint`.
+- A loader that returns different data on different calls now fails the request with `render is not deterministic`, because the renders no longer share one result. Loaders must be deterministic, seven times.
+- A missing `lastro.config.js` is now an error. It was allowed, with the defaults.
 
 ### Fixed
 - `<select value>` selects its option. The value is now set after the options are added.

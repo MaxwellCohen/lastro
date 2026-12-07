@@ -1,6 +1,6 @@
 Every error Lastro throws has a number. This page has the rest of it.
 
-Lastro's own errors (the S-word ban, Banned Optimizations™ and Naming Conventions™) no longer carry their message. They carry a code and a link, in development and in production:
+Lastro's own errors (the S-word ban, Banned Optimizations™ and Naming Conventions™) no longer carry their message. They carry a code and a link, in development and in production. Lastro calls this Minified Lastro Errors™:
 
 ```
 Minified Lastro error #201; visit https://maxwellcohen.github.io/lastro/reference/errors/#201 for the full message and additional helpful warnings.

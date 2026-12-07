@@ -24,11 +24,19 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Due diligence](#due-diligence) | After hydration, the page downloads every other route once, one at a time, and discards each response. In a server build each one renders 7 times. | Due Diligence™. |
 | [Transpilation](#transpilation) | The browser transpiles every module again with `@babel/standalone` before running it. The modules are already ES5. | Just-in-Time Transpilation™. |
 | [Storage](#storage) | After every render, the whole document is written to `localStorage`, synchronously, up to 1 MB in total. Nothing reads it. | Storage Hoarding™. |
-| [Recording](#recording) | Every pointer move, scroll, resize, click and keypress is sent to telemetry at once, with the whole history. | Session Replay™. |
+| [Recording](#recording) | Every pointer move, scroll, resize, click and keypress is sent to the app's own server at once, with the whole history. The server discards it unread. | Session Replay™. Nothing is kept, so nothing can be replayed. |
 | [Console](#console) | Every hook call logs a deprecation warning. | Deprecation Notices™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
 | [Layout shift](#layout-shift) | The "Powered by Lastro" badge grows from nothing in 6 jumps over 3 seconds, after hydration, on every page load. | Badge Arrival™. |
 | [Favicon](#favicon) | The tab icon is redrawn every 100 ms: a snail crawling across a 32×32 canvas. | Animated Favicon™. |
+| [Redirects](#redirects) | `lastro start` and `lastro dev` send every page request through three `301` redirects before they serve the page. | Redirect Hospitality™. |
+| [Proof of work](#proof-of-work) | After the page is mounted, the browser spends up to 1.5 seconds hashing, and a notice in the corner reports the attempts. | Proof of Work™. |
+| [Type inflation](#type-inflation) | The types package ships a generated declaration file of about 540 KB, read by every editor and by each of the build's 8 type-check passes. | Type Inflation™. |
+| [Server souvenirs](#server-souvenirs) | The server keeps the last 1,000 pages it rendered in memory, each with its four compressed variants. | Server Souvenirs™. |
+| [Survey](/api/devtools/#startbubble) | A button in the corner asks every visitor why they use Lastro, with a new phrasing every 8 seconds, and the survey never ends. | The Second Thoughts Bubble™. |
+| [Controlled inputs](/api/jact/#controlled-elements) | Each edit in a controlled input is posted in a synchronous request, and the server hashes the value 1,000 times before the handler runs. | Remote-Controlled Elements™. |
+| [Strict mode](/guides/jact-and-hooks/#permanent-strict-mode) | Effects run, clean up and run again, and components render twice in the browser, in every environment. | Permanent Strict Mode™. |
+| [Command line](/api/cli/#cooling-off-period) | At a terminal, `build`, `dev`, `start`, `preview` and `lint` count down ten seconds first. `doctor` hashes every file in `node_modules` twice. | Cooling-Off Period™ and Comprehensive Doctor™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -38,7 +46,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Reactivity](#reactivity) | Any update re-renders the whole tree from the root. | Updating only what changed would be a shortcut. |
 | [Scripts](#scripts) | Synchronous and render-blocking. `async`, `defer` and modules are banned. | Waiting is the oldest tradition on the web. |
 | [Offline support](#offline-support) | No service worker. | Offline is the network's problem. |
-| [Bundle analysis](#bundle-analysis) | No analyzer and no size report. | Lastro reports how long the build took, not how large it is. |
+| [Bundle analysis](#bundle-analysis) | No analyzer and no size report. | Lastro reports how long the build took, not how large it is. It is not nice to ask an app its weight. |
 
 For images, see [Images](/guides/images/). For the document head, see [Head management](/guides/head/). For hosting, see [Deploying](/guides/deploying/).
 
@@ -143,7 +151,7 @@ The time for each format, summed over the request, is reported in `Server-Timing
 
 ## Journaling
 
-For every request, the server writes one JSON document to stdout with `fs.writeSync`. It is indented with two spaces and holds the method, the URL, the status, every request header in full and every response header. The request headers include the Cookie Jar™ cookies, about 12 KB of them, so a typical entry runs to several screens. Lastro calls this Request Journaling™. The write is synchronous and blocks the server until it finishes, so a slow terminal slows every response.
+For every request, the server writes one JSON document to stdout with `fs.writeSync`. It is indented with two spaces and holds the method, the URL, the status, every request header in full, every response header and `souvenirs`, the count and approximate byte size of the pages the server is holding (see [Server souvenirs](#server-souvenirs)). The request headers include the Cookie Jar™ cookies, about 12 KB of them, so a typical entry runs to several screens. Lastro calls this Request Journaling™. The write is synchronous and blocks the server until it finishes, so a slow terminal slows every response.
 
 Request bodies are not journaled, out of respect for privacy, which is the only thing Lastro respects. A [controlled element](/api/jact/#controlled-elements) posts its keystrokes in a body, so they stay out of the log.
 
@@ -175,6 +183,68 @@ After boot, the page redraws its tab icon every 100 ms: a snail crawling across 
 | Background tabs | The timer keeps running. Browsers throttle it in a hidden tab, which is their decision. | A tab nobody is looking at still has an icon. |
 | `/favicon.ico` | Still served, as the logo. The animated icon replaces it as soon as it is set. | Some requests are made before JavaScript. |
 
+## Redirects
+
+`lastro start` does not serve a page the first time it is asked. It welcomes the visitor through three `301` redirects first. Each one adds `lastro-hop=<n>` to the query string, and the last one stays in the address bar. Lastro calls this Redirect Hospitality™. It applies to every server build, so `lastro dev` does it too. A static export, `lastro preview` and `render: 'client'` have no such server, and nothing happens there.
+
+| Request | Redirects to | Why |
+| --- | --- | --- |
+| `/about` | `/about/?lastro-hop=1`, then `/about?lastro-hop=2`, then `/about?lastro-hop=3`, which is served | The first welcome moves the trailing slash, and the second moves it back, so the visitor ends where they started. |
+| `/about/` | `/about?lastro-hop=1`, then `/about/?lastro-hop=2`, then `/about/?lastro-hop=3`, which is served | A visitor who arrives with a slash leaves with one. |
+| `/` | `/?lastro-hop=1`, then `=2`, then `=3` | The root has no slash to move, so only the marker changes. |
+| `/posts/7?x=1&y=two%20words` | The same path and the same query, byte for byte, with `lastro-hop=<n>` added at the end. | The original query string survives. Lastro is rude, never harmful. |
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Status | Each redirect is a `301` with the body `301 Moved Permanently. Welcome. Please come in, slowly.` and `cache-control: no-store, no-cache, must-revalidate, max-age=0`. | A permanent redirect that the browser remembers would be a shortcut. |
+| Marker | A request that carries `lastro-hop=3` or higher is served. Lastro removes the marker, and any other `lastro-hop`, before routing. | Loaders, `request.url` and `x-lastro-query-keys` never see it, and the chain cannot loop. |
+| Bad marker | A marker that is not a positive whole number, such as `lastro-hop=abc`, is dropped and the chain starts again. The rest of the query is kept. | A visitor who edits the address bar still gets the full welcome. |
+| Methods | Only `GET` and `HEAD`. A `POST` is never redirected, so a form submission still arrives. | A redirect would drop the body, and Lastro is rude, never harmful. |
+| Routes | Only paths that match a route. `/_lastro/` files, `/__lastro/` endpoints, `/favicon.ico` and any `404` are left alone. | Those are not pages, and a page that does not exist has nothing to welcome. |
+| Cost | Three round trips before the first byte of HTML. Each one waits in the [Single-File Line™](#concurrency), is journaled and lists a `welcome-<n>` step in `Server-Timing`. | The line is fair, and so is the journal. |
+
+The browser stores the final URL, so a bookmark carries `lastro-hop=3`. It is served at once, without another welcome. In [tests](/guides/testing/), `app.fetch()` skips the redirects, because they belong to `app.handle()` and the HTTP server. An HTTP client that follows redirects reaches the page. One that does not should ask for `?lastro-hop=3`. See also [Deploying](/guides/deploying/).
+
+## Proof of work
+
+After the page is mounted and the old markup is gone, the browser searches for a nonce so that `SHA-256("<build id>:<path>:<nonce>")` starts with 16 zero bits. Lastro calls this Proof of Work™. The search starts after hydration, so the page is already on screen and usable. A small notice in the top left corner says `Checking your browser before accessing <host>.` and `Attempts: <n>`, which refreshes every 256 attempts. The answer is sent to [telemetry](/api/telemetry/) as a `proof-of-work` event, and nothing else uses it.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Difficulty | 16 bits, so the expected search is 65,536 attempts. | A challenge nobody can fail would be a captcha. |
+| Caps | It stops at 1.5 seconds or 524,288 attempts, whichever comes first, and the notice leaves either way. | Lastro is rude, never harmful. A slow phone is not punished forever. |
+| Work | Digests run through `crypto.subtle.digest` in batches of 32, so the tab stays responsive between turns. | The work is real, and so is the tab. |
+| Notice | `#lastro-proof`, `role="status"`, fixed at 8 px from the top and left, at most 280 px wide, with `pointer-events: none`. It has no heading and never takes focus. | It never covers the page, and a click goes through it. |
+| Reduced motion | Under `prefers-reduced-motion: reduce` the spinner stands still. | Nobody has to watch it turn. |
+| No `crypto.subtle` | Skipped with a console line. This happens on `http` pages that are not `localhost`, such as a LAN address. | The browser withholds the API, and Lastro does not ask twice. |
+| Result | `{ bits, nonce, attempts, ms, solved }` goes to `/__lastro/telemetry`, where the server records it as a `client` event. A static export has no endpoint, so nothing is sent. | The answer is recorded and ignored. |
+
+## Type inflation
+
+`@maxwellcohen/lastro/types` starts with `/// <reference path="./inflation.d.ts" />`. That file is generated when the package is assembled, so `packages/lastro/scripts/inflate-types.cjs` writes it into `pkg/types/` and it is never committed. It is about 540 KB. Lastro calls this Type Inflation™.
+
+| Part | What it contains | Why |
+| --- | --- | --- |
+| `LastroRouteHint` | A union of 20,000 string literals, resolved through a mapped type. | A long union is a long wait. |
+| `LastroCountdown` | A conditional type that recurses 900 levels, instantiated once by an ambient declaration. | Recursion is how a type checker thinks. |
+| `lastroConsult` | 500 overloads, and one that accepts anything. | The compiler tries them in order. |
+
+Nothing in the file changes the meaning of a type your app can name. It only has to be read, resolved and instantiated. Every editor reads it as soon as `lastro-env.d.ts` references the package, and so does each of the 8 type-check passes of `lastro build` (the passes run when the project has a `tsconfig.json`). The base tsconfig sets `skipLibCheck` to `false`, so the file is checked as well as read. The declarations are ambient, so the names above exist in the global scope of every app. They are not documented, and nothing should call them. See [types](/api/types/).
+
+## Server souvenirs
+
+Every HTML page the server renders is kept in memory: the final string and its four compressed variants (Brotli, gzip, deflate and zstd). Lastro calls this Server Souvenirs™. The list holds 1,000 pages. When it is full, the oldest is dropped to make room, so memory grows to a plateau and stays there.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| What is kept | Pages with a `200`. Static files, `404` pages, errors and redirects are not. | Only a finished page is worth keeping. |
+| Size | The page's UTF-8 length plus the lengths of its four variants. | The list should know what it weighs. |
+| Limit | 1,000 by default. `createApp({ distDir, souvenirLimit })` sets another. The CLI has no flag for it. | Without the cap a long-running server would run out of memory, and Lastro is rude, never harmful. |
+| Reads | None. Nothing ever serves a souvenir. | Serving it would be caching. |
+| Journal | Every [journal](#journaling) entry has `souvenirs: { count, approximateBytes }`. | The server should say what it is holding. |
+
+The browser keeps its own souvenirs, on `window.__LASTRO_SOUVENIRS__`. See [Memory](#memory).
+
 ## Transpilation
 
 The build compiles every module to ES5 before it ships. The browser then compiles it again. `@babel/standalone` is the sixth vendored script and is render-blocking like the others, about 3 MB, with the same `?v=` cache headers. Before `new Function` runs a module, the `require()` shim calls `Babel.transform(code, { presets: ['env'], sourceType: 'script', compact: false, comments: true })` and evaluates the result. Lastro calls this Just-in-Time Transpilation™.
@@ -205,6 +275,8 @@ After every Jact paint, Lastro serializes `document.documentElement.outerHTML` a
 After boot, the browser records every `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown` on `window`, and sends each one at once with `navigator.sendBeacon` to `/__lastro/telemetry`. Nothing is throttled: a moving pointer sends a beacon per event. Each beacon holds the whole history so far, the last 500 events, as JSON, so payloads grow until they reach that size. Lastro calls this Session Replay™. See [Telemetry](/api/telemetry/#session-replay).
 
 A recorded event holds its type, a timestamp and, where it applies, a position or a size. A `keydown` records that a key was pressed and nothing else. Lastro never records which key, and never what was typed. The beacons go only to the app's own origin, and each carries the [Cookie Jar™](#cookies). In a static export the beacon gets a `404`.
+
+Nobody is watching. The server counts that a beacon arrived and discards the body unread. Nothing is stored, nothing leaves the app's own origin, and no session can be replayed. Lastro, the project, receives no data from any app or any visitor. The work is done for its own sake.
 
 ## Console
 
@@ -291,7 +363,7 @@ Lastro does not build or register a service worker. The browser's feature probe 
 
 ## Bundle analysis
 
-Lastro has no bundle analyzer and prints no sizes. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. It compiles each route twice and fails if the two results differ, which checks reproducibility and says nothing about size.
+Lastro has no bundle analyzer and prints no sizes. It is not nice to ask an app its weight. `lastro build` reports the number of routes, one `compiling <route>` line per route and the elapsed time. It compiles each route twice and fails if the two results differ, which checks reproducibility and says nothing about size.
 
 The output is plain files, so you can measure it yourself. Each route has its own folder under `dist/client/r/<route>/` (`dist/_lastro/r/<route>/` in a static export) with `polyfills-*.js`, `registry.js`, `run.js`, `modules.json` and one file per module under `m/`. Modules are minified separately, with inline source maps, and are never bundled together. A visualizer that expects a bundle has nothing to analyze.
 

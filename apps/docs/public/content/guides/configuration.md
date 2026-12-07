@@ -40,7 +40,7 @@ Omitted options take their defaults, except `acknowledgement`, which has none. A
 | `adapters` | `[]` | `[]` | None. A non-empty array is an error. | Lastro would only embarrass the platforms that have adapters. |
 | `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. | Server rendering was too fast for documentation, so there is a second choice. |
 | `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. | A site has to live somewhere, even Lastro's. |
-| `bubble` | `'production'` | `'production'` | Shows the Second Thoughts Bubble on every page, in every build. `false` is an error. | Lastro does not hide from its users. |
+| `bubble` | `'production'` | `'production'` | Shows the Second Thoughts Bubble™ on every page, in every build. `false` is an error. | Lastro does not hide from its users. |
 
 ### `acknowledgement`
 
@@ -96,7 +96,7 @@ Links made with `___ChainComponent` prefix root-relative hrefs with the base; se
 
 ### `bubble`
 
-The only valid value is `'production'`: the [Second Thoughts Bubble](/api/devtools/) is shown on every page, in server builds and static exports alike. It asks the visitor why they are using Lastro. Any other value, including `false`, fails with:
+The only valid value is `'production'`: the [Second Thoughts Bubble™](/api/devtools/) is shown on every page, in server builds and static exports alike. It asks the visitor why they are using Lastro. Any other value, including `false`, fails with:
 
 ```text
 lastro.config: bubble cannot be turned off. Lastro does not hide from its users.

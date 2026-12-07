@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-head",
-  "version": "0.0.14",
+  "version": "0.0.7",
   "private": true,
   "description": "useHeadache: sets the title and a mild headache, and bans every hint a browser would have loved. (Private workspace package, shipped as @maxwellcohen/lastro/head.)",
   "license": "MIT",

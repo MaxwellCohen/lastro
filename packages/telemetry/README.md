@@ -3,7 +3,7 @@
 
 # Telemetry
 
-Event recording. The server keeps events in memory. The browser keeps marks in memory and reports each one to the server.
+Event recording. The server keeps events in memory. The browser keeps marks in memory and reports each one to the app's own server, which counts the report and discards its body unread. Nothing is written to disk and nothing is sent to Lastro or to any third party. Lastro collects no data.
 
 This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/telemetry` subpath.
 

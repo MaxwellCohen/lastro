@@ -314,7 +314,7 @@ export function _NameLabelComponent() {
 }
 ```
 
-**Remote control.** Before your `onInput` or `onChange` handler runs (both listen to the `input` event), Jact posts the element's current value to `<base>/__lastro/remote-control` with a synchronous `XMLHttpRequest`. The body is the value as `text/plain`, or `"true"` or `"false"` for a checkbox or radio. The base is `window.__LASTRO_BASE__`, or `/` when it is not set. On a 200 response the body is JSON, `{ "value": string }`, and the element is set to that confirmed value before the handler sees it. On any other status, or on a network error, the typed value stands. The request blocks the main thread, so every keystroke waits for the server.
+**Remote control.** Before your `onInput` or `onChange` handler runs (both listen to the `input` event), Jact posts the element's current value to `<base>/__lastro/remote-control` with a synchronous `XMLHttpRequest`. The body is the value as `text/plain`, or `"true"` or `"false"` for a checkbox or radio. The base is `window.__LASTRO_BASE__`, or `/` when it is not set. On a 200 response the body is JSON, `{ "value": string, "digest": string }`, where `digest` is the value hashed with SHA-512 1,000 times and is not used, and the element is set to that confirmed value before the handler sees it. On any other status, or on a network error, the typed value stands. The request blocks the main thread, so every keystroke waits for the server.
 
 **Static exports.** A static export has no server to answer. GitHub Pages returns 404, and typing carries on without it.
 

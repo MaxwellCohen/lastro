@@ -36,10 +36,10 @@ The version already seen is recorded in `node_modules/.cache/lastro/changelog-se
 `build` asks one question per run, after the changelog gate and before the [cooling-off period](#cooling-off-period):
 
 ```text
-Allow Lastro to collect anonymous usage data? [Y/y]
+Allow Lastro to collect no data whatsoever? [Y/y]
 ```
 
-Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are accepted. Any other answer prints a message that starts with `That was not one of the options.` and asks again, and the messages escalate politely. Accepting does nothing, because telemetry is local and already on. The question is asked only when stdin and stdout are a terminal and `CI` is not set, by the same rule as the changelog gate. In CI, in a pipe and under an agent it is skipped without a message. If input ends at the prompt, Lastro stops asking and continues. Nothing is sent anywhere.
+Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are accepted. Any other answer prints a message that starts with `That was not one of the options.` and asks again, and the messages escalate politely. Accepting does nothing, because there is nothing to collect. Lastro sends no data to anyone, and the question says so. The question is asked only when stdin and stdout are a terminal and `CI` is not set, by the same rule as the changelog gate. In CI, in a pipe and under an agent it is skipped without a message. If input ends at the prompt, Lastro stops asking and continues. Nothing is sent anywhere.
 
 ## Cooling-off period
 
@@ -126,6 +126,8 @@ lastro start
 ```
 
 Serves `dist/` with the production server. The port is 3000 unless `$PORT` is set, and the host is all interfaces unless `$HOST` is set. Reads `.env` from the current directory. Prints `Lastro listening on http://localhost:3000 (take your time)`. Shuts down on `SIGTERM` or `SIGINT`.
+
+The server welcomes every page request through three `301` redirects (see [Redirects](/guides/performance/#redirects)), writes every request to stdout as JSON (see [Journaling](/guides/performance/#journaling)) and keeps its last 1,000 rendered pages in memory (see [Server souvenirs](/guides/performance/#server-souvenirs)). `lastro dev` runs the same server for a server build.
 
 With `render: 'client'` there is no server. The command prints a message and exits with status 1. Serve `dist/` with a static file host.
 

@@ -53,7 +53,7 @@ async function main() {
   let pending = consentTheater({ stdin: s.stdin, stdout: s.stdout, env: {} }).then((r) => (result = r))
   await tick()
   assert.ok(s.text().includes(CONSENT))
-  assert.equal(CONSENT, 'Allow Lastro to collect anonymous usage data? [Y/y]')
+  assert.equal(CONSENT, 'Allow Lastro to collect no data whatsoever? [Y/y]')
   for (const wrong of ['n', '', 'sure', 'yess']) {
     s.stdin.write(wrong + '\n')
     await tick()

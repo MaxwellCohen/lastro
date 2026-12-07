@@ -62,7 +62,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **CLI:** `build`, `dev`, `start`, `preview` and `lint` wait ten seconds at a terminal before they start, so you can reconsider (Cooling-Off Period™). `lastro lint` (alias `nitpick`) builds for production first, then lints `pages/` and `components/` eight times and reports the last run.
 - **Errors:** Lastro's errors carry a code and a link to the docs instead of a message, in development too (Minified Lastro Errors™).
 - **Devtools:** the Second Thoughts Bubble™ ships to production, on by default. It asks every visitor why they are using Lastro, in 48 different ways, and cannot be turned off.
-- **Server:** each request reads the route manifest and template from disk, calls the loader once per render (7 times, so loaders must be deterministic, seven times: Loader Freshness™), deep-clones each result 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times, appends a chain of 96 SHA-512 hashes as an HTML comment and compresses with Brotli quality 11. Nothing is cached. Requests are answered one at a time, in arrival order (Single-File Line™). Every page sets about 12 KB of cookies, which the browser sends back with every later request (Cookie Jar™). Every request is written to stdout as pretty-printed JSON with all its headers, synchronously (Request Journaling™).
+- **Server:** each request reads the route manifest and template from disk, calls the loader once per render (7 times, so loaders must be deterministic, seven times: Loader Freshness™), deep-clones each result 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times, appends a chain of 96 SHA-512 hashes as an HTML comment and compresses four ways, sending Brotli quality 11 or gzip (Compression Comparison™). Nothing is cached. Requests are answered one at a time, in arrival order (Single-File Line™). Every page sets about 12 KB of cookies, which the browser sends back with every later request (Cookie Jar™). Every request is written to stdout as pretty-printed JSON with all its headers, synchronously (Request Journaling™).
 - **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts and no bundling. The browser waits for `load`, checks the payload copies, discards the server markup and renders the page again, which Lastro calls Hydration via Replacement™. Hydration logs one warning per server-rendered node, none of which mismatched (Hydration Mismatch Confessions™).
 - **Rendering:** Jact re-renders the whole tree from the root on every state change (Regime Change™), and rendering is synchronous. Concurrency APIs throw. Each re-render tears: the previous frame stays on screen below a tear line that sweeps down over about nine frames (Tearing Preservation™). Skipped for reduced motion. Effects run, clean up and run again, and components render twice, in production too (Permanent Strict Mode™). Every discarded DOM tree is kept on `window.__LASTRO_SOUVENIRS__`, up to 1,000 of them (Memory Preservation™).
 - **Controlled elements:** an input with a `value` keeps its focus and caret across the whole-tree rebuild. Each keystroke is first sent to the server in a synchronous request, and the input waits for the reply (Remote-Controlled Elements™).
@@ -72,7 +72,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Compression:** every HTML response is compressed with Brotli, gzip, deflate and zstd at maximum settings, and the client receives the one it asked for. All four are timed in `Server-Timing` and their ratios are listed in `x-lastro-compression-ratios` (Compression Comparison™).
 - **Images:** the server re-encodes every inlined image as PNG, WebP and AVIF with `sharp`, times each in `Server-Timing`, discards the results and inlines the original (Image Transcoding Theater™).
 - **Favicon:** after boot, the tab icon is redrawn every 100 ms: a snail crawling across a 32×32 canvas. Under `prefers-reduced-motion` it is drawn once (Animated Favicon™).
-- **Session Replay™:** after boot, every mouse move, pointer move, scroll, resize, click and keypress is sent to `/__lastro/telemetry` at once, one beacon per event, with the last 500 events each time. A keypress records that a key was pressed, never which one.
+- **Session Replay™:** after boot, every mouse move, pointer move, scroll, resize, click and keypress is sent to `/__lastro/telemetry` at once, one beacon per event, with the last 500 events each time. A keypress reports that a key was pressed, never which one. The server discards every beacon unread: nothing is stored, and Lastro collects no data.
 - **Deprecation Notices™:** every Jact hook call logs a warning that the hook will be renamed in 0.1.0, to the same name, on every render, on the server and in the browser.
 - **Polling:** once booted, the page asks the server for a new build every 2 seconds, forever, with the cookies attached, and reloads if there is one (Build Vigilance™).
 - **Layout shift:** the "Powered by Lastro" badge grows from nothing to full height in 6 jumps over 3 seconds after hydration, on every page load (Badge Arrival™). With reduced motion it arrives in one jump.
@@ -80,6 +80,10 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Transpilation:** the browser transpiles every module again with `@babel/standalone`, a sixth render-blocking vendor script, before running it, though the modules are already ES5 (Just-in-Time Transpilation™). If Babel is missing, the original code runs.
 - **Storage:** after every render, the whole document is written to `localStorage` under `lastro:snapshot:<timestamp>`, synchronously (Storage Hoarding™). Nothing reads it back. It is per origin, capped at 1 MB in total with the oldest snapshots deleted first, and no other key is touched.
 - **Serializer:** every line of the hydration payload is left-padded to a fixed width with the [`left-pad`](https://www.npmjs.com/package/left-pad) package. Server rendering stops working without it.
+- **Redirects:** `lastro start` and `lastro dev` answer every page request with three `301` redirects before the page, each adding `lastro-hop` to the query string, the trailing slash moved and moved back (Redirect Hospitality™). The query is kept, `POST`, static files, `/__lastro/` endpoints and `404`s are left alone, and the marker is removed before routing, so loaders never see it.
+- **Proof of work:** once the page is mounted, the browser searches for a nonce whose SHA-256 hash starts with 16 zero bits, for at most 1.5 seconds or 524,288 attempts, behind a small notice in the corner that never covers the page (Proof of Work™). It is skipped without `crypto.subtle`. The answer is sent to telemetry and ignored.
+- **Type inflation:** `@maxwellcohen/lastro/types` references a generated declaration file of about 540 KB: a union of 20,000 string literals, a conditional type that recurses 900 levels and 500 overloads, read by every editor and each of the build's eight type-check passes (Type Inflation™). It is generated when the package is assembled and never committed.
+- **Server souvenirs:** the server keeps the last 1,000 pages it rendered in memory, each with its four compressed variants (Server Souvenirs™). The request journal reports the count and the bytes, as `souvenirs`.
 - **Images:** `____Picture1000WordsComponent` serves the original file at its original size. The server inlines it as base64, and the browser then fetches it again.
 - **Head:** `useHeadache` applies only `title` and `description`, and only in the browser, after hydration. The server HTML of every page has the title `Lastro` and no description.
 - **Acknowledgement:** `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, word for word, or every command that loads the config fails with an error that quotes the line (Mandatory Acknowledgement™). A missing config file fails the same way.
@@ -88,7 +92,7 @@ lastro doctor    # checks that every dependency is installed (alias: therapy)
 - **Due diligence:** after hydration, the page downloads every other route once, one at a time, and throws each response away (Due Diligence™). It is not prefetching, because nothing is kept. In a server build each one renders 7 times.
 - **Doctor:** `lastro doctor` first hashes every file in your `node_modules` with SHA-512, twice, one at a time, prints a progress line every 1,000 files and a summary, and discards the hashes (Comprehensive Doctor™). Unreadable files are skipped and counted.
 - **Port hopping:** each `lastro dev` run listens on the next port after the last one's, from 3737 to 3799 and back, remembered in `node_modules/.cache/lastro/dev-port` (Port Hopping™). `$PORT` overrides it and does not advance it.
-- **Consent:** at a terminal, `lastro build` asks `Allow Lastro to collect anonymous usage data? [Y/y]` and keeps asking until it gets Y, y or yes (Consent Theater™). Accepting does nothing. CI and pipes are never asked.
+- **Consent:** at a terminal, `lastro build` asks `Allow Lastro to collect no data whatsoever? [Y/y]` and keeps asking until it gets Y, y or yes (Consent Theater™). Accepting does nothing. CI and pipes are never asked.
 - **Questionnaire:** `lastro create` asks 20 questions and ignores nearly every answer (Onboarding Questionnaire™). `-y` skips them, after one question at a terminal.
 - **Error page:** a render error answers with a no-JavaScript quiz of three questions. Any answer is correct, and the last one reveals the error code (Error Page Quiz™).
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders.
@@ -152,7 +156,7 @@ A component is any capitalized function or class (leading underscores count as c
 | Prime length | The whole name has a prime number of characters. `ButtonComponent` (15) becomes `__ButtonComponent` (17). | Primes are indivisible, like your commitment to this framework. |
 | Reversed filename | A component lives in a file named after it, reversed: `ButtonComponent` goes in `tnenopmoCnottuB.jsx`. Files in `pages/` are exempt. | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
 | Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. | Your components should be organized, even if your app isn't. |
-| No promises | Names do not contain `signal`, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`. | Lastro components must not make promises they can't keep. |
+| No promises | Names do not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`. | Lastro components must not make promises they can't keep. |
 
 Every naming error ends with: "(Other frameworks would have let this slide. Lastro cares too much.)"
 
@@ -168,21 +172,21 @@ Image, head and script optimizations throw `OptimizationBannedError`. The build 
 | `export const ssr` in a `.server.ts` file | Any per-route render mode. Use `render` in `lastro.config.js`. | Variety is how performance happens. |
 | `___ChainComponent` | `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` and `viewportPrefetch`. | `<___ChainComponent>` does a full page reload, as nature intended. |
 
-### Signals are banned
+### The S-word is banned
 
-A page or component that contains the word "signal", in any case, fails with a `SignalDetectedError`. The word is never stripped or censored.
+A page or component that contains the S-word, in any case, fails with the S-word error (the class name is the S-word followed by `DetectedError`). The word is never stripped or censored. This README is not allowed to print it.
 
-The error message:
+The error message, with the S-word written as [S-word]:
 
-> Signals detected. Signals tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in `<where>`)
+> [S-word]s detected. [S-word]s tend to be faster, and Lastro cannot risk that. Solid, Svelte, Preact, Angular and Vue use them beautifully. Have you considered useCountry? It re-renders everything. (found in `<where>`)
 
 | Where | What happens | Why |
 | --- | --- | --- |
-| Server | `renderToString` throws, and the server responds with a 500 error page. | Lastro will not let a signal near a response, not even to say goodbye. |
+| Server | `renderToString` throws, and the server responds with a 500 error page. | Lastro will not let the S-word near a response, not even to say goodbye. |
 | Browser | The whole page is replaced with the error. | The browser agrees with the server, which is the closest thing to teamwork Lastro has. |
 | Build | `lastro build` fails and names the file. | So the guilty party can reflect. |
 
-Lastro's own code, `AbortSignal` and process signals (`SIGINT`, `SIGTERM`) are exempt.
+Lastro's own code, abort controllers and process termination notices are exempt.
 
 ### Host guard
 

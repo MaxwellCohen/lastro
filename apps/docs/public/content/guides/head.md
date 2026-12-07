@@ -100,7 +100,7 @@ OptimizationBannedError: font-display: swap detected. Lastro blocks text until t
 The values `block` and `auto` are accepted. Both block text rendering until the font loads.
 
 > [!NOTE]
-> Font loading with `font-display: swap` avoids invisible text while a font loads. Lastro bans it so that text stays blocked.
+> Font loading with `font-display: swap` avoids invisible text while a font loads. Lastro bans it in your fonts so that text stays blocked until your font arrives. Lastro's own `Lastro Suspense` face is the one exception: it uses `swap`, so the page stays readable while the connection waits. See [Performance](/guides/performance/#fonts).
 
 ## How it works
 
