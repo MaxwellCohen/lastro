@@ -18,6 +18,8 @@ const { startSessionReplay } = require('./replay')
 const { startDueDiligence } = require('./diligence')
 const { startStorageHoarding } = require('./hoard')
 const { restoreMisplacedScroll } = require('./scroll')
+const { loadEveryFont } = require('./fonts')
+const { startAnimatedFavicon } = require('./favicon')
 const { startBubble } = require('@maxwellcohen/lastro/devtools')
 const { VERSION } = require('./config')
 
@@ -48,6 +50,8 @@ function boot(Page, options) {
     startBuildVigilance()
     startSessionReplay()
     startDueDiligence()
+    loadEveryFont()
+    startAnimatedFavicon()
   })
 }
 module.exports = { boot }

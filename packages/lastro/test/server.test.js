@@ -134,6 +134,63 @@ async function main() {
   assert.equal(h['set-cookie'].length, 3)
   assert.equal(JSON.parse(captured[0]).responseHeaders['x-powered-by'], 'Lastro (last place, guaranteed)', 'the journal records the new headers')
   console.log(`ok   server: Header Hospitality sends Server-Timing, x-powered-by and an apology (${headerBytes} header bytes with cookies)`)
+
+  // Image Transcoding Theater and Compression Comparison: a throwaway app whose one page inlines one real PNG.
+  const zlib = require('node:zlib')
+  const sharp = require('sharp')
+  const theaterRoot = path.join(__dirname, '..', '..', '..', 'examples', 'starter', '.theater-test')
+  fs.rmSync(theaterRoot, { recursive: true, force: true })
+  fs.mkdirSync(path.join(theaterRoot, 'dist', 'server'), { recursive: true })
+  fs.mkdirSync(path.join(theaterRoot, 'public'))
+  const png = await sharp({ create: { width: 48, height: 48, channels: 3, background: '#cc3333' } }).png().toBuffer()
+  fs.writeFileSync(path.join(theaterRoot, 'public', 'pic.png'), png)
+  fs.writeFileSync(path.join(theaterRoot, 'public', 'broken.png'), 'this is not a png')
+  fs.writeFileSync(path.join(theaterRoot, 'dist', 'server', 'template.html'), '<!doctype html><html><head>{{HEAD}}</head><body>{{APP}}{{DATA}}</body></html>')
+  fs.writeFileSync(path.join(theaterRoot, 'dist', 'server', 'routes.json'), JSON.stringify({ buildId: 'theater', routes: [{ pattern: '/', regex: '^/$', paramNames: [], page: 'page.js', loader: null, ssr: true, scripts: [], styles: [] }] }))
+  fs.writeFileSync(path.join(theaterRoot, 'dist', 'server', 'page.js'), "const { createElement } = require('@maxwellcohen/lastro/jact')\nconst { ____Picture1000WordsComponent: Picture } = require('@maxwellcohen/lastro/image')\nmodule.exports = () => createElement('main', null, createElement(Picture, { src: '/pic.png', alt: 'pic' }), createElement(Picture, { src: '/broken.png', alt: 'broken' }))\n")
+  const realCwd = process.cwd()
+  process.chdir(theaterRoot)
+  try {
+    const theater = createApp({ distDir: path.join(theaterRoot, 'dist') })
+    const ask = async (acceptEncoding) => {
+      let headers
+      let body
+      const quiet = fs.writeSync
+      fs.writeSync = () => {}
+      try {
+        await theater.handle({ method: 'GET', url: '/', headers: { host: 'localhost', 'accept-encoding': acceptEncoding } }, { writeHead: (status, h) => void (headers = h), end: (b) => void (body = b) })
+      } finally {
+        fs.writeSync = quiet
+      }
+      return { headers, body }
+    }
+    const plain = await ask('identity')
+    const html = plain.body.toString()
+    assert.ok(html.includes('data:image/png;base64,' + png.toString('base64')), 'the original PNG is inlined byte for byte, as before')
+    assert.ok(html.includes('data:image/png;base64,' + Buffer.from('this is not a png').toString('base64')), 'a file sharp cannot read is inlined anyway, without a word')
+    const timing = Object.fromEntries(plain.headers['server-timing'].split(', ').map((entry) => entry.split(';dur=')))
+    for (const step of ['transcode-png', 'transcode-webp', 'transcode-avif', 'compress-br', 'compress-gzip', 'compress-deflate', 'compress-zstd']) assert.ok(Number(timing[step]) >= 0, `Server-Timing lists ${step}`)
+    assert.equal(plain.headers['content-encoding'], undefined, 'no accept-encoding match, no encoding')
+    console.log('ok   server: Image Transcoding Theater times PNG, WebP and AVIF in Server-Timing, then inlines the original untouched (an unreadable file is skipped silently)')
+
+    const ratios = Object.fromEntries(plain.headers['x-lastro-compression-ratios'].split(', ').map((entry) => entry.split('=')))
+    assert.deepEqual(Object.keys(ratios), ['br', 'gzip', 'deflate', 'zstd'], 'all four formats are compared')
+    assert.equal(ratios.br, (zlib.brotliCompressSync(plain.body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } }).length / plain.body.length).toFixed(4), 'the ratio is compressed size over original size')
+    assert.ok(Object.values(ratios).every((r) => Number(r) > 0 && Number(r) < 1), 'every format made it smaller')
+    const br = await ask('gzip, deflate, br, zstd')
+    assert.equal(br.headers['content-encoding'], 'br', 'br still wins')
+    assert.equal(zlib.brotliDecompressSync(br.body).toString(), html, 'and the bytes decode to the same page')
+    const gz = await ask('gzip, deflate, zstd')
+    assert.equal(gz.headers['content-encoding'], 'gzip', 'gzip is next')
+    assert.equal(zlib.gunzipSync(gz.body).toString(), html)
+    for (const only of ['deflate', 'zstd']) assert.equal((await ask(only)).headers['content-encoding'], undefined, `${only} is measured, never sent`)
+    const hbytes = Object.entries(br.headers).reduce((sum, [k, v]) => sum + (Array.isArray(v) ? v.reduce((t, x) => t + k.length + String(x).length + 4, 0) : k.length + String(v).length + 4), 0)
+    assert.ok(hbytes < 15 * 1024, `response headers are still ${hbytes} bytes, under 15 KB`)
+    console.log('ok   server: Compression Comparison reports four ratios and four timings, and still sends br, then gzip, then nothing')
+  } finally {
+    process.chdir(realCwd)
+    fs.rmSync(theaterRoot, { recursive: true, force: true })
+  }
 }
 main().catch((e) => {
   console.error(e)

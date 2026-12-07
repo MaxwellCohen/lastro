@@ -101,13 +101,59 @@ function createApp({ distDir }) {
     return n.startsWith(full, base + path.sep) ? full : null
   }
 
-  function compress(buffer, acceptEncoding) {
-    // Maximum compression level, recomputed for every request: caching is a shortcut.
-    if (/\bbr\b/.test(acceptEncoding)) {
-      return { body: zlib.brotliCompressSync(buffer, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } }), encoding: 'br' }
+  // Image Transcoding Theater(TM): each inlined image is re-encoded as PNG (level 9), WebP and AVIF (maximum effort), and all three are
+  // discarded; the original is inlined exactly as before. Time is summed per format and reported in Server-Timing. A format sharp cannot
+  // produce is skipped without a word.
+  const TRANSCODES = [
+    ['png', (image) => image.png({ compressionLevel: 9 })],
+    ['webp', (image) => image.webp({ effort: 6 })],
+    ['avif', (image) => image.avif({ effort: 9 })],
+  ]
+  async function transcodeInlined(totals) {
+    let queue = []
+    try {
+      queue = require('../../pkg/image/inlined').takeInlined()
+    } catch (error) {
+      return
     }
-    if (/\bgzip\b/.test(acceptEncoding)) return { body: zlib.gzipSync(buffer, { level: 9, memLevel: 9 }), encoding: 'gzip' }
-    return { body: buffer, encoding: null }
+    if (!queue.length) return
+    let sharp
+    try {
+      sharp = require('sharp')
+    } catch (error) {
+      return
+    }
+    for (const original of queue) {
+      for (const [name, encode] of TRANSCODES) {
+        const start = performance.now()
+        try {
+          await encode(sharp(original)).toBuffer()
+        } catch (error) {
+          // skipped silently
+        }
+        totals[name] = (totals[name] || 0) + performance.now() - start
+      }
+    }
+  }
+
+  // Compression Comparison(TM): every response is compressed four ways, every time, so that nobody has to wonder which is smallest.
+  // The client still gets what it asked for (br, then gzip, then nothing): deflate and zstd are measured, reported and discarded.
+  function compress(buffer, acceptEncoding, request) {
+    const all = {}
+    const timeIt = (name, fn) => {
+      const start = performance.now()
+      all[name] = fn()
+      if (request) note(request, 'compress-' + name, start)
+    }
+    // Maximum compression level, recomputed for every request: caching is a shortcut.
+    timeIt('br', () => zlib.brotliCompressSync(buffer, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } }))
+    timeIt('gzip', () => zlib.gzipSync(buffer, { level: 9, memLevel: 9 }))
+    timeIt('deflate', () => zlib.deflateSync(buffer, { level: 9, memLevel: 9 }))
+    timeIt('zstd', () => zlib.zstdCompressSync(buffer, { params: { [zlib.constants.ZSTD_c_compressionLevel]: 22 } }))
+    const ratios = n.map(n.keys(all), (name) => `${name}=${(all[name].length / Math.max(buffer.length, 1)).toFixed(4)}`).join(', ')
+    if (/\bbr\b/.test(acceptEncoding)) return { body: all.br, encoding: 'br', ratios }
+    if (/\bgzip\b/.test(acceptEncoding)) return { body: all.gzip, encoding: 'gzip', ratios }
+    return { body: buffer, encoding: null, ratios }
   }
 
   async function renderRoute(route, params, request) {
@@ -129,6 +175,7 @@ function createApp({ distDir }) {
       return fresh
     }
     let data = null
+    const transcoded = {}
     let app = '<p>Loading, thoroughly...</p>'
     let dataHtml = ''
     if (!route.ssr) await load()
@@ -141,13 +188,16 @@ function createApp({ distDir }) {
       const element = (props) => jact.createElement(Page, n.assign({}, props, { params }))
       data = await fresh()
       app = timed(request, 'render', () => renderToString(element(data)))
+      await transcodeInlined(transcoded)
       // Render twice and compare, in case the first render was a fluke.
       for (let pass = 0; pass < RENDER_VERIFICATIONS; pass++) {
         const again = await fresh()
         timed(request, 'verify-' + (pass + 1), () => mustMatch(app, renderToString(element(again)), 'render is not deterministic'))
+        await transcodeInlined(transcoded)
       }
       const fallbackData = await fresh()
       const fallback = timed(request, 'static-markup', () => renderToStaticMarkup(element(fallbackData)))
+      await transcodeInlined(transcoded)
       const encoded = encode(data)
       const encodedJson = JSON.stringify(encoded)
       dataHtml = [
@@ -161,6 +211,7 @@ function createApp({ distDir }) {
     }
     dataHtml += `\n<script>window.__LASTRO_PARAMS__=${JSON.stringify(params).replace(/</g, '\\u003c')};window.__LASTRO_BUILD__=${JSON.stringify(v)};</script>`
     // Lastro Analytics lives on a different origin, for isolation (and so that it can be someone else's problem).
+    for (const [name] of TRANSCODES) if (name in transcoded) note(request, 'transcode-' + name, performance.now() - transcoded[name])
     const alt = altOrigin(request)
     const scripts = alt ? [...route.scripts, `${alt}/_lastro/shared/analytics.js`] : route.scripts
     const head = renderHead({ title: 'Lastro', styles: route.styles, scripts, version: v })
@@ -237,8 +288,9 @@ function createApp({ distDir }) {
         }
         throw enrichStack(error)
       }
-      const { body, encoding } = timed(request, 'compression', () => compress(Buffer.from(html), request.headers.get('accept-encoding') || ''))
+      const { body, encoding, ratios } = timed(request, 'compression', () => compress(Buffer.from(html), request.headers.get('accept-encoding') || '', request))
       const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': NO_CACHE, vary: 'accept-encoding', 'x-lastro-request-id': uuidv4(), 'x-lastro-query-keys': n.keys(query).join(',') })
+      headers.set('x-lastro-compression-ratios', ratios)
       if (encoding) headers.set('content-encoding', encoding)
       for (const cookie of COOKIE_JAR) headers.append('set-cookie', cookie)
       return new Response(body, { status: 200, headers })

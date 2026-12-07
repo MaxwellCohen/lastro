@@ -84,9 +84,21 @@ A plain `<img src alt>` with none of these attributes is allowed.
 
 ## How it works
 
-1. **On the server**, the component re-reads the original file from disk on every render and inlines it as a `data:` URI containing the full base64 text. The `<img>` also carries a `data-lastro-src` attribute with the real path.
+1. **On the server**, the component re-reads the original file from disk on every render and inlines it as a `data:` URI containing the full base64 text. The `<img>` also carries a `data-lastro-src` attribute with the real path. Before the response is sent, the server also re-encodes each inlined image as PNG, WebP and AVIF and discards the results; see [Transcoding](#transcoding).
 2. **In the browser**, the page renders again from scratch, so the `<img>` first points at the original `src`. After mounting, the component fetches `src?v=<timestamp>` with `cache: 'no-store'`, creates a blob URL from the response and swaps it in. The blob URL is revoked when the component unmounts.
 3. **In a static export** there is no server to inline anything, so only the browser steps run.
+
+## Transcoding
+
+For every image it inlines, the server re-encodes the original with `sharp`: PNG at compression level 9, then WebP and AVIF at maximum effort. It discards all three and inlines the original, so the page is byte-for-byte what it was before. Lastro calls this Image Transcoding Theater™. This happens on every render, and a server build renders each page 7 times.
+
+| Format | Setting | Reported as | Why |
+| --- | --- | --- | --- |
+| PNG | Compression level 9 | `transcode-png` | The original is probably already a PNG, but it should be sure. |
+| WebP | Effort 6 | `transcode-webp` | Modern formats are banned, so they are only produced. |
+| AVIF | Effort 9 | `transcode-avif` | The slowest of the three, which is the best argument for it. |
+
+The three times appear in the `Server-Timing` header, summed over the request. A format that `sharp` cannot encode, or a file it cannot read, is skipped without a message. See [Performance](/guides/performance/#image-transcoding).
 
 ## Other banned optimizations
 

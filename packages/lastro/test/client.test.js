@@ -293,6 +293,136 @@ async function main() {
   const babelOut = Babel.transform("'use strict'; exports.a = typeof this;", { presets: ['env'], sourceType: 'script', compact: false, comments: true }).code
   assert.ok(!/__esModule|Object\.defineProperty\(exports/.test(babelOut), 'script mode does not touch exports')
   console.log('ok   registry: modules are transpiled again with Babel (script mode, no semantic change); missing Babel runs the original and says so')
+
+  // Font Completeness: the build copies and declares every WOFF2 Fontsource ships; the client loads each declared face, one at a time.
+  const fontDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lastro-fonts-'))
+  writeSharedAssets(fontDir, '/_lastro', 'abc123')
+  const fontsource = path.dirname(require.resolve('@fontsource/roboto/package.json', { paths: [path.join(__dirname, '..')] }))
+  const shipped = fs.readdirSync(path.join(fontsource, 'files')).filter((f) => f.endsWith('.woff2'))
+  const copied = fs.readdirSync(path.join(fontDir, 'shared', 'fonts'))
+  const baseCss = fs.readFileSync(path.join(fontDir, 'shared', 'base.css'), 'utf8')
+  assert.equal(shipped.length, 84, 'Fontsource ships 84 WOFF2 files for Roboto')
+  for (const file of shipped) {
+    assert.ok(copied.includes(file), `${file} is copied`)
+    assert.ok(baseCss.includes(`/_lastro/shared/fonts/${file}?v=abc123")`), `${file} is declared, versioned`)
+  }
+  for (const legacy of ['roboto-400.woff2', 'roboto-700.woff2', 'roboto-400i.woff2']) assert.ok(copied.includes(legacy) && baseCss.includes(`fonts/${legacy}"`), `${legacy} keeps working`)
+  const faceRules = baseCss.match(/@font-face\{[^}]*\}/g).filter((rule) => rule.includes('"Lastro Sans"'))
+  assert.equal(faceRules.length, 87, 'eighty-four new faces and the original three')
+  assert.ok(faceRules.every((rule) => rule.includes('font-display:block')), 'every face blocks')
+  const fresh = faceRules.filter((rule) => rule.includes('unicode-range:'))
+  assert.equal(fresh.length, 84, 'every new face carries the unicode-range Fontsource gave it')
+  const unicode = JSON.parse(fs.readFileSync(path.join(fontsource, 'unicode.json'), 'utf8'))
+  const latinExt = faceRules.find((rule) => rule.includes('roboto-latin-ext-300-italic.woff2'))
+  assert.ok(latinExt.includes('font-weight:300;font-style:italic') && latinExt.includes('unicode-range:' + unicode['latin-ext']), 'weight, style and range come from Fontsource')
+  assert.ok(baseCss.indexOf('roboto-latin-400-normal.woff2') < baseCss.indexOf('fonts/roboto-400.woff2'), 'the original three are declared last, so they still win')
+  fs.rmSync(fontDir, { recursive: true, force: true })
+
+  const { declaredFaces, loadEveryFont, firstCodePoint } = require('../src/client/fonts')
+  const fakeFaces = faceRules.map((rule) => ({ family: '"Lastro Sans"', weight: /font-weight:(\d+)/.exec(rule)[1], style: /font-style:(\w+)/.exec(rule)[1], unicodeRange: (/unicode-range:([^}]+)/.exec(rule) || [])[1] || 'U+0-10FFFF' }))
+  fakeFaces.push({ family: 'Lastro Suspense', weight: 'normal', style: 'normal', unicodeRange: 'U+0-10FFFF' })
+  const loads = []
+  let loading = 0
+  let overlap = false
+  const fakeFonts = {
+    forEach: (fn) => fakeFaces.forEach(fn),
+    load: (font, text) => {
+      loads.push([font, text])
+      if (++loading > 1) overlap = true
+      return new Promise((resolve) => setImmediate(() => (loading--, resolve([]))))
+    },
+  }
+  assert.equal(declaredFaces(fakeFonts).length, 87, 'only Lastro Sans faces are listed')
+  assert.equal(firstCodePoint('U+0460-052F,U+1C80'), 0x460)
+  assert.equal(firstCodePoint('U+0000-00FF'), 32, 'a control character is not a sample')
+  const realFonts = Object.getOwnPropertyDescriptor(global, 'document')
+  global.document = { fonts: fakeFonts }
+  try {
+    const total = await new Promise((resolve) => loadEveryFont(resolve))
+    assert.equal(total, 87)
+  } finally {
+    if (realFonts) Object.defineProperty(global, 'document', realFonts)
+    else delete global.document
+  }
+  assert.equal(loads.length, 87, 'document.fonts.load() is called once per face')
+  assert.equal(overlap, false, 'one at a time: the next load starts after the last one finished')
+  assert.equal(loads[0][0], declaredFaces(fakeFonts)[0][0], 'in declaration order')
+  assert.ok(loads.some(([font, text]) => font === 'italic 300 16px "Lastro Sans"' && text === String.fromCharCode(0x100)), 'the sample character lies inside the face range (latin-ext starts at U+0100)')
+  console.log('ok   fonts: every woff2 is copied and declared with its own unicode-range; every face is loaded one at a time')
+
+  // Animated Favicon: a frame every 100 ms, one static frame under prefers-reduced-motion, a <link rel="icon"> made if missing.
+  const { startAnimatedFavicon, drawFrame, FRAME_MS, FRAMES } = require('../src/client/favicon')
+  function fakeElement(tagName) {
+    const attrs = {}
+    const el = { nodeType: 1, tagName, id: '', className: '', firstChild: null, nextSibling: null, parentNode: null, children: [] }
+    el.hasAttribute = (k) => k in attrs
+    el.getAttribute = (k) => attrs[k]
+    el.setAttribute = (k, v) => void (attrs[k] = String(v))
+    el.appendChild = (child) => {
+      const last = el.children[el.children.length - 1]
+      if (last) last.nextSibling = child
+      else el.firstChild = child
+      child.parentNode = el
+      el.children.push(child)
+      return child
+    }
+    return el
+  }
+  function faviconRun(reduced, withLink) {
+    const root = fakeElement('HTML')
+    const head = fakeElement('HEAD')
+    root.appendChild(head)
+    if (withLink) {
+      const link = fakeElement('LINK')
+      link.setAttribute('rel', 'icon')
+      head.appendChild(link)
+    }
+    const doc = { nodeType: 9, firstChild: root, createElement: (tag) => (tag === 'canvas' ? canvas : fakeElement(tag.toUpperCase())) }
+    let frames = 0
+    const calls = []
+    const canvas = { getContext: () => ({ clearRect: () => void calls.push('clear'), fillRect() {}, beginPath() {}, arc() {}, fill() {}, stroke() {} }), toDataURL: (type) => (calls.push(type), 'data:image/png;base64,' + ++frames) }
+    const timers = []
+    const real = { window: global.window, document: global.document, setInterval: global.setInterval }
+    global.window = { matchMedia: (q) => ({ matches: reduced && /reduce/.test(q) }) }
+    global.document = doc
+    global.setInterval = (fn, ms) => void timers.push({ fn, ms })
+    try {
+      startAnimatedFavicon()
+    } finally {
+      Object.assign(global, real)
+      if (real.window === undefined) delete global.window
+      if (real.document === undefined) delete global.document
+    }
+    const link = () => head.children.filter((c) => c.tagName === 'LINK')
+    return { timers, link, calls, frames: () => frames }
+  }
+  let fav = faviconRun(false, false)
+  assert.equal(fav.link().length, 1, 'a <link> is created when the page has none')
+  assert.equal(fav.link()[0].getAttribute('rel'), 'icon')
+  assert.equal(fav.timers.length, 1)
+  assert.equal(fav.timers[0].ms, FRAME_MS, 'every 100 ms')
+  assert.equal(FRAME_MS, 100)
+  assert.match(fav.link()[0].getAttribute('href'), /^data:image\/png;base64,1$/, 'the first frame is set straight away')
+  fav.timers[0].fn()
+  fav.timers[0].fn()
+  assert.match(fav.link()[0].getAttribute('href'), /base64,3$/, 'each tick redraws and sets a new data URL')
+  assert.ok(fav.calls.includes('image/png'), 'exported as PNG')
+  fav = faviconRun(false, true)
+  assert.equal(fav.link().length, 1, 'an existing <link rel="icon"> is reused')
+  assert.match(fav.link()[0].getAttribute('href'), /^data:image\/png/)
+  fav = faviconRun(true, false)
+  assert.equal(fav.timers.length, 0, 'no timer under prefers-reduced-motion')
+  assert.equal(fav.frames(), 1, 'exactly one static frame')
+  assert.match(fav.link()[0].getAttribute('href'), /^data:image\/png/)
+  const spans = []
+  for (const tick of [0, 1, FRAMES]) {
+    const rects = []
+    drawFrame({ clearRect() {}, fillRect: (x) => void rects.push(x), beginPath() {}, arc() {}, fill() {}, stroke() {} }, tick)
+    spans.push(rects[1])
+  }
+  assert.equal(spans[1] - spans[0], 1, 'the snail moves one pixel per frame')
+  assert.equal(spans[2], spans[0], 'and starts over from the left')
+  console.log('ok   favicon: redrawn every 100 ms as a PNG data URL on <link rel="icon"> (made if missing); one static frame under prefers-reduced-motion')
 }
 main().catch((e) => {
   console.error(e)

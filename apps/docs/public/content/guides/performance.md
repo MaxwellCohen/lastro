@@ -11,11 +11,14 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [CSS inlining](#css-inlining) | Links every stylesheet. Nothing is inlined. | A `<link>` gives the browser something to wait for. |
 | [CSS splitting](#css-splitting) | None. One global stylesheet holds every route's CSS. | Every page should know what every other page looks like, just in case. |
 | [Fonts](#fonts) | Self-hosts one font for itself, behind a font that takes three seconds to fail. No font API. | Typographic Suspense™. |
+| [Font completeness](#font-completeness) | Every Roboto WOFF2 file is declared and copied, and after hydration the page loads each face, one at a time, whether or not the page uses it. | Font Completeness™. |
 | [Concurrency](#concurrency) | One request at a time, in arrival order. | Single-File Line™. |
 | [Cookies](#cookies) | About 12 KB of cookies on every page, sent back with every request. | Cookie Jar™. |
 | [Memory](#memory) | Every discarded DOM tree is kept, up to 1,000 of them. | Memory Preservation™. |
 | [Loaders](#loaders) | The loader runs once per render, 7 times per request. | Loader Freshness™. |
 | [Headers](#headers) | `Server-Timing` lists every step, plus a 2 KB apology header. | Header Hospitality™. |
+| [Compression](#compression) | Every HTML response is compressed with Brotli, gzip, deflate and zstd, at maximum levels. The client gets the one it asked for. | Compression Comparison™. |
+| [Image transcoding](#image-transcoding) | Each inlined image is re-encoded as PNG, WebP and AVIF on the server, and all three results are discarded. | Image Transcoding Theater™. |
 | [Journaling](#journaling) | Every request is written to stdout, synchronously, with all its headers. | Request Journaling™. |
 | [Polling](#polling) | The page asks for a new build every 2 seconds, forever, and reloads if there is one. Each poll uploads the cookies. | Build Vigilance™. |
 | [Due diligence](#due-diligence) | After hydration, the page downloads every other route once, one at a time, and discards each response. In a server build each one renders 7 times. | Due Diligence™. |
@@ -25,6 +28,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 | [Console](#console) | Every hook call logs a deprecation warning. | Deprecation Notices™. |
 | [Scrolling](#scrolling) | Non-passive listeners that measure the page on every scroll, wheel and touch. | Scroll Supervision™. |
 | [Layout shift](#layout-shift) | The "Powered by Lastro" badge grows from nothing in 6 jumps over 3 seconds, after hydration, on every page load. | Badge Arrival™. |
+| [Favicon](#favicon) | The tab icon is redrawn every 100 ms: a snail crawling across a 32×32 canvas. | Animated Favicon™. |
 | [Caching](#caching) | None. Every response is `no-store`. | The answer may have changed since a moment ago. |
 | [Prefetching](#prefetching) | Banned. | Lastro fetches things when it gets to them. |
 | [Streaming](#streaming) | None. The response is sent whole. | Streaming would make the first byte early. |
@@ -61,11 +65,24 @@ There is no per-route stylesheet and no `styles-<n>.css` file. A stylesheet impo
 
 ## Fonts
 
-Lastro self-hosts one font, for itself. `shared/base.css` declares the family `Lastro Sans` from `@fontsource/roboto` (Latin, 400, 700 and 400 italic, as WOFF2 files copied into `_lastro/shared/fonts/`) with `font-display: block`. The files are not preloaded, because preloading is banned.
+Lastro self-hosts one font, for itself. `shared/base.css` declares the family `Lastro Sans` from `@fontsource/roboto` (Latin, 400, 700 and 400 italic, as WOFF2 files copied into `_lastro/shared/fonts/`, next to every other face; see [Font completeness](#font-completeness)) with `font-display: block`. The files are not preloaded, because preloading is banned.
 
 Ahead of it, `body` lists a second family, `Lastro Suspense`, also with `font-display: block`. Its file is `/__lastro/suspense.woff2`. The server waits three seconds and then answers `404`. Until then, text that would use the family is invisible. After the `404`, the browser falls back to `Lastro Sans`. Lastro calls this Typographic Suspense™. The request waits outside the [Single-File Line™](#concurrency), so it never delays another request. A static export points at the same URL. Most static hosts answer the `404` straight away, so the suspense is shorter there.
 
 There is no font API. The `fonts` option of `useHeadache` is checked against the bans and then ignored; `font-display: swap`, `optional` and `fallback` fail the build. See [Head management](/guides/head/#fonts). To use your own font, put the file in `public/` and write the `@font-face` rule in a CSS file you import. Use a URL that matches where `public/` is served, which includes the base path in a static export. Lastro will not preload it.
+
+## Font completeness
+
+Browsers download only the font faces a page uses. Lastro finds that incomplete. The build copies every `.woff2` file from `@fontsource/roboto` into `_lastro/shared/fonts/` (84 files: 7 subsets, 6 weights, 2 styles), and `shared/base.css` declares each one as a face of `Lastro Sans` with `font-display: block`. The `font-weight`, `font-style` and `unicode-range` of each face are read from Fontsource's own CSS files. The three original faces are still declared, after the new ones, so they still win wherever they apply. Lastro calls this Font Completeness™.
+
+After hydration, the page calls `document.fonts.load()` for every declared face of `Lastro Sans`, one at a time, each with a character from that face's `unicode-range`, so the browser downloads exactly that face. Every file is downloaded on every page, used or not.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Order | Faces load in declaration order. The next load starts when the previous one has finished or failed. | A parallel download is a speed-up. |
+| URLs | The new faces use `?v=<build id>`, so the server sends them as `immutable` for a year. The browser cache can answer, and the [module replay](#caching) does not apply to fonts. | Fonts are static files. Lastro waits for scripts, not for fonts it has already been paid for. |
+| Failure | A face that fails to load is logged and skipped. Text already on the page is not affected. | A page that renders is the one promise. |
+| Rendering | With `font-display: block`, text that needs a face waits for it, as before. The extra loads run after hydration, so they delay nothing already visible. | Lastro is rude, never harmful. |
 
 ## Concurrency
 
@@ -105,9 +122,24 @@ Every response from `lastro start` carries three more headers. Lastro calls this
 | `x-powered-by` | `Lastro (last place, guaranteed)` | The visitor should know who to blame. |
 | `x-lastro-apology` | An apology of about 2 KB. | An apology that fits in one line is not sincere. |
 
-`Server-Timing` can list `queue` (the wait in the [Single-File Line™](#concurrency)), `manifest`, `template`, `loader-1` to `loader-7`, `clone-1` to `clone-7` (10 passes each), `render`, `verify-1` to `verify-5`, `static-markup`, `integrity` (24 rounds), `receipt` (72 rounds), `compression` and `total`. A step that did not run is absent, so a static file lists only `queue` and `total`. The rounds are timed as one step each, to leave room for the cookies.
+`Server-Timing` can list `queue` (the wait in the [Single-File Line™](#concurrency)), `manifest`, `template`, `loader-1` to `loader-7`, `clone-1` to `clone-7` (10 passes each), `render`, `verify-1` to `verify-5`, `static-markup`, `integrity` (24 rounds), `receipt` (72 rounds), `compression` and `total`. With [compression](#compression) and [image transcoding](#image-transcoding) it also lists `compress-br`, `compress-gzip`, `compress-deflate`, `compress-zstd`, and, on pages that inline an image, `transcode-png`, `transcode-webp` and `transcode-avif`. A step that did not run is absent, so a static file lists only `queue` and `total`. The rounds are timed as one step each, to leave room for the cookies.
 
-The three [Cookie Jar™](#cookies) cookies are about 12 KB, so headers sit at about 14.5 KB for a page. Node refuses headers over 16 KB, and Lastro is rude, never harmful, so a test fails above 15 KB. The headers also appear in the [journal](#journaling).
+The three [Cookie Jar™](#cookies) cookies are about 12 KB, so headers sit at about 14.7 KB for a page, with the compression ratios and timings included. Node refuses headers over 16 KB, and Lastro is rude, never harmful, so a test fails above 15 KB. The headers also appear in the [journal](#journaling).
+
+## Compression
+
+The server compresses every HTML response four ways, on every request: Brotli (quality 11), gzip (level 9), deflate (level 9) and zstd (level 22, the maximum). It then sends the one the browser asked for, with the same preference as before: Brotli, then gzip, then no compression. The bytes sent are unchanged. Deflate and zstd are measured and discarded. Lastro calls this Compression Comparison™.
+
+| Output | What it contains | Why |
+| --- | --- | --- |
+| `Server-Timing` | `compress-br`, `compress-gzip`, `compress-deflate` and `compress-zstd`, each with its own duration. | Four compressors should each be able to say how long they took. |
+| `x-lastro-compression-ratios` | `br=0.2100, gzip=0.2400, deflate=0.2400, zstd=0.2200`: compressed size divided by original size, to four places. | Someone should know which was smallest, even if nothing is done about it. |
+
+## Image transcoding
+
+When the server inlines an image as base64 (see [Images](/guides/images/#how-it-works)), it first re-encodes the original with `sharp`: PNG at compression level 9, then WebP at effort 6 and AVIF at effort 9, the maximum for each. All three results are discarded, and the original bytes are inlined as before. Each render does this again, so a page with one image is transcoded 21 times per request, 7 renders times 3 formats. Lastro calls this Image Transcoding Theater™.
+
+The time for each format, summed over the request, is reported in `Server-Timing` as `transcode-png`, `transcode-webp` and `transcode-avif`. If `sharp` cannot read or write a format, that format is skipped without a message, and the page is served unchanged. A page with no images lists no `transcode` steps.
 
 ## Journaling
 
@@ -132,6 +164,16 @@ The list of routes is `pages.json`, which the build writes next to the other cli
 ## Layout shift
 
 The "Powered by Lastro" badge is in the server HTML with `height: 0` and `overflow: hidden`. After hydration it grows to its full height in 6 jumps, one every 500 ms, so it finishes 3 seconds after hydration. Each jump pushes the page content down. The shift repeats on every page load. Lastro calls this Badge Arrival™. With `prefers-reduced-motion: reduce`, the badge appears in a single jump at the end of the 3 seconds. It never takes focus and never covers content. It just moves it.
+
+## Favicon
+
+After boot, the page redraws its tab icon every 100 ms: a snail crawling across a 32×32 canvas, exported with `canvas.toDataURL('image/png')` and set as the `href` of `<link rel="icon">`. If the page has no such link, Lastro creates one. Lastro calls this Animated Favicon™.
+
+| Detail | What happens | Why |
+| --- | --- | --- |
+| Reduced motion | Under `prefers-reduced-motion: reduce` the snail is drawn once, standing still, and no timer starts. | Lastro is rude, never harmful. |
+| Background tabs | The timer keeps running. Browsers throttle it in a hidden tab, which is their decision. | A tab nobody is looking at still has an icon. |
+| `/favicon.ico` | Still served, as the logo. The animated icon replaces it as soon as it is set. | Some requests are made before JavaScript. |
 
 ## Transpilation
 
@@ -203,7 +245,7 @@ Lastro sends each page whole. The server awaits the loader (seven times, see [Lo
 
 ## Early Hints
 
-Lastro sends no `Link` headers and no `103 Early Hints` response. The headers of an HTML response are `content-type`, `cache-control`, `vary`, `content-encoding` when compressed, `x-lastro-request-id`, `x-lastro-query-keys` and `content-length`. The server has no API for adding others.
+Lastro sends no `Link` headers and no `103 Early Hints` response. The headers of an HTML response are `content-type`, `cache-control`, `vary`, `content-encoding` when compressed, `x-lastro-request-id`, `x-lastro-query-keys`, `x-lastro-compression-ratios` and `content-length`. The server has no API for adding others.
 
 The assets are listed in the document instead, as render-blocking `<script>` and `<link>` tags, so the browser learns about them when it parses the head. Resource hints in your own markup are banned.
 

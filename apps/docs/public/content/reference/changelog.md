@@ -1,5 +1,13 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.13] - 2026-12-07
+
+### Added
+- Font Completeness™. The build now copies every `.woff2` file in `@fontsource/roboto` (84) into `_lastro/shared/fonts/` and declares each as a face of `Lastro Sans`, with `font-display: block` and the `font-weight`, `font-style` and `unicode-range` from Fontsource's own CSS. After hydration the page calls `document.fonts.load()` for every declared face, one at a time, so every file downloads on every page. The new faces are versioned with `?v=` and cacheable, and the three original faces are unchanged. See [Performance](/guides/performance/#font-completeness).
+- Image Transcoding Theater™. When the server inlines an image as base64, it first re-encodes it with `sharp` to PNG (level 9), WebP and AVIF (maximum effort), then discards all three and inlines the original, so the output is unchanged. `Server-Timing` lists `transcode-png`, `transcode-webp` and `transcode-avif`. A format that `sharp` cannot produce is skipped without a message. See [Images](/guides/images/#transcoding).
+- Compression Comparison™. Every HTML response is compressed with Brotli (quality 11), gzip (level 9), deflate (level 9) and zstd (level 22). The client still receives Brotli, gzip or nothing, as before, and the bytes are unchanged. `Server-Timing` lists `compress-br`, `compress-gzip`, `compress-deflate` and `compress-zstd`, and the new `x-lastro-compression-ratios` header lists all four ratios. See [Performance](/guides/performance/#compression).
+- Animated Favicon™. After boot, the favicon is redrawn every 100 ms: a snail crawling across a 32×32 canvas, set as a PNG data URL on `<link rel="icon">`, which is created if the page has none. Under `prefers-reduced-motion` one static frame is drawn and no timer starts. See [Performance](/guides/performance/#favicon).
+
 ## [0.0.12] - 2026-12-07
 
 ### Added

@@ -64,7 +64,7 @@ async function build({ root, csr, base: baseOption }) {
 
   const buildId = `${Date.now().toString(36)}-${uuidv4().slice(0, 8)}`
   const clientDir = csr ? path.join(dist, '_lastro') : path.join(dist, 'client')
-  const vendorScripts = writeSharedAssets(clientDir, urlRoot)
+  const vendorScripts = writeSharedAssets(clientDir, urlRoot, buildId)
 
   // Server graph: every route, compiled together so relative imports keep their layout.
   // In a static export the server graph only exists so that route loaders can name their static paths. It never ships.

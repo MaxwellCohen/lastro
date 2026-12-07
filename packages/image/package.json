@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-image",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "private": true,
   "description": "____Picture1000WordsComponent: a thousand words of base64, then the original again for good measure. (Private workspace package, shipped as @maxwellcohen/lastro/image.)",
   "license": "MIT",
