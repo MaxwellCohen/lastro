@@ -1,6 +1,6 @@
 Eight things `lastro start` does to every page it serves, and to a few URLs that are not pages: ETag Theater™, Middleware Parade™, Response Proofreading™, Sitemap Completeness™, Health Check™, HTML Padding™, Graceful Shutdown™ and Trailing Thoughts™.
 
-All eight run in the Node server, which means `lastro start` and `lastro dev` in server mode. None of them changes the page a visitor sees.
+All eight run in the Node server (`lastro start` and `lastro dev` in server mode). None of them changes the page a visitor sees. They change how long the visitor waits to see it.
 
 ## Prerequisites
 

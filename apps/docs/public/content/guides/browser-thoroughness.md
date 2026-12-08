@@ -1,4 +1,4 @@
-After the page has mounted, the browser keeps working. Lastro starts eight background features, one after the other, from `boot.js`. None of them delays the first paint, hides content, changes a pixel or sends anything off the page.
+After the page has mounted, the browser keeps working. Lastro starts eight background features, one after the other, from `boot.js`. None of them delays the first paint, hides content, changes a pixel or sends anything off the page. They just keep the tab busy, in case it was thinking of resting.
 
 ## Prerequisites
 

@@ -3,7 +3,7 @@
 
 # jQueasy
 
-jQueasy is Lastro's jQuery-shaped DOM library. Jact uses it to create, change and remove every node in the browser. The method names and chaining follow jQuery. jQuery is small, reliable and a pleasure to use, so use [jQuery](https://jquery.com). jQueasy keeps its shape and drops its speed.
+jQueasy is Lastro's jQuery-shaped DOM library. Jact uses it to create, change and remove every node in the browser. Method names and chaining follow jQuery. [jQuery](https://jquery.com) is small, reliable and still the right choice. jQueasy kept the silhouette and left the speed behind.
 
 This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/jqueasy` subpath.
 

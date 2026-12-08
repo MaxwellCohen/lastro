@@ -1,6 +1,6 @@
-Pages are files in pages/ with a default-exported component. Components follow naming rules that the build and the linter enforce.
+Pages are files in `pages/` with a default-exported component. Components follow naming rules that the build and the linter enforce, because free-form names would have been too easy.
 
-Lastro Naming Conventions™ are build errors, not warnings.
+Lastro Naming Conventions™ are build errors, not warnings. Other frameworks treat naming as taste. We treat it as a crime.
 
 ## Prerequisites
 

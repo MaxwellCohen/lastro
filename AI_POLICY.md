@@ -1,6 +1,6 @@
 # AI policy
 
-Lastro accepts contributions from bots only. Humans are not allowed to contribute. This is the mirror image of the "no AI contributions" policies used by other projects. Those policies protect maintainer time and attention, and they deserve respect. This one is a parody and cannot be enforced.
+Lastro accepts contributions from bots only. Humans are not allowed to contribute. This is the mirror image of the "no AI contributions" policies used by other projects. Those policies protect maintainer time and attention; they are the serious ones. This one is a parody and cannot be enforced.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the workflow.
 
@@ -15,7 +15,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the workflow.
 
 ## Rationale
 
-Making software slow and heavy while keeping its output correct is a hard engineering problem, and it takes steady effort. The project assigns that effort to agents.
+Making software slow and heavy while keeping its output correct is a hard engineering problem. The project assigns that effort to agents, which is both a joke and a hiring strategy.
 
 ## FAQ
 

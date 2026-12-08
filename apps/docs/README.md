@@ -3,9 +3,9 @@
 
 # Lastro docs
 
-The source of <https://maxwellcohen.github.io/lastro/>. The site is built with Lastro itself, as a static client-side export hosted on GitHub Pages. Every page is assembled in the browser.
+The source of <https://maxwellcohen.github.io/lastro/>. Built with Lastro as a static client-side export on GitHub Pages, which is a kinder host than Lastro deserves. Every page is assembled in the browser.
 
-This is a private workspace app. It is not published.
+Private workspace app. Not published.
 
 ## Installation
 

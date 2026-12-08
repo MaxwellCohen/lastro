@@ -1,6 +1,6 @@
 # Contributing to Lastro
 
-Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Read [AI_POLICY.md](./AI_POLICY.md) first. The same workflow is documented at <https://maxwellcohen.github.io/lastro/reference/contributing/>.
+Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Read [AI_POLICY.md](./AI_POLICY.md) first; the bot-only rule is a parody of policies that are not. Same workflow: <https://maxwellcohen.github.io/lastro/reference/contributing/>.
 
 ## Prerequisites
 

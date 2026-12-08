@@ -1,4 +1,4 @@
-Lastro manages the document head with one hook, useHeadache. It sets the page title and description in the browser, after the page has hydrated, and refuses every resource hint and script optimization.
+Lastro manages the document head with one hook, `useHeadache`. It sets the page title and description in the browser, after hydration, and refuses every resource hint. Helmet, `unhead` and Next's Metadata API do this earlier and with less drama.
 
 ## Prerequisites
 

@@ -1,6 +1,4 @@
-`lastro start` serves a `sitemap.xml` and a `robots.txt`, and a static export has neither. Lastro generates no `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. This guide covers each one and what you can do by hand.
-
-The topics here are the ones a search engine, a link preview, a crawler or an AI agent cares about.
+`lastro start` serves a `sitemap.xml` and a `robots.txt`. A static export has neither. Lastro generates no `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. Frameworks with metadata APIs and agent docs exist; this guide covers what Lastro skips and what you can do by hand.
 
 ## Prerequisites
 

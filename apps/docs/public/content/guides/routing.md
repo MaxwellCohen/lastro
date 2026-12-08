@@ -1,4 +1,4 @@
-Lastro routes are files in pages/, params come from useParamedic, and every link is a ___ChainComponent that replaces the whole document.
+Lastro routes are files in `pages/`, params come from `useParamedic`, and every link is a `___ChainComponent` that replaces the whole document. React Router and friends already do client navigation; we reload out of commitment.
 
 ## Prerequisites
 

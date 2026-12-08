@@ -7,7 +7,7 @@
 
 **Last place, guaranteed. Ships zero speed by default.**
 
-Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It does so as slowly and as heavily as it responsibly can. It is also a parody.
+Lastro is a working SSR + CSR meta-framework built to finish last on every benchmark. Pages render. Links navigate. The suite validates. It is also a parody, and the punchline is Lastro. For a real project, use something else.
 
 ## Installation
 
@@ -170,7 +170,7 @@ lastro eject     # a refusal
 
 ## Why not React or jQuery?
 
-React is fast. Its virtual DOM updates only what changed, and concurrent rendering keeps the page responsive. Both would have cost Lastro last place, so Jact rebuilds the whole tree on every update and renders synchronously.
+React is fast. [Preact](https://preactjs.com) is fast and small. Both would have cost Lastro last place, so Jact rebuilds the whole tree on every update and renders synchronously. Solid and Svelte would have been worse for our rankings, which is why the S-word is banned.
 
 jQuery is small, reliable and a pleasure to use. Use [jQuery](https://jquery.com). jQueasy keeps the shape of its API and drops the speed. See the [jQueasy guide](https://maxwellcohen.github.io/lastro/guides/jqueasy/).
 

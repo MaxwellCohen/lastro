@@ -1,4 +1,4 @@
-Lastro ships four batteries as subpaths of `@maxwellcohen/lastro`: global state, internationalisation, form validation and a fetch wrapper. Each one works. Each one does the work more than once, on purpose. None of them has a dependency, makes a request of its own, or sends anything anywhere.
+Lastro ships four batteries as subpaths of `@maxwellcohen/lastro`: global state, internationalisation, form validation and a fetch wrapper. They work. They also do the work more than once, on purpose. Libraries such as Zustand, Vue I18n, Zod and the platform `fetch` already cover these jobs with less ceremony. None of Lastro's four has a dependency, makes a request of its own, or sends anything anywhere.
 
 ## Prerequisites
 

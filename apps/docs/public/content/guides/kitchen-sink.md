@@ -1,6 +1,6 @@
-One app, six routes, and every user-facing part of Lastro in it: `examples/kitchen-sink`, with a browser test that clicks through all of it.
+One app, six routes, every user-facing part of Lastro: `examples/kitchen-sink`, plus a browser test that clicks through all of it.
 
-The other examples show one feature each. This one shows that the features work in the same app: Jact state beside a store, a controlled input beside form validation, a loader beside translations, and an image beside a health check. If the pieces disagree, this is where they find out.
+The other examples show one feature each. This one stuffs them into the same app — Jact state beside a store, a controlled input beside form validation, a loader beside translations, an image beside a health check — and waits to see which piece complains first.
 
 ## Prerequisites
 

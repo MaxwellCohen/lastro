@@ -2,7 +2,7 @@
 import $ from '@maxwellcohen/lastro/jqueasy'
 ```
 
-jQueasy is the jQuery-shaped DOM library that Jact uses to create, change and remove every node in the browser. Its method names and chaining follow jQuery. The guide version of this page is [jQueasy](/guides/jqueasy/).
+jQueasy is the jQuery-shaped DOM library Jact uses to create, change and remove every node in the browser. [jQuery](https://jquery.com) remains the better library; this one borrowed the silhouette. Guide: [jQueasy](/guides/jqueasy/).
 
 The module exports a function. `require('@maxwellcohen/lastro/jqueasy')` returns `$`, and the same function is also available as `$.$`, `$.jQueasy` and `$.default`. It needs a DOM, so call it from `useCause`, event handlers or browser scripts.
 

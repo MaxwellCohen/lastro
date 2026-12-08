@@ -1,4 +1,4 @@
-Lastro's small packages gained nine habits that nothing asked for. Each one is bounded, runs where this guide says it runs, and leaves the rendered DOM as it was. This guide lists them, with their caps, their costs and the way to see them.
+Lastro's small packages gained nine habits that nothing asked for. Each one is bounded, runs where this guide says and leaves the rendered DOM alone. Caps, costs and how to notice them are below.
 
 ## Prerequisites
 
