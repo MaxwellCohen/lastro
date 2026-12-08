@@ -3,16 +3,10 @@
 name: release
 
 on:
-  workflow_dispatch:
-    inputs:
-      bump:
-        description: 'Version bump before publishing ("none" publishes the version already on main)'
-        type: choice
-        options: [none, patch, minor, major]
-        default: none
+  workflow_dispatch: # stages the version already on main; bump it in a PR first (pnpm release patch)
 
 permissions:
-  contents: write # push the bump commit and tag
+  contents: read
   id-token: write # npm trusted publishing
 
 concurrency:
@@ -41,22 +35,12 @@ jobs:
         env:
           npm_config_onnxruntime_node_install_cuda: skip
 
-      - name: Bump version
-        if: inputs.bump != 'none'
-        run: |
-          node scripts/release.cjs ${{ inputs.bump }}
-          version=$(node -p "require('./packages/lastro/package.json').version")
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Release $version"
-          git push origin HEAD:main
-
       - name: Stage publish
         working-directory: packages/lastro
         run: |
           version=$(node -p "require('./package.json').version")
           if npm view "@maxwellcohen/lastro@$version" version >/dev/null 2>&1; then
-            echo "::error::@maxwellcohen/lastro@$version is already on npm. Pick a bump."
+            echo "::error::@maxwellcohen/lastro@$version is already on npm. Bump the version in a PR first."
             exit 1
           fi
           npm stage publish --access public
