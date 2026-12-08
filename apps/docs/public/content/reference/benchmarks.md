@@ -1,4 +1,4 @@
-Benchmark results for Lastro, measured with the e18e framework-tracker suite. Lastro was last on 183 of the 191 metrics compared, and every framework named below beat it on at least one of them.
+Benchmark results for Lastro, measured with the e18e framework-tracker suite. Lastro was last on 183 of the 191 metrics compared. Every framework named below beat it, often by enough that the table feels personal.
 
 ## Methodology
 
@@ -43,13 +43,13 @@ The install-size numbers (`node_modules` size, dependency install size and the d
 
 ### Notes on the leaders
 
-- **Astro** led every paint, interaction, transfer-size and SSR throughput row. Sending a few kilobytes and answering a click in about a millisecond is excellent engineering.
-- **Solid** had the fastest builds and dev server startup, and needs only three core production dependencies. Its warm build is as fast as its cold build.
-- **React Router** has the fastest install, and its small dependency set shows careful choices.
-- **SvelteKit** has the smallest `node_modules` and the fewest duplicate dependencies.
-- **Pracht** has the smallest starter install size.
-- **Void** vendors no core-js at all.
-- **Next.js** supports the oldest Node.js version of any framework on the tracker.
+- **Astro** led every paint, interaction, transfer-size and SSR throughput row. A few kilobytes and a sub-millisecond click is what competence looks like.
+- **Solid** had the fastest builds and dev server startup, with three core production dependencies. Its warm build is as fast as its cold build. Lastro's warm build is a cold build in denial.
+- **React Router** has the fastest install. Small dependency set, no drama.
+- **SvelteKit** has the smallest `node_modules` and the fewest duplicate dependencies. Lastro treats duplicates as a feature.
+- **Pracht** has the smallest starter install size. Lean enough that Lastro's dependency list looks like a dare.
+- **Void** vendors no core-js at all. Lastro vendors enough for a museum.
+- **Next.js** supports the oldest Node.js version on the tracker. Lastro requires the newest and still loses.
 
 ### Metrics where Lastro was not last
 

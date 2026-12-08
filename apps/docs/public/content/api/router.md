@@ -33,12 +33,40 @@ function ___ChainComponent(props: {
 1. `beforeNavigate(href)` from [thoroughness](/api/thoroughness/) audits the DOM. This takes 40 snapshots, 12 clone passes and a layout audit of every table row.
 2. Your `onClick` runs.
 3. The navigation is handled by Lastro only if all of these hold: the event was not default-prevented, it was a primary-button click (`which === 1`), no modifier key (meta, ctrl, shift, alt) was held, the link has no `target`, and the URL has the same origin as the current page. Otherwise the browser navigates in its usual way.
-4. For a handled click, Lastro calls `event.preventDefault()`, then requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives.
+4. For a handled click, Lastro calls `event.preventDefault()` and waits 300 ms (see [Chain Hesitation](#chain-hesitation)). Then it requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives.
 5. If the status is not `200`, Lastro calls `window.location.assign(href)`.
-6. Otherwise Lastro calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
+6. Otherwise Lastro saves the current scroll position (see [Scroll Misrestoration™](#scroll-misrestoration)), calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
+
+#### Chain Hesitation
+
+A handled click waits 300 ms before navigating, in case it was a mistake. The wait is a single `setTimeout`.
+
+| Case | Result | Why |
+| --- | --- | --- |
+| Plain click or Enter on the link | The link gets `aria-busy="true"` and `cursor: progress` for 300 ms, then navigates. | It might have been a mistake. |
+| A second click on a handled link during the wait | Navigates at once, to the link clicked. The first timer is cancelled. | The second click settles it. |
+| Modifier click, middle click, `target`, cross-origin link, default-prevented click | Not intercepted and not delayed. | Lastro is rude, never harmful. |
+| Navigation starts | `aria-busy` is set to `false` and the previous `cursor` is restored. | Everything is given back. |
+| Hidden tab | Unchanged. The click was the user's. | The user was here a moment ago. |
+
+The pre-navigation audit and your `onClick` run at click time, before the wait. See [Runtime courtesies](/guides/runtime-courtesies/#chain-hesitation).
+
+#### Scroll Misrestoration
+
+Before the document is replaced, Lastro stores the current scroll position as a fraction of the page height (`scrollY` divided by the document's `scrollHeight`) in `sessionStorage` under `lastro:scroll`, with the path it was headed for. Once the new page has mounted, it is scrolled to that fraction of its own height, though the position belonged to another page. The jump is clamped: the restored offset is at most 120 px of scroll, and it is kept so that the new page's first heading (its `h1`, else its main content) stays at least partly on screen, 16 px of it.
+
+| Case | Result | Why |
+| --- | --- | --- |
+| Normal click | The new page scrolls to the old fraction, clamped to 120 px and to the first heading, with `behavior: 'smooth'`. | We restored your scroll position. It was on another page. |
+| `prefers-reduced-motion: reduce` | Nothing is saved or restored, and the page starts at the top. | Lastro is rude, never harmful. |
+| Link with a `#hash` | Nothing is saved. The browser scrolls to the anchor. | A destination was given. |
+| Back and forward | Nothing is saved or applied. The browser restores its own position. | The history is not Lastro's to rewrite. |
+| Storage blocked or full | Nothing is restored. The navigation is unaffected. | The page still arrives. |
+
+The saved value is used once, and only if the new page's path matches the one saved.
 
 > [!NOTE]
-> Cross-origin links, modified clicks and links with a `target` are not intercepted, and navigate normally. These links still run the pre-navigation audit.
+> Cross-origin links, modified clicks and links with a `target` still run the pre-navigation audit before the browser navigates.
 
 **Throws** `OptimizationBannedError` with `Prefetching is cheating. <Chain> always does a full page reload, as nature intended.` when a prop is one of `prefetch`, `data-prefetch`, `prefetchOnHover`, `prefetchOnViewport`, `prefetchOnView` or `viewportPrefetch` (case-insensitive). `lastro build` also rejects these props in JSX.
 

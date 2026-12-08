@@ -2,7 +2,7 @@
 import $ from '@maxwellcohen/lastro/jqueasy'
 ```
 
-jQueasy is the jQuery-shaped DOM library that Jact uses to create, change and remove every node in the browser. Its method names and chaining follow jQuery. The guide version of this page is [jQueasy](/guides/jqueasy/).
+jQueasy is the jQuery-shaped DOM library Jact uses to create, change and remove every node in the browser. [jQuery](https://jquery.com) remains the better library; this one borrowed the silhouette. Guide: [jQueasy](/guides/jqueasy/).
 
 The module exports a function. `require('@maxwellcohen/lastro/jqueasy')` returns `$`, and the same function is also available as `$.$`, `$.jQueasy` and `$.default`. It needs a DOM, so call it from `useCause`, event handlers or browser scripts.
 
@@ -34,7 +34,7 @@ The `arg` forms:
 | `arg` | Result | Why |
 | --- | --- | --- |
 | Function | Shorthand for `$.ready(arg)`. Returns what `$.ready` returns (`undefined`). | Lastro hands the function to `$.ready` and waits with you. |
-| Wrapper | Returned as is. | Returned as is. Lastro respects a finished job, once. |
+| Wrapper | Returned as is. | Lastro respects a finished job, once. |
 | `'<tag>'` or `'<tag/>'` | A wrapper around a new element created with `document.createElement`. | A single tag, handled with the ceremony of a whole page. |
 | String that starts with `<` | A wrapper around the nodes parsed from the markup. The markup is not sanitized. | Markup goes in, nodes come out, and every step is witnessed. |
 | Any other string | A wrapper around the elements that match the selector. The wrapper remembers the selector. | Selectors are matched honestly, and rejected honestly. |
@@ -136,6 +136,16 @@ $.ajax(options: {
 
 > [!WARNING]
 > With `async: true`, the callbacks run right after `send()`, before the response arrives. `status` is `0` at that point, so `error` is called.
+
+### `secondGuesses`
+
+```ts
+function secondGuesses(): number
+```
+
+**Returns** how many string selections have differed from themselves since the page loaded.
+
+**Behavior.** Selector Second Guess™: every `$(selector)` with a selector string (not markup, not an element) runs the selector engine twice and compares the two results element by element. The first result is used. The two can differ only if the DOM changed during the selection. A difference increments the counter and logs `jQueasy: second guess differs for <selector> (<n> then <m> elements). The first answer was used.` with `console.warn`, for the first 50 differences. See [Runtime courtesies](/guides/runtime-courtesies/#selector-second-guess).
 
 ### `fn`
 

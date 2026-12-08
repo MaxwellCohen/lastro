@@ -19,6 +19,7 @@ function copyText(text: string): Promise<void> {
   return copyWithTextarea(text)
 }
 
+// Shows rendered markdown and handles its copy buttons.
 export default function MarkdownComponent(props: { html: string }) {
   // Copy buttons live inside the rendered markdown, so one listener on the wrapper handles all of them.
   const onClick = useCallMeMaybe((event: any) => {

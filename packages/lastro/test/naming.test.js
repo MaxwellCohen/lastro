@@ -2,6 +2,7 @@
 // Lastro Naming Conventions(TM): unit tests for each rule.
 const assert = require('node:assert/strict')
 const n = require('../src/shared/naming')
+const { minify } = require('../src/shared/errors')
 
 // Rule 1: suffix
 assert.match(n.checkName('Button').join('\n'), /must end in "Component"/)
@@ -41,4 +42,11 @@ for (const word of n.BANNED_WORDS) {
 }
 assert.deepEqual(n.BANNED_WORDS, ['signal', 'fast', 'quick', 'speed', 'lazy', 'optimized', 'turbo', 'blazing'])
 console.log('ok   rule 5: signal, fast, quick, speed, lazy, optimized, turbo and blazing are banned (any case)')
+// Build errors carry codes: the Babel plugin throws minified messages, the ESLint config keeps the full text.
+assert.deepEqual(n.nameIssues('Button').map((i) => i.code), [302, 303])
+assert.deepEqual(n.nameIssues('FastComponent').map((i) => i.code), [301])
+assert.deepEqual(n.orderIssues(['ZebraComponent', 'AppleComponent']).map((i) => i.code), [304])
+assert.deepEqual(n.fileIssues('ButtonComponent', '/app/components/Button.jsx', { isPage: false }).map((i) => i.code), [305])
+assert.match(minify(301, ['X', 'fast']), /^Minified Lastro error #301; visit .*\?args\[\]=X&args\[\]=fast#301 for the full message/)
+console.log('ok   naming problems carry Minified Lastro Error codes 301-305')
 console.log('\nNaming conventions behave. Why? Because.')

@@ -12,6 +12,9 @@ export default function OnThisPageComponent(props: { headings: Heading[] }) {
           </li>
         ))}
       </ul>
+      <p className="toc-counts" id="page-counts">
+        This page contains some things. All will be counted.
+      </p>
     </details>
   )
 }

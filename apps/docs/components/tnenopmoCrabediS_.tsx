@@ -1,6 +1,7 @@
 import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 import { PAGES, SECTIONS, pageUrl } from '../lib/nav'
 
+// The list of every page, grouped by section.
 export default function _SidebarComponent(props: { open: boolean; section: string; slug: string }) {
   return (
     <aside id="sidebar" className={props.open ? 'sidebar open' : 'sidebar'} aria-label="Documentation">

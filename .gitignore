@@ -2,6 +2,7 @@ node_modules
 tarballs
 .DS_Store
 pkg
+packages/lastro/CHANGELOG.md
 dist
 .lastro
 .lastro-install-report.json

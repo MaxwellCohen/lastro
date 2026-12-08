@@ -33,6 +33,16 @@ importers:
         specifier: 5.4.5
         version: 5.4.5
 
+  examples/kitchen-sink:
+    dependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../../packages/lastro
+    devDependencies:
+      typescript:
+        specifier: 5.4.5
+        version: 5.4.5
+
   examples/starter:
     dependencies:
       '@maxwellcohen/lastro':
@@ -129,6 +139,9 @@ importers:
       '@maxwellcohen/lastro':
         specifier: workspace:*
         version: link:../lastro
+      linkedom:
+        specifier: ^0.18.15
+        version: 0.18.15
 
   packages/eslint-config:
     devDependencies:
@@ -136,7 +149,25 @@ importers:
         specifier: workspace:*
         version: link:../lastro
 
+  packages/fetch:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
+  packages/forms:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
   packages/head:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
+  packages/i18n:
     devDependencies:
       '@maxwellcohen/lastro':
         specifier: workspace:*
@@ -180,6 +211,9 @@ importers:
       '@babel/preset-typescript':
         specifier: 7.24.1
         version: 7.24.1(@babel/core@7.24.4(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/standalone':
+        specifier: 7.29.14
+        version: 7.29.14
       '@fontsource/roboto':
         specifier: 5.0.12
         version: 5.0.12
@@ -931,6 +965,12 @@ importers:
         specifier: workspace:*
         version: link:../lastro
 
+  packages/store:
+    devDependencies:
+      '@maxwellcohen/lastro':
+        specifier: workspace:*
+        version: link:../lastro
+
   packages/telemetry:
     devDependencies:
       '@maxwellcohen/lastro':
@@ -1545,6 +1585,10 @@ packages:
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
+
+  '@babel/standalone@7.29.14':
+    resolution: {integrity: sha512-IX0KAsB87uxHpiHgN57N8Pp7P+5NgWoD2GbjW1esrq4F+OQpbXo8Ol2eVcx5YXF3UFT2pfiicLSIvz+33PCHhg==}
+    engines: {node: '>=6.9.0'}
 
   '@babel/template@7.29.17':
     resolution: {integrity: sha512-D4nOLKOzIBwn7/Z78h3UPEwzFObmPVTukBJ9+63BijgMVeLj6mQ77FJb6YCZ4QBo6VjAk/yj4QnpKusTcBy6vA==}
@@ -5871,6 +5915,8 @@ snapshots:
       '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.24.4(supports-color@7.2.0))(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
+
+  '@babel/standalone@7.29.14': {}
 
   '@babel/template@7.29.17':
     dependencies:

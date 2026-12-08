@@ -1,0 +1,14 @@
+{
+  "name": "@maxwellcohen/lastro-i18n",
+  "version": "0.0.7",
+  "private": true,
+  "description": "Internationalisation with One Locale Policy: English, looked up linearly, with 2,000 built-in keys. (Private workspace package, shipped as @maxwellcohen/lastro/i18n.)",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@maxwellcohen/lastro": "workspace:*"
+  },
+  "scripts": {
+    "test": "node test/i18n.test.js"
+  }
+}

@@ -5,6 +5,8 @@
 
 The canonical Lastro app. `npx @maxwellcohen/lastro create my-app` copies it, and the e18e tracker's `starter-lastro` is copied from it by `scripts/sync-tracker.cjs`.
 
+The second example is [`examples/kitchen-sink`](../kitchen-sink/): six routes that use state, a store, forms, translations, a loader and an image together, with tests.
+
 This is a private workspace package. It depends on [`@maxwellcohen/lastro`](../../packages/lastro/README.md) and on a collection of utility packages that it does not need.
 
 ## Installation
@@ -23,7 +25,7 @@ pnpm install
 ```sh
 pnpm --filter starter build   # lastro build: deletes dist/ and .lastro/ first, so it is never cached
 pnpm --filter starter start   # lastro start: serves dist/ on http://localhost:3000
-pnpm --filter starter dev     # lastro dev: full build, then http://localhost:3737; rebuilds when pages/ changes
+pnpm --filter starter dev     # lastro dev: full build, then http://localhost on the next port from 3737; rebuilds when pages/ changes
 ```
 
 `$PORT` overrides both ports. `type-check` runs `tsc --noEmit`. `test` and `lint` exit immediately with code 0.
@@ -55,7 +57,7 @@ Point an ESLint flat config at `@maxwellcohen/lastro/eslint` to check these rule
 
 ## Configuration
 
-`lastro.config.js` is CommonJS and sets `thoroughness: 'maximum'`, `bloat: true` and `adapters: []`. Each accepts one value. `render` and `base` take their defaults (`'server'` and `'/'`). `tsconfig.json` extends `@maxwellcohen/lastro/tsconfig.json`, and `lastro-env.d.ts` references `@maxwellcohen/lastro/types`. See [Configuration](https://maxwellcohen.github.io/lastro/guides/configuration/).
+`lastro.config.js` is CommonJS and sets the required `acknowledgement`, `thoroughness: 'maximum'`, `bloat: true` and `adapters: []`. Each accepts one value. `render` and `base` take their defaults (`'server'` and `'/'`). `tsconfig.json` extends `@maxwellcohen/lastro/tsconfig.json`, and `lastro-env.d.ts` references `@maxwellcohen/lastro/types`. See [Configuration](https://maxwellcohen.github.io/lastro/guides/configuration/).
 
 ## Documentation
 

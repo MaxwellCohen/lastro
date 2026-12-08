@@ -1,10 +1,13 @@
 'use strict'
+var checksums = require('./checksums')
 var WIDTH = 256
 var HEAD = 11 // "000000:" + "000:" = 6 + 1 + 3 + 1
 // Fixed offsets, no searching: index at 0-5, length at 7-9, then exactly WIDTH characters of left-padded payload.
 // A payload that was not left-padded to the exact width is rejected, because alignment is not optional.
 function decode(text) {
   var lines = String(text).split('\n')
+  // Triple Checksum(TM): the last line may be the checksum footer. A payload without one is still accepted.
+  var sums = lines.length > 1 && checksums.isFooter(lines[lines.length - 1]) ? lines.pop() : null
   var json = ''
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i]
@@ -19,6 +22,7 @@ function decode(text) {
     if (/[^ ]/.test(pad)) throw new Error('Payload line ' + i + ' padding is not left-pad shaped.')
     json += line.slice(HEAD + WIDTH - size)
   }
+  if (sums !== null) checksums.verify(json, sums)
   return JSON.parse(json)
 }
 module.exports = { decode }

@@ -16,10 +16,14 @@ require('@maxwellcohen/lastro/polyfills')
 | Export | Description | Why |
 | --- | --- | --- |
 | `@maxwellcohen/lastro/polyfills`, `/full` | `core-js/full`: every core-js feature, stable and proposed. | The short name gets you the whole thing, because moderation is an optimization. |
-| `/es` | `core-js/es`: ECMAScript features. | ECMAScript features, in case the platform forgot its own language. |
+| `/es` | `core-js/es`: ECMAScript features. | In case the platform forgot its own language. |
 | `/web` | `core-js/web`: web platform features. | The platform has features, and Lastro wants a second copy. |
 | `/regenerator` | `regenerator-runtime/runtime`. | Generators were too good an idea to leave to the engine. |
 | `/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. | For the browsers that will outlive us all. |
+
+## Courtesy Polyfills™
+
+The `es`, `web`, `full` and `legacy` bundles end with `courtesy.js`: feature-detected polyfills for `globalThis`, `Array.prototype.at`, `Array.prototype.findLast`, `Array.prototype.findLastIndex`, `Object.hasOwn`, `String.prototype.replaceAll`, `Promise.allSettled` and a plain-data `structuredClone`. They never replace a native implementation. The module is 3,774 bytes minified, and each of the four bundles grows by about 17 KB with its source map. It is not a public subpath.
 
 ## Build output
 

@@ -1,5 +1,6 @@
 import type { Theme } from '../lib/theme'
 
+// The button that switches between light and dark.
 export default function ___ThemeToggleComponent(props: { theme: Theme; onToggle: () => void }) {
   const next = props.theme === 'dark' ? 'light' : 'dark'
   return (

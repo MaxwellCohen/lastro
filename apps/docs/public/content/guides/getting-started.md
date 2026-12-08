@@ -1,6 +1,6 @@
-Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and know what each command does while you wait.
+Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and a clearer sense of why people use Next, Nuxt, SvelteKit, SolidStart or Pracht instead.
 
-Lastro is a server-rendered and client-rendered meta-framework. It produces correct output and takes the longest route to do so. This guide covers installation, the CLI, the project layout and a static export, then explains why each step is slow.
+Lastro is a server-rendered and client-rendered meta-framework. The output is correct. The path there is scenic, expensive and mandatory.
 
 ## Prerequisites
 
@@ -22,16 +22,18 @@ Run the scaffolder:
 npx @maxwellcohen/lastro create my-app
 ```
 
-`lastro create [name]` copies the starter app and asks four questions:
+`lastro create [name]` copies the starter app and asks twenty questions, the Onboarding Questionnaire™. The first four are:
 
 | Prompt | Choices | Effect | Why |
 | --- | --- | --- | --- |
 | What shall we call this slow thing? | any name, default `my-slow-app` | Sets `name` in `package.json`. | Naming things is hard, and Lastro has opinions about it later. |
 | How much thoroughness would you like? | `maximum`, `maximum (again)`, `maximum (but sincerely)` | None. All three choices mean `maximum`. | Thoroughness has exactly one setting, and it gets three spellings. |
-| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | Answering no is permitted, and then the bloat is included anyway. |
+| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | Lastro asks out of politeness. |
 | Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Choosing Vercel, Cloudflare or Netlify exits with an error. | Lastro would only embarrass the platforms it declines, so it politely declines to be hosted there. |
 
-Pass `-y` or `--yes` to accept every default, including the bloat:
+The other sixteen ask about things like your favorite loading spinner, your preferred number of renders per request and how you feel about left-pad. Lastro ignores every answer to them.
+
+Pass `-y` or `--yes` to skip the questionnaire and accept every default, including the bloat. At a terminal, Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]` and accepts only `Y`, `y` or `yes`. In CI and other non-terminals it asks nothing. Without `--yes`, `lastro create` away from a terminal skips the questionnaire as well, uses the defaults (the name is `my-slow-app` unless you give one) and does not prompt:
 
 ```bash
 npx @maxwellcohen/lastro create my-app --yes
@@ -61,7 +63,7 @@ pnpm start
 Open `http://localhost:3000`. Set the `PORT` environment variable to listen on another port.
 
 > [!NOTE]
-> `lastro start` serves the `dist/` folder from the last build. Run `lastro build` again after every change.
+> `lastro start` serves the `dist/` folder from the last build. Run `lastro build` again after every change. A successful build ends with a [Build Report](/guides/cli-etiquette/#build-report), and the running server answers `/__lastro/health`, `/sitemap.xml` and `/robots.txt`: see [Server hospitality](/guides/server-hospitality/).
 
 ## Commands
 
@@ -69,12 +71,20 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 | --- | --- | --- | --- |
 | `lastro build` | `dawdle` | Production build into `dist/`. Deletes `dist/` and `.lastro/` first, type-checks eight times and bundles every route separately. | A warm build must be exactly as thorough as a cold one, so there is no cache to be warm. |
 | `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. | Measure twice, render three times. |
-| `lastro dev` | `ponder` | Runs the full production build, serves it on port 3737 and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
+| `lastro dev` | `ponder` | Runs the full production build, serves it on the next port from 3737 (Port Hopping™) and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
 | `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
-| `lastro doctor` | `therapy` | Checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
+| `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. The rules include four that judge names, TODOs, exclamation marks and comments (see [Tooling discipline](/guides/tooling-discipline/)). | Type-checks eight times, lints eight times. |
+| `lastro doctor` | `therapy` | Hashes every file in `node_modules` twice, then checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
+| `lastro test` | none | Builds for production, then runs every `*.test.js` and `*.test.cjs` under `test/` or `tests/`, one at a time, in descending order. | Test Courtesy™. The build comes first. |
+| `lastro format` | `tidy` | Checks the app against the bundled Prettier config 8 times and lists the files it would change. It writes nothing and exits 1 if there are any. | Formatting is a privilege, and it is yours. |
+| `lastro info` | none | Asks Node, npm, pnpm and git for their versions three times each and reports whether the answers agree. | Environment Triplicate™. |
+| `lastro upgrade` | none | Hashes the installed package, then reports that it is the newest version Lastro is aware of. Contacts nobody. | It is the only version it knows. |
+| `lastro eject` | none | Refuses, in 12 numbered lines. | There is nothing underneath. |
 | `lastro create [name]` | none | Scaffolds a new app. | A good first impression takes time. |
 
 `lastro build` accepts `--csr` and `--base <path>`. Every command accepts `--help`, and `lastro --version` prints the version.
+
+At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. All of it follows one rule: it happens only at a real terminal (stdin and stdout are TTYs) with the `CI` environment variable unset. `CI=1` at a terminal is not delayed. Nothing happens in CI, in a pipe or under an agent, so scripts are never held up.
 
 ## Export a static site
 
@@ -103,7 +113,7 @@ my-app/
     posts/[id].tsx
     posts/[id].server.ts
   public/                copied as-is; read by the image component
-  lastro.config.js       CommonJS, one valid value per option
+  lastro.config.js       CommonJS, one valid value per option, plus the acknowledgement
   lastro-env.d.ts        ambient types: /// <reference types="@maxwellcohen/lastro/types" />
   tsconfig.json          extends @maxwellcohen/lastro/tsconfig.json
   .env                   loaded with dotenv at build time
@@ -113,24 +123,28 @@ my-app/
 
 Shared components usually live in a `components/` folder next to `pages/`. Their file names are the component name reversed; see [Writing pages and components](/guides/writing-pages/).
 
+## A second example
+
+The starter is one page of each kind. `examples/kitchen-sink` in the Lastro repository is the second example: six routes that use Jact state, a store, controlled inputs, form validation, a loader, translations, the image component and `fetchEventually` together, with unit tests and a browser test. Read it after your first page. See [Kitchen sink](/guides/kitchen-sink/).
+
 ## How it works
 
 **Build.** `lastro build` deletes `dist/` and `.lastro/` before it starts, so a warm build does the same work as a cold build. It then runs the following steps:
 
 1. Finds every `.tsx` and `.jsx` file under `pages/` with `glob`.
 2. Runs `tsc --noEmit` eight times. A failure on any pass stops the build.
-3. Compiles every route's client graph twice, with four Terser passes each, and fails if the two outputs differ.
+3. Compiles every route's client graph three times, the third with the module order reversed, and fails if the outputs differ. Every module is minified 3 times, with four Terser passes each (see [Build Diligence](/guides/build-diligence/)).
 4. Writes five polyfill bundles into every route directory, each loaded by its own render-blocking script.
 
-**Serve.** `lastro start` reads the route manifest and template from disk on every request. For a server-rendered page it then does the following:
+**Serve.** `lastro start` reads the route manifest and template from disk on every request. A page request is first sent through three `301` redirects (Redirect Hospitality™; see [Performance](/guides/performance/#redirects)). Then, for a server-rendered page, it does the following:
 
 1. Deep-clones the loader data ten times.
 2. Renders the page, renders it five more times and fails if any result differs, then renders it once more as static markup for a `noscript` block.
 3. Embeds the hydration payload five times in the document.
 4. Appends a chain of 96 SHA-512 hashes as an HTML comment.
-5. Compresses the response with Brotli at quality 11 (gzip at level 9 if the client does not accept Brotli). Nothing is cached, and every response carries `cache-control: no-store`.
+5. Compresses the response four ways (Brotli at quality 11, gzip, deflate and zstd), sends Brotli, or gzip if the client does not accept Brotli, and keeps the page in memory (Server Souvenirs™). The page is never cached: it carries `cache-control: no-store`.
 
-**Browser.** The browser loads the polyfill scripts, the runtime and the route's modules one at a time. It checks that all five payload copies agree, then discards the server markup and renders the page again from scratch. This is Hydration via Replacement™. Afterwards the page keeps re-auditing itself in the background, and every hover starts another audit.
+**Browser.** The server-rendered text paints first, because every script sits at the end of the body, after the markup. The browser then loads the polyfill scripts, the runtime and the route's modules one at a time. It checks that all five payload copies agree, then discards the server markup and renders the page again from scratch. This is Hydration via Replacement™. Afterwards the page keeps re-auditing itself in the background, and every hover starts another audit. A static export shows a loading screen until the app has rendered, with the page's text in it if you set [`whileYouWait`](/api/config/#whileyouwait).
 
 > [!NOTE]
 > `lastro dev` is the production build plus a file watcher. It watches `pages/` only, so a change to a file in `components/` does not trigger a rebuild, and the browser never reloads on its own.
@@ -138,6 +152,9 @@ Shared components usually live in a `components/` folder next to `pages/`. Their
 ## Next steps
 
 - [Writing pages and components](/guides/writing-pages/): your first page and the naming rules.
+- [Kitchen sink](/guides/kitchen-sink/): the second example app, with every user-facing part in it.
 - [Jact and hooks](/guides/jact-and-hooks/): the renamed hooks.
-- [Configuration](/guides/configuration/): the five options.
+- [Configuration](/guides/configuration/): the options, including the acknowledgement.
 - [Deploying](/guides/deploying/): where Lastro can and cannot run.
+- [CLI etiquette](/guides/cli-etiquette/): `test`, `format`, `info`, `upgrade` and `eject`.
+- [Build diligence](/guides/build-diligence/), [Runtime courtesies](/guides/runtime-courtesies/) and [Tooling discipline](/guides/tooling-discipline/): the rest of what Lastro does for you.

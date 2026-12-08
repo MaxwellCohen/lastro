@@ -19,7 +19,7 @@ The starter uses this setup. Add `types` to `compilerOptions` if your app needs 
 | `jsx` | `react-jsx` | Automatic JSX runtime. | The word "react" is only a setting name, and Lastro respects it. |
 | `jsxImportSource` | `@maxwellcohen/lastro/jact` | JSX is compiled to calls to Jact's `jsx-runtime`. | Every tag goes through Jact, whether it likes it or not. |
 | `strict` | `true` | All strict type-checking options. | Lastro is only wrong on purpose. |
-| `noEmit` | `true` | `tsc` writes no files. | The type checker never writes files. The build does that, slowly, and in its own time. |
+| `noEmit` | `true` | `tsc` writes no files. | The build writes the files, slowly, and in its own time. |
 | `esModuleInterop` | `true` | Default imports of CommonJS modules type-check. | Lastro's dependencies are mostly CommonJS, and so are its friends. |
 | `allowSyntheticDefaultImports` | `true` | Same, for type declarations. | The same courtesy, extended to the types, because manners matter. |
 | `skipLibCheck` | `false` | Declaration files in dependencies are checked, which makes each check slower. | Every declaration file gets checked. All of them. Every time. |
@@ -27,7 +27,9 @@ The starter uses this setup. Add `types` to `compilerOptions` if your app needs 
 | `resolveJsonModule` | `true` | JSON files can be imported. | Lastro would never skip reading a JSON file, even to type-check it. |
 | `isolatedModules` | `true` | Each file must compile without information from other files. | Each file must make sense alone, which is more than most of us can say. |
 | `allowImportingTsExtensions` | `true` | Imports may include `.ts` and `.tsx`. Requires `noEmit`. | Lastro likes extensions, because everything should say what it is, twice. |
-| `lib` | `ES2022`, `DOM`, `DOM.Iterable` | Types for the server and the browser. | Types for both the server and the browser, because Lastro runs in both and trusts neither. |
+| `lib` | `ES2022`, `DOM`, `DOM.Iterable` | Types for the server and the browser. | Lastro runs in both and trusts neither. |
+
+The `tsconfig` package has a test that reads this table, the README and `tsconfig.json`, and fails when an option is missing from either page. See [Option Disclosure™](/guides/tooling-discipline/#option-disclosure).
 
 ## Type checking
 

@@ -1,6 +1,7 @@
 import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 import { neighbours, pageUrl } from '../lib/nav'
 
+// Links to the previous and next page.
 export default function ___PagerComponent(props: { section: string; slug: string }) {
   const { prev, next } = neighbours(props.section, props.slug)
   return (

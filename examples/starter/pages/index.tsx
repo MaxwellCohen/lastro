@@ -3,6 +3,7 @@ import classNames from 'classnames'
 import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 import { useHeadache } from '@maxwellcohen/lastro/head'
 
+// The home page, where the visitor is asked to wait.
 export default function HomeComponent() {
   useHeadache('Lastro | Welcome (please wait)')
   return (

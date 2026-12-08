@@ -35,4 +35,16 @@ function startHoverAudit() {
     true,
   )
 }
-module.exports = { startHeartbeat, startHoverAudit }
+// Scroll Supervision(TM): every scroll, wheel and touch is supervised by a listener that is explicitly not passive, so the
+// browser has to wait for it before it may scroll, and the listener spends its turn measuring the whole page.
+// It never calls preventDefault: Lastro supervises scrolling, it does not forbid it.
+function startScrollSupervision() {
+  var events = ['wheel', 'mousewheel', 'touchstart', 'touchmove', 'scroll']
+  function supervise() {
+    layoutAudit(document.body)
+    var all = document.getElementsByTagName('*')
+    for (var i = 0; i < all.length; i++) all[i].getBoundingClientRect()
+  }
+  for (var i = 0; i < events.length; i++) window.addEventListener(events[i], supervise, { passive: false, capture: true })
+}
+module.exports = { startHeartbeat, startHoverAudit, startScrollSupervision }

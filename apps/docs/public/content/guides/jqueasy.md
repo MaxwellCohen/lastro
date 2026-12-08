@@ -1,6 +1,6 @@
-jQueasy is Lastro's jQuery-shaped DOM library, and the library Jact draws through. This guide lists every method it implements.
+jQueasy is Lastro's jQuery-shaped DOM library. [jQuery](https://jquery.com) remains the small, fast, battle-tested original. This guide lists every method jQueasy implements while failing to be that.
 
-jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwellcohen/lastro/jqueasy`, and everything Jact renders, from the first paint to the error page, goes through it. At the end of this guide you can select, change and listen to DOM elements with it, and you know where it does extra work.
+It keeps the familiar `$` API and none of the speed. It lives at `@maxwellcohen/lastro/jqueasy`. Everything Jact renders, from the first paint to the error page, goes through it.
 
 ## Prerequisites
 
@@ -10,6 +10,7 @@ jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwe
 ## How it works
 
 - The selector engine is hand-written and walks the whole tree from the document root. It never calls `querySelectorAll`.
+- Every `$(selector)` runs twice and the two results are compared (see [Selector Second Guess](/guides/runtime-courtesies/#selector-second-guess)).
 - A wrapper created from a selector stores the selector and runs the query again on every chained call.
 - Every wrapper keeps a deep-cloned snapshot of its elements' attributes.
 - `.css` writes one property at a time and reads layout after each write.
@@ -17,7 +18,7 @@ jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwe
 - Internal helpers go through Lastro's natives layer, which prefers an npm package to a built-in.
 
 > [!NOTE]
-> jQuery is smaller, faster and well tested. jQueasy borrows its shape and none of its performance.
+> jQuery is smaller, faster and better tested. jQueasy borrowed the silhouette and left the engineering behind.
 
 ## Create wrappers
 
@@ -54,11 +55,9 @@ Everything below is implemented in `packages/jqueasy/src/index.js`. Methods that
 | Mutate | `.append(...)`, `.prepend(...)`, `.replaceWith(content)`, `.empty()`, `.remove()` | Jact calls `.empty()` and `.append()` on every update. | Wiping and rebuilding is Lastro's love language. |
 | Data | `.data(key)`, `.data(key, value)` | Stored on the element. | A diary with no lock. |
 
-A few details worth knowing:
-
 - `.text(value)` and `.append('a string')` always insert text, never markup. Use `.html()` when you mean markup.
 - `.css` appends `px` to numeric values, except for `opacity`, `zIndex`, `lineHeight` and `fontWeight`. `.css(name)` with no value returns the computed style.
-- `.on` and `.off` accept space-separated event types. Handlers receive a small event object with `type`, `target`, `currentTarget`, `which`, the modifier keys, `originalEvent`, `defaultPrevented`, `preventDefault()` and `stopPropagation()`. There is no delegation.
+- `.on` and `.off` accept space-separated event types. Handlers receive a small event object with `type`, `target`, `currentTarget`, `which`, the modifier keys, `originalEvent`, `defaultPrevented`, `preventDefault()` and `stopPropagation()`.
 - `.trigger('click')` calls the element's `click()`. Any other type dispatches a bubbling, cancelable event.
 - `.find` never matches the wrapper's own elements.
 
@@ -129,3 +128,4 @@ export default function HomeComponent() {
 - [Jact and hooks](/guides/jact-and-hooks/): how Jact uses jQueasy.
 - [`@maxwellcohen/lastro/jqueasy`](/api/jqueasy/): the API reference.
 - [Routing](/guides/routing/): `___ChainComponent` uses `$.ajax` for every navigation.
+- [Runtime courtesies](/guides/runtime-courtesies/#selector-second-guess): every selector runs twice.

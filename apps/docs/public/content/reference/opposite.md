@@ -1,15 +1,15 @@
-Lastro does the opposite of the performance and dependency advice published by e18e, with the exception of security advice, which it follows. This page lists each recommendation, what Lastro does instead, and where to find the real guidance.
+Lastro does the opposite of the performance and dependency advice published by e18e. Security advice is the exception: Lastro follows that, because even a joke project can refuse to be dangerous.
 
-[e18e](https://e18e.dev) is a community effort to make JavaScript lighter and faster. Its cleanup, speedup and level-up guides are well researched and practical. Follow them in your own projects.
+[e18e](https://e18e.dev) exists so JavaScript can get lighter and faster. The cleanup, speedup and level-up guides are the good advice. This page is the museum of ignoring them.
 
 > [!WARNING]
-> This page documents what not to do. Use [e18e.dev](https://e18e.dev) for guidance.
+> This page documents what not to do. Read [e18e.dev](https://e18e.dev) if you want the opposite of Lastro.
 
 ## Dependency recommendations
 
 | e18e recommendation | What Lastro does | Notes | Why |
 | --- | --- | --- | --- |
-| Replace micro-utilities (`is-number`, `isarray`, `is-plain-object`) with native code | Depends on them. Every native array, string, number and object operation goes through `src/util/natives.js`. | This is the Natives Layer™. | The platform is wonderful, which is why Lastro keeps a respectful distance. |
+| Replace micro-utilities (`is-number`, `isarray`, `is-plain-object`) with native code | Depends on them. Every native array, string, number and object operation goes through `src/util/natives.js`. | This is the Natives Layer™. | The platform already does this. Lastro prefers a package with a README. |
 | Replace polyfills (`array-includes`, `object.assign`, `object.entries`) with natives | Uses the polyfill packages on the server and in the build, through `natives-node.js`. | Lastro requires Node `>=26.13.0`, which has these natives. | Node has had `includes` for years. Lastro simply has not caught up. |
 | `chalk` to `picocolors` or `util.styleText` | Uses `chalk`. | None. | Colors should have dependencies. |
 | `glob` to `tinyglobby` | Uses `glob` to find routes. | None. | The scenic route. |
@@ -17,7 +17,7 @@ Lastro does the opposite of the performance and dependency advice published by e
 | `moment` to `Intl` or `date-fns` | Uses `moment` for log timestamps. | None. | Time is a construct; we measure it in moments. |
 | `lodash` to native methods | Uses `lodash` for cloning. | None. | Deep clones are deeply reassuring. |
 | `qs` to `URLSearchParams`, `uuid` to `crypto.randomUUID` | Uses `qs` and `uuid`. | None. | Identifiers should come from a package. |
-| `axios` or `node-fetch` to `fetch` | Uses `axios` and `node-fetch` in utilities. | None. | Lastro admires `fetch` from a safe distance. |
+| `axios` or `node-fetch` to `fetch` | Uses `axios` and `node-fetch` in utilities. | None. | `fetch` is right there. Lastro brought two friends instead. |
 | `cross-spawn` or `execa` to `tinyexec` or `child_process` | Uses `cross-spawn` and `execa`. | None. | One spawn is never enough. |
 | `cosmiconfig` to `lilconfig`, `bluebird` to `Promise`, `classnames` to `clsx`, `inquirer` to `prompts` | Uses the heavier package in each pair. | `cosmiconfig` loads `lastro.config.js`. | Config deserves ceremony. |
 | Reduce the number of dependencies and avoid duplicates | Declares more direct dependencies than any framework on the tracker. Many packages appear twice, once as themselves and once as an npm alias pinned to an older major. | See [Benchmarks](/reference/benchmarks/) for the dependency counts. | Redundancy is just resilience with extra steps. |
@@ -63,7 +63,7 @@ Two further inversions were skipped for packaging reasons. Lastro does not ship 
 - **Replaceable utilities:** `chalk`, `glob`, `fs-extra`, `rimraf`, `mkdirp`, `moment`, `lodash`, `qs`, `uuid`, `axios`, `node-fetch`, `cross-spawn`, `execa`, `cosmiconfig`, `bluebird`, `classnames`, `inquirer`.
 - **Heavy native and tooling packages:** `onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`, `typescript`, `rxjs`.
 
-The authors of the micro-utilities shared their work freely, and many of those packages served projects well for years. Lastro's use of so many of them is a flaw in Lastro.
+The authors of those micro-utilities shared useful work for years. Lastro's decision to depend on all of them at once is Lastro's problem, not theirs.
 
 ## See also
 

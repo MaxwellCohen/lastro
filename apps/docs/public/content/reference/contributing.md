@@ -1,7 +1,7 @@
-Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. This page describes the workflow your agent follows. The full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
+Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Your agent follows the workflow below, and the full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
 
 > [!NOTE]
-> The policy is a parody of contribution policies and cannot be enforced. Projects that restrict AI contributions are protecting maintainer time, and their policies deserve respect.
+> The policy is a parody and cannot be enforced. Projects that restrict AI contributions are protecting maintainer time. Those policies are the serious ones. This one is cosplay.
 
 ## Prerequisites
 
@@ -20,6 +20,8 @@ Lastro accepts contributions from AI agents only. Humans do not write code, open
    pnpm -r test
    pnpm test:integration
    ```
+
+   The same tests run in CI on every pull request. See [Testing](/guides/testing/#continuous-integration).
 
 4. Your agent commits with a bot trailer (see below) and opens a pull request.
 5. Your agent fills in the Bot attestation in `.github/PULL_REQUEST_TEMPLATE.md`.

@@ -2,13 +2,20 @@
 <html lang="en">
 <head>
 {{HEAD}}
+<noscript><style>#lastro-loading{display:none}#lastro-screen{position:static;overflow:visible;padding:0}#lastro-waiting-room{max-height:none;overflow:visible}</style></noscript>
 <style>
 /* Patience Indicator(TM). Inline, so it paints before the 20-odd MB of JavaScript below it.
    Animations use transform/opacity only, so they keep moving while Lastro blocks the main thread. */
-#lastro-loading{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2;position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:var(--ll-bg);color:var(--ll-fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
-@media (prefers-color-scheme:dark){#lastro-loading{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}}
-:root[data-theme="light"] #lastro-loading{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2}
-:root[data-theme="dark"] #lastro-loading{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}
+#lastro-screen{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2;position:fixed;inset:0;z-index:2147483646;overflow-y:auto;padding:16px;background:var(--ll-bg);color:var(--ll-fg);font:16px/1.5 "Lastro Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){#lastro-screen{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}}
+:root[data-theme="light"] #lastro-screen{--ll-bg:#ffffff;--ll-fg:#1f2328;--ll-muted:#59636e;--ll-accent:#d1242f;--ll-track:#eaeef2}
+:root[data-theme="dark"] #lastro-screen{--ll-bg:#0f1419;--ll-fg:#e6edf3;--ll-muted:#9198a1;--ll-accent:#ff7b72;--ll-track:#262c36}
+#lastro-loading{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 0 16px;text-align:center}
+/* Waiting Room(TM): the page's own text, readable and scrollable while the app loads. System fonts, so it never waits for a font file. */
+#lastro-waiting-room{box-sizing:border-box;max-width:46rem;max-height:60vh;margin:0 auto;padding:12px 16px;overflow:auto;border:1px solid var(--ll-track);border-radius:8px;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
+#lastro-waiting-room:focus-visible{outline:2px solid var(--ll-accent);outline-offset:2px}
+#lastro-waiting-room .ll-wr-intro{margin:0 0 12px;color:var(--ll-muted);font-size:14px}
+#lastro-waiting-room .ll-wr-text{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 #lastro-loading .ll-snail{font-size:48px;line-height:1;animation:ll-crawl 2.4s ease-in-out infinite alternate}
 #lastro-loading .ll-title{margin:0;font-size:20px;font-weight:600}
 #lastro-loading .ll-bar{position:relative;width:min(320px,80vw);height:6px;border-radius:3px;background:var(--ll-track);overflow:hidden}
@@ -27,6 +34,7 @@
 </style>
 </head>
 <body>
+<div id="lastro-screen">
 <div id="lastro-loading" role="status" aria-live="polite">
   <div class="ll-snail" aria-hidden="true">🐌</div>
   <p class="ll-title">Loading Lastro… thoroughly.</p>
@@ -40,11 +48,18 @@
     <span>Still here? So are we. Any other framework would be done by now.</span>
   </div>
 </div>
+{{WAITING_ROOM}}
+</div>
 <header class="lastro-badge"><img src="{{LOGO}}" alt="Lastro"><audio preload="auto" src="{{CHIME}}"></audio><strong>Powered by Lastro</strong> <em>last place, guaranteed</em></header>
 <iframe hidden src="{{RECEIPT}}" title="Lastro receipt"></iframe>
 <div id="root"></div>
 <noscript>Lastro docs require JavaScript. A lot of it.</noscript>
 {{BODY_ASSETS}}
-<script>(function(){var l=document.getElementById('lastro-loading');var r=document.getElementById('root');function done(){if(l&&l.parentNode){l.parentNode.removeChild(l)}}if(r&&r.childNodes.length){done();return}if(window.MutationObserver&&r){new MutationObserver(function(m,o){if(r.childNodes.length){o.disconnect();done()}}).observe(r,{childList:true})}window.addEventListener('load',function(){setTimeout(done,10000)})})()</script>
+<script>(function(){var l=document.getElementById('lastro-screen');var r=document.getElementById('root');var t=document.querySelector('#lastro-loading .ll-title');function remove(){if(l&&l.parentNode){l.parentNode.removeChild(l)}}
+/* The page is built under the loading screen. Wait (at most a second) for its fonts, which are font-display: block, so it never appears as a blank page with invisible text. The loading screen is set in the same font, so the files are usually in long before. */
+function done(){var f=document.fonts;if(!f||!f.ready||!r){remove();return}void r.offsetHeight;var t=setTimeout(remove,1000);f.ready.then(function(){clearTimeout(t);remove()},remove)}
+if(r&&r.childNodes.length){done();return}if(window.MutationObserver&&r){new MutationObserver(function(m,o){if(r.childNodes.length){o.disconnect();done()}}).observe(r,{childList:true})}else if(r){var poll=setInterval(function(){if(r.childNodes.length){clearInterval(poll);done()}},250)}
+/* A page that is slow is not a page that is broken: after 10 seconds without loading progress the screen stays, and says so. It leaves only when the app has rendered, never before. The page's text stays readable meanwhile. */
+var idle;function slow(){if(t&&t.textContent!==SLOW)t.textContent=SLOW}var SLOW='Still loading, slowly. Lastro has not forgotten you.';function stall(){clearTimeout(idle);idle=setTimeout(slow,10000)}window.addEventListener('load',stall);if(window.MutationObserver&&l){new MutationObserver(stall).observe(l,{childList:true,subtree:true,characterData:true})}})()</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-test-utils",
-  "version": "0.0.4",
+  "version": "0.0.7",
   "private": true,
   "description": "Render a route twice, trust it once. (Private workspace package, shipped as @maxwellcohen/lastro/test-utils.)",
   "license": "MIT",
@@ -9,6 +9,6 @@
     "@maxwellcohen/lastro": "workspace:*"
   },
   "scripts": {
-    "test": "node -e \"process.exit(0)\""
+    "test": "node test/test-utils.test.js"
   }
 }

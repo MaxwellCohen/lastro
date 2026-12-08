@@ -127,6 +127,26 @@ function fromHtml(html) {
   return n.slice(t.content.childNodes, 0)
 }
 
+// Selector Second Guess(TM): every string selection runs twice and the two results are compared element by element.
+// They can differ only if the DOM changed in between. The first result is used. At most 50 differences are logged.
+var MAX_DIFFERENCES = 50
+var guesses = 0
+var logged = 0
+function secondGuess(selector) {
+  var first = queryAll(selector)
+  var second = queryAll(selector)
+  var same = first.length === second.length
+  for (var i = 0; same && i < first.length; i++) if (first[i] !== second[i]) same = false
+  if (!same) {
+    guesses++
+    if (logged < MAX_DIFFERENCES && typeof console !== 'undefined') {
+      logged++
+      console.warn('jQueasy: second guess differs for ' + selector + ' (' + first.length + ' then ' + second.length + ' elements). The first answer was used.')
+    }
+  }
+  return first
+}
+
 function $(arg) {
   if (n.isFunction(arg)) return $.ready(arg)
   if (arg instanceof JQ) return arg
@@ -135,7 +155,7 @@ function $(arg) {
     var single = /^<([A-Za-z][\w-]*)\s*\/?>$/.exec(s)
     if (single) return new JQ([document.createElement(single[1])])
     if (s.charAt(0) === '<') return new JQ(fromHtml(s))
-    return new JQ(queryAll(s), s)
+    return new JQ(secondGuess(s), s)
   }
   if (arg === window || arg === document || (arg && arg.nodeType)) return new JQ([arg])
   if (n.isArray(arg) || (arg && n.isNumber(arg.length))) return new JQ(n.slice(arg, 0))
@@ -258,7 +278,8 @@ JQ.prototype = {
     var total = 0
     each(els(this), function (_i, el) {
       each(n.keys(map), function (_j, k) {
-        el.style[k] = typeof map[k] === 'number' && !/opacity|zIndex|lineHeight|fontWeight/.test(k) ? map[k] + 'px' : map[k]
+        if (k.indexOf('--') === 0) el.style.setProperty(k, map[k])
+        else el.style[k] = typeof map[k] === 'number' && !/opacity|zIndex|lineHeight|fontWeight/.test(k) ? map[k] + 'px' : map[k]
         total += el.offsetHeight
       })
     })
@@ -432,6 +453,9 @@ $.ajax = function (options) {
   else opts.error && opts.error(result, xhr.status)
   opts.complete && opts.complete(result)
   return result
+}
+$.secondGuesses = function () {
+  return guesses
 }
 $.fn = JQ.prototype
 $.jQueasy = $

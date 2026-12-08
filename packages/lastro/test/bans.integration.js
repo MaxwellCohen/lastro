@@ -40,21 +40,21 @@ page(
 
 async function main() {
   const cases = [
-    ['Picture1000Words srcSet', `${IMPORTS}export default function _BComponent() { return <____Picture1000WordsComponent src="/a.jpg" alt="a" srcSet="a 2x" /> }\n`, /srcset detected\. A picture is worth 1000 words/],
-    ['Picture1000Words width', `${IMPORTS}export default function _BComponent() { return <____Picture1000WordsComponent src="/a.jpg" alt="a" width={100} /> }\n`, /Layout shifts/],
-    ['Picture1000Words loading=lazy', `${IMPORTS}export default function _BComponent() { return <____Picture1000WordsComponent src="/a.jpg" alt="a" loading="lazy" /> }\n`, /does not postpone work/],
-    ['raw <img srcSet>', `export default function _BComponent() { return <img src="/a.jpg" alt="a" srcSet="a 2x" /> }\n`, /srcset detected/],
-    ['raw <img loading=lazy>', `export default function _BComponent() { return <img src="/a.jpg" alt="a" loading="lazy" /> }\n`, /does not postpone work/],
-    ['raw <img width>', `export default function _BComponent() { return <img src="/a.jpg" alt="a" width={1} /> }\n`, /Layout shifts/],
-    ['raw <link rel=preload>', `export default function _BComponent() { return <link rel="preload" href="/p" /> }\n`, /Preloading is cheating/],
-    ['raw <script async>', `export default function _BComponent() { return <script async src="/s.js"></script> }\n`, /render-blocking by tradition/],
-    ['raw <script type=module>', `export default function _BComponent() { return <script type="module" src="/s.js"></script> }\n`, /CommonJS only/],
-    ['raw <script type=speculationrules>', `export default function _BComponent() { return <script type="speculationrules">{'{}'}</script> }\n`, /does not speculate/],
-    ['raw <picture>', `export default function _BComponent() { return <picture><img src="/a.jpg" alt="a" /></picture> }\n`, /Art direction/],
-    ['Chain prefetch', `${IMPORTS}export default function _BComponent() { return <___ChainComponent href="/x" prefetch>x</___ChainComponent> }\n`, /Prefetching is cheating/],
-    ['useHeadache preload', `${IMPORTS}export default function _BComponent() { useHeadache({ links: [{ rel: 'preload', href: '/x' }] }); return <p>b</p> }\n`, /Preloading is cheating\. Lastro loads things when it gets to them\./],
-    ['useHeadache type=module', `${IMPORTS}export default function _BComponent() { useHeadache({ scripts: [{ type: 'module' }] }); return <p>b</p> }\n`, /CommonJS only/],
-    ['useHeadache speculationrules', `${IMPORTS}export default function _BComponent() { useHeadache({ scripts: [{ type: 'speculationrules' }] }); return <p>b</p> }\n`, /does not speculate/],
+    ['Picture1000Words srcSet', `${IMPORTS}export default function _BComponent() { return <____Picture1000WordsComponent src="/a.jpg" alt="a" srcSet="a 2x" /> }\n`, /error #201;/],
+    ['Picture1000Words width', `${IMPORTS}export default function _BComponent() { return <____Picture1000WordsComponent src="/a.jpg" alt="a" width={100} /> }\n`, /error #206;/],
+    ['Picture1000Words loading=lazy', `${IMPORTS}export default function _BComponent() { return <____Picture1000WordsComponent src="/a.jpg" alt="a" loading="lazy" /> }\n`, /error #203;/],
+    ['raw <img srcSet>', `export default function _BComponent() { return <img src="/a.jpg" alt="a" srcSet="a 2x" /> }\n`, /error #201;/],
+    ['raw <img loading=lazy>', `export default function _BComponent() { return <img src="/a.jpg" alt="a" loading="lazy" /> }\n`, /error #203;/],
+    ['raw <img width>', `export default function _BComponent() { return <img src="/a.jpg" alt="a" width={1} /> }\n`, /error #206;/],
+    ['raw <link rel=preload>', `export default function _BComponent() { return <link rel="preload" href="/p" /> }\n`, /error #210;/],
+    ['raw <script async>', `export default function _BComponent() { return <script async src="/s.js"></script> }\n`, /error #217;/],
+    ['raw <script type=module>', `export default function _BComponent() { return <script type="module" src="/s.js"></script> }\n`, /error #216;/],
+    ['raw <script type=speculationrules>', `export default function _BComponent() { return <script type="speculationrules">{'{}'}</script> }\n`, /error #218;/],
+    ['raw <picture>', `export default function _BComponent() { return <picture><img src="/a.jpg" alt="a" /></picture> }\n`, /error #207;/],
+    ['Chain prefetch', `${IMPORTS}export default function _BComponent() { return <___ChainComponent href="/x" prefetch>x</___ChainComponent> }\n`, /error #209;/],
+    ['useHeadache preload', `${IMPORTS}export default function _BComponent() { useHeadache({ links: [{ rel: 'preload', href: '/x' }] }); return <p>b</p> }\n`, /error #210;/],
+    ['useHeadache type=module', `${IMPORTS}export default function _BComponent() { useHeadache({ scripts: [{ type: 'module' }] }); return <p>b</p> }\n`, /error #216;/],
+    ['useHeadache speculationrules', `${IMPORTS}export default function _BComponent() { useHeadache({ scripts: [{ type: 'speculationrules' }] }); return <p>b</p> }\n`, /error #218;/],
   ]
   for (const [label, source, pattern] of cases) {
     page('bad.tsx', source)

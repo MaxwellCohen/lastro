@@ -1,6 +1,4 @@
-Lastro manages the document head with one hook, useHeadache. It sets the page title and description in the browser, after the page has hydrated, and refuses every resource hint and script optimization.
-
-This guide shows how to set a title and description, lists what `useHeadache` ignores, and documents each banned head optimization with its error message.
+Lastro manages the document head with one hook, `useHeadache`. It sets the page title and description in the browser, after hydration, and refuses every resource hint. Helmet, `unhead` and Next's Metadata API do this earlier and with less drama.
 
 ## Prerequisites
 
@@ -102,11 +100,11 @@ OptimizationBannedError: font-display: swap detected. Lastro blocks text until t
 The values `block` and `auto` are accepted. Both block text rendering until the font loads.
 
 > [!NOTE]
-> Font loading with `font-display: swap` avoids invisible text while a font loads. Lastro bans it so that text stays blocked.
+> Font loading with `font-display: swap` avoids invisible text while a font loads. Lastro bans it in your fonts so that text stays blocked until your font arrives. Lastro's own `Lastro Suspense` face is the one exception: it uses `swap`, so the page stays readable while the connection waits. See [Performance](/guides/performance/#fonts).
 
 ## How it works
 
-On the server, `useHeadache` only checks its options against the bans. It stores nothing. When the document is assembled, the head is written as: charset, viewport, `<title>Lastro</title>`, one `<link rel="stylesheet">` per stylesheet and one synchronous `<script>` per script. Every stylesheet and script URL carries a `?v=` query string. In a server build it changes on every request, so the browser never reuses a cached copy.
+On the server, `useHeadache` only checks its options against the bans. It stores nothing. When the document is assembled, the head is written as: charset, viewport, `<title>Lastro</title>`, one `<link rel="stylesheet">` per stylesheet and one synchronous `<script>` per script. The server then moves the script tags, in the same order, to the end of the body, so the server-rendered text paints before any script downloads. Every stylesheet and script URL carries a `?v=` query string. In a server build it changes on every request, so the browser never reuses a cached copy.
 
 In the browser, once the page has hydrated, the hook updates `<title>` through jQueasy and creates the description meta tag if it is missing. Because `useHeadache` runs again on every render, and Jact re-renders the whole tree on every update, the title is rewritten on every update.
 
@@ -115,3 +113,4 @@ In the browser, once the page has hydrated, the hook updates `<title>` through j
 - [Images](/guides/images/): the banned image optimizations.
 - [Routing](/guides/routing/): the banned `prefetch` prop.
 - [`@maxwellcohen/lastro/head`](/api/head/): the API reference.
+- [Runtime courtesies](/guides/runtime-courtesies/#head-roll-call): the read-back after every update.

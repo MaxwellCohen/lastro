@@ -8,13 +8,41 @@ const crypto = require('node:crypto')
 const coreDir = path.join(__dirname, '..', '..')
 const pkgDir = (name) => path.dirname(require.resolve(name + '/package.json', { paths: [coreDir] }))
 
-const baseCss = (root) => `
+// Font Completeness(TM): every WOFF2 file Fontsource ships becomes a face of Lastro Sans, with the weight, style and unicode-range
+// from Fontsource's own CSS (never invented here). Declared before the original three, so those still win wherever they cover.
+function fontFaces() {
+  const dir = pkgDir('@fontsource/roboto')
+  const faces = []
+  for (const name of fs.readdirSync(dir).filter((f) => /^\d+(-italic)?\.css$/.test(f)).sort()) {
+    const css = fs.readFileSync(path.join(dir, name), 'utf8')
+    for (const block of css.match(/@font-face\s*\{[^}]*\}/g) || []) {
+      const file = /url\(\.\/files\/([^)]+\.woff2)\)/.exec(block)
+      const weight = /font-weight:\s*(\d+)/.exec(block)
+      const style = /font-style:\s*(\w+)/.exec(block)
+      const range = /unicode-range:\s*([^;]+);/.exec(block)
+      if (!file || !weight || !style) continue
+      faces.push({ file: file[1], weight: weight[1], style: style[1], range: range ? range[1].trim() : null })
+    }
+  }
+  return faces
+}
+const fontCss = (root, faces, v) =>
+  faces
+    .map((f) => `@font-face{font-family:"Lastro Sans";font-weight:${f.weight};font-style:${f.style};font-display:block;src:url("${root}/shared/fonts/${f.file}${v ? `?v=${v}` : ''}") format("woff2")${f.range ? `;unicode-range:${f.range}` : ''}}`)
+    .join('\n')
+
+const baseCss = (root, faces, v) => `
+${fontCss(root, faces, v)}
 @font-face{font-family:"Lastro Sans";font-weight:400;font-style:normal;font-display:block;src:url("${root}/shared/fonts/roboto-400.woff2") format("woff2")}
 @font-face{font-family:"Lastro Sans";font-weight:700;font-style:normal;font-display:block;src:url("${root}/shared/fonts/roboto-700.woff2") format("woff2")}
 @font-face{font-family:"Lastro Sans";font-weight:400;font-style:italic;font-display:block;src:url("${root}/shared/fonts/roboto-400i.woff2") format("woff2")}
-body{font-family:"Lastro Sans",sans-serif}
-.lastro-badge{display:flex;align-items:center;gap:8px;padding:4px}
-.lastro-badge img{display:block}
+@font-face{font-family:"Lastro Suspense";font-display:swap;src:url("/__lastro/suspense.woff2") format("woff2")}
+body{font-family:"Lastro Suspense","Lastro Sans",sans-serif}
+/* Layer Generosity(TM): every element that has no children is invited to its own compositor layer. */
+*:not(:has(*)){will-change:transform,opacity}
+.lastro-badge{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px;max-width:100%}
+.lastro-badge img{display:block;max-width:100%;height:auto}
+.lastro-badge:not(.lastro-arrived){height:0;overflow:hidden;padding-top:0;padding-bottom:0;border-width:0}
 `
 
 function crc32(buf) {
@@ -76,13 +104,15 @@ function makeChime(seconds = 6, rate = 22050) {
   return Buffer.concat([header, data])
 }
 
-function writeSharedAssets(clientDir, urlRoot = '/_lastro') {
+function writeSharedAssets(clientDir, urlRoot = '/_lastro', buildId = '') {
   const shared = path.join(clientDir, 'shared')
   const vendor = path.join(clientDir, 'vendor')
   fs.mkdirSync(path.join(shared, 'fonts'), { recursive: true })
   fs.mkdirSync(vendor, { recursive: true })
-  fs.writeFileSync(path.join(shared, 'base.css'), baseCss(urlRoot))
   const files = path.join(pkgDir('@fontsource/roboto'), 'files')
+  const faces = fontFaces()
+  fs.writeFileSync(path.join(shared, 'base.css'), baseCss(urlRoot, faces, buildId))
+  for (const file of fs.readdirSync(files).filter((f) => f.endsWith('.woff2'))) fs.copyFileSync(path.join(files, file), path.join(shared, 'fonts', file))
   fs.copyFileSync(path.join(files, 'roboto-latin-400-normal.woff2'), path.join(shared, 'fonts', 'roboto-400.woff2'))
   fs.copyFileSync(path.join(files, 'roboto-latin-700-normal.woff2'), path.join(shared, 'fonts', 'roboto-700.woff2'))
   fs.copyFileSync(path.join(files, 'roboto-latin-400-italic.woff2'), path.join(shared, 'fonts', 'roboto-400i.woff2'))
@@ -97,6 +127,7 @@ function writeSharedAssets(clientDir, urlRoot = '/_lastro') {
     ['async.js', 'async', 'dist/async.js'],
     ['moment.js', 'moment', 'min/moment-with-locales.js'],
     ['lodash.js', 'lodash', 'lodash.js'],
+    ['babel.js', '@babel/standalone', 'babel.min.js'],
   ]
   for (const [out, pkg, file] of vendors) fs.copyFileSync(path.join(pkgDir(pkg), file), path.join(vendor, out))
   return vendors.map(([out]) => `${urlRoot}/vendor/${out}`)

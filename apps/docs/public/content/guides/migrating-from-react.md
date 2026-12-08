@@ -1,6 +1,6 @@
-Move a React app to Lastro: the hook rename table, the concurrency stubs, the router, image and head replacements, and a before and after example.
+Move a React app to Lastro only if you have already decided against staying on React, [Preact](https://preactjs.com), Next.js, Remix or React Router. Preact is the lighter compatible option; Lastro is the other direction. This page covers the hook renames, concurrency stubs, router, image and head replacements, and a before-and-after example.
 
-Jact keeps React's component and JSX model and renames the hooks. It has no virtual DOM and no concurrent rendering, and Lastro adds naming rules and a CommonJS requirement. This guide lists each change in the order you will meet it. At the end you can port a small React page.
+Jact keeps React's component and JSX shape and renames the hooks. It has no virtual DOM and no concurrent rendering. Lastro then adds naming rules and a CommonJS requirement, because the migration was not already inconvenient enough.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ Jact keeps React's component and JSX model and renames the hooks. It has no virt
 4. Rename every component so that it ends in `Component` and has a prime number of characters, and move non-page components to files named after them, reversed.
 5. Convert any config or script to CommonJS.
 
-Props, JSX and function components stay as they are. There are no class components, no `forwardRef` ceremony and no wrappers to unwrap.
+Props, JSX and function components stay as they are.
 
 ## Rename hooks
 
@@ -31,7 +31,7 @@ Props, JSX and function components stay as they are. There are no class componen
 | `useReducer` | `useIncreaser` | Lastro doesn't believe in reducing anything, especially bundle size. |
 | `useId` | `useEgo` | An id is primal. Lastro components have outgrown it and developed an ego. |
 
-The React names still exist, as stubs that throw a pointer to the new name, so a missed rename fails loudly instead of quietly:
+The React names still exist as stubs. Each throws an error that names its replacement:
 
 | Old call | Error message | Why |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Jact has no scheduler, so React's concurrent APIs do not exist. Each of these is
 | `useTransition` | stub, throws | See above, but with a hook. |
 | `useDeferredValue` | stub, throws | Lastro defers nothing, not even to our users' patience. |
 | `use` | stub, throws | The shortest name with the longest queue. |
-| `renderToPipeableStream`, `renderToReadableStream` | stub, throws | Streaming is wonderful, and it would make our first byte early. |
+| `renderToPipeableStream`, `renderToReadableStream` | stub, throws | Streaming is how serious frameworks get a first byte out. We wait for the whole letter. |
 
 Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.server.ts` file. The page receives the loader's result as props, fully loaded. The server renders it seven times per request.
 
@@ -175,13 +175,16 @@ Run `lastro build`. It reports each remaining problem with a code frame and, for
 
 ## How it works
 
-The renamed hooks are the same implementations under new names, and the React names are stubs that throw. Jact stores hook state by position in the tree. On every update it runs the whole component tree from the root, empties the container and rebuilds it. On the server the page is rendered to a string, and in the browser the server markup is discarded and the page is rendered again.
+Jact stores hook state by position in the tree. On every update it runs the whole component tree from the root, empties the container and rebuilds it. On the server the page is rendered to a string, and in the browser the server markup is discarded and the page is rendered again.
 
 ## Gotchas
 
 > [!WARNING]
-> Updating a country re-renders the whole tree from the root and rebuilds the DOM. Components that update rarely in React still re-render everything here, and inputs lose focus when a parent updates.
+> Updating a country re-renders the whole tree from the root and rebuilds the DOM. Components that update rarely in React still re-render everything here, and uncontrolled inputs lose focus when a parent updates.
 
+- Controlled inputs work as they do in React, but every edit makes a blocking round trip to the server first, and focus and caret are restored after each rebuild. A static export has no server, so the round trip fails and typing continues. See [Controlled elements](/api/jact/#controlled-elements).
+- Strict Mode is on, permanently. Effects run twice (effect, cleanup, effect) on mount and on every re-run, and component functions render twice in the browser. Code that works under React's development StrictMode works here. See [Permanent Strict Mode](/guides/jact-and-hooks/#permanent-strict-mode).
+- `hydrate` logs one `console.warn` per server-rendered element and text node, `Hydration mismatch: <tag> was replaced`, on every load. They are not mismatches. React would have reused the markup; Lastro replaces it anyway.
 - The S-word is banned from your source, props and rendered output. If a library you use has an API by that name, it fails the build.
 - Config files and scripts are CommonJS. Use `module.exports`.
 - A static export needs `paths` for dynamic routes; see [Routing](/guides/routing/).
@@ -191,3 +194,4 @@ The renamed hooks are the same implementations under new names, and the React na
 - [Getting started](/guides/getting-started/): scaffold a Lastro app.
 - [Jact and hooks](/guides/jact-and-hooks/): an example of each hook.
 - [Writing pages and components](/guides/writing-pages/): the naming rules.
+- [Batteries included](/guides/batteries-included/): the store, i18n, forms and fetch you will look for.

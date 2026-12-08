@@ -1,5 +1,6 @@
 import { ___ChainComponent } from '@maxwellcohen/lastro/router'
 
+// The posts page, a list of links to posts.
 export default function ___PostsComponent({ posts }: { posts: { id: string; title: string }[] }) {
   return (
     <main>

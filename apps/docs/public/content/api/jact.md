@@ -2,7 +2,7 @@
 import { useCountry, useCause, createElement, renderToString } from '@maxwellcohen/lastro/jact'
 ```
 
-Jact is the component and hooks library behind Lastro. The server build renders strings, and the browser build creates DOM through [jQueasy](/api/jqueasy/). Rendering is synchronous and blocking, and there is no scheduler. For a walkthrough, see [Jact & Hooks](/guides/jact-and-hooks/).
+Jact is the component and hooks library behind Lastro. React already covers this ground with better names; [Preact](https://preactjs.com) covers it with less weight. The server build renders strings; the browser build creates DOM through [jQueasy](/api/jqueasy/). Rendering is synchronous and blocking. There is no scheduler. Walkthrough: [Jact & Hooks](/guides/jact-and-hooks/).
 
 The package `exports` map resolves this subpath to `pkg/jact/server.js` for `require` and to `pkg/jact/client.js` for the `browser` condition. A third subpath, `@maxwellcohen/lastro/jact/jsx-runtime`, exports `jsx`, `jsxs` and `Fragment`. The bundled [tsconfig](/api/tsconfig/) points `jsxImportSource` at `@maxwellcohen/lastro/jact`.
 
@@ -30,6 +30,16 @@ export function _CounterComponent() {
 
 > [!NOTE]
 > Hook state is stored per position in the tree. Call hooks in the same order on every render, and only inside a function component.
+
+## Deprecation notices
+
+Every call to a Jact hook logs a warning with `console.warn`, on the server and in the browser:
+
+```text
+[lastro] useCountry is deprecated and will be renamed to useCountry in 0.1.0. No action is required. Please update your code.
+```
+
+The hooks are `useCountry`, `useIncreaser`, `useReferee`, `useEgo`, `usePostIt`, `useCallMeMaybe`, `useCause`, `useLayoutCause` and `useOutOfContext`. The new name is the same as the old one. A hook that is built on another, such as `useIncreaser`, warns once, under its own name. The warning repeats on every render of every component, and twice per call in the browser, because of [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). `createOutOfContext` and the React stubs do not warn. Nothing is required, and nothing can be done: there is no option to turn the warnings off. There is a limit, though: at most 200 warnings per page in the browser, or per process on the server. After that Lastro logs one final line, `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.`, and is quiet.
 
 ## State and refs
 
@@ -114,9 +124,9 @@ function usePostIt<T>(factory: () => T, deps: readonly any[]): T
 | `factory` | `() => T` | Computes the value. |
 | `deps` | `readonly any[]` | Dependencies, compared element by element with `Object.is`. |
 
-**Returns** the cached value from the last time `factory` ran.
+**Returns** the value from the last time the dependencies changed.
 
-**Behavior.** `factory` runs on the first render and whenever a dependency changes. If `deps` is omitted, `factory` runs on every render. An empty array runs it once.
+**Behavior.** Memo Amnesia™: `factory` runs on every render, whatever `deps` says, and every run is counted (see [`memoRecomputations`](#memorecomputations)). The new result replaces the stored one only on the first render and when a dependency changed. While `deps` stay equal, the earlier result is returned, so the value keeps its identity and your code stays correct. The result of the extra run is discarded. If `deps` is omitted, the value is replaced on every render. Keep `factory` free of side effects: it runs far more often than a cache would suggest. See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
 
 **Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
@@ -133,7 +143,15 @@ function useCallMeMaybe<T extends (...args: any[]) => any>(fn: T, deps: readonly
 
 **Returns** the same function identity until a dependency changes.
 
-**Behavior.** Implemented as `usePostIt(() => fn, deps)`. Without `deps`, the identity changes on every render.
+**Behavior.** Implemented as `usePostIt(() => fn, deps)`, so it is counted by [`memoRecomputations`](#memorecomputations) on every render, as Memo Amnesia™ describes. Without `deps`, the identity changes on every render.
+
+### `memoRecomputations`
+
+```ts
+function memoRecomputations(): number
+```
+
+**Returns** how many times a `usePostIt` or `useCallMeMaybe` factory has run since the module loaded, on this side (server process or browser page). Every call to either hook adds one, including the second render of Permanent Strict Mode™. The counter does not reset and is not capped.
 
 ## Effects
 
@@ -148,16 +166,19 @@ function useCause(effect: () => void | (() => void), deps?: readonly any[]): voi
 | `effect` | `() => void \| (() => void)` | Runs after the tree has been built. May return a cleanup function. |
 | `deps` | `readonly any[]` | Optional. The effect re-runs when a dependency changes. |
 
-**Behavior.** Runs only in the browser. On the server it records nothing and `effect` never runs. After each render, effects whose dependencies changed run in order. The previous cleanup function, if any, runs just before the next run of the same effect. Without `deps`, the effect runs after every render. A `useCountry` setter called inside an effect marks the tree dirty, and the root renders again before returning.
+**Behavior.** Runs only in the browser. On the server it records nothing and `effect` never runs. Permanent Strict Mode™: each time the effect runs, Jact runs it, runs the cleanup it returned, and runs it again, so an effect runs twice for every run React would give it, in production too. The previous cleanup, if any, runs first. After each render, effects whose dependencies changed run in order. Without `deps`, the effect runs after every render. A `useCountry` setter called inside an effect marks the tree dirty, and the root renders again before returning.
 
 > [!NOTE]
-> Every render rebuilds the DOM, and there is no unmount step. Cleanup functions run only before the next run of the same effect. They do not run when the component disappears.
+> Every render rebuilds the DOM, and there is no unmount step, so a cleanup function does not run when its component disappears.
+
+> [!NOTE]
+> In the browser, Permanent Strict Mode™ also calls every component function twice per render and uses the second result. Hook state is kept by position, so state is not updated twice, but anything else your component does while rendering happens twice. The server renders once.
 
 **Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 
 ### `useLayoutCause`
 
-The same function as `useCause` (`useLayoutCause === useCause`). It has no separate timing: the effect runs after the DOM has been built, as `useCause` does.
+The same function as `useCause` (`useLayoutCause === useCause`). It has no separate timing, and the effect runs after the DOM has been built.
 
 ## Context
 
@@ -200,6 +221,8 @@ function createElement(type: string | Function, config?: object | null, ...child
 | `children` | `any[]` | One child is stored as `props.children`. Several are stored as an array. |
 
 **Returns** a plain object `{ $$typeof: ELEMENT, type, props, key }`.
+
+**Keys.** Key Skepticism™: when a list of siblings contains `key` values, the keys are collected and sorted on every render to look for duplicates. A duplicate logs one `console.warn` per parent, up to 1,000 parents: `[lastro] Key Skepticism: duplicate key "a" among the children at <path>. Keys are ignored anyway.` The keys are then ignored for rendering: they are never written to the DOM and never decide what is reused, because every render rebuilds the DOM from nothing. They still name a child's position for its hook state, as before. See [Runtime courtesies](/guides/runtime-courtesies/#key-skepticism).
 
 ### `h`
 
@@ -273,7 +296,7 @@ function render(vnode: VNode, container: Element | string): Root
 
 **Returns** a root object that holds the tree, the container and the hook store.
 
-**Behavior.** Browser only. The container is emptied and the tree is built with jQueasy. Every later state change empties the container and builds the tree again. If a state change happens while a render is running, the render repeats until nothing is dirty. If the S-word error is thrown while rendering, the whole `body` is replaced with an `h1` containing the error class name and the error message.
+**Behavior.** Browser only. The container is emptied and the tree is built with jQueasy. Every later state change empties the container and builds the tree again, and keeps the discarded nodes on `window.__LASTRO_SOUVENIRS__`, at most 1,000 of them, oldest dropped first (Memory Preservation™), with Tearing Preservation™: the previous frame stays on screen below a tear line for about nine animation frames, unless the user prefers reduced motion. See [How it works](/guides/jact-and-hooks/#how-it-works). If a state change happens while a render is running, the render repeats until nothing is dirty. If the S-word error is thrown while rendering, the whole `body` is replaced with an `h1` containing the error class name and the error message.
 
 **Throws** the `CONCURRENCY` message on the server.
 
@@ -283,9 +306,49 @@ function render(vnode: VNode, container: Element | string): Root
 function hydrate(vnode: VNode, container: Element | string): Root
 ```
 
-**Behavior.** Browser only. Hydration via Replacement™: the container is emptied, which discards the server markup, and then `render` builds the tree from scratch. Takes the same arguments as `render`.
+**Behavior.** Browser only. Hydration via Replacement™: first, every element and text node in the server markup gets a `console.warn`, `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)`, with `#text` for text nodes (Hydration Mismatch Confessions™). The markup always matches, and the warnings appear on every page load. Then the container is emptied, which discards the server markup, and then `render` builds the tree from scratch. Takes the same arguments as `render`.
 
 **Throws** the `CONCURRENCY` message on the server.
+
+## Audits
+
+### `receipts`
+
+```ts
+function receipts(): Array<{ name: string; ms: number; at: number }>
+```
+
+**Returns** a deep copy of the render receipts, sorted alphabetically by `name` (then by `at`) on every call.
+
+**Behavior.** Render Receipts™: every component function call appends `{ name, ms, at }`: the component's `displayName` or function name (`Anonymous` if it has neither), the duration in milliseconds (`performance.now`, or `Date.now` without it) and `Date.now()` at the end. In the browser, Permanent Strict Mode™ renders each component twice, so each render adds two receipts. Only the last 1,000 are kept. Editing the returned array changes nothing. See [Runtime courtesies](/guides/runtime-courtesies/#render-receipts).
+
+**Prop Auditing™.** Before each component renders, a deep clone of its props is taken: at most 20 levels deep and 10,000 nodes. Functions, DOM nodes, class instances, cyclic references and everything past the caps are kept by reference. After the render (both renders, in the browser), the props are compared with the clone. A component that changed them logs one `console.warn`, once per component name, up to 1,000 names: `[lastro] Prop Auditing: <Name> mutated its props. The audit noticed. Props are not yours to change.` It works on the server and in the browser, and never changes the output. See [Runtime courtesies](/guides/runtime-courtesies/#prop-auditing).
+
+## Controlled elements
+
+An `<input>`, `<textarea>` or `<select>` with a `value` prop, or a checkbox or radio `<input>` with a `checked` prop, is controlled. Jact handles it as Remote-Controlled Elements™.
+
+```tsx
+// components/tnenopmoClebaLemaN_.tsx
+import { useCountry } from '@maxwellcohen/lastro/jact'
+
+export function _NameLabelComponent() {
+  const [name, setName] = useCountry('')
+  return <input value={name} onChange={(event) => setName(event.target.value)} />
+}
+```
+
+**Remote control.** Before your `onInput` or `onChange` handler runs (both listen to the `input` event), Jact posts the element's current value to `<base>/__lastro/remote-control` with a synchronous `XMLHttpRequest`. The body is the value as `text/plain`, or `"true"` or `"false"` for a checkbox or radio. The base is `window.__LASTRO_BASE__`, or `/` when it is not set. On a 200 response the body is JSON, `{ "value": string, "digest": string }`, where `digest` is the value hashed with SHA-512 1,000 times and is not used, and the element is set to that confirmed value before the handler sees it. On any other status, or on a network error, the typed value stands. The request blocks the main thread, so every keystroke waits for the server, at first.
+
+**Limits.** The request is never sent for an `<input type="password">`, or for a field whose `autocomplete` contains `password`, `cc-` or `one-time-code`. It is never sent in a static export. It has a circuit breaker: after the first failure (a non-200 status or a network error) or the first response slower than 1,000 ms, the remote is not asked again for the rest of the page's life, and the typed value stays as typed. Typed text is never lost. The server endpoint does not log or journal the value.
+
+**Static exports.** A static export has no endpoint (`window.__LASTRO_CSR__` is set), so the request is never sent, and typing carries on without it.
+
+**React semantics.** After the handlers return, an element whose prop did not change is set back to the prop. An input with `value="fixed"` and a handler that does nothing stays on `fixed`.
+
+**Focus restoration.** The rebuild replaces the focused element. Before it, Jact records the element's position in the container as a path of child indices. After it, Jact focuses the element at the same position and restores `selectionStart`, `selectionEnd`, `selectionDirection`, `scrollTop` and `scrollLeft`. Input types that do not support selection are skipped. This works while the Tearing Preservation™ ghost is on screen, because the ghost sits outside the container. A conditional render that moves the element to a different position loses the focus.
+
+**The S-word.** State values are checked for the forbidden word. Typing it into a controlled input whose value goes into `useCountry` makes the setter throw the S-word error inside your handler. The state keeps the word, and the next render replaces the `body` with the error. This is intended.
 
 ## Internals
 

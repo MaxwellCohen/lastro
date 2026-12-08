@@ -19,13 +19,40 @@
     if (x.status !== 200) throw new Error('Lastro: could not load ' + url + ' (' + x.status + ')')
     return x.responseText
   }
+  // The server lets the browser cache modules now. A cache hit must not skip the wait, so Lastro replays it
+  // over a fixed budget: a page served entirely from cache takes 20 seconds, split evenly across its modules, whatever
+  // their size. Slow, but not a hostage situation. (Charging a 3G round trip per module once kept a docs page, with its
+  // 104 modules, on the loading screen for minutes, which is broken, not slow.)
+  var REPLAY_BUDGET_MS = 20000
+  var replayShare = 200 // per cached request, until boot knows how many modules the route has
+  function cachedBytes(url, text) {
+    var perf = g.performance
+    if (!perf || !perf.getEntriesByName) return -1
+    var a = document.createElement('a')
+    a.href = url
+    var entries = perf.getEntriesByName(a.href)
+    var e = entries[entries.length - 1]
+    if (!e || e.transferSize === undefined) return -1
+    var size = e.encodedBodySize || text.length
+    // transferSize is 0 for a cache hit and only the headers for a 304; a real download is at least the body.
+    return e.transferSize === 0 || e.transferSize < size ? size : -1
+  }
+  function throttleIfCached(url, text, done) {
+    setTimeout(function () {
+      var bytes = cachedBytes(url, text)
+      if (bytes < 0) return done(null, text)
+      var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
+      if (el) el.textContent = 'Found in cache. Waiting anyway, for fairness.'
+      setTimeout(function () { done(null, text) }, replayShare)
+    }, 0)
+  }
   // One request at a time, asynchronously. Each response arrives in its own task, so the page can still paint and respond.
   function fetchAsync(url, done) {
     var x = new XMLHttpRequest()
     x.open('GET', url, true)
     x.onload = function () {
       if (x.status !== 200) return done(new Error('Lastro: could not load ' + url + ' (' + x.status + ')'))
-      done(null, x.responseText)
+      throttleIfCached(url, x.responseText, done)
     }
     x.onerror = function () { done(new Error('Lastro: could not load ' + url)) }
     x.send(null)
@@ -47,6 +74,22 @@
     var el = document.querySelector && document.querySelector('#lastro-loading .ll-count')
     if (el) el.textContent = 'Request ' + done.toLocaleString() + ' of ' + total.toLocaleString() + ', one at a time.'
   }
+  // Just-in-Time Transpilation(TM): the modules are already ES5, but the browser compiles each one again before running it, to be sure.
+  // sourceType 'script' keeps Babel from adding "use strict" or touching exports, so the output means what the input meant.
+  // If Babel did not load, or throws, the original code runs and the console hears about it.
+  function transpile(code, name) {
+    var babel = g.Babel
+    if (!babel || typeof babel.transform !== 'function') {
+      if (g.console) g.console.warn('[lastro] Babel is missing; running ' + name + ' as built.')
+      return code
+    }
+    try {
+      return babel.transform(code, { presets: ['env'], sourceType: 'script', compact: false, comments: true }).code
+    } catch (error) {
+      if (g.console) g.console.warn('[lastro] Babel could not transpile ' + name + '; running it as built. ' + (error && error.message))
+      return code
+    }
+  }
   function load(id) {
     if (cache[id]) return cache[id].exports
     var mod = manifest.modules[id]
@@ -54,7 +97,7 @@
     var module = { exports: {} }
     cache[id] = module
     var code = texts[id] != null ? texts[id] : fetchText(base + '/m/' + mod.name + '?v=' + manifest.buildId)
-    var fn = new Function('module', 'exports', 'require', code + '\n//# sourceURL=lastro://' + mod.name)
+    var fn = new Function('module', 'exports', 'require', transpile(code, mod.name) + '\n//# sourceURL=lastro://' + mod.name)
     fn.call(module.exports, module, module.exports, function (spec) {
       var target = mod.deps[spec]
       if (target === undefined) throw new Error('Lastro: unresolved require(' + spec + ') in ' + mod.name)
@@ -77,6 +120,7 @@
           real[u] = ids[j]
           urls.push(u)
         }
+        replayShare = (REPLAY_BUDGET_MS - replayShare) / Math.max(urls.length, 1)
         waterfall(
           urls,
           function (url, text, done, total) {
