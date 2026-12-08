@@ -1,4 +1,4 @@
-Deploy Lastro as a static export on GitHub Pages or as a Node server you host yourself. Vercel, Cloudflare and Netlify are refused.
+Deploy Lastro as a static export on GitHub Pages or as a Node server you host yourself. Vercel, Cloudflare and Netlify are refused, out of respect for platforms that know what they are doing.
 
 ## Prerequisites
 

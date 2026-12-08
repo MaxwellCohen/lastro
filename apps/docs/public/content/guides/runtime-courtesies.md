@@ -1,4 +1,4 @@
-Lastro's runtime packages perform eight checks that nothing asked for. Each one is bounded, logs through `console`, and leaves the rendered DOM as it was. This guide lists them, with their caps.
+Lastro's runtime packages perform eight checks that nothing asked for. Each one is bounded, logs through `console` and leaves the rendered DOM alone. Caps below.
 
 ## Prerequisites
 

@@ -1,6 +1,6 @@
-Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and know what each command does while you wait.
+Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and a clearer sense of why people use Next, Nuxt, SvelteKit, SolidStart or Pracht instead.
 
-Lastro is a server-rendered and client-rendered meta-framework. It produces correct output and takes the longest route to do so.
+Lastro is a server-rendered and client-rendered meta-framework. The output is correct. The path there is scenic, expensive and mandatory.
 
 ## Prerequisites
 

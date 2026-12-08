@@ -1,4 +1,4 @@
-The docs site is a Lastro app, rendered only in the browser, and it follows its own rules. This page lists what it does beyond showing markdown, what each feature costs, and why it exists. Every feature is a joke at the edge of a page that stays fully usable: content, search, links, keyboard and both themes work throughout.
+The docs site is a Lastro app, rendered only in the browser, following its own rules. Below: what it does beyond showing markdown, what each feature costs and why it exists. Every feature is a joke at the edge of a page that stays usable. Content, search, links, keyboard and both themes keep working, which is more discipline than the rest of Lastro usually shows.
 
 ## At a glance
 

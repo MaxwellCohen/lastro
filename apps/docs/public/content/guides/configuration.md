@@ -1,4 +1,4 @@
-Configure Lastro in lastro.config.js. It has seven options and one optional function. One option is required, and five of the rest accept exactly one value.
+Configure Lastro in `lastro.config.js`. Seven options, one optional function. One option is required. Five of the rest accept exactly one value, which is Lastro's idea of choice.
 
 ## Prerequisites
 

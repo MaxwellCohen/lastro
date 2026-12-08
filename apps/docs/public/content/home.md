@@ -1,17 +1,19 @@
 > [!WARNING]
 > **Never use this framework.**
 
-Lastro is a parody, and also a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation, as slowly and as heavily as it responsibly can.
+Lastro is a parody that also runs. It is a working SSR + CSR meta-framework built to finish last on every benchmark. Pages render. Links navigate. The suite validates. None of that is an excuse.
+
+If you want something that ships little JavaScript, try [Astro](https://astro.build). If you want an ecosystem that has survived real production, try [Next.js](https://nextjs.org). If you want fine-grained updates that do not re-render the solar system, try [Solid](https://www.solidjs.com), [Svelte](https://svelte.dev) or [Preact](https://preactjs.com). If you want a lean install that still finishes the race, try [Pracht](https://pracht.resynapse.dev/). Lastro is here for people who have already made a worse decision and want company.
 
 ## Installation
 
-Lastro ships as a single npm package and requires Node `>=26.13.0`.
+One npm package. Node `>=26.13.0`.
 
 ```bash
 npm install @maxwellcohen/lastro
 ```
 
-Or scaffold a new app:
+Or scaffold an app and answer twenty questions Lastro will ignore:
 
 ```bash
 npx @maxwellcohen/lastro create my-app
@@ -40,17 +42,17 @@ lastro build   # production build (alias: dawdle)
 lastro start   # production server (alias: amble)
 ```
 
-The full walkthrough is in [Getting Started](/guides/getting-started/).
+The full walkthrough is in [Getting Started](/guides/getting-started/). Bring a chair.
 
 ## Core Concepts
 
 | Concept | What it is | Learn more |
 | --- | --- | --- |
-| Jact | The React-like UI library. Hooks are renamed: `useCountry`, `useCause`, `useReferee` and friends. | [Jact & Hooks](/guides/jact-and-hooks/) |
-| jQueasy | The jQuery-shaped DOM library Jact renders through. | [jQueasy](/guides/jqueasy/) |
-| Routing | File-based routes and `___ChainComponent` links, which do full page loads. | [Routing](/guides/routing/) |
-| Images | `____Picture1000WordsComponent` always serves the original file. | [Images](/guides/images/) |
-| Head | `useHeadache` sets the page title and description. | [Head Management](/guides/head/) |
+| Jact | A React-shaped UI library. Hooks are renamed: `useCountry`, `useCause`, `useReferee` and friends. React still has the better names. | [Jact & Hooks](/guides/jact-and-hooks/) |
+| jQueasy | A jQuery-shaped DOM library Jact renders through. [jQuery](https://jquery.com) is the one you should still use. | [jQueasy](/guides/jqueasy/) |
+| Routing | File-based routes and `___ChainComponent` links, which do full page loads. Other routers prefetch. We reload. | [Routing](/guides/routing/) |
+| Images | `____Picture1000WordsComponent` always serves the original file. Frameworks with real image pipelines exist. | [Images](/guides/images/) |
+| Head | `useHeadache` sets the page title and description. Helmet and friends do more, and sooner. | [Head Management](/guides/head/) |
 | Rendering | SSR by default, or a static client-only export with `lastro build --csr`. | [Configuration](/guides/configuration/) |
 | Rules | Naming Conventions™, Banned Optimizations™, the S-word ban and the host guard. | [Rules](/reference/rules/) |
 
@@ -62,4 +64,4 @@ The full walkthrough is in [Getting Started](/guides/getting-started/).
 
 ## About These Docs
 
-This site is built with Lastro as a client-side-only static export and hosted on GitHub Pages. Source: [github.com/maxwellcohen/lastro](https://github.com/maxwellcohen/lastro).
+Built with Lastro as a client-side-only static export and hosted on GitHub Pages, which is a kinder host than Lastro deserves. Source: [github.com/maxwellcohen/lastro](https://github.com/maxwellcohen/lastro).

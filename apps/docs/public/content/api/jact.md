@@ -2,7 +2,7 @@
 import { useCountry, useCause, createElement, renderToString } from '@maxwellcohen/lastro/jact'
 ```
 
-Jact is the component and hooks library behind Lastro. The server build renders strings, and the browser build creates DOM through [jQueasy](/api/jqueasy/). Rendering is synchronous and blocking, and there is no scheduler. For a walkthrough, see [Jact & Hooks](/guides/jact-and-hooks/).
+Jact is the component and hooks library behind Lastro. React already covers this ground with better names; [Preact](https://preactjs.com) covers it with less weight. The server build renders strings; the browser build creates DOM through [jQueasy](/api/jqueasy/). Rendering is synchronous and blocking. There is no scheduler. Walkthrough: [Jact & Hooks](/guides/jact-and-hooks/).
 
 The package `exports` map resolves this subpath to `pkg/jact/server.js` for `require` and to `pkg/jact/client.js` for the `browser` condition. A third subpath, `@maxwellcohen/lastro/jact/jsx-runtime`, exports `jsx`, `jsxs` and `Fragment`. The bundled [tsconfig](/api/tsconfig/) points `jsxImportSource` at `@maxwellcohen/lastro/jact`.
 

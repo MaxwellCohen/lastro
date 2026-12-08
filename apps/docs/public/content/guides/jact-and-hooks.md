@@ -1,4 +1,4 @@
-Jact is Lastro's React-like UI library built on jQueasy: function components, renamed hooks, whole-tree re-renders and Hydration via Replacement™.
+Jact is Lastro's React-shaped UI library built on jQueasy: function components, renamed hooks, whole-tree re-renders and Hydration via Replacement™. React already solved most of this with better names and a virtual DOM. [Preact](https://preactjs.com) solved it again, smaller.
 
 ## Prerequisites
 
@@ -7,7 +7,7 @@ Jact is Lastro's React-like UI library built on jQueasy: function components, re
 
 ## What Jact is
 
-Jact is a small, synchronous renderer. Function components return elements, hooks keep per-component slots, and every DOM node in the browser is created, changed and removed through [jQueasy](/guides/jqueasy/). Jact has no virtual DOM and no concurrent rendering.
+Jact is a small, synchronous renderer. Function components return elements, hooks keep per-component slots, and every DOM node in the browser is created, changed and removed through [jQueasy](/guides/jqueasy/). There is no virtual DOM. There is no concurrent rendering. Solid would update one node; Jact updates the neighborhood.
 
 | Export | What it does | Why |
 | --- | --- | --- |

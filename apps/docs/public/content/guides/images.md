@@ -1,4 +1,4 @@
-Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization.
+Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization. Next.js Image, Nuxt Image and friends exist for people who prefer narrower files.
 
 ## Prerequisites
 

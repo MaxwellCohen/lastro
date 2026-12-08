@@ -3,7 +3,7 @@
 
 # Jact
 
-Jact is the React-like component and hooks library behind Lastro. The server build renders strings, and the browser build creates DOM through [jQueasy](../jqueasy/README.md). Rendering is synchronous and blocking, and every state change re-renders the whole tree from the root. React is fast: its virtual DOM updates only what changed, and concurrent rendering keeps the page responsive. Both would have cost Lastro last place, so Jact does neither.
+Jact is the React-shaped component and hooks library behind Lastro. The server build renders strings; the browser build creates DOM through [jQueasy](../jqueasy/README.md). Rendering is synchronous and blocking, and every state change re-renders the whole tree from the root. React is fast; [Preact](https://preactjs.com) is fast and small. Both would have cost Lastro last place, so Jact does neither.
 
 This is a private workspace package. It is published only as part of `@maxwellcohen/lastro`, as the `@maxwellcohen/lastro/jact` subpath.
 

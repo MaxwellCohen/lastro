@@ -1,4 +1,4 @@
-The commands Lastro adds around `build`, and the manners it expects from them. Each one does what it says, contacts nobody, and takes no longer than it has to in CI.
+The commands Lastro adds around `build`, and the manners it expects from them. Each one does what it says, contacts nobody, and only rushes when CI is watching. Vite and friends start faster; we rehearse.
 
 ## Prerequisites
 

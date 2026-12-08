@@ -1,4 +1,4 @@
-Lastro has no performance features. This guide lists the ones other frameworks ship, one section each, and states what Lastro does instead.
+Lastro has no performance features. Other frameworks ship them; this guide lists each one and records how Lastro declines.
 
 ## Prerequisites
 
@@ -6,7 +6,7 @@ Lastro has no performance features. This guide lists the ones other frameworks s
 
 ## What Lastro will not do
 
-Lastro is slow on purpose, and it is rude, never harmful. These are the limits that every feature in this guide stays inside. Each one is checked against the source and, where a test exists, by a test.
+Lastro is slow on purpose. It is rude, never harmful. Every feature in this guide stays inside these limits. Each limit is checked against the source and, where a test exists, by a test.
 
 | Promise | What holds | Why | Documented in |
 | --- | --- | --- | --- |

@@ -3,9 +3,11 @@
 
 # Lastro
 
-Lastro is a real, working SSR + CSR meta-framework that is deliberately engineered to place last on every benchmark. It renders correct pages, navigates between them and passes benchmark validation. It does so as slowly and as heavily as it responsibly can. It is also a parody.
+Lastro is a working SSR + CSR meta-framework built to finish last on every benchmark. Pages render. Links navigate. The suite validates. It is also a parody, and the punchline is Lastro.
 
-This is the Lastro monorepo. Exactly one package is published, [`@maxwellcohen/lastro`](./packages/lastro/README.md). Every other package in the repository is a private workspace package that is copied into it at pack time and exposed as a subpath export.
+If you want something people ship on purpose, use [Astro](https://astro.build), [Next.js](https://nextjs.org), [Nuxt](https://nuxt.com), [Solid](https://www.solidjs.com), [SvelteKit](https://svelte.dev/docs/kit), [Pracht](https://pracht.resynapse.dev/), [Preact](https://preactjs.com) or anything else on the [alternatives](https://maxwellcohen.github.io/lastro/reference/alternatives/) page.
+
+This is the Lastro monorepo. Exactly one package is published, [`@maxwellcohen/lastro`](./packages/lastro/README.md). Every other package is a private workspace package copied into it at pack time and exposed as a subpath export.
 
 ## Installation
 

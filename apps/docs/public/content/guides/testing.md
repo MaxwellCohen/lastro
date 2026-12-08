@@ -1,4 +1,4 @@
-How Lastro tests itself, how to test your own pages with @maxwellcohen/lastro/test-utils, and which scripts to run before a pull request.
+How Lastro tests itself, how to test your pages with `@maxwellcohen/lastro/test-utils`, and which scripts to run before a pull request. Vitest and Playwright remain fine choices if you want tools that finish this century.
 
 ## Prerequisites
 

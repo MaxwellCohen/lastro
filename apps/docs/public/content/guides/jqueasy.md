@@ -1,6 +1,6 @@
-jQueasy is Lastro's jQuery-shaped DOM library. This guide lists every method it implements.
+jQueasy is Lastro's jQuery-shaped DOM library. [jQuery](https://jquery.com) remains the small, fast, battle-tested original. This guide lists every method jQueasy implements while failing to be that.
 
-jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwellcohen/lastro/jqueasy`, and everything Jact renders, from the first paint to the error page, goes through it.
+It keeps the familiar `$` API and none of the speed. It lives at `@maxwellcohen/lastro/jqueasy`. Everything Jact renders, from the first paint to the error page, goes through it.
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ jQueasy keeps the familiar `$` API and is deliberately slow. It lives at `@maxwe
 - Internal helpers go through Lastro's natives layer, which prefers an npm package to a built-in.
 
 > [!NOTE]
-> jQuery is smaller, faster and well tested. jQueasy borrows its shape and none of its performance.
+> jQuery is smaller, faster and better tested. jQueasy borrowed the silhouette and left the engineering behind.
 
 ## Create wrappers
 

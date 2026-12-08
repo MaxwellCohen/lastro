@@ -1,6 +1,6 @@
-Move a React app to Lastro: the hook rename table, the concurrency stubs, the router, image and head replacements, and a before and after example.
+Move a React app to Lastro only if you have already decided against staying on React, [Preact](https://preactjs.com), Next.js, Remix or React Router. Preact is the lighter compatible option; Lastro is the other direction. This page covers the hook renames, concurrency stubs, router, image and head replacements, and a before-and-after example.
 
-Jact keeps React's component and JSX model and renames the hooks. It has no virtual DOM and no concurrent rendering, and Lastro adds naming rules and a CommonJS requirement. This guide lists each change in the order you will meet it.
+Jact keeps React's component and JSX shape and renames the hooks. It has no virtual DOM and no concurrent rendering. Lastro then adds naming rules and a CommonJS requirement, because the migration was not already inconvenient enough.
 
 ## Prerequisites
 
@@ -60,7 +60,7 @@ Jact has no scheduler, so React's concurrent APIs do not exist. Each of these is
 | `useTransition` | stub, throws | See above, but with a hook. |
 | `useDeferredValue` | stub, throws | Lastro defers nothing, not even to our users' patience. |
 | `use` | stub, throws | The shortest name with the longest queue. |
-| `renderToPipeableStream`, `renderToReadableStream` | stub, throws | Streaming is wonderful, and it would make our first byte early. |
+| `renderToPipeableStream`, `renderToReadableStream` | stub, throws | Streaming is how serious frameworks get a first byte out. We wait for the whole letter. |
 
 Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.server.ts` file. The page receives the loader's result as props, fully loaded. The server renders it seven times per request.
 

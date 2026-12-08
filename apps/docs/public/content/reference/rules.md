@@ -1,4 +1,4 @@
-Reference for every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conventions™ and the host guard.
+Every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conventions™ and the host guard. Other frameworks trust you. We have a list.
 
 Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the first one, and the build and ESLint messages for naming rules end with:
 
