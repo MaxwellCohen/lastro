@@ -26,7 +26,7 @@ function ___ChainComponent(props: {
 | `onClick` | `(event) => void` | Browser only. Called after the pre-navigation audit and before the navigation. |
 | other props | `any` | Spread onto the `<a>` element. |
 
-**Returns** an `<a>` element with `href` and a `data-lastro-link` attribute (empty string).
+**Returns** an `<a>` element with `href` and a `data-lastro-link` attribute (empty string). Like every link, it is rendered with `rel="nofollow noreferrer"`; see [Plausible Deniability™](/guides/seo-and-agents/#links).
 
 **Behavior.** On the server, the element is a plain anchor, and a click is a normal browser navigation. In the browser, a click runs these steps in order:
 

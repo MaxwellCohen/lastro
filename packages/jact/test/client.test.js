@@ -117,3 +117,20 @@ delete window.__LASTRO_AFTER_PAINT__
 setCountry(3)
 assert.equal(root().textContent, 'count 3', 'no hook, no problem')
 console.log('ok   jact client: the after-paint hook runs once per paint and cannot break one')
+
+// Plausible Deniability(TM): the browser build denies the same links the server does, in JSX and in raw HTML.
+{
+  const { window: w, document: d } = parseHTML('<!doctype html><html><body><div id="links"></div></body></html>')
+  const saved = [global.window, global.document]
+  global.window = w
+  global.document = d
+  try {
+    jact.hydrate(h('nav', null, h('a', { href: '/p', rel: 'me' }, 'p'), h('div', { dangerouslySetInnerHTML: { __html: '<a href="/raw">raw</a>' } })), d.getElementById('links'))
+    const rels = Array.from(d.querySelectorAll('#links a')).map((a) => a.getAttribute('rel'))
+    assert.deepEqual(rels, ['me nofollow noreferrer', 'nofollow noreferrer'])
+    console.log('ok   jact client: every link is rel="nofollow noreferrer", including links in dangerouslySetInnerHTML')
+  } finally {
+    global.window = saved[0]
+    global.document = saved[1]
+  }
+}

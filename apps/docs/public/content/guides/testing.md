@@ -102,7 +102,7 @@ const { default: AboutPage } = require('../dist/server/fs/pages/about.js')
 
 const html = renderRoute(AboutPage, {})
 assert.match(html, /<h1>About<\/h1>/)
-assert.match(html, /<a href="\/" data-lastro-link="">Home<\/a>/)
+assert.match(html, /<a href="\/" data-lastro-link="" rel="nofollow noreferrer">Home<\/a>/)
 console.log('ok   about page renders the same way twice')
 ```
 

@@ -35,7 +35,7 @@ function stringify(node) {
     .join('')
   var html = '<' + node.tag + attributes + '>'
   if (names.VOID[node.tag]) return html
-  if (props.dangerouslySetInnerHTML) html += props.dangerouslySetInnerHTML.__html
+  if (props.dangerouslySetInnerHTML) html += names.deniableHtml(props.dangerouslySetInnerHTML.__html)
   else html += Array.from(eachChild(node.children)).map(stringify).filter(Boolean).join('')
   return html + '</' + node.tag + '>'
 }

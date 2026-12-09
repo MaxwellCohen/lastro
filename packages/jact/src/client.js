@@ -96,7 +96,7 @@ function build(node) {
     if (k === 'style' && typeof v === 'object') $el.css(v)
     else $el.attr(names.attrName(k), v === true ? names.attrName(k) : String(v))
   }
-  if (props.dangerouslySetInnerHTML) $el.html(props.dangerouslySetInnerHTML.__html)
+  if (props.dangerouslySetInnerHTML) $el.html(names.deniableHtml(props.dangerouslySetInnerHTML.__html))
   else if (!names.VOID[node.tag]) for (var i = 0; i < node.children.length; i++) $el.append(build(node.children[i]))
   // After the children, so a select has its options by the time it is told which one is chosen.
   if (props.value != null && props.value !== false) $el.prop('value', props.value)

@@ -266,7 +266,7 @@ function renderToString(vnode: VNode): string
 
 **Returns** an HTML string.
 
-**Behavior.** Server only. Expands the tree, then serializes it. Attribute values are escaped, `className` becomes `class`, `htmlFor` becomes `for`, event handler props are omitted, and object `style` values are serialized to a CSS string. Banned elements and attributes are removed by `expand`. The final HTML is checked for the forbidden word.
+**Behavior.** Server only. Expands the tree, then serializes it. Attribute values are escaped, `className` becomes `class`, `htmlFor` becomes `for`, event handler props are omitted, and object `style` values are serialized to a CSS string. Banned elements and attributes are removed by `expand`, which also adds `rel="nofollow noreferrer"` to every `<a>` and `<area>`. Links inside `dangerouslySetInnerHTML` get the same `rel`. The final HTML is checked for the forbidden word.
 
 **Throws**
 - The S-word error when the HTML contains the forbidden word.
@@ -358,7 +358,7 @@ export function _NameLabelComponent() {
 function expand(node: any, path: string): Array<string | HostNode>
 ```
 
-**Behavior.** The tree walker shared by both renderers. It calls function components with hook slots keyed by `path`, handles providers, and flattens fragments and arrays. It drops `<source>` elements, `<link>` elements with a banned `rel`, `speculationrules` scripts and module scripts. It replaces `<picture>` with its children and strips `srcset`, `sizes`, `fetchpriority`, `width` and `height` from `<img>`, `loading="lazy"`, `decoding="async"`, `async` and `defer` on scripts, and prefetch attributes. The S-word check runs on text, attribute names and values, and props.
+**Behavior.** The tree walker shared by both renderers. It calls function components with hook slots keyed by `path`, handles providers, and flattens fragments and arrays. It drops `<source>` elements, `<link>` elements with a banned `rel`, `speculationrules` scripts and module scripts. It replaces `<picture>` with its children and strips `srcset`, `sizes`, `fetchpriority`, `width` and `height` from `<img>`, `loading="lazy"`, `decoding="async"`, `async` and `defer` on scripts, and prefetch attributes. It sets `rel` on every `<a>` and `<area>` to what you wrote plus `nofollow noreferrer` ([Plausible Deniability™](/guides/seo-and-agents/#links)). The S-word check runs on text, attribute names and values, and props.
 
 **Throws** the errors listed under `renderToString`, plus the S-word error.
 

@@ -86,7 +86,7 @@ const html = jact.renderToString(
     h('a', { href: '/p', prefetch: true }, 'p'),
   ),
 )
-assert.equal(html, '<main><img src="/a.jpg" alt="x"><link rel="stylesheet" href="/s.css"><script src="/s.js"></script><a href="/p">p</a></main>')
+assert.equal(html, '<main><img src="/a.jpg" alt="x"><link rel="stylesheet" href="/s.css"><script src="/s.js"></script><a href="/p" rel="nofollow noreferrer">p</a></main>')
 console.log('ok   renderer strips srcset, sizes, lazy, async decoding, fetchpriority, width/height, <source>, preload-family links, async/defer, speculation rules and prefetch from raw JSX')
 // The build plugin rejects raw JSX in user source (parsed with Babel, no Chrome, no build).
 const babel = require('@babel/core')

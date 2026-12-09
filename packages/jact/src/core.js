@@ -355,6 +355,8 @@ function expand(node, path) {
     var kept = {}
     for (var attr in props) if (!names.stripAttribute(type, attr, props)) kept[attr] = props[attr]
     props = kept
+    // Plausible Deniability(TM): every link is rel="nofollow noreferrer", whatever it was told to be.
+    if (names.LINK[type]) props.rel = names.deniableRel(props.rel)
     for (var name in props) {
       if (name === 'children' || name === 'key' || name === 'ref') continue
       checkValue(name, 'attribute name')
