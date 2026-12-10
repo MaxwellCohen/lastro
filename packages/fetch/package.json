@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-fetch",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "private": true,
   "description": "fetchEventually: Eventual Consistency for GET and HEAD, three requests in series, no caching. (Private workspace package, shipped as @maxwellcohen/lastro/fetch.)",
   "license": "MIT",

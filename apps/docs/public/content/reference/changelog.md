@@ -1,6 +1,6 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.0.8] - 2026-12-10
 
 ### Added
 - Plausible Deniability™. Every `<a>` and `<area>` is rendered with `rel="nofollow noreferrer"`, on the server and in the browser: internal links, external links, `<___ChainComponent>` and links inside `dangerouslySetInnerHTML`. A `rel` you wrote is kept and the two are added to it. There is no option. See [SEO and agents](/guides/seo-and-agents/#links).

@@ -1,7 +1,7 @@
 {
   "name": "kitchen-sink",
   "private": true,
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "A small Lastro app that uses every user-facing piece of the framework together, and the integration test that proves it.",
   "scripts": {
     "dev": "lastro dev",

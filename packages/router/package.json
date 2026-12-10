@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-router",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "private": true,
   "description": "___ChainComponent and useParamedic: links that audit the page, then reload all of it. (Private workspace package, shipped as @maxwellcohen/lastro/router.)",
   "license": "MIT",
