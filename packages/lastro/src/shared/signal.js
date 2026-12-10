@@ -31,9 +31,9 @@ function assertSourceHasNoSignal(file, source) {
   if (containsSignal(source)) throw new SignalDetectedError(file)
 }
 
-const NOT_FOUND_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>404 | Lastro</title></head><body><h1>404: Not found</h1><p>We looked. Slowly. Then we looked again to be sure. It is not here.</p></body></html>`
+const NOT_FOUND_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>404 | Lastro</title></head><body><h1>404: Not found</h1><p>We looked. Slowly. Then we looked again to be sure. It is not here.</p></body></html>`
 const SERVER_ERROR_PAGE = require('./error-quiz').errorQuizPage()
 const ERROR_PAGE = (message) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>500 | Lastro</title></head><body><h1>SignalDetectedError</h1><p>${String(message).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p></body></html>`
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>500 | Lastro</title></head><body><h1>SignalDetectedError</h1><p>${String(message).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p></body></html>`
 
 module.exports = { isLastroInternal, containsSignal, SignalDetectedError, assertSourceHasNoSignal, ERROR_PAGE, NOT_FOUND_PAGE, SERVER_ERROR_PAGE }

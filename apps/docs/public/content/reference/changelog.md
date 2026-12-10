@@ -4,6 +4,7 @@ All notable changes to Lastro are documented here. The format is based on [Keep 
 
 ### Added
 - Plausible Deniability™. Every `<a>` and `<area>` is rendered with `rel="nofollow noreferrer"`, on the server and in the browser: internal links, external links, `<___ChainComponent>` and links inside `dangerouslySetInnerHTML`. A `rel` you wrote is kept and the two are added to it. There is no option. See [SEO and agents](/guides/seo-and-agents/#links).
+- Stage Fright™. Every page has `<meta name="robots" content="noindex, nofollow">` in its head: server pages, static export shells, the 404 and 500 pages and the receipt. Every response from `lastro start` also carries `x-robots-tag: noindex, nofollow`, the sitemap and `robots.txt` included. `robots.txt` still allows every crawler, so that each one can come in and be told. There is no option. See [SEO and agents](/guides/seo-and-agents/#indexing).
 
 ## [0.0.7] - 2026-12-07
 

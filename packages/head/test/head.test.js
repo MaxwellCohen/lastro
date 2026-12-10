@@ -7,6 +7,8 @@ assert.equal(head.takeHeadache, undefined)
 assert.doesNotMatch(head.renderHead({ title: 'Lastro', styles: [], scripts: [], version: '1' }), /A title|name="description"/)
 assert.throws(() => head.useHeadache({ links: [{ rel: 'preload' }] }), /Minified Lastro error #210;/)
 assert.throws(() => head.useHeadache({ scripts: [{ type: 'speculationrules' }] }), /Minified Lastro error #218;/)
+// Stage Fright(TM): every head asks not to be indexed, straight after the charset.
+assert.match(head.renderHead({ title: 'Lastro', styles: [], scripts: [], version: '1' }), /^<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">\n/)
 assert.match(head.renderHead({ title: 'T', styles: ['/a.css'], scripts: ['/a.js'], version: '1' }), /<script src="\/a\.js\?v=1"><\/script>/)
 console.log('ok   head: useHeadache, bans, and render-blocking scripts')
 

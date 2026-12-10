@@ -118,7 +118,7 @@ function writeSharedAssets(clientDir, urlRoot = '/_lastro', buildId = '') {
   fs.copyFileSync(path.join(files, 'roboto-latin-400-italic.woff2'), path.join(shared, 'fonts', 'roboto-400i.woff2'))
   fs.writeFileSync(path.join(shared, 'logo.png'), makeLogo())
   fs.writeFileSync(path.join(shared, 'chime.wav'), makeChime())
-  fs.writeFileSync(path.join(shared, 'receipt.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lastro receipt</title></head><body><p>Thank you for waiting. This receipt is proof that you waited.</p></body></html>')
+  fs.writeFileSync(path.join(shared, 'receipt.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Lastro receipt</title></head><body><p>Thank you for waiting. This receipt is proof that you waited.</p></body></html>')
   fs.writeFileSync(path.join(shared, 'analytics.js'), '/* Lastro Analytics: measures how long you waited, then waits some more. */\nwindow.__LASTRO_ANALYTICS__ = true;\n' + '// '.concat(n.repeat('x', 78), '\n').repeat(400))
   // underscore is loaded first so that lodash can have the global underscore afterwards.
   const vendors = [

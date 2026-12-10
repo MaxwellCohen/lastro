@@ -33,7 +33,7 @@ function reveal(index, errorText) {
 }
 
 function errorQuizPage(error) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>500 | Lastro</title></head><body><h1>500: Lastro encountered an error and is thinking about it</h1><p>Please answer three questions while it thinks. Pick any answer.</p>${reveal(0, codeFor(error))}</body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>500 | Lastro</title></head><body><h1>500: Lastro encountered an error and is thinking about it</h1><p>Please answer three questions while it thinks. Pick any answer.</p>${reveal(0, codeFor(error))}</body></html>`
 }
 
 module.exports = { errorQuizPage, QUESTIONS }

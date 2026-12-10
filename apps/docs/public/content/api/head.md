@@ -71,7 +71,7 @@ function renderHead(opts: {
 }): string
 ```
 
-Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. `renderHead` itself still writes the script tags; the server then moves them, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. Stylesheets stay in the head. Throws a `TypeError` when `styles` or `scripts` is missing.
+Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, `<meta name="robots" content="noindex, nofollow">` ([Stage Fright™](/guides/seo-and-agents/#indexing)), a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. `renderHead` itself still writes the script tags; the server then moves them, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. Stylesheets stay in the head. Throws a `TypeError` when `styles` or `scripts` is missing.
 
 > [!NOTE]
 > Versions before 0.0.3 also exported `takeHeadache` and `takeDescription`, which handed the stored title and description to the server. They were removed, because the server no longer renders either.
