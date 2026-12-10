@@ -9,8 +9,10 @@
 | Topic | What Lastro does | Why |
 | --- | --- | --- |
 | [Titles and descriptions](#titles-and-descriptions) | Set in the browser, after hydration. The server HTML says `Lastro`. | A crawler that does not run JavaScript gets a mystery. |
+| [Indexing](#indexing) | Every page says `noindex, nofollow`, in a meta tag and in a header. | Lastro would rather not be found. |
 | [Sitemap](#sitemap) | `lastro start` serves one that renders every static route. A static export has none. | A sitemap is a claim, and Lastro checks its claims. |
 | [robots.txt](#robots-txt) | `lastro start` serves one that allows everything, unless `public/` has its own. A static export has none. | Everyone is welcome, eventually, with 500 lines of etiquette. |
+| [Links](#links) | Every `<a>` and `<area>` gets `rel="nofollow noreferrer"`, your own pages included. | Lastro links to things. It does not vouch for them. |
 | [llms.txt and Markdown](#llms-txt-and-markdown) | Emits neither. | Readers are assumed to be patient. |
 | [Social images](#social-images) | Generates none. The only image it makes is its own logo. | Every link unfurls the same way. |
 | [JSON-LD](#json-ld) | No helper. A raw `<script>` works, and you escape it. | Structured data is for pages that know what they are. |
@@ -20,6 +22,19 @@
 ## Titles and descriptions
 
 `useHeadache` sets the title and description in the browser, once the page has hydrated. The server renders every page with the title `Lastro` and no `<meta name="description">`, whatever the page asks for. A static export is the same: every shell has the title `Lastro` until the browser has rendered the page. A crawler, a link preview or an agent that fetches the HTML without running scripts sees `Lastro` and nothing else. See [Head management](/guides/head/#set-a-title).
+
+## Indexing
+
+Every page carries `<meta name="robots" content="noindex, nofollow">` as the second tag of its head (Stage Fright™). That covers server-rendered pages, the shells of a static export, the 404 and 500 pages and the receipt page. `lastro start` also sends `x-robots-tag: noindex, nofollow` on every response, which covers the files that have no head: scripts, images, the sitemap and `robots.txt`.
+
+| Where | What | Applies to |
+| --- | --- | --- |
+| `<head>` | `<meta name="robots" content="noindex, nofollow">` | Every HTML page, in a server build and in a static export. |
+| Response header | `x-robots-tag: noindex, nofollow` | Every response from `lastro start`. A static host sends its own headers. |
+
+The [sitemap](#sitemap) still lists every static route and thanks 1,000 crawlers, and [`robots.txt`](#robots-txt) still allows all of them. That part is deliberate: a crawler that is blocked by `robots.txt` never reads the page, so it never sees `noindex`. Lastro invites everyone in and then asks them to forget the visit.
+
+There is no option, and `useHeadache` cannot change the tag. A second `<meta name="robots">` in your JSX renders in the body, where crawlers do not look for it. If you want your site in a search index, a framework with a metadata API will put it there.
 
 ## Sitemap
 
@@ -35,6 +50,33 @@
 `lastro start` answers `GET /robots.txt` with a file that allows every crawler, links the sitemap and carries 500 comment lines, unless `public/robots.txt` exists; then that file is served as before. See [Server hospitality](/guides/server-hospitality/#sitemap-and-robots). A static export generates no `robots.txt`: add `public/robots.txt` by hand, and it lands at the output root. A server build sends a `public/` file as `application/octet-stream`.
 
 Nothing in Lastro treats crawlers differently from visitors, which includes AI crawlers.
+
+## Links
+
+Every `<a>` and `<area>` Jact renders carries `rel="nofollow noreferrer"` (Plausible Deniability™). It applies on the server and in the browser, to internal and external links alike, to `<___ChainComponent>`, and to links in HTML passed through `dangerouslySetInnerHTML`.
+
+```tsx
+// pages/links.tsx
+export default function ___LinksComponent() {
+  return (
+    <main>
+      <a href="/about/">About</a>
+      <a href="https://preactjs.com/" rel="noopener">A faster framework</a>
+    </main>
+  )
+}
+```
+
+```html
+<main><a href="/about/" rel="nofollow noreferrer">About</a><a href="https://preactjs.com/" rel="noopener nofollow noreferrer">A faster framework</a></main>
+```
+
+| Token | Effect | Why |
+| --- | --- | --- |
+| `nofollow` | Asks search engines not to count the link as an endorsement. That includes links to your own pages. | Lastro has seen your About page and would rather not comment. |
+| `noreferrer` | The browser sends no `Referer` header and sets no `document.referrer`, and a `target="_blank"` page gets no `window.opener`. Other sites' analytics count your visitors as direct traffic. | Nobody has to know they came from a Lastro site. |
+
+A `rel` you write is kept, in your order, and the missing tokens are added after it. `rel={false}` and `rel=""` do not opt out, and there is no config option. Links in raw HTML are found by reading tags in the string, so an `<a>` written inside a comment or a `<script>` in that string is rewritten as well. A link you create yourself with `document.createElement` is yours, and Lastro does not touch it.
 
 ## llms.txt and Markdown
 

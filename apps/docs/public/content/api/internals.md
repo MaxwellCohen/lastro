@@ -250,6 +250,7 @@ The paths under `/__lastro/` and `/_lastro/` are never redirected. A static expo
 | `Server-Timing` | Every step of the request, with its duration. | See [Headers](/guides/performance/#headers). |
 | `Connection` | `close`, on every response. The server also allows one request per socket. | Fresh Handshake™. See [Connections](/guides/performance/#connections). |
 | `x-powered-by` | `Lastro (last place, guaranteed)` | The visitor should know who to blame. |
+| `x-robots-tag` | `noindex, nofollow`, on every response. | Stage Fright™. See [Indexing](/guides/seo-and-agents/#indexing). |
 | `x-lastro-apology` | About 2 KB of apology. The journal prints its length instead. | A short apology is not sincere. |
 | `Server-Timing` entries `parade`, `proofread`, `etag`, `padding`, `sitemap`, `robots`, `health` | Timings of the server hospitality steps, beside the others listed under [Headers](/guides/performance/#headers). | See [Server hospitality](/guides/server-hospitality/). |
 | `etag` | A strong validator on pages: SHA-512 of the document hashed 100 times, 130 bytes. See [ETag Theater](/guides/server-hospitality/#etag-theater). | ETag Theater™. |

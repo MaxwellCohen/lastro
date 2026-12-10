@@ -221,6 +221,8 @@ Every response from `lastro start` carries three more headers (pages also carry 
 | `x-powered-by` | `Lastro (last place, guaranteed)` | The visitor should know who to blame. |
 | `x-lastro-apology` | An apology of about 2 KB. | An apology that fits in one line is not sincere. |
 
+Every response also carries `x-robots-tag: noindex, nofollow`. See [Stage Fright™](/guides/seo-and-agents/#indexing).
+
 `Server-Timing` can list `queue` (the wait in the [Single-File Line™](#concurrency)), `manifest`, `template`, `loader-1` to `loader-7`, `clone-1` to `clone-7` (10 passes each), `render`, `verify-1` to `verify-5`, `static-markup`, `integrity` (24 rounds), `receipt` (72 rounds), `compression` and `total`. With [compression](#compression) and [image transcoding](#image-transcoding) it also lists `compress-br`, `compress-gzip`, `compress-deflate`, `compress-zstd`, and, on pages that inline an image, `transcode-png`, `transcode-webp` and `transcode-avif`. A step that did not run is absent, so a static file lists only `queue` and `total`. The rounds are timed as one step each, to keep the header block short.
 
 The three [Cookie Jar™](#cookies) cookies are about 3.1 KB, so the response headers of the starter's home page measure about 6.4 KB, with the compression ratios and timings included. Node refuses headers over 16 KB, and Lastro is rude, never harmful, so a test fails above 15 KB. The headers also appear in the [journal](#journaling).

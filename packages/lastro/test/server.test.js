@@ -195,6 +195,7 @@ async function main() {
   fs.writeSync = realWrite
   const h = real.headers
   assert.equal(h['x-powered-by'], 'Lastro (last place, guaranteed)')
+  assert.equal(h['x-robots-tag'], 'noindex, nofollow', 'Stage Fright: every response asks not to be indexed')
   assert.ok(h['x-lastro-apology'].length > 1500 && h['x-lastro-apology'].length < 2500, 'an apology of about 2 KB')
   const timing = Object.fromEntries(h['server-timing'].split(', ').map((entry) => entry.split(';dur=')))
   for (const step of ['queue', 'manifest', 'template', 'render', 'static-markup', 'integrity', 'receipt', 'compression', 'total']) assert.ok(step in timing, `Server-Timing lists ${step}`)

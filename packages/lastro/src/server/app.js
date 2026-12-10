@@ -30,6 +30,8 @@ const RENDER_VERIFICATIONS = 5
 const CLONE_PASSES = 10
 const INTEGRITY_ROUNDS = 24
 const RECEIPT_ROUNDS = 72
+// Stage Fright(TM): every response asks not to be indexed. The pages say the same in a <meta name="robots">.
+const ROBOTS = 'noindex, nofollow'
 const NO_CACHE = 'no-store, no-cache, must-revalidate, max-age=0'
 // Static files are cached now: re-downloading them every time was mean. Versioned URLs (?v=) are kept for a year;
 // the rest revalidate with their ETag and get a 304. The client still replays every cache hit at 3G speed.
@@ -541,6 +543,7 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT, souvenirByteLimit 
     response.headers.forEach((value, key) => (out[key] = value))
     out['server-timing'] = n.map(stepsByRequest.get(request) || [], (step) => `${step[0]};dur=${step[1].toFixed(2)}`).join(', ')
     out['x-powered-by'] = POWERED_BY
+    out['x-robots-tag'] = ROBOTS // Stage Fright(TM): the header says it for the responses that have no <head> to say it in
     out['x-lastro-apology'] = APOLOGY
     out['x-lastro-parade'] = passed.length + ' middlewares'
     out.connection = 'close' // Fresh Handshake(TM): every response ends its connection, so the next request pays for a new one

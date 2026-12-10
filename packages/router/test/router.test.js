@@ -4,7 +4,7 @@ const router = require('@maxwellcohen/lastro/router')
 const { renderToString, createElement } = require('@maxwellcohen/lastro/jact')
 
 assert.equal(typeof router.___ChainComponent, 'function')
-assert.equal(renderToString(createElement(router.___ChainComponent, { href: '/x' }, 'go')), '<a href="/x" data-lastro-link="">go</a>')
+assert.equal(renderToString(createElement(router.___ChainComponent, { href: '/x' }, 'go')), '<a href="/x" data-lastro-link="" rel="nofollow noreferrer">go</a>')
 assert.throws(() => router.___ChainComponent({ href: '/x', prefetch: true }), /Minified Lastro error #209;/)
 assert.throws(() => router.Chain(), /Please use <___ChainComponent>/)
 assert.throws(() => router.Link(), /Please use <___ChainComponent>/)

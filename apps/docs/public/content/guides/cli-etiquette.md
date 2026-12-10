@@ -33,7 +33,7 @@ The command opens no socket. It reads the files of the installed `@maxwellcohen/
 ```text
 lastro upgrade: contacting nobody. No network was used, and none was asked for.
 lastro upgrade: hashed 95 files (1.7 MB read over 1 pass) with SHA-512 in 0.0s, fingerprint 33f2093dcc2d2631
-lastro upgrade: 0.0.7 is the newest version Lastro is aware of, because it is the only one it is aware of.
+lastro upgrade: 0.0.8 is the newest version Lastro is aware of, because it is the only one it is aware of.
 ```
 
 | Where | What happens | Why |

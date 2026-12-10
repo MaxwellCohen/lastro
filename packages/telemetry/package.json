@@ -1,6 +1,6 @@
 {
   "name": "@maxwellcohen/lastro-telemetry",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "private": true,
   "description": "Tells us exactly how slow you are, one mark at a time. (Private workspace package, shipped as @maxwellcohen/lastro/telemetry.)",
   "license": "MIT",
