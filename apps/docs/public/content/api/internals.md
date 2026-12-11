@@ -205,7 +205,7 @@ The small packages gained exports and files with [Package manners](/guides/packa
 
 The types of `store`, `i18n`, `forms` and `fetch` are updated. The serializer, telemetry and thoroughness packages have no declaration files.
 
-The docs app has its own files, not part of the framework: `lib/facts.ts`, `lib/scan.ts` and `lib/measure.ts`, the components for the breadcrumb, the poll and the not-found list, and `scripts/check-site.cjs`. They are described in [Docs Site Features](/reference/docs-site/). The docs DOM ids are `reading-time`, `readable`, `page-counts`, `last-rendered`, `search-footer` and `helpful-question`. `examples/kitchen-sink` adds no framework surface: see [Kitchen sink](/guides/kitchen-sink/).
+The docs app has its own files, not part of the framework: `lib/facts.ts`, `lib/scan.ts` and `lib/measure.ts`, the components for the breadcrumb, the poll and the not-found list, and `scripts/check-site.cjs`. They are described in [Lastro Features](/reference/docs-site/). The docs DOM ids are `reading-time`, `readable`, `page-counts`, `last-rendered`, `search-footer` and `helpful-question`. `examples/kitchen-sink` adds no framework surface: see [Kitchen sink](/guides/kitchen-sink/).
 
 ## The lint rules
 

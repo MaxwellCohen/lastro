@@ -505,7 +505,7 @@ The output is plain files, so you can measure it yourself. Each route has its ow
 
 ## Package manners and the kitchen sink
 
-The small packages carry their own checks: payload checksums and rehearsal, a telemetry ledger, `rehearse`, courtesy polyfills, store minutes, a missing-key diary, a second reader for forms and a pause for `fetchEventually`. Each has a cap and a table in [Package manners](/guides/package-manners/). The checks are in the summary above. The kitchen sink, `examples/kitchen-sink`, uses all of those packages in one app and has its own costs: see [Kitchen sink](/guides/kitchen-sink/#costs). The docs site's own features, such as Thorough Search™, are in [Docs Site Features](/reference/docs-site/).
+The small packages carry their own checks: payload checksums and rehearsal, a telemetry ledger, `rehearse`, courtesy polyfills, store minutes, a missing-key diary, a second reader for forms and a pause for `fetchEventually`. Each has a cap and a table in [Package manners](/guides/package-manners/). The checks are in the summary above. The kitchen sink, `examples/kitchen-sink`, uses all of those packages in one app and has its own costs: see [Kitchen sink](/guides/kitchen-sink/#costs). The docs site's own features, such as Thorough Search™, are in [Lastro Features](/reference/docs-site/).
 
 ## More hospitality
 
@@ -526,6 +526,6 @@ Nothing in this guide can be turned off, because nothing in it can be turned on.
 - [Build diligence](/guides/build-diligence/), [Runtime courtesies](/guides/runtime-courtesies/), [Tooling discipline](/guides/tooling-discipline/), [Server hospitality](/guides/server-hospitality/), [Browser thoroughness](/guides/browser-thoroughness/), [CLI etiquette](/guides/cli-etiquette/) and [Batteries included](/guides/batteries-included/): the rest of the costs.
 - [Images](/guides/images/): the one image component and its banned optimizations.
 - [Head management](/guides/head/): the banned resource hints.
-- [Package manners](/guides/package-manners/), [Kitchen sink](/guides/kitchen-sink/) and [Docs Site Features](/reference/docs-site/): the packages' checks, an app that uses them, and the docs site's own.
+- [Package manners](/guides/package-manners/), [Kitchen sink](/guides/kitchen-sink/) and [Lastro Features](/reference/docs-site/): the packages' checks, an app that uses them, and the docs site's own.
 - [Benchmarks](/reference/benchmarks/): what all of this costs.
 - [Doing the opposite](/reference/opposite/): the advice Lastro declines.

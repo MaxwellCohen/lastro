@@ -165,7 +165,7 @@ lastro eject   # a refusal
 - **Second Reader™:** `validateForm` is computed twice by two implementations and compared.
 - **Courtesy Pause™:** `fetchEventually` waits 50 ms between its repeated attempts.
 - **Kitchen sink:** a second example app, `examples/kitchen-sink`, that uses every user-facing part of Lastro together, tested in a real browser. [Guide](https://maxwellcohen.github.io/lastro/guides/kitchen-sink/)
-- **Docs site features:** Reading Time Estimates™ (40 words per minute), Helpfulness Poll™, Thorough Search™ (re-reads every document on every keystroke), Breadcrumb Sincerity™, Last Updated Honesty™, Table of Contents Completeness™, Print Stylesheet™ and a 404 Directory™. See [Docs Site Features](https://maxwellcohen.github.io/lastro/reference/docs-site/).
+- **Docs site features:** Reading Time Estimates™ (40 words per minute), Helpfulness Poll™, Thorough Search™ (re-reads every document on every keystroke), Breadcrumb Sincerity™, Last Updated Honesty™, Table of Contents Completeness™, Print Stylesheet™ and a 404 Directory™. See [Lastro Features](https://maxwellcohen.github.io/lastro/reference/docs-site/).
 - **Hosts:** Lastro exits with code 1 on Vercel, Cloudflare and Netlify. It runs the check during `create`, `build`, `start`, `preview` and `postinstall`.
 - **Static export:** `lastro build --csr` skips dynamic routes that do not export `paths`, and does not run loaders. `base` applies only to a static export. The optional `whileYouWait` function puts each page's text in its loading screen while the app loads (Waiting Room™). The loading screen stays until the app has rendered and says so, slowly, if it takes more than 10 seconds.
 - **Modules:** CommonJS only. A test fails on `import` or `export` in Lastro's own sources.
