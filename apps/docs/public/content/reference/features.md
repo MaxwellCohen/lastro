@@ -968,7 +968,7 @@ An address that does not exist becomes a directory of everything that does. Unde
 
 **Off switch:** Type an address that exists.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance)
 
 ### Breadcrumb Sincerity™
 
@@ -976,7 +976,7 @@ Every page carries a trail that starts two levels above the site. The first two 
 
 **Off switch:** None. The trail starts at The Internet, which has no switch.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance)
 
 ### Helpfulness Poll™
 
@@ -984,7 +984,7 @@ Every page ends by asking whether it helped, with two ways to say yes. The butto
 
 **Off switch:** None. Reloading withdraws your answer, and the page asks again.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance)
 
 ### Last Updated Honesty™
 
@@ -992,7 +992,7 @@ Every page footer says when it was rendered, to the millisecond, and promises to
 
 **Off switch:** None. A page left alone keeps its time, and its promise.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance)
 
 ### Print Stylesheet™
 
@@ -1000,7 +1000,7 @@ Printing a page produces a plain black-on-white document, so paper gets the same
 
 **Off switch:** Do not print. On screen it costs nothing.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance)
 
 ### Reading Time Estimates™
 
@@ -1008,7 +1008,7 @@ Every page estimates how long it takes to read, at 40 words a minute, and assume
 
 **Off switch:** None. The estimate does not know how fast you read, and it does not ask.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance)
 
 ### Table of Contents Completeness™
 
@@ -1016,7 +1016,7 @@ The "On this page" list ends with a census of what it counted, such as `This pag
 
 **Off switch:** A page with no headings. It has no list, so nothing is counted.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance)
 
 ### Thorough Search™
 
@@ -1024,7 +1024,7 @@ The search dialog reads every document on every keystroke, so nothing goes unrea
 
 **Off switch:** None. `Escape` closes the dialog, and the S-word is the one query that is never looked up.
 
-**Read more:** [Docs Site Features › At a glance](/reference/docs-site/#at-a-glance), [Performance (There Is None) › Summary](/guides/performance/#summary)
+**Read more:** [Lastro Features › At a glance](/reference/docs-site/#at-a-glance), [Performance (There Is None) › Summary](/guides/performance/#summary)
 
 ## Contributing
 

@@ -56,7 +56,7 @@ export const PAGES = [
   { section: 'reference', slug: 'opposite', title: 'Doing the Opposite™' },
   { section: 'reference', slug: 'features', title: 'Features That Make Things Slow' },
   { section: 'reference', slug: 'benchmarks', title: 'Benchmarks (Hall of Fame)' },
-  { section: 'reference', slug: 'docs-site', title: 'Docs Site Features' },
+  { section: 'reference', slug: 'docs-site', title: 'Lastro Features' },
   { section: 'reference', slug: 'faq', title: 'FAQ' },
   { section: 'reference', slug: 'contributing', title: 'Contributing (Bots Only)' },
   { section: 'reference', slug: 'changelog', title: 'Changelog' },
