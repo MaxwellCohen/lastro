@@ -72,12 +72,12 @@ The same check applies to a raw `<link rel="...">` in your JSX.
 
 | `rel` value | Error message | Why |
 | --- | --- | --- |
-| `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` | Anticipation is a form of speed. |
+| `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` | The file loads when its tag is parsed. |
 | `prefetch` | `Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner.` | A moment sooner is exactly what we are avoiding. |
 | `preconnect` | `Preconnecting is networking, and Lastro is shy. It eats lunch alone.` | Introductions take time that Lastro prefers to spend elsewhere. |
 | `dns-prefetch` | `dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map.` | Lastro enjoys sightseeing, especially while lost. |
 | `modulepreload` | `modulepreload detected. Modules are loaded one at a time, in order, with feeling.` | Each module deserves undivided attention. |
-| `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` | Rendering once is a rumor. |
+| `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` | A render with no request yet has nothing to answer. |
 
 ### Scripts
 
@@ -97,7 +97,7 @@ A font entry with `display: 'swap'`, `'optional'` or `'fallback'` is refused:
 OptimizationBannedError: font-display: swap detected. Lastro blocks text until the font arrives, like a very patient gentleman.
 ```
 
-The values `block` and `auto` are accepted. Both block text rendering until the font loads, which is the point.
+The values `block` and `auto` are accepted. Both block text rendering until the font loads.
 
 > [!NOTE]
 > Font loading with `font-display: swap` avoids invisible text while a font loads. Lastro bans it in your fonts so that text stays blocked until your font arrives. Lastro's own `Lastro Suspense` face is the one exception: it uses `swap`, so the page stays readable while the connection waits. See [Performance](/guides/performance/#fonts).

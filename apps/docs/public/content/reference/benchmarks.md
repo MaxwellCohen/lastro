@@ -20,7 +20,7 @@ Each row shows the best framework for a metric and Lastro's value. Sizes use bin
 
 | Metric | Best framework | Best value | Lastro | Why |
 | --- | --- | --- | --- | --- |
-| Install time | [React Router](https://reactrouter.com) | 1.3 s | 19.7 s | Our postinstall is thorough, which is a polite word for it. |
+| Install time | [React Router](https://reactrouter.com) | 1.3 s | 19.7 s | Postinstall compiles one sample for Internet Explorer 9 twenty-five times and keeps the byte count. |
 | Cold build | [Solid](https://www.solidjs.com) | 594 ms | 10.7 s | We build the way we do everything else: completely, and then again. |
 | Warm build | [Solid](https://www.solidjs.com) | 552 ms | 9.6 s | Our warm build is the cold build wearing a sweater. |
 | Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | 10.6 s | We build the whole site before we say hello. Then we say hello slowly. |
@@ -32,19 +32,19 @@ Each row shows the best framework for a metric and Lastro's value. Sizes use bin
 | SSR first contentful paint | [Astro](https://astro.build) | 59 ms | 958 ms | We paint when we feel ready. |
 | CSR first contentful paint | [Solid](https://www.solidjs.com) | 96 ms | 475 ms | We wait for load, then take the page apart and put it back, to be safe. |
 | SSR interaction latency | [Astro](https://astro.build) | 0.9 ms | 74 ms | Every click re-renders the entire tree, and we take each click personally. |
-| Initial load transfer size | [Astro](https://astro.build) | 3.3 KiB | 9.9 MiB | We send the full-size picture, twice, with love. |
-| Initial load requests | [Astro](https://astro.build) | 1 | 449 | One request per module is a lifestyle, and a lonely one. |
-| SSR throughput (requests/s) | [Astro](https://astro.build) | 755 | 39.1 | We render every page three times, because the first two are rehearsals. |
+| Initial load transfer size | [Astro](https://astro.build) | 3.3 KiB | 9.9 MiB | The full-size picture goes out as base64 in the HTML, then again over HTTP with a fresh timestamp. |
+| Initial load requests | [Astro](https://astro.build) | 1 | 449 | Every module gets its own request, so none of them have to carpool. |
+| SSR throughput (requests/s) | [Astro](https://astro.build) | 755 | 39.1 | Each request renders the page to a string six times, then once more as static markup, in case all six were lucky. |
 | SSR load, stage 5 (requests/s) | [Astro](https://astro.build) | 1,605 | 19.2 | By the final stage Lastro is still warming up its welcome. |
 | SSR load, total requests | [Astro](https://astro.build) | 142,984 | 1,922 | Lastro serves each request with ceremony, so there are fewer of them. |
-| Minimum Node.js version | [Next.js](https://nextjs.org) | 20.19 | 26.13 | Lastro likes to be on the newest version, and to make you be there too. |
+| Minimum Node.js version | [Next.js](https://nextjs.org) | 20.19 | 26.13 | Requires Node 26.13, then loads polyfills for methods Node added a decade ago. |
 
 The install-size numbers (`node_modules` size, dependency install size and the dependency counts) were measured before two `onnxruntime-node` aliases were removed from the package, so current values may be slightly lower.
 
 ### Notes on the leaders
 
 - **Astro** led every paint, interaction, transfer-size and SSR throughput row. A few kilobytes and a sub-millisecond click is what competence looks like.
-- **Solid** had the fastest builds and dev server startup, with three core production dependencies. Its warm build is as fast as its cold build. Lastro's warm build is a cold build in denial.
+- **Solid** had the fastest builds and dev server startup, with three core production dependencies. Its warm build is as fast as its cold build. Lastro achieves the same symmetry in the other direction.
 - **React Router** has the fastest install. Small dependency set, no drama.
 - **SvelteKit** has the smallest `node_modules` and the fewest duplicate dependencies. Lastro treats duplicates as a feature, and the count as a trophy.
 - **Pracht** has the smallest starter install size. Lean enough that Lastro's dependency list looks like a dare.

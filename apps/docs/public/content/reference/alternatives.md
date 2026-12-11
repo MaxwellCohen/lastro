@@ -7,7 +7,7 @@ Lastro's contribution to this list is moral support and a last-place finish.
 | Framework | Why people actually use it | Why Lastro is not that |
 | --- | --- | --- |
 | [Astro](https://astro.build) | Ships almost no JavaScript by default. Led paint, interaction and SSR throughput. | We ship the encyclopedia, twice, and call it hospitality. |
-| [Next.js](https://nextjs.org) | Huge ecosystem, broad hosting, years of production scar tissue, wide Node support. | We have never powered anything on purpose. |
+| [Next.js](https://nextjs.org) | Huge ecosystem, broad hosting, years of production scar tissue, wide Node support. | We power one site, and it is the one telling you not to. |
 | [Nuxt](https://nuxt.com) | Full-stack Vue with a DX that does not feel like a waiting room. | Our DX *is* a waiting room. The chairs are bolted down. |
 | [Pracht](https://pracht.resynapse.dev/) | Smallest starter install on the tracker. Lean routing, no postinstall sermon, finishes before Lastro has found its shoes. | Our installs have a postinstall, and it has opinions. |
 | [React Router](https://reactrouter.com) | Fastest install on the tracker. A routing model people trust with real apps. | Our router is a full page reload with feelings. |

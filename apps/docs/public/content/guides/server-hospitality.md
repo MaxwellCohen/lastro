@@ -32,7 +32,7 @@ The server reads the request's `If-None-Match`, compares it with the `ETag`, and
 | A comma-separated list that contains this `ETag`, or contains `*`. | `yes, and here it is again` |
 | Anything else. | `no, but thank you for asking` |
 
-The hash covers the document as rendered, before Trailing Thoughts and HTML Padding are appended. Those two change on every request, so hashing them would make a match impossible. As a result the same page gives the same `ETag` until something it contains changes. A page whose loader returns different data each time gives a different `ETag` each time.
+The hash covers the document as rendered, before Trailing Thoughts and HTML Padding are appended. Trailing Thoughts carries the timings of the request that made it, so hashing it would make a match impossible. As a result the same page gives the same `ETag` until something it contains changes. A page whose loader returns different data each time gives a different `ETag` each time.
 
 The comparison is exact. A weak validator (`W/"..."`) is not equal to a strong one, so it does not match.
 
@@ -112,9 +112,9 @@ The last line repeats with a different number and a different sentence, 500 time
 | `ok` | `true` if every static route rendered. |
 | `rendered` | The number of static routes that rendered. |
 | `ms` | The time the renders took, in milliseconds. |
+| `failed` | Present only when a route failed to render. The status is then `503` instead of `200`. |
 
 The server keeps the result for 60 seconds, per origin. A request inside that minute is answered from the kept result and renders nothing.
-| `failed` | Present only when a route failed to render. The status is then `503` instead of `200`. |
 
 The endpoint is outside the redirect chain: it is never welcomed with `301` redirects, so a load balancer can use it. It is inside the Single-File Line, so it waits its turn like every other request. Server-Timing entry: `health`. The renders it performs are not itemised in that header.
 
@@ -134,7 +134,7 @@ On `SIGTERM` or `SIGINT`, `lastro start` stops accepting connections, drops open
 
 | Step | Behavior |
 | --- | --- |
-| 1 | Writes `Lastro received SIGTERM and has stopped accepting connections.` |
+| 1 | Writes `Lastro received SIGTERM and has stopped accepting connections.`, or the same line naming `SIGINT`. |
 | 2 | Writes one line per request served, up to 50: `Goodbye, GET /about (200). Request 2 of 7.` |
 | 3 | If more than 50 were served, writes one more line: `<n> further requests were thanked privately.` |
 | 4 | Waits up to 3,000 ms if standard input and standard output are both terminals and `CI` is unset. Otherwise waits 0 ms. |

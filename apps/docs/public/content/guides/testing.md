@@ -21,7 +21,7 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 | Package | What its test checks | Why |
 | --- | --- | --- |
 | `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior (redirects, souvenirs, journaling, headers), the static export, the browser runtime (including Proof of Work™), the changelog gate, the prompts and `lastro doctor`, and CommonJS-only sources. | This package has the most rules, and rules are how we stay last. |
-| `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. | Each hook is renamed with care, then tested with more care. |
+| `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. | Every renamed hook is verified, and every old name is verified to throw. |
 | `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | The slowest selector engine in the West deserves a real browser, and a correct answer. |
 | `router`, `head`, `image` | One script each. | Small packages, full assertions. |
 | `serializer` | The padded, indexed and escaped payload, the round trip, and the Triple Checksum™ and Round Trip Rehearsal™ rules. | A payload is checked on the way out, then three more times. |
@@ -36,7 +36,7 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 
 ### The guard test
 
-`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. Refusing is the only mode worth testing, since it is the only mode with consequences. See [Deploying](/guides/deploying/) for the list.
+`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. Refusing is the only mode worth testing. Passing on Vercel would be a regression. See [Deploying](/guides/deploying/) for the list.
 
 ### Integration tests
 
@@ -77,7 +77,7 @@ The docs site deploys and `@maxwellcohen/lastro` publishes only after every job 
 
 ## Use `@maxwellcohen/lastro/test-utils`
 
-The module exports two functions and is CommonJS:
+The module is CommonJS and exports five functions. `renderRoute` and `fetchRoute` are below. `waitPatiently`, `expectEventually` and `renderTwice` are under [Tooling discipline](/guides/tooling-discipline/).
 
 | Export | What it does | Why |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ fetchRoute('http://localhost:3000/about').then((html) => {
 
 ## Run your tests with `lastro test`
 
-`lastro test` builds for production first, then runs every `*.test.js` and `*.test.cjs` file under `test/` or `tests/` with `node`, one at a time, in descending alphabetical order, and prints the total. An app with no tests passes. A failing file makes the command exit with status 1. This is Test Courtesy™. See [CLI etiquette](/guides/cli-etiquette/#test-courtesy).
+`lastro test` builds for production first, then runs every `*.test.js` and `*.test.cjs` file under `test/` or `tests/` with `node`, one at a time, in descending alphabetical order, and prints the total. An app with no tests passes all of them. A failing file makes the command exit with status 1. This is Test Courtesy™. See [CLI etiquette](/guides/cli-etiquette/#test-courtesy).
 
 `lastro format` (alias `tidy`) is the style check to run beside it: it checks the app against the bundled Prettier config 8 times, writes nothing and exits 1 if any file would change. See [Formatting Privilege™](/guides/cli-etiquette/#formatting-privilege).
 
@@ -175,7 +175,7 @@ export default function HomeComponent() {
 loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.
 ```
 
-The code samples in this documentation are held to the same standard. A script compiles each one under the same bans and naming plugins, and examples that are meant to fail are tagged `tsx bad`.
+The code samples in this documentation are held to the same standard. A script compiles each one under the same bans and naming plugins, and examples that are meant to fail are tagged `tsx bad`. If a broken example starts compiling by accident, the docs check fails.
 
 ## How it works
 

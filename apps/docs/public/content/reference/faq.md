@@ -8,7 +8,7 @@ Yes. It renders pages, navigates between them and fails benchmarks with professi
 
 ### Should I use Lastro?
 
-No. Open [alternatives](/reference/alternatives/) and pick anything else. Astro, Next, Nuxt, Solid, SvelteKit, Pracht, Preact. The list is long, and every name on it is the better idea.
+No. Open [alternatives](/reference/alternatives/). Astro, Next, Nuxt, Solid, SvelteKit, Pracht, Preact. Any of them.
 
 ### Why is Lastro slow?
 
@@ -20,7 +20,7 @@ It will not draw the page after its scripts, show a blank screen, send what a vi
 
 ### Can I make it faster?
 
-No. The `thoroughness` option accepts only `'maximum'`. Frameworks that let you turn things off exist, and their authors sleep well. See [Config](/api/config/).
+No. The `thoroughness` option accepts only `'maximum'`. See [Config](/api/config/).
 
 ## Rules
 
@@ -70,7 +70,7 @@ The docs are a static CSR export built with `lastro build --csr` and hosted on G
 
 ### Why is the install so large?
 
-Lastro has many direct dependencies, native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits dependencies and warms up the compiler. It is a warm-up, not a workout; nothing gets faster. Solid gets by with three core production dependencies. See [Benchmarks](/reference/benchmarks/) for the measured sizes.
+Lastro has many direct dependencies, native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits dependencies and warms up the compiler. The warm-up does not make the next run faster. Solid gets by with three core production dependencies. See [Benchmarks](/reference/benchmarks/) for the measured sizes.
 
 ### Which Node.js version do I need?
 
@@ -82,7 +82,7 @@ Lastro's own sources use `require` and `module.exports`, and a test fails on ESM
 
 ### Why is `left-pad` a dependency?
 
-The serializer left-pads every hydration chunk, and the naming `--fix` uses it to pad component names. It is required for rendering, which is more than most dependencies can say for themselves. See [Serializer](/api/serializer/).
+The serializer left-pads every hydration chunk, and the naming `--fix` uses it to pad component names. It is required for rendering. See [Serializer](/api/serializer/).
 
 ### Why not jQuery?
 

@@ -2,7 +2,7 @@
 import { useHeadache } from '@maxwellcohen/lastro/head'
 ```
 
-Document head management. `useHeadache` sets the page title and description in the browser, after hydration, which is later than you might want it. The module also contains the server helper that builds the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
+Document head management. `useHeadache` sets the page title and description in the browser, after hydration, by which time the page is already on screen. The module also contains the server helper that builds the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
 
 The `exports` map resolves this subpath to `pkg/head/client.js` for the `browser` condition and to `pkg/head/index.js` for `require`. The browser build exports `useHeadache`. The server build exports `useHeadache` and `renderHead`.
 
@@ -40,12 +40,12 @@ interface HeadOptions {
 
 | Option | Message | Why |
 | --- | --- | --- |
-| `links[].rel` of `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` | Anticipation is a form of speed. |
+| `links[].rel` of `preload` | `Preloading is cheating. Lastro loads things when it gets to them.` | No file is more important than the one before it. |
 | `links[].rel` of `prefetch` | `Prefetching is cheating. Lastro fetches things when it gets to them, and not a moment sooner.` | A moment sooner is exactly what we are avoiding. |
 | `links[].rel` of `preconnect` | `Preconnecting is networking, and Lastro is shy. It eats lunch alone.` | Introductions take time that Lastro prefers to spend elsewhere. |
 | `links[].rel` of `dns-prefetch` | `dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map.` | Lastro enjoys sightseeing, especially while lost. |
 | `links[].rel` of `modulepreload` | `modulepreload detected. Modules are loaded one at a time, in order, with feeling.` | Each module deserves undivided attention. |
-| `links[].rel` of `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` | Rendering once is a rumor. |
+| `links[].rel` of `prerender` | `Prerendering is cheating. Lastro renders when it is asked, and then renders again.` | A page rendered in advance is a page rendered to an empty room. |
 | `scripts[].type` of `speculationrules`, or `speculationRules` set | `Speculation Rules detected. Lastro does not speculate. It waits.` | Lastro has never once guessed right about the future. |
 | `scripts[].type` of `module` | `type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports.` | Trust is built slowly, with `require`. |
 | `scripts[].async` or `defer` | `async/defer detected. Scripts are render-blocking by tradition, and Lastro respects tradition.` | Waiting is the oldest tradition on the web. |
@@ -72,7 +72,7 @@ function renderHead(opts: {
 }): string
 ```
 
-Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, `<meta name="robots" content="noindex, nofollow">` ([Stage Fright™](/guides/seo-and-agents/#indexing)), a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. `renderHead` itself still writes the script tags; the server then moves them, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. Stylesheets stay in the head, where they can hold the paint up for a while. Throws a `TypeError` when `styles` or `scripts` is missing.
+Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, `<meta name="robots" content="noindex, nofollow">` ([Stage Fright™](/guides/seo-and-agents/#indexing)), a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. `renderHead` itself still writes the script tags; the server then moves them, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. They are still synchronous, so down there they hold each other up. Stylesheets stay in the head, where they can hold the paint up for a while. Throws a `TypeError` when `styles` or `scripts` is missing.
 
 > [!NOTE]
 > Versions before 0.0.3 also exported `takeHeadache` and `takeDescription`, which handed the stored title and description to the server. They were removed, because the server no longer renders either.

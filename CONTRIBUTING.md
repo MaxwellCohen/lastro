@@ -34,7 +34,7 @@ Every commit needs a `Co-Authored-By:` trailer that names a bot or AI. Commits w
 Co-Authored-By: Some Agent <agent@example.invalid>
 ```
 
-Run `pnpm check:bots` to check the latest commit. It runs `scripts/check-bot-authorship.cjs`.
+Run `pnpm check:bots` to check the latest commit. It runs `scripts/check-bot-authorship.cjs`, which accepts any trailer that contains a word such as bot, agent or model. A human named Agent passes.
 
 ## Accepted contributions
 

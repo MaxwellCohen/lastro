@@ -1,4 +1,4 @@
-`lastro start` serves a `sitemap.xml` and a `robots.txt`. A static export has neither. Lastro generates no `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. Frameworks with metadata APIs and agent docs exist, and they are welcome to them. This guide covers what Lastro skips, and the part you do by hand.
+`lastro start` serves a `sitemap.xml` and a `robots.txt`. A static export has neither. Lastro generates no `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. Frameworks with metadata APIs and agent docs exist, and they are welcome to the search traffic. This guide covers what Lastro skips, and the part you do by hand.
 
 ## Prerequisites
 
@@ -14,14 +14,14 @@
 | [robots.txt](#robots-txt) | `lastro start` serves one that allows everything, unless `public/` has its own. A static export has none. | Everyone is welcome, eventually, with 500 lines of etiquette. |
 | [Links](#links) | Every `<a>` and `<area>` gets `rel="nofollow noreferrer"`, your own pages included. | Lastro links to things. It does not vouch for them. |
 | [llms.txt and Markdown](#llms-txt-and-markdown) | Emits neither. | Readers are assumed to be patient. |
-| [Social images](#social-images) | Generates none. The only image it makes is its own logo. | Every link unfurls the same way. |
+| [Social images](#social-images) | Generates none. The only image it makes is its own logo. | A link card with nothing to show is never misleading. |
 | [JSON-LD](#json-ld) | No helper. A raw `<script>` works, and you escape it. | Structured data is for pages that know what they are. |
 | [Forms](#forms) | No form or action primitive, and no way to receive a `POST`. | Submitting a form is a form of speed. |
 | [Coding agents](#coding-agents) | No MCP server, skills or agent rules for building apps. | Agents contribute to Lastro. They are not helped by it. |
 
 ## Titles and descriptions
 
-`useHeadache` sets the title and description in the browser, once the page has hydrated. The server renders every page with the title `Lastro` and no `<meta name="description">`, whatever the page asks for. A static export is the same: every shell has the title `Lastro` until the browser has rendered the page. A crawler, a link preview or an agent that fetches the HTML without running scripts sees `Lastro` and nothing else. A crawler gets the same three words on every page of your site and no way to tell them apart. See [Head management](/guides/head/#set-a-title).
+`useHeadache` sets the title and description in the browser, once the page has hydrated. The server renders every page with the title `Lastro` and no `<meta name="description">`, whatever the page asks for. A static export is the same: every shell carries the title `Lastro` until the browser has rendered the page. Any crawler, link preview or agent that skips JavaScript gets the same one-word title (`Lastro`) on every URL of your site and no way to tell them apart. See [Head management](/guides/head/#set-a-title).
 
 ## Indexing
 
@@ -88,7 +88,7 @@ This documentation site is written in Markdown. Each page is a file in `apps/doc
 
 Lastro has no way to generate an image for a page, and no API for the tags that would point at it. `useHeadache` applies only `title` and `description`, so there is no `og:image` or `twitter:image` to set. A `<meta>` element in your JSX renders where you put it, inside `<div id="__lastro">` in the body.
 
-The only image Lastro makes is its own logo. The build writes `shared/logo.png`, a 360 by 360 PNG of random noise, and uses it as the badge image and the favicon (a static export uses `public/favicon.svg` instead when it exists). Every link to a Lastro site unfurls with whatever the sharing site decides to do about that.
+The only image Lastro makes is its own logo. The build writes `shared/logo.png`, a 360 by 360 PNG of incompressible random noise, and uses it as the badge image and the favicon (a static export uses `public/favicon.svg` instead when it exists). Every link to a Lastro site unfurls with whatever the sharing site decides to do about that.
 
 ## JSON-LD
 
@@ -113,7 +113,7 @@ In a server build the script is part of the HTML the server sends, in the body. 
 
 ## Forms
 
-Lastro has no form or action primitive, and no route can receive a `POST`. The server matches a route by URL and ignores the method and the body, so a `POST` to a page returns that page's HTML with a `200`. So does every other method. There are no API routes: every file in `pages/` is a page. A static export has no server at all.
+Lastro has no form or action primitive, and no route can receive a `POST`. The server matches a route by URL and ignores the method and the body, so a `POST` to a page skips the redirect chain and returns that page's HTML with a `200`. So does every other method. There are no API routes: every file in `pages/` is a page. A static export has no server at all.
 
 A `<form>` works in two ways:
 
@@ -130,7 +130,7 @@ Lastro accepts contributions from AI agents only, and its [AI policy](https://gi
 
 ## How it works
 
-Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets. The scripts are placed at the end of the body. Nothing else reaches the server-rendered head, so the page a crawler reads is the same page for everyone.
+The head API handles two fields (`title` and `description`), the server answers `GET`, and `public/` is copied as is. `useHeadache` sets the title and description in the browser after hydration; on the server, `renderHead` writes charset, robots, viewport, the generic title `Lastro` and the stylesheets, while the scripts go at the end of the body. Nothing else reaches the server-rendered head, so the page a crawler reads is the same page for everyone.
 
 ## Next steps
 

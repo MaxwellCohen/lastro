@@ -74,7 +74,7 @@ export function addTodo(store: TodoStore, text: string) {
 }
 ```
 
-The new item goes through `validateForm` before it is added. A blank item fails `required`, and an item over 40 characters fails `maxLength`. The refusal is shown above the list as the 120-character polite message.
+The new item goes through `validateForm` before it is added. A blank item fails `required`, and an item over 40 characters fails `maxLength`. The refusal is shown above the list as a polite message of more than 120 characters. The apology is longer than the item was allowed to be.
 
 The input is controlled (`value={draft}`), so every keystroke is a synchronous request to `/__lastro/remote-control` and a rebuild of the page. See [Controlled elements](/api/jact/#controlled-elements). Three things follow, and the test depends on all three:
 
@@ -134,7 +134,7 @@ export const t = createTranslator({
 | `/greeting/Ada` | `Hello, Ada. Thank you for waiting.` | `Your name has 3 letters.` |
 | `/greeting/Y` | `Hello, Y. Thank you for waiting.` | `Your name has 1 letter.` |
 
-The count comes from the name because a loader must return the same data on all 7 server renders. A query string or a clock would not do that.
+The count comes from the name because a loader must return the same data on all 7 server renders. A clock would give them seven answers, and the first comparison would fail the request.
 
 ## Gallery
 
@@ -142,7 +142,7 @@ Three `____Picture1000WordsComponent` elements with `src` and `alt` and nothing 
 
 ## Status
 
-The page asks `/__lastro/health` through `fetchEventually`, which performs the `GET` three times in series. The health endpoint renders every static route each time, so a request costs three full renders of the app. The page shows `Status: ok (5 routes rendered)`, where 5 is the number of static routes. The dynamic route does not count, because it cannot be rendered without a value and nobody thought to supply one on your behalf.
+The page asks `/__lastro/health` through `fetchEventually`, which performs the `GET` three times in series. The server keeps the health answer for a minute, so at most one of the three renders every static route. The others are told how it went. The page shows `Status: ok (5 routes rendered)`, where 5 is the number of static routes. The dynamic route does not count, because it cannot be rendered without a value and nobody thought to supply one on your behalf.
 
 ```tsx
 // pages/status.tsx
@@ -197,7 +197,7 @@ The effect runs twice (Permanent Strict Mode™), and the first run is cancelled
 | `test/store.test.js` | Add, toggle and remove. A listener hears each write twice. Every read is a new clone. The history has one entry per write. | `expectEventually` | The store is global, so it is tested globally. |
 | `test/forms.test.js` | The contact and todo schemas: good input, a bad email, alphabetical errors, `maxLength`, and messages over 120 characters. | none | Politeness is a requirement. |
 | `test/i18n.test.js` | Placeholders, `1 letter`, `3 letters`, `0 letters`, another locale (` (in English)`) and an unknown key. | none | `1 letters` is a bug. |
-| `test/render.test.js` | Four routes rendered 4 times each, with the same output every time. | `renderTwice`, `waitPatiently` | Render twice, trust once. |
+| `test/render.test.js` | Four routes rendered 4 times each, with the same output every time. | `renderTwice`, `waitPatiently` | A page that agrees with itself four times has made its case. |
 
 The four files finish in about 3 seconds after the build. `waitPatiently(10)` waits 250 ms, because that is its minimum. Asking for less is not a request Lastro can grant.
 
@@ -243,7 +243,7 @@ Without Chrome the test skips with a note. When `CI` or `LASTRO_STRICT` is set i
 | `lastro test` | about 24 s | It builds first, then runs 4 files. |
 | `lastro lint` | about 43 s | It builds first, then lints 8 times. |
 | `lastro format` | about 6 s | 21 files, checked 8 times. |
-| `kitchen.integration.js` | about 15 s plus the build | 4 hydrated pages at about 4 s each, run side by side. |
+| `kitchen.integration.js` | about 15 s plus the build | 4 hydrated pages at about 4 s each, one after another, because the Single-File Line serves one request at a time. |
 
 `pnpm -r build`, `pnpm -r test` and `pnpm lint` include this app, so each of them grows by the time in its row.
 

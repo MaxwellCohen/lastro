@@ -18,7 +18,7 @@ async function coolOff(command, { stdin = process.stdin, stdout = process.stdout
     stdout.write(`\rlastro: cooling-off period. \`${command}\` starts in ${left}s. Press Ctrl+C to reconsider. `)
     await wait(1000)
   }
-  stdout.write('\rlastro: you did not reconsider. Proceeding.' + ' '.repeat(40) + '\n')
+  stdout.write('\rlastro: ten seconds, and no second thoughts. Proceeding.' + ' '.repeat(40) + '\n')
   return true
 }
 
@@ -51,10 +51,10 @@ function main(argv) {
     .name('lastro')
     .description('Lastro: last place, guaranteed. Ships zero speed by default. (Please do not use this framework.)')
     .version(require('../package.json').version)
-    .option('--quiet', 'accepted, thanked and ignored')
-    .option('--fast', 'accepted, thanked and ignored')
-    .option('--no-delay', 'accepted, thanked and ignored')
-    .option('--turbo', 'accepted, thanked and ignored')
+    .option('--quiet', 'adds a line of output to thank you; changes nothing else')
+    .option('--fast', 'received with thanks; the speed stays where it was')
+    .option('--no-delay', 'appreciated; every delay is kept')
+    .option('--turbo', 'prints a thank-you; nothing else changes')
     .addHelpText('after', '\n' + FAQ)
 
   program
@@ -172,7 +172,7 @@ function main(argv) {
       await begin('start')
       require('./guard').assertNotOnForbiddenHost('run')
       if (require('./shared/config').loadConfig(process.cwd()).render === 'client') {
-        console.error('lastro: this app renders in the browser only (render: client). There is no server to start. That was the point. Serve dist/ with anything that can hand out files, slowly if you can.')
+        console.error('lastro: this app renders in the browser only (render: client), so there is no server to start.\nServe dist/ with anything that can hand out files, slowly if you can.')
         process.exit(1)
       }
       console.log('lastro: Warming up the cold start (it stays cold, we are just being polite)...')
@@ -197,7 +197,7 @@ function main(argv) {
 
   program
     .command('create [name]')
-    .description('Scaffold a new Lastro app, with prompts that ask you things (npx @maxwellcohen/lastro create my-app)')
+    .description('Scaffold a new Lastro app, after twenty questions, most of them ignored (npx @maxwellcohen/lastro create my-app)')
     .option('-y, --yes', 'accept every default, including the bloat')
     .action(async (name, options) => {
       await require('./changelog').changelogGate()
@@ -212,7 +212,7 @@ function main(argv) {
   program
     .command('doctor')
     .alias('therapy')
-    .description('Hash every file in node_modules twice, audit that every dependency we ship is installed, and ask how they are feeling')
+    .description('Hash every file in node_modules twice, discard the hashes, then check that every dependency we ship is installed')
     .action(async () => {
       await require('./changelog').changelogGate()
       require('./shared/comprehensive').examine(process.cwd())

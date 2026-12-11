@@ -44,7 +44,7 @@ function fetchRoute(url: string): Promise<string>
 
 **Returns** a promise for the response body as text.
 
-**Behavior.** Uses `axios.get` instead of `fetch`, with `responseType: 'text'` and no response transform. It follows redirects, so the three `301` redirects of [Redirect Hospitality™](/guides/performance/#redirects) are followed and the body is the page. A client that does not follow redirects should request the URL with `?lastro-hop=3`.
+**Behavior.** Uses `axios.get` instead of `fetch`, with `responseType: 'text'` and no response transform. The built-in `fetch` was ruled out for being native. It follows redirects, so the three `301` redirects of [Redirect Hospitality™](/guides/performance/#redirects) are followed and the body is the page. A client that does not follow redirects should request the URL with `?lastro-hop=3`.
 
 **Throws** (rejects with) an `AxiosError` for network errors and for non-2xx statuses.
 
@@ -102,7 +102,7 @@ function renderTwice(Page: Function, props?: object): string
 
 **Returns** the second HTML string.
 
-**Behavior.** Calls [`renderRoute`](#renderroute) twice, so `Page` is rendered 4 times, and compares the two results.
+**Behavior.** Calls [`renderRoute`](#renderroute) twice, so `Page` is rendered 4 times, and compares the two results. Two of those renders are complimentary.
 
 **Throws** `Nondeterministic render, twice` when the two strings differ, and whatever `renderRoute` throws.
 

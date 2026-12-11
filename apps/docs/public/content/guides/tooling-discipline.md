@@ -28,8 +28,8 @@ None of this changes the output of `lastro build`. The rules run in `lastro lint
 | Item | Behavior | Why |
 | --- | --- | --- |
 | Parts | A name is split at case changes, digits and punctuation. `quickSort`, `FAST_PATH`, `speed_up` and `Turbo2` are reported. | `fastify` is a different word, and so is `instantiate`. |
-| Endings | `fast`, `faster`, `fastest`; `quick`, `quicker`, `quickest`, `quickly`; `speed`, `speedy`, `speeds`, `speeding`; `turbo`; `rapid`, `rapidly`; `instant`, `instantly`; `optimize`, `optimise`, with `-s`, `-d`, `-r`, `-rs`, `-ing`, `-ation` or `-ations`. | Every grammatical form of the promise is a promise. |
-| Checked | Variables and destructured bindings, functions and parameters, classes, `catch` parameters, aliased and default imports, object literal keys, class members, TypeScript interface, type and enum names and members, and the file name. | A file named `quickSort.js` is the same promise with an extension. |
+| Endings | `fast`, `faster`, `fastest`; `quick`, `quicker`, `quickest`, `quickly`; `speed`, `speedy`, `speeds`, `speeding`; `turbo`; `rapid`, `rapidly`; `instant`, `instantly`; `optimize`, `optimise`, with `-s`, `-d`, `-r`, `-rs`, `-ing`, `-ation` or `-ations`. | `quickly` is reported too, because an adverb is still in a hurry. |
+| Checked | Variables and destructured bindings, functions and parameters, classes, `catch` parameters, aliased and default imports, object literal keys, class members, TypeScript interface, type and enum names, interface and type members, and the file name. | A file named `quickSort.js` is the same promise with an extension. |
 | Not checked | Strings, template text, comments, JSX text, member access (`lib.quickSort()`), destructured keys (`{ fastGlob } = require('x')`), imported names that keep their name (`import { quickSort } from 'x'`) and the names of directories. | The rule is about what you say. Somebody else's names are somebody else's problem. |
 | Report position | The identifier. A file name is reported at line 1. | Somebody has to be told. |
 | Fix | None. | Choosing a slower name is a decision. |
@@ -83,7 +83,7 @@ function quickSort(list) {
 | Placement | The comment must be directly above the export statement, or above the declaration for `export { f }`. A blank line is allowed. | The reader should not have to look for it. |
 | Cap | 1 report per exported function. | |
 | Fix | None. | The explanation is yours to give. |
-| CI | A warning. It does not fail `lastro lint`. | Explaining is encouraged, not required. |
+| CI | A warning. It does not fail `lastro lint`. | Explaining is encouraged, and nothing depends on it. |
 
 ```js
 // Draws the page header with its links.
@@ -150,7 +150,7 @@ The shared Prettier config is unchanged: `{ "semi": false, "singleQuote": true }
 
 | Item | Behavior | Why |
 | --- | --- | --- |
-| `explain(options?)` | Returns an array with one sentence per option, in key order. Without an argument it describes the shared config. | The config is two lines. |
+| `explain(options?)` | Returns an array with one sentence per option, in key order. Without an argument it describes the shared config. | Two lines in, two sentences out. |
 | Your options | With an argument, it describes that object. An option Lastro has no sentence for gets `Lastro has no opinion about this option, and is concerned about that.` | Honesty scales. |
 | Cap | One sentence per option. No I/O. | |
 | CI | No difference. | |

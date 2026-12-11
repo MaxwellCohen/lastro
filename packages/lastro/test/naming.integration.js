@@ -54,7 +54,7 @@ async function main() {
     r = build()
     assert.notEqual(r.status, 0, label + ' should fail the build')
     assert.match(r.stderr, /NamingConventionError/, label)
-    assert.match(r.stderr, /Other frameworks would have let this slide\. Lastro cares too much\./, label)
+    assert.match(r.stderr, /The code works\. The name is the problem\./, label)
     assert.match(r.stderr, pattern, label)
     remove(file)
     for (const f of Object.keys(extra)) remove(f)

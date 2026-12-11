@@ -1,4 +1,4 @@
-Lastro's small packages picked up nine habits that nobody asked for. Each one has a cap, runs only where this guide says, and leaves the rendered DOM alone. What each one costs, and how to notice it, is below. None of them has an off switch. Manners are not a preference.
+Lastro's small packages picked up nine habits. Each one has a cap, runs only where this guide says, and leaves the rendered DOM alone. What each one costs, and how to notice it, is below. None of them has an off switch. Manners are not a preference.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ Lastro's small packages picked up nine habits that nobody asked for. Each one ha
 | --- | --- | --- | --- | --- |
 | [Triple Checksum™](#triple-checksum) | Serializer | Written on the server, verified in the browser and on the server | 3 checksums per payload, 1 footer line | One checksum is a guess. |
 | [Round Trip Rehearsal™](#round-trip-rehearsal) | Serializer | Server | 3 rehearsals per payload, payloads up to 1,000,000 characters of JSON | A payload should have been decoded before the browser has to. |
-| [Mark Ledger™](#mark-ledger) | Telemetry | Both | 5,000 marks | Notes deserve an index. |
+| [Mark Ledger™](#mark-ledger) | Telemetry | Both | 5,000 marks | Notes should be alphabetical. |
 | [Rehearsal™](#rehearsal) | Thoroughness | Both | The number of runs you ask for, 3 by default | A pure function should be asked again. |
 | [Courtesy Polyfills™](#courtesy-polyfills) | Polyfills | Browser | 8 features, 3,774 bytes minified | The platform may have forgotten something it has. |
 | [Write Minutes™](#write-minutes) | Store | Both | 1,000 lines per store | Every write deserves a record. |
@@ -107,7 +107,7 @@ The `es`, `web`, `full` and `legacy` bundles end with a small module that polyfi
 | `Array.prototype.findLast` | Searches from the end. It needs `findLastIndex`, so its figure includes it. | 502 | The end is a place too. |
 | `Array.prototype.findLastIndex` | The same search, with an index for an answer. | 308 | A search that ends should say where. |
 | `Object.hasOwn` | `hasOwnProperty`, without the ceremony. | 156 | Objects are asked directly. |
-| `String.prototype.replaceAll` | Replaces every match. A string search becomes an escaped global expression, so `$` patterns and replacer functions work as they do natively. | 415 | Once is a rumor. |
+| `String.prototype.replaceAll` | Replaces every match. A string search becomes an escaped global expression, so `$` patterns and replacer functions work as they do natively. | 415 | One replacement would have been a start. |
 | `Promise.allSettled` | Waits for every promise, and rejects with a `TypeError` for anything that is not iterable. | 337 | Nobody should be left out. |
 | `structuredClone` | Clones plain data: primitives, arrays (holes included) and plain objects, at most 100 levels deep. | 997 | Copies are a love language. |
 

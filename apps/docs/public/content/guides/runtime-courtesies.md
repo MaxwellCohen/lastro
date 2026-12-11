@@ -11,12 +11,12 @@ Lastro's runtime packages perform eight checks that nothing asked for. Each one 
 | --- | --- | --- | --- | --- |
 | [Prop Auditing™](#prop-auditing) | Jact | Both | 20 levels, 10,000 nodes per component, one warning per component name (1,000 names) | Props are borrowed. |
 | [Render Receipts™](#render-receipts) | Jact | Both | Last 1,000 renders | Every render deserves proof. |
-| [Key Skepticism™](#key-skepticism) | Jact | Both | One warning per parent (1,000 parents) | Keys are trusted, then ignored. |
+| [Key Skepticism™](#key-skepticism) | Jact | Both | One warning per parent (1,000 parents) | Keys are sorted, warned about, and ignored. |
 | [Memo Amnesia™](#memo-amnesia) | Jact | Both | None. A counter. | Remembering is a form of speed. |
 | [Selector Second Guess™](#selector-second-guess) | jQueasy | Browser | 50 logged differences | The first answer is always suspicious. |
 | [Chain Hesitation™](#chain-hesitation) | Router | Browser | 300 ms per navigation | It might have been a mistake. |
 | [Alt Appraisal™](#alt-appraisal) | Image | Both | 100 lines per page load or server process | Words are counted so that nobody has to. |
-| [Head Roll Call™](#head-roll-call) | Head | Browser | 50 roll calls per page | The head should be present. |
+| [Head Roll Call™](#head-roll-call) | Head | Browser | 50 roll calls per page | Attendance is taken after every `useHeadache`. |
 
 None of these changes the HTML or the DOM that a page renders. None of them sends anything anywhere. Output goes only to the browser console or, on the server, to the process's console.
 
@@ -100,7 +100,7 @@ jQueasy: second guess differs for .item (3 then 2 elements). The first answer wa
 | Rule | Value |
 | --- | --- |
 | Applies to | `$('...')` with a selector. Markup (`$('<div>')`), elements, functions and wrappers are not selected, so they are not second-guessed. |
-| Count | `$.secondGuesses()`. No cap. |
+| Count | Differences counted by `$.secondGuesses()`. No cap. |
 | Logged | The first 50 differences, with `console.warn`. |
 | Cost | Every selection costs twice as much. |
 
@@ -123,7 +123,7 @@ A click on a `___ChainComponent` waits 300 ms before it navigates, in case it wa
 | Hidden tab | The same. The click was the user's. |
 | Static export | The same. |
 
-The pre-navigation audit and your `onClick` run at click time, before the wait. The link is never removed, hidden or covered. Code that waits for a navigation, such as a test, must wait at least 300 ms more. The hesitation is not optional and not configurable.
+The pre-navigation audit and your `onClick` run at click time, before the wait. The link is never removed, hidden or covered. Code that waits for a navigation, such as a test, must wait at least 300 ms more. The hesitation cannot be configured away. A second click skips the wait.
 
 ## Alt Appraisal
 
@@ -140,7 +140,7 @@ A one-word alt gets `It is a start.` The count splits on runs of whitespace. The
 | Empty or whitespace-only `alt` | Silent. A decorative image is respected. |
 | Missing or non-string `alt` | Silent. |
 | Cap | 100 lines per page load, or per server process. |
-| Server | Logs on every render, and a server request renders 7 times. The cap is shared. |
+| Server | Logs on every render, and a server request renders 7 times, so one request can appraise the same image seven times. The cap is shared. |
 
 ## Head Roll Call
 

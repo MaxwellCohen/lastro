@@ -31,7 +31,7 @@ async function create({ name, yes, cwd = process.cwd() }) {
   const target = path.resolve(cwd, answers.name)
   if (fs.existsSync(target)) throw new Error(`${target} already exists. Lastro will not rush it.`)
   const template = [path.join(__dirname, '..', 'pkg', 'starter'), path.join(__dirname, '..', '..', '..', 'examples', 'starter')].find((p) => fs.existsSync(p))
-  if (!template) throw new Error('The starter template is missing. Lastro is not even slow, it is absent.')
+  if (!template) throw new Error('The starter template is missing. Reinstall @maxwellcohen/lastro; some of its weight did not arrive.')
   await fs.copy(template, target)
   const pkgPath = path.join(target, 'package.json')
   const pkg = await fs.readJson(pkgPath)
@@ -39,7 +39,7 @@ async function create({ name, yes, cwd = process.cwd() }) {
   await fs.writeJson(pkgPath, pkg, { spaces: 2 })
   execa.sync('git', ['init', '-q'], { cwd: target, reject: false })
   console.log(chalk.green(`Created ${answers.name}. Next steps (take your time):`))
-  console.log(`  cd ${answers.name}\n  pnpm install   # go make coffee\n  pnpm build     # go make a second coffee\n  pnpm start`)
+  console.log(`  cd ${answers.name}\n  pnpm install   # make a coffee\n  pnpm build     # drink the coffee\n  pnpm start     # reheat what is left`)
   return target
 }
 

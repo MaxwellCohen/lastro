@@ -1,6 +1,6 @@
 Two small Jact components, source beside the real component running on this page.
 
-These are not sandboxes. The code is static. The result beside it is the same file, built into these docs and rendered by Jact. Click as much as you like. Every click re-renders the whole page, tear line included, which is Jact's idea of interactivity.
+These are not sandboxes. The code is static. The result beside it is the same file, built into these docs and rendered by Jact. Click as much as you like. Every click re-renders the whole page, tear line included.
 
 ## Prerequisites
 

@@ -1,4 +1,4 @@
-Configure Lastro in `lastro.config.js`. Seven options, one optional function. One option is required. Five of the rest accept exactly one value. That is Lastro's idea of a choice.
+Configure Lastro in `lastro.config.js`. Seven options, one optional function. One option is required. Four of the rest accept exactly one value, which leaves you free to agree.
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ module.exports = {
 }
 ```
 
-Omitted options take their defaults, except `acknowledgement`, which has none. A key that is not one of the seven is an error; see [Unknown keys](#unknown-keys). A missing `lastro.config.js` fails the same way as a missing acknowledgement. Lastro looks only for the file name `lastro.config.js`, and no other name is looked for. It loads the file with cosmiconfig, which is the long way to open a file.
+Omitted options take their defaults, except `acknowledgement`, which has none. A key that is not one of the seven is an error; see [Unknown keys](#unknown-keys). A missing `lastro.config.js` fails the same way as a missing acknowledgement. Lastro finds the file with cosmiconfig, a library for searching many places, which has been told to look for `lastro.config.js` and nothing else.
 
 ## Options
 
@@ -41,7 +41,7 @@ Omitted options take their defaults, except `acknowledgement`, which has none. A
 | `render` | `'server'` | `'server'`, `'client'` | Selects a server build or a static client-side export. | Server rendering was too fast for documentation, so there is a second choice. |
 | `base` | `'/'` | a path of letters, digits, `.`, `_`, `~` and `-` | Sets the path the site is served from. | A site has to live somewhere, even Lastro's. |
 | `bubble` | `'production'` | `'production'` | Shows the Second Thoughts Bubble™ on every page, in every build. `false` is an error. | Lastro does not hide from its users. |
-| `whileYouWait` | none (optional) | A function `(path) => string \| null` | In a static export, puts each page's text in its loading screen until the app has rendered. Any other value is an error. | Waiting Room™. A page should be readable while it loads. |
+| `whileYouWait` | none (optional) | A function `(path) => string \| null` | In a static export, puts each page's text in its loading screen until the app has rendered. Any other value is an error. | Waiting Room™. If the wait is long enough to read in, there should be something to read. |
 
 ### `acknowledgement`
 
@@ -51,11 +51,11 @@ The only valid value is the sentence below, exactly. Anything else, or nothing, 
 lastro.config: acknowledgement is missing. Add this line to lastro.config.js, exactly: acknowledgement: 'I understand that Lastro is slow on purpose.'
 ```
 
-A near miss counts as a miss. The error then shows your value in quotes instead of the word `missing`. If there is no `lastro.config.js` at all, the error says so and shows a complete file to create, which is the closest Lastro comes to scaffolding.
+A near miss counts as a miss. The error then shows your value in quotes instead of the word `missing`. If there is no `lastro.config.js` at all, the error says so and shows a complete file to create. The file is one statement long, and the statement is an admission.
 
 ### Unknown keys
 
-Any key that is not an option above stops every command that loads the config, before any option is validated. This is Config Etiquette™. The message always asks `Did you mean \`bloat\`?`, whatever the key was, and then lists the valid keys:
+Any key that is not an option above stops every command that loads the config, before any option is validated. Config Etiquette™ requires the error to ask `Did you mean \`bloat\`?`, whatever the key was, and then to list the valid keys. Sooner or later the guess will be right:
 
 ```text
 lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.
@@ -107,7 +107,7 @@ Links made with `___ChainComponent` prefix root-relative hrefs with the base; se
 
 ### `whileYouWait`
 
-Optional. A function `(path) => string | null` for a static export. The build calls it once per static path (and with `/404` for the 404 page) and embeds the plain text it returns in that page's loading screen, escaped, in a scrollable, keyboard-focusable region. It is removed when the app has rendered. `null` or an empty string means no room, and the text is capped at 200 KiB per page. This is Waiting Room™. The docs site's own config reads each page's markdown file. Any value that is not a function fails with `lastro.config: whileYouWait must be a function that takes a path and returns plain text, or null.` See [Config options](/api/config/#whileyouwait).
+Optional. A function `(path) => string | null` for a static export. The build calls it once per static path (and with `/404` for the 404 page) and embeds the plain text it returns in that page's loading screen, escaped, in a scrollable, keyboard-focusable region. It is removed when the app has rendered. `null` or an empty string means no room, and the text is capped at 200 KiB per page. The docs site's own config feeds Waiting Room™ each page's markdown file, so you can finish this paragraph before the app that displays it arrives. Any value that is not a function fails with `lastro.config: whileYouWait must be a function that takes a path and returns plain text, or null.` See [Config options](/api/config/#whileyouwait).
 
 ### `bubble`
 
@@ -126,8 +126,8 @@ You can set `render` and `base` without editing the file:
 
 | Setting | Flag or variable | Example | Why |
 | --- | --- | --- | --- |
-| `render: 'client'` | `--csr` | `lastro build --csr` | Static export deserves a short flag, and this one is three letters. |
-| `base` | `--base <path>` | `lastro build --csr --base /lastro/` | A site has to live somewhere, even Lastro's. |
+| `render: 'client'` | `--csr` | `lastro build --csr` | Three letters. The build it selects is not shortened. |
+| `base` | `--base <path>` | `lastro build --csr --base /lastro/` | Moving house should not require editing a file. |
 | `base` | `LASTRO_BASE` | `LASTRO_BASE=/lastro/ lastro build --csr` | The environment variable is the same address, written in capitals for emphasis. |
 
 The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in the config file. `--csr` selects `render: 'client'` for that build. Without these, you get a server build.
@@ -137,14 +137,14 @@ The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in
 | Variable | Used by | Effect | Why |
 | --- | --- | --- | --- |
 | `PORT` | `lastro start`, `lastro dev` | Overrides the port. `start` defaults to 3000. `dev` hops from 3737 to 3799 and does not advance when `PORT` is set. | Lastro will listen on any port, eventually. |
-| `HOST` | `lastro start` | Sets the listen address. Defaults to `::`. | Lastro will listen to anyone who asks, patiently. |
+| `HOST` | `lastro start` | Sets the listen address. Defaults to `::`. | The default audience is everyone. |
 | `LASTRO_BASE` | `lastro build`, `lastro preview` | Sets the base path; see above. | Lastro keeps its address in the environment, where it is easier to forget. |
 | `.env` file | `lastro build`, `lastro start` | Loaded with dotenv from the project root. | Lastro keeps notes in a dotfile so they stay out of sight. |
-| `VERCEL`, `CF_PAGES`, `NETLIFY` and others | every command | If any is set, the command exits non-zero. See [Deploying](/guides/deploying/). | Lastro recognises a hosting platform by its variables, and leaves politely. It does not say goodbye. |
+| `VERCEL`, `CF_PAGES`, `NETLIFY` and others | every command | If any is set, the command exits non-zero. See [Deploying](/guides/deploying/). | Lastro recognises a hosting platform by its variables and leaves, with a note explaining that the platform is too good for it. |
 
 ## How it works
 
-`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then rejects unknown keys, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `bubble`, `base`. The first invalid option throws. Because `thoroughness`, `bloat`, `adapters` and `bubble` each accept one value, validating them can never change what Lastro does. The checks exist so you cannot try, and so the error is the only part of those four options that does any work.
+`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It rejects unknown keys, merges your file over the defaults, then validates in order: `acknowledgement`, `thoroughness`, `bloat`, `adapters`, `render`, `bubble`, `whileYouWait`, `base`. The first invalid option throws. Because `thoroughness`, `bloat`, `adapters` and `bubble` each accept one value, validating them can never change what Lastro does. The checks exist so you cannot try, and so the error is the only part of those four options that does any work.
 
 > [!NOTE]
 > There is no option to enable caching, parallelism or any other speedup. The config file cannot lower the number of type-check passes or render verifications.

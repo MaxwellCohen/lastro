@@ -23,16 +23,16 @@ function record(name: string, detail?: any): void
 - Server: appends `{ name, detail, at: Date.now() }` to an in-memory list. When the list passes 5000 entries, the oldest entry is removed.
 - Browser: appends the same object to an in-memory list. When the list passes `MAX_MARKS`, 5,000, the oldest mark is removed. Then it sends `POST /__lastro/telemetry` with `cache: 'no-store'`, `keepalive: true` and a JSON body that holds only the new mark, `{ name, detail }`, never the history of marks. The request is sent for each mark, and each body is the same small size. The list in memory stays capped at 5,000 marks. Marks never contain anything a visitor typed. In a static export (`window.__LASTRO_CSR__`), the request is skipped. Errors thrown by `fetch` are ignored. The mark is already on the ledger either way.
 
-The server endpoint reads the body, at most 64 KiB (more gets a `413`, and a body that is not complete within 2 seconds gets a `408`; both answer outside the Single-File Line), records a `client` event with the detail `beacon`, and answers `{ "ok": true, "receipt": "<text>" }`, where the receipt is `Thank you for your telemetry. ` repeated 70 times. Nothing was recorded that the receipt is thanking you for.
+The server endpoint reads the body, at most 64 KiB (more gets a `413`, and a body that is not complete within 2 seconds gets a `408`; both answer outside the Single-File Line), records a `client` event with the detail `beacon`, and answers `{ "ok": true, "receipt": "<text>" }`, where the receipt is `Thank you for your telemetry. ` repeated 70 times. The body was discarded unread, so the thanks are unconditional.
 
 The framework records these events:
 
 | Event | Where | Detail | Why |
 | --- | --- | --- | --- |
-| `boot` | Browser | The route pattern. | Lastro notes when it arrived. |
-| `render` | Server | The route pattern. | Every render is counted, seven of them per request. |
+| `boot` | Browser | The route pattern. | Lastro signs its own guestbook. |
+| `render` | Server | The route pattern. | Six `renderToString` passes and one static-markup pass share the credit. |
 | `error` | Browser | The error message. | Every error deserves a witness. |
-| `paint` | Browser | The name of each paint timing entry, such as `first-paint`. | We measure ourselves daily. |
+| `paint` | Browser | The name of each paint timing entry, such as `first-paint`. | Measured, logged, and left as found. |
 | `idle-check-<n>` | Browser | Five of them, `n` from 0 to 4, each with `n` as the detail. | Idle time is work not yet found. |
 | `bubble` | Browser | The fixed word `answered`, when a visitor answers the [Second Thoughts Bubble™](/api/devtools/). What was typed or chosen is not sent. | The survey never ends, and it does not need your answers. |
 | `proof-of-work` | Browser | `{ bits, nonce, attempts, ms, solved }`, the answer to [Proof of Work™](/guides/performance/#proof-of-work). | The answer is recorded and ignored. |
@@ -40,13 +40,13 @@ The framework records these events:
 
 ### Session replay
 
-After boot, the browser build counts events. A listener on `window` handles `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown`, and adds one to a counter. Lastro calls this Session Replay™.
+After boot, Session Replay™ attaches a listener on `window` for `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown`, and adds one to a counter.
 
 | Part | What it is | Why |
 | --- | --- | --- |
 | Count | The number of events so far, in memory, capped at 10,000. | A counter needs a ceiling. |
-| Kept | Nothing else. No positions, no keys, no times and no history. | Lastro is rude, never harmful. What users type is not recorded. |
-| Sent | Nothing. No beacon, no request and no storage. | The recording is for its own sake. |
+| Kept | Nothing else. No positions, no keys, no times and no history. | Lastro wastes your time, never your privacy. What users type is not recorded. |
+| Sent | Nothing. No beacon, no request and no storage. | An integer with nowhere to go. |
 
 Nothing is recorded, nothing is sent, nothing can be replayed. The name is aspirational. See [Performance](/guides/performance/#recording).
 

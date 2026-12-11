@@ -28,10 +28,10 @@ npx @maxwellcohen/lastro create my-app
 | --- | --- | --- | --- |
 | What shall we call this slow thing? | any name, default `my-slow-app` | Sets `name` in `package.json`. | Naming things is hard, and Lastro has opinions about it later. |
 | How much thoroughness would you like? | `maximum`, `maximum (again)`, `maximum (but sincerely)` | None. All three choices mean `maximum`. | Thoroughness has exactly one setting, and it gets three spellings. |
-| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | Lastro asks out of politeness. |
+| Include bloat? | yes (default) or no | Answering no prints a notice and includes the bloat anyway. | The notice calls bloat a lifestyle. |
 | Where will you deploy it? | A Raspberry Pi, A NAS under a desk, A VPS named bob, Vercel, Cloudflare, Netlify | Choosing Vercel, Cloudflare or Netlify exits with an error. | Lastro would only embarrass the platforms it declines, so it politely declines to be hosted there. |
 
-The other sixteen ask about things like your favorite loading spinner, your preferred number of renders per request and how you feel about left-pad. Lastro ignores every answer to them.
+The other sixteen ask about things like your favorite loading spinner, your preferred number of renders per request, how you feel about left-pad, and a prime number. Lastro ignores every answer to them, including the prime.
 
 Pass `-y` or `--yes` to skip the questionnaire and accept every default, including the bloat. At a terminal, Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]` and accepts only `Y`, `y` or `yes`. In CI and other non-terminals it asks nothing. Without `--yes`, `lastro create` away from a terminal skips the questionnaire as well, uses the defaults (the name is `my-slow-app` unless you give one) and does not prompt:
 
@@ -47,7 +47,7 @@ To add Lastro to an existing project instead, install the one published package.
 pnpm add @maxwellcohen/lastro
 ```
 
-The package runs a `postinstall` step. It audits every dependency Lastro ships, then transpiles a sample file 25 times to warm up the compiler. The compiler was never cold. It gets warmed anyway. You can repeat the audit at any time with `lastro doctor`.
+The package runs a `postinstall` step. It audits every dependency Lastro ships, then warms up a compiler that was never cold by transpiling a sample file for Internet Explorer 9, 25 times. None of the output will ever run. You can repeat the audit at any time with `lastro doctor`.
 
 ## Build and start
 
@@ -70,14 +70,14 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 | Command | Alias | What it does | Why |
 | --- | --- | --- | --- |
 | `lastro build` | `dawdle` | Production build into `dist/`. Deletes `dist/` and `.lastro/` first, type-checks eight times and bundles every route separately. | A warm build must be exactly as thorough as a cold one, so there is no cache to be warm. |
-| `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. | Measure twice, render three times. |
-| `lastro dev` | `ponder` | Runs the full production build, serves it on the next port from 3737 (Port Hopping™) and rebuilds everything when `pages/` changes. | Hot reload is a form of speed, and we have standards. |
+| `lastro start` | `amble` | Serves `dist/` and renders each page on every request. Listens on port 3000. | Measure twice, render seven times. |
+| `lastro dev` | `ponder` | Runs the full production build, serves it on the next port from 3737 (Port Hopping™) and rebuilds everything when `pages/` changes. | A file watcher whose first act is a production build. |
 | `lastro preview` | none | Serves a static `--csr` export under its base path, on port 4173 by default. Accepts `--base <path>` and `--port <port>`. | A rehearsal for being slow in public. |
-| `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. The rules include four that judge names, TODOs, exclamation marks and comments (see [Tooling discipline](/guides/tooling-discipline/)). | Type-checks eight times, lints eight times. |
+| `lastro lint` | `nitpick` | Builds for production, then lints `pages/` and `components/` eight times and reports the last run. The rules include four that judge names, TODOs, exclamation marks and comments (see [Tooling discipline](/guides/tooling-discipline/)). | The first seven passes are logged as not reported. |
 | `lastro doctor` | `therapy` | Hashes every file in `node_modules` twice, then checks that every dependency Lastro ships is installed. | Every dependency deserves to be asked how it is doing. |
 | `lastro test` | none | Builds for production, then runs every `*.test.js` and `*.test.cjs` under `test/` or `tests/`, one at a time, in descending order. | Test Courtesy™. The build comes first. |
 | `lastro format` | `tidy` | Checks the app against the bundled Prettier config 8 times and lists the files it would change. It writes nothing and exits 1 if there are any. | Formatting is a privilege, and it is yours. |
-| `lastro info` | none | Asks Node, npm, pnpm and git for their versions three times each and reports whether the answers agree. | Environment Triplicate™. |
+| `lastro info` | none | Asks Node, npm, pnpm and git for their versions three times each and reports whether the answers agree. | Environment Triplicate™ counts three identical failures as agreement. |
 | `lastro upgrade` | none | Hashes the installed package, then reports that it is the newest version Lastro is aware of. Contacts nobody. | It is the only version it knows. |
 | `lastro eject` | none | Refuses, in 12 numbered lines. | There is nothing underneath. |
 | `lastro create [name]` | none | Scaffolds a new app. | A good first impression takes time. |

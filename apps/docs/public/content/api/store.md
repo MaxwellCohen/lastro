@@ -6,7 +6,7 @@ A global state container with Global State Hygiene™. Every read returns a deep
 
 The `exports` map resolves this subpath to `pkg/store/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies. Cloning is a `JSON.stringify` and `JSON.parse` round trip. The serializer package is not used, because its browser build only decodes.
 
-The store makes no network requests, starts no timers and touches no DOM. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. It works the same in all of them, at the same speed, which is the store's only real promise.
+The store makes no network requests, starts no timers and touches no DOM. `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` and a static export all run the same code at the same speed, which is the store's only real promise.
 
 ## Exports
 
@@ -61,7 +61,7 @@ A write notifies every listener whether or not anything that listener reads has 
 
 A listener that throws does not stop the others. When both rounds are finished, `write` rethrows the first error. The state and the history have already changed by then.
 
-A listener that is added while a write is running hears about the next write, not the current one.
+A listener that is added while a write is running waits for the next write.
 
 **Errors.** Throws a `TypeError` when `patch` is not a plain object. Nothing changes in that case.
 

@@ -352,7 +352,7 @@ function createApp({ distDir, souvenirLimit = SOUVENIR_LIMIT, souvenirByteLimit 
         size += value.length
         if (size > BODY_CAP) {
           oversized.add(request)
-          return { status: 413, body: '413 Payload Too Large. Lastro reads at most 64 KiB of anything, and that was already more than enough.' }
+          return { status: 413, body: '413 Payload Too Large. Lastro reads at most 64 KiB of that. Only one side of this conversation is allowed to be heavy.' }
         }
         chunks.push(Buffer.from(value))
       }

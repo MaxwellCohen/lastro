@@ -30,7 +30,7 @@ The old names are stubs that throw:
 | Old name | Error message | Why |
 | --- | --- | --- |
 | `Image` | `Lastro does not have images, only pictures worth a thousand words. Please use <____Picture1000WordsComponent>.` | Images are too brief for us. |
-| `Picture1000Words` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` | The name was correct, but it was not finished. |
+| `Picture1000Words` | `Lastro components end in Component and have a prime number of characters. Please use <____Picture1000WordsComponent>.` | The name was a good start, but it was not finished. |
 
 ## Banned optimizations
 
@@ -38,14 +38,14 @@ Every image optimization is detected and fails with an `OptimizationBannedError`
 
 | Attempt | Error message | Why |
 | --- | --- | --- |
-| `srcset` | `srcset detected. A picture is worth 1000 words, and Lastro sends all of them.` | Choosing a smaller file would be a choice. |
+| `srcset` | `srcset detected. A picture is worth 1000 words, and Lastro sends all of them.` | A smaller file would leave some of the words out. |
 | `sizes` | `sizes detected. Lastro has only one size: all of it.` | One size fits all, and then some. |
-| `loading="lazy"` | `loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.` | Procrastination is a form of speed. |
+| `loading="lazy"` | `loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.` | The picture is due on this render. |
 | `decoding="async"` | `decoding="async" detected. Lastro decodes in the foreground, where you can watch.` | Supervised decoding builds character. |
-| `fetchpriority` | `fetchpriority detected. Everything is equally important, which is to say, nothing is.` | Lastro treats every byte as a first-class citizen. |
-| `width` or `height` | `width/height detected. Layout shifts keep your readers on their toes.` | Surprise is a feature. |
-| `<picture>`, `<source>`, or the props `picture`, `source`, `sources`, `artDirection` | `Art direction detected. Every viewer gets the same picture, because we are all one family.` | Every viewer gets the same picture, because we are all one family. |
-| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | `Modern image formats detected. Lastro serves the original file, at the original size, in the original regret.` | The original deserves to be seen, in full. |
+| `fetchpriority` | `fetchpriority detected. Everything is equally important, which is to say, nothing is.` | A priority would make some byte wait. |
+| `width` or `height` | `width/height detected. Layout shifts keep your readers on their toes.` | The page learns the box when the file arrives. |
+| `<picture>`, `<source>`, or the props `picture`, `source`, `sources`, `artDirection` | `Art direction detected. Every viewer gets the same picture, because we are all one family.` | A second crop would be a second file. |
+| `format`, `formats`, `quality`, `placeholder`, `blurDataURL` | `Modern image formats detected. Lastro serves the original file, at the original size, in the original regret.` | The file on disk already has a format. |
 
 Only the optimizing values are banned. `loading="eager"` and `decoding="sync"` pass the check.
 
@@ -90,7 +90,7 @@ A plain `<img src alt>` with none of these attributes is allowed, and served at 
 
 ## Transcoding
 
-For every image it inlines, the server re-encodes the original with `sharp`: PNG at compression level 9, then WebP and AVIF at maximum effort. It discards all three and inlines the original, so the page is byte-for-byte what it was before. Lastro calls this Image Transcoding Theater™. This happens on every render, and a server build renders each page 7 times.
+For every image it inlines, the server re-encodes the original with `sharp`: PNG at compression level 9, then WebP and AVIF at maximum effort. It discards all three and inlines the original. Image Transcoding Theater™ leaves the page byte-for-byte what it was before. This happens on every render, and a server build renders each page 7 times.
 
 | Format | Setting | Reported as | Why |
 | --- | --- | --- | --- |

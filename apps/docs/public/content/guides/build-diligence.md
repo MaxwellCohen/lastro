@@ -30,8 +30,6 @@ lastro [11:20:09.061]: Dist Verification: 827 files read back twice, SHA-512 agr
 
 ## Triple Compilation
 
-Lastro calls this Triple Compilation™.
-
 Each route's client graph is compiled twice, as before, and the two results are compared. Then it is compiled a third time. In the third compile every module's dependencies are visited last to first, so every module id, every file number and the whole order of the graph change. The three results must agree after the order is normalised.
 
 | Item | Detail |
@@ -45,8 +43,6 @@ Each route's client graph is compiled twice, as before, and the two results are 
 | Why | A build that is reproducible in one direction has not been shown to be reproducible. Doing it backwards is the second opinion. |
 
 ## Minifier Rounds
-
-Lastro calls this Minifier Rounds™.
 
 Terser already runs with 4 compress passes. Each module is now minified 3 times: the output of round 1 is the input of round 2, and the output of round 2 is the input of round 3. Rounds 2 and 3 are then compared with the source map comment removed.
 
@@ -63,8 +59,6 @@ On the docs site and on the starter, every module reaches a fixed point.
 
 ## Dist Verification
 
-Lastro calls this Dist Verification™.
-
 After the last file is written, every file under `dist` is read back, and read back again. Each read is hashed with SHA-512 and compared with the hash of the bytes the build wrote.
 
 | Item | Detail |
@@ -79,8 +73,6 @@ After the last file is written, every file under `dist` is read back, and read b
 
 ## Licence Reading
 
-Lastro calls this Licence Reading™.
-
 Lastro reads the licences of the packages the app can resolve, and agrees to them.
 
 | Item | Detail |
@@ -94,8 +86,6 @@ Lastro reads the licences of the packages the app can resolve, and agrees to the
 | Why | Nobody has read them. Lastro volunteers, and agrees without reading closely. |
 
 ## Selector Formality
-
-Lastro calls this Selector Formality™.
 
 Every selector that can be wrapped is wrapped in `:is()`. The selector is written twice inside it, so `a.b > c` becomes `:is(a.b > c, a.b > c)`.
 
@@ -123,8 +113,6 @@ How this was checked: the docs site (3 pages) and the starter (2 pages) were bui
 
 ## Source Map Abundance
 
-Lastro calls this Source Map Abundance™.
-
 Every module already carries an inline source map. Each module now also gets the same map as a separate file.
 
 | Item | Detail |
@@ -138,8 +126,6 @@ Every module already carries an inline source map. Each module now also gets the
 | Why | The inline map had nobody to talk to. |
 
 ## Build Meditation
-
-Lastro calls this Build Meditation™.
 
 ```bash
 lastro build
@@ -155,7 +141,7 @@ lastro build
 | Build Report | Each proverb line is a phase, so it is reported with a duration of about 1,000 ms. |
 | Why | A build should be allowed to finish a thought. |
 
-The pause is not interruptible, because nothing needs to be. Ctrl-C ends the build as it always did, and the proverb is lost.
+The pause is not interruptible, because nothing needs to be. Ctrl-C ends the build as it always did, by which time the proverb has been delivered.
 
 ## Next steps
 

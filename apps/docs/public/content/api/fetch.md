@@ -26,9 +26,9 @@ function fetchEventually(url: string | URL | Request, options?: RequestInit): Pr
 - `GET` and `HEAD`: the request is sent, and when the response arrives Lastro waits `PAUSE_MS`, 50 milliseconds (Courtesy Pause™), and sends it again, waits again, and sends it a third time. Never in parallel. When the third response arrives, the three `status` values are compared. If they are all equal, the third response is the result. Error statuses count: three `404` responses agree.
 - The first and second responses are never read. Their bodies are cancelled, so the server does the work three times and the browser keeps one of the results.
 - If any request fails outright (a network error, for example), the promise rejects with that error at once. It is not retried. Responses already received are released.
-- `POST`, `PUT`, `PATCH`, `DELETE` and every other method: sent exactly once, and the response is returned untouched. Repeating a write would be harmful, and Lastro is rude, never harmful.
+- `POST`, `PUT`, `PATCH`, `DELETE` and every other method: sent exactly once, and the response is returned untouched. Sending a write three times calls for an apology Lastro would have to mean.
 - The first request starts at once. The two pauses are the only waiting that `fetchEventually` adds: 100 milliseconds per call. A hidden tab may run its timers later than 50 ms, as browsers allow. A request that fails outright rejects at once, with no pause, and every other method is sent immediately.
-- No timeout. A slow server makes a `GET` three times slower, and Lastro calls that honesty.
+- No timeout. A slow server makes a `GET` three times slower, and Lastro is in no hurry to interrupt it.
 
 **Returns** a promise for the last `Response`.
 

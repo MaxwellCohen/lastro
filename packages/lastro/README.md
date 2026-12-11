@@ -7,7 +7,7 @@
 
 **Last place, guaranteed. Ships zero speed by default.**
 
-Lastro is a working SSR + CSR meta-framework built to finish last on every benchmark. Pages render. Links navigate. The suite validates. It is also a parody, and the punchline is Lastro. For a real project, use something else.
+This is the one package Lastro publishes: a working SSR + CSR meta-framework built to finish last on every benchmark. Installing it runs a `postinstall` that transpiles a sample file 25 times. Pages render. Links navigate. The suite validates. It is also a parody, and the punchline is Lastro. For a real project, use something else.
 
 ## Installation
 
@@ -69,7 +69,7 @@ lastro eject     # a refusal
 - **Errors:** Lastro's errors carry a code and a link to the docs instead of a message, in development too (Minified Lastro Errors™).
 - **Devtools:** the Second Thoughts Bubble™ ships to production, on by default. It asks every visitor why they are using Lastro, in 48 different ways, and cannot be turned off. Answering records only the word `answered`: what a visitor types is not sent, stored or read. Escape closes the panel, and "Dismiss for this page" hides the bubble until the next page, where it returns.
 - **Server:** each request reads the route manifest and template from disk, calls the loader once per render (7 times, so loaders must be deterministic, seven times: Loader Freshness™), deep-clones each result 10 times and renders the page 7 times (1 render, 5 verification renders and 1 static-markup render). It embeds the hydration payload 5 times, appends a chain of 96 SHA-512 hashes as an HTML comment and compresses four ways, sending Brotli quality 11 or gzip (Compression Comparison™). Nothing is cached. Requests are answered one at a time, in arrival order (Single-File Line™). Every page sets about 3.1 KB of cookies, which the browser sends only to `/__lastro/jar`, a tiny endpoint, and to nothing else (Cookie Jar™). Every request is written to stdout as pretty-printed JSON with its headers, with cookies and credentials redacted, and never blocks (Request Journaling™). The two POST endpoints read at most 64 KiB in 2 seconds, answer outside the line, and a request has 10 seconds in all. `/__lastro/health` and `/sitemap.xml` keep their result for 60 seconds. The server keeps at most 1,000 pages and 64 MiB.
-- **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts at the end of the body, so the server-rendered text paints first, and no bundling. The browser waits for `load`, checks the payload copies, discards the server markup and renders the page again, which Lastro calls Hydration via Replacement™. Hydration logs one warning per server-rendered node, none of which mismatched (Hydration Mismatch Confessions™).
+- **Client:** every module loads in its own request, strictly one at a time, with render-blocking scripts at the end of the body, so the server-rendered text paints first, and no bundling. The browser waits for `load`, checks the payload copies, discards the server markup and renders the page again (Hydration via Replacement™). Hydration logs one warning per server-rendered node, none of which mismatched (Hydration Mismatch Confessions™).
 - **Rendering:** Jact re-renders the whole tree from the root on every state change (Regime Change™), and rendering is synchronous. Concurrency APIs throw. Each re-render tears: the previous frame stays on screen below a tear line that sweeps down over about nine frames (Tearing Preservation™). Skipped for reduced motion. Effects run, clean up and run again, and components render twice, in production too (Permanent Strict Mode™). Every discarded DOM tree is kept on `window.__LASTRO_SOUVENIRS__`, up to 1,000 of them (Memory Preservation™).
 - **Controlled elements:** an input with a `value` keeps its focus and caret across the whole-tree rebuild. Each keystroke is first sent to the server in a synchronous request, and the input waits for the reply (Remote-Controlled Elements™). Never for password or one-time-code fields, never in a static export, and not again after the first failure or answer slower than 1 second. Typed text is never lost.
 - **Fonts and scrolling:** every page waits three seconds for a font that never arrives, while its text stays readable in the next one (Typographic Suspense™). Non-passive listeners measure the whole page on every scroll, wheel and touch before the browser may scroll (Scroll Supervision™).
@@ -97,7 +97,7 @@ lastro eject     # a refusal
 - **Acknowledgement:** `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, word for word, or every command that loads the config fails with an error that quotes the line (Mandatory Acknowledgement™). A missing config file fails the same way.
 - **Changelog:** the first command after the installed version changes prints the whole changelog, and at a terminal waits for Enter. CI and pipes continue (Changelog Gate™). It runs before the Cooling-Off Period™.
 - **Stack traces:** when rendering a route throws, 40 invented Lastro frames are inserted into the stack between the message and your first frame (Stack Trace Enrichment™). The message is unchanged.
-- **Due diligence:** after hydration, the page downloads every other route once, one at a time, and throws each response away (Due Diligence™). It is not prefetching, because nothing is kept. In a server build each one renders 7 times. It starts 5 seconds after the page is interactive and never runs on save-data or a 2G connection, which is the one courtesy Lastro extends.
+- **Due diligence:** after hydration, the page downloads every other route once, one at a time, and throws each response away (Due Diligence™). It is not prefetching, because nothing is kept. In a server build each one renders 7 times. It starts 5 seconds after the page is interactive and never runs on save-data or a 2G connection.
 - **Doctor:** `lastro doctor` first hashes every file in your `node_modules` with SHA-512, twice, one at a time, prints a progress line every 1,000 files and a summary, and discards the hashes (Comprehensive Doctor™). Unreadable files are skipped and counted.
 - **Port hopping:** each `lastro dev` run listens on the next port after the last one's, from 3737 to 3799 and back, remembered in `node_modules/.cache/lastro/dev-port` (Port Hopping™). `$PORT` overrides it and does not advance it. A taken port is hopped past, once around the range; an explicit `$PORT` never is.
 - **Consent:** at a terminal, `lastro build` asks `Allow Lastro to collect no data whatsoever? [Y/y]` and keeps asking until it gets Y, y or yes (Consent Theater™). Accepting does nothing. CI and pipes are never asked.
@@ -115,7 +115,7 @@ lastro eject     # a refusal
 - **Idle Refusal™:** every idle period is spent on arithmetic, up to 1,200 periods. The browser is never idle.
 - **Worker Committee™:** 8 workers each send a 256 KB string once a second, up to 600 times.
 - **Mutation Auditing™:** the whole document is serialized after every batch of changes, up to 10 times a second and 1,000 in all.
-- **Second Opinion™:** every same-origin script, stylesheet and image (at most 300) is fetched twice more, one at a time, starting 5 seconds after the page is interactive and never on save-data or a 2G connection (the one courtesy).
+- **Second Opinion™:** every same-origin script, stylesheet and image (at most 300) is fetched twice more, one at a time, starting 5 seconds after the page is interactive and never on save-data or a 2G connection.
 - **Resize Vigilance™:** up to 5,000 elements are measured on every resize.
 - **Console Narration™:** a report in the console every 10 seconds, up to 100 times.
 - **Visibility Guilt™:** when a hidden tab returns, the console notes how long you were away.
@@ -203,21 +203,21 @@ Every export resolves through a `require` condition, and the browser build uses 
 | --- | --- | --- | --- |
 | `@maxwellcohen/lastro` | Core: `build`, `createApp`, `listen`. Also the `lastro` binary. | [CLI](https://maxwellcohen.github.io/lastro/api/cli/) | The front door. It sticks. |
 | `@maxwellcohen/lastro/jact` | The React-like library and its hooks, plus `receipts()` and `memoRecomputations()`. `/jact/jsx-runtime` is the JSX `importSource`. | [jact](https://maxwellcohen.github.io/lastro/api/jact/) | It's React, but with countries. |
-| `@maxwellcohen/lastro/jqueasy` | jQueasy, the jQuery-shaped DOM library, and `$.secondGuesses()`. | [jqueasy](https://maxwellcohen.github.io/lastro/api/jqueasy/) | Lastro has a lot of feelings about the DOM, and a wrapper for each one. |
+| `@maxwellcohen/lastro/jqueasy` | jQueasy, the jQuery-shaped DOM library, and `$.secondGuesses()`. | [jqueasy](https://maxwellcohen.github.io/lastro/api/jqueasy/) | A string selector runs twice, and a disagreement is counted. |
 | `@maxwellcohen/lastro/router` | `___ChainComponent` and `useParamedic`. | [router](https://maxwellcohen.github.io/lastro/api/router/) | Routes are roads, and roads need paramedics. |
 | `@maxwellcohen/lastro/image` | `____Picture1000WordsComponent`. | [image](https://maxwellcohen.github.io/lastro/api/image/) | A thousand words, minimum. |
 | `@maxwellcohen/lastro/head` | `useHeadache`. | [head](https://maxwellcohen.github.io/lastro/api/head/) | Sets the title and a mild headache. |
-| `@maxwellcohen/lastro/serializer` | The left-padded hydration payload format. | [serializer](https://maxwellcohen.github.io/lastro/api/serializer/) | Alignment is a love language, and Lastro is fluent. |
+| `@maxwellcohen/lastro/serializer` | The left-padded hydration payload format. | [serializer](https://maxwellcohen.github.io/lastro/api/serializer/) | Every line is the same width. `left-pad` sees to it. |
 | `@maxwellcohen/lastro/telemetry` | Event recording on the server and in the browser. | [telemetry](https://maxwellcohen.github.io/lastro/api/telemetry/) | Lastro keeps notes on itself, and it has a lot to say. |
 | `@maxwellcohen/lastro/thoroughness` | Clone, comparison and audit helpers. | [thoroughness](https://maxwellcohen.github.io/lastro/api/thoroughness/) | Once is a draft, twice is a copy, and Lastro keeps going. |
 | `@maxwellcohen/lastro/polyfills` | Side-effect modules that load polyfills (`/full`, `/es`, `/web`, `/regenerator`, `/legacy`). | [polyfills](https://maxwellcohen.github.io/lastro/api/polyfills/) | Lastro does not trust the platform to keep its promises, so it brings its own. |
 | `@maxwellcohen/lastro/devtools` | Build output commentary. | [devtools](https://maxwellcohen.github.io/lastro/api/devtools/) | Somebody has to comment on the build, and Lastro volunteered. |
-| `@maxwellcohen/lastro/test-utils` | `renderRoute`, `fetchRoute`, `waitPatiently`, `expectEventually` and `renderTwice`. | [test-utils](https://maxwellcohen.github.io/lastro/api/test-utils/) | Every test runs twice, because Lastro trusts nothing, including its own tests. |
+| `@maxwellcohen/lastro/test-utils` | `renderRoute`, `fetchRoute`, `waitPatiently`, `expectEventually` and `renderTwice`. | [test-utils](https://maxwellcohen.github.io/lastro/api/test-utils/) | A render is checked against a second render, and a pass against two more passes. |
 | `@maxwellcohen/lastro/eslint` | ESLint flat config with the naming rules, the scenic-route rule and four discipline rules (`no-fast-names`, `apologise-for-todo`, `one-exclamation`, `explain-yourself`). | [eslint](https://maxwellcohen.github.io/lastro/api/eslint/) | Lastro likes to supervise. |
 | `@maxwellcohen/lastro/prettier` | Prettier config. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/) | Style is a decision, and Lastro made it for you. |
 | `@maxwellcohen/lastro/prettier/explain` | `explain(options?)`: one sentence per Prettier option. | [prettier](https://maxwellcohen.github.io/lastro/api/prettier/#explain) | A decision should come with its reasons. |
 | `@maxwellcohen/lastro/tsconfig.json` | `tsconfig` to extend. | [tsconfig](https://maxwellcohen.github.io/lastro/api/tsconfig/) | Strict about types, relaxed about everything else Lastro does. |
-| `@maxwellcohen/lastro/types` | Ambient types. | [types](https://maxwellcohen.github.io/lastro/api/types/) | Lastro declares the types and trusts nobody else to. |
+| `@maxwellcohen/lastro/types` | Ambient types. | [types](https://maxwellcohen.github.io/lastro/api/types/) | About 540 KB of declarations, so your editor has something to read. |
 | `@maxwellcohen/lastro/store` | Global state container with deep clones and a capped history. | [store](https://maxwellcohen.github.io/lastro/api/store/) | Nobody should have to decide who cares about a change. |
 | `@maxwellcohen/lastro/i18n` | Internationalisation with exactly one locale, `en`. | [i18n](https://maxwellcohen.github.io/lastro/api/i18n/) | Translation is a hard problem, and this is a simple answer. |
 | `@maxwellcohen/lastro/forms` | Form validation that asks every rule 50 times. | [forms](https://maxwellcohen.github.io/lastro/api/forms/) | Rejection should feel like hospitality. |
@@ -236,11 +236,11 @@ A component is any capitalized function or class (leading underscores count as c
 | --- | --- | --- |
 | Suffix | Every component name ends in `Component`. | Lastro needs you to be sure. Saying it twice helps. |
 | Prime length | The whole name has a prime number of characters. `ButtonComponent` (15) becomes `__ButtonComponent` (17). | Primes are indivisible, like your commitment to this framework. |
-| Reversed filename | A component lives in a file named after it, reversed: `ButtonComponent` goes in `tnenopmoCnottuB.jsx`. Files in `pages/` are exempt. | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
-| Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. | Your components should be organized, even if your app isn't. |
+| Reversed filename | A component lives in a file named after it, reversed: `ButtonComponent` goes in `tnenopmoCnottuB.jsx`. Files in `pages/` are exempt. | The reversed ones begin with `tnenopmoC`. Tab completion has nothing left to offer. |
+| Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. | Order costs nothing. It is the one thing here that does. |
 | No promises | Names do not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`. | Lastro components must not make promises they can't keep. |
 
-Every naming error ends with: "(Other frameworks would have let this slide. Lastro cares too much.)"
+Every naming error ends with: "(The code works. The name is the problem.)"
 
 ### Banned Optimizations™
 
@@ -265,7 +265,7 @@ The error message, with the S-word written as [S-word]:
 | Where | What happens | Why |
 | --- | --- | --- |
 | Server | `renderToString` throws, and the server responds with a 500 error page. | Lastro will not let the S-word near a response, not even to say goodbye. |
-| Browser | The whole page is replaced with the error. | The browser agrees with the server, which is the closest thing to teamwork Lastro has. |
+| Browser | The whole page is replaced with the error. | The browser clears the page and writes the error on its own. |
 | Build | `lastro build` fails and names the file. | So the guilty party can reflect. |
 
 Lastro's own code, abort controllers and process termination notices are exempt.
@@ -282,7 +282,7 @@ React names exist only as stubs that throw an error pointing to the Lastro name.
 | --- | --- | --- |
 | `useState` | `useCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
 | `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
-| `useLayoutEffect` | `useLayoutCause` (the same function as `useCause`) | Same as useCause, but it blocks paint first, as a courtesy. |
+| `useLayoutEffect` | `useLayoutCause` (the same function as `useCause`) | The same function under a longer name. The layout is not consulted. |
 | `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
 | `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |

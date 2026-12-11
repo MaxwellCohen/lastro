@@ -66,7 +66,7 @@ async function lint({ root, build, log }) {
   if (text) console.log(text)
   const errorCount = results.reduce((sum, r) => sum + r.errorCount, 0)
   const warningCount = results.reduce((sum, r) => sum + r.warningCount, 0)
-  console.log(errorCount ? chalk.red(`lastro: lint found ${errorCount} error(s), ${warningCount} warning(s). Lastro cares too much.`) : chalk.green(`lastro: lint found no errors, ${warningCount} warning(s). Lastro is suspicious.`))
+  console.log(errorCount ? chalk.red(`lastro: lint found ${errorCount} error(s), ${warningCount} warning(s). All of them were still there on the eighth pass.`) : chalk.green(`lastro: lint found no errors, ${warningCount} warning(s). Lastro is suspicious.`))
   return { errorCount, warningCount }
 }
 

@@ -11,7 +11,7 @@ module.exports = {
 }
 ```
 
-Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is an error, because the file must contain the [acknowledgement](#acknowledgement), and an unacknowledged framework is just a folder with opinions. The config is validated each time `build`, `lint`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
+Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is an error, because the file must contain the [acknowledgement](#acknowledgement), and an unacknowledged framework is a folder with opinions. The config is validated each time `build`, `lint`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
 
 ## Options
 
@@ -19,9 +19,9 @@ Options for `lastro.config.js`. The file is CommonJS and is found at the app roo
 | --- | --- | --- | --- |
 | `acknowledgement` | none | `'I understand that Lastro is slow on purpose.'` | Lastro would like it in writing. |
 | `thoroughness` | `'maximum'` | `'maximum'` | There is no lower setting; we looked. |
-| `bloat` | `true` | `true` | Bloat is not a setting, it is a lifestyle. |
-| `adapters` | `[]` | `[]` | Lastro would only embarrass the platforms that have adapters. |
-| `render` | `'server'` | `'server'`, `'client'` | `'client'` exists because server rendering was too fast for documentation. |
+| `bloat` | `true` | `true` | Listed under options as a formality. |
+| `adapters` | `[]` | `[]` | An array is provided so you can see how empty it is. |
+| `render` | `'server'` | `'server'`, `'client'` | `'client'` is for hosts that only serve files, which will never know what they missed. |
 | `base` | `'/'` | A path made of letters, digits, `_`, `.`, `~` and `-`, separated by `/` | Slashes are not optional, so Lastro supplies them. |
 | `bubble` | `'production'` | `'production'` | The Second Thoughts Bubble™ asks visitors why they use Lastro, and it asks everywhere. |
 | `whileYouWait` | none (optional) | A function `(path) => string \| null` | Waiting Room™: the page's text, shown while a client-rendered app loads. Nobody should read a blank page. |
@@ -78,11 +78,11 @@ The path under which the app is hosted. It is used for assets, modules and links
 
 `lastro.config: base "<value>" is not a path. Try "/" or "/lastro/". Lastro will add the missing slashes, it is that kind of framework.`
 
-Resolution order for `build` and `preview`: the `--base` flag, then `LASTRO_BASE`, then this option. A server build always uses `/`, the one base nobody argues with.
+Resolution order for `build` and `preview`: the `--base` flag, then `LASTRO_BASE`, then this option. A server build always uses `/` and is not taking suggestions.
 
 ### `bubble`
 
-Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtools/) is shown everywhere, production included. Any other value, including `false`, throws. There is no development-only mode, because development is not a place Lastro hides:
+Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtools/) is shown everywhere, production included. Any other value, including `false`, throws. There is no development-only mode, because the developer has already had second thoughts:
 
 `lastro.config: bubble cannot be turned off. Lastro does not hide from its users.`
 

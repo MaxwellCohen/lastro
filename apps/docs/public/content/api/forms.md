@@ -6,7 +6,7 @@ Validation with Redundant Verification™. Every field is validated on every cal
 
 The `exports` map resolves this subpath to `pkg/forms/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies.
 
-Validation makes no network requests, starts no timers and touches no DOM. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. It works the same in all of them, which is the only consistency it offers. The cost is bounded: fields times rules times 50 calls, on every call, valid or not. The bound is not small.
+Validation makes no network requests, starts no timers and touches no DOM. It never checks for `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export, so none of them gets a discount. The cost is bounded: fields times rules times 50 calls, on every call, valid or not. The bound is not small.
 
 ## Exports
 
@@ -40,9 +40,9 @@ interface FormResult {
 | --- | --- | --- |
 | `required` | The value is not `undefined`, `null`, an empty or whitespace-only string, or an empty array. `0` and `false` pass. | Absence deserves a polite word. |
 | `email` | The value matches `EMAIL_PATTERN` and is at most 254 characters, with at most 64 before the `@`. | Long, correct enough and linear. |
-| `{ rule: 'minLength', value: n }` | `String(value).length >= n`. | Brevity is for other frameworks. |
+| `{ rule: 'minLength', value: n }` | `String(value).length >= n`. | The rule counts the characters. It has not read them. |
 | `{ rule: 'maxLength', value: n }` | `String(value).length <= n`. | Everything has a limit, even politeness. |
-| `{ rule: 'matches', value: pattern }` | The pattern matches. A string is turned into a `RegExp`. A `g` or `y` flag is harmless: the match always starts from index 0. | Patterns are matched from the beginning, as is tradition. |
+| `{ rule: 'matches', value: pattern }` | The pattern matches. A string is turned into a `RegExp`. A `g` or `y` flag is harmless: the match always starts from index 0. | The last match is forgotten before the next one is looked for. |
 | a function | It returns `true`. A string is the error message. Anything else fails with the generic message. The function receives the field value and all values. | Your rule, our patience. |
 
 Every rule except `required` passes on an empty value (`undefined`, `null`, a blank string or an empty array). Add `required` if you mean it.

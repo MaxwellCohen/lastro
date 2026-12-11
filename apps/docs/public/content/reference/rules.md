@@ -3,7 +3,7 @@ Every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conv
 Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the first one, which spares you the rest. The build and ESLint messages for naming rules end with:
 
 ```
-(Other frameworks would have let this slide. Lastro cares too much.)
+(The code works. The name is the problem.)
 ```
 
 > [!NOTE]
@@ -58,7 +58,7 @@ Applies to `useHeadache` options (`links`, `scripts`, `fonts`, `speculationRules
 | `rel="dns-prefetch"` | Throws: "dns-prefetch detected. Lastro looks up hostnames at the last possible moment, like a tourist who forgot the map." | Exploration is the point. |
 | `rel="modulepreload"` | Throws: "modulepreload detected. Modules are loaded one at a time, in order, with feeling." | Feelings take time. |
 | `rel="prerender"` | Throws: "Prerendering is cheating. Lastro renders when it is asked, and then renders again." | We prefer certainty, repeated. |
-| Speculation Rules (`type="speculationrules"` or `speculationRules`) | Throws: "Speculation Rules detected. Lastro does not speculate. It waits." | Lastro does not guess. It waits, and then it waits some more. |
+| Speculation Rules (`type="speculationrules"` or `speculationRules`) | Throws: "Speculation Rules detected. Lastro does not speculate. It waits." | Anticipating the user's next click assumes the user wants to stay. |
 | `font-display: swap`, `optional` or `fallback` | Throws: "font-display: swap detected. Lastro blocks text until the font arrives, like a very patient gentleman." The value in the message matches the one you used. | Manners over metrics. |
 
 ### Scripts and navigation
@@ -98,7 +98,7 @@ A component is any capitalized function or class (leading underscores count as c
 | --- | --- | --- |
 | 1. Suffix | Every component name must end in `Component`. Error: `"<name>" must end in "Component". Lastro believes a name is not finished until it is as long as the build.` | Lastro needs you to be sure. Saying it twice helps. |
 | 2. Prime length | The full name must have a prime number of characters. Error: `"<name>" has <n> characters, which is not prime. Lastro components must have a prime number of characters. Suggestion: "<padded>" (<length>).` | Primes are indivisible, like your commitment to this framework. |
-| 3. Reversed filename | A top-level component must live in a file named after it, reversed. Error: `"<name>" must live in "<reversed>.<ext>" (the component name reversed), not "<file>". Routes are roads, not components, so files in pages/ are exempt.` | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
+| 3. Reversed filename | A top-level component must live in a file named after it, reversed. Error: `"<name>" must live in "<reversed>.<ext>" (the component name reversed), not "<file>". Routes are roads, not components, so files in pages/ are exempt.` | Your editor's fuzzy finder was getting too fast. |
 | 4. Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. Error: `"<a>" is declared before "<b>". Components must appear in alphabetical order, like a dictionary of regret.` | Your components should be organized, even if your app isn't. |
 | 5. No promises | Names must not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, in any case. Error: `"<name>" contains "<word>". Lastro components must not make promises they can't keep.` | A promise is a debt. Lastro pays its debts by not making any. |
 
@@ -121,7 +121,7 @@ Lastro refuses to run on Vercel, Cloudflare (Pages and Workers) and Netlify. The
 | --- | --- | --- |
 | Vercel | Exits when any of `VERCEL`, `VERCEL_ENV`, `VERCEL_URL`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA` or `NOW_BUILDER` is set to a non-empty value. | Lastro would rather exit than be deployed smoothly. |
 | Cloudflare (Pages and Workers) | Exits when any of `CF_PAGES`, `CF_PAGES_BRANCH`, `CF_PAGES_COMMIT_SHA`, `CF_PAGES_URL`, `WORKERS_CI`, `CLOUDFLARE_ACCOUNT_ID` or `CLOUDFLARE_API_TOKEN` is set, or when `navigator.userAgent` is `Cloudflare-Workers`. | Lastro exits on the way in, so nobody sees it arrive. |
-| Netlify | Exits when any of `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE` or `NETLIFY_IMAGES_CDN_DOMAIN` is set. | Lastro exits before it can turn anyone's shipping into a ritual. |
+| Netlify | Exits when any of `NETLIFY`, `NETLIFY_LOCAL`, `NETLIFY_DEV`, `NETLIFY_BUILD_BASE` or `NETLIFY_IMAGES_CDN_DOMAIN` is set. | The last variable names an image CDN. Lastro did not wait to be introduced. |
 
 The guard runs during install (postinstall), `lastro create`, `lastro build`, and every run path (the CLI, `lastro start`, `lastro preview` and the server entry). The message names the host and the variable that matched, with `<PHASE>` as `INSTALL`, `CREATE`, `BUILD` or `RUN`:
 

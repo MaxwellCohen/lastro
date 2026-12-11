@@ -1,6 +1,6 @@
 Every error Lastro throws has a number. This page has the rest of it.
 
-Lastro's own errors (the S-word ban, Banned Optimizations™ and Naming Conventions™) no longer carry their message. They carry a code and a link, in development and in production, identically. Lastro calls this Minified Lastro Errors™:
+Minified Lastro Errors™ withholds the message from Lastro's own errors (the S-word ban, Banned Optimizations™ and Naming Conventions™) in development and production alike. You get a number and a URL:
 
 ```
 Minified Lastro error #201; visit https://maxwellcohen.github.io/lastro/reference/errors/#201 for the full message and additional helpful warnings.
@@ -9,7 +9,7 @@ Minified Lastro error #201; visit https://maxwellcohen.github.io/lastro/referenc
 The link ends in the code, so it lands on the matching section below. Values that were part of the original message, such as a file or a component name, are passed in the query string as `args[]`, in order, and fill the `%s` placeholders. The error class is unchanged, and each error also has a `code` property of the form `LASTRO_E201`, so a program can catch the error and still not learn what went wrong.
 
 > [!NOTE]
-> The messages below are copied from `packages/lastro/src/shared/errors.js`. The S-word is not printed on this page, so error 101 describes it by that name. See [Why do errors only show a number?](/reference/faq/#why-do-errors-only-show-a-number) for the reasoning, such as it is.
+> The messages below are copied from `packages/lastro/src/shared/errors.js`. The S-word is not printed on this page, so error 101 describes it by that name. See [Why do errors only show a number?](/reference/faq/#why-do-errors-only-show-a-number) for how this became policy.
 
 ## 101
 

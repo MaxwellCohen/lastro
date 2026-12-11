@@ -13,8 +13,8 @@ Jact is a small, synchronous renderer. Function components return elements, hook
 | --- | --- | --- |
 | `createElement(type, props, ...children)` | Builds an element. | The classic, for people who like to see the machinery. |
 | `h` | Alias of `createElement`. | Short names for long waits. |
-| `Fragment` | Returns its children without a wrapper. | Some components need no wrapper, just a lack of commitment. |
-| `render(vnode, container)` | Browser only. Renders into an element or selector string. | The browser has all the time in the world. |
+| `Fragment` | Returns its children without a wrapper. | A wrapper is a commitment some components are not ready for. |
+| `render(vnode, container)` | Browser only. Renders into an element. | The browser has all the time in the world. |
 | `hydrate(vnode, container)` | Browser only. Empties the container, then renders. | Replacement is the sincerest form of hydration. |
 | `renderToString(vnode)` | Server only. Returns an HTML string. | It is the only synchronous thing we are proud of. |
 | `renderToStaticMarkup(vnode)` | Same function as `renderToString`. | There were never any hydration markers to strip, because Lastro starts over regardless. |
@@ -54,9 +54,9 @@ Each renamed hook behaves like its React counterpart.
 | React | Lastro | Why |
 | --- | --- | --- |
 | `useState` / `setState` | `useCountry` / `setCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
-| `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
-| `useLayoutEffect` | `useLayoutCause` | Same as useCause, but it blocks paint first, as a courtesy. |
-| `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
+| `useEffect` | `useCause` | An effect is the symptom. Lastro goes after the cause. |
+| `useLayoutEffect` | `useLayoutCause` | Same behavior as useCause. |
+| `useRef` | `useReferee` | A ref is a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
 | `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
 | `useContext` / `createContext` | `useOutOfContext` / `createOutOfContext` | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |
@@ -80,9 +80,9 @@ export function ___TallyComponent({ start }: { start: number }) {
 ```
 
 > [!WARNING]
-> Every update re-renders the whole tree from the root and replaces the container's contents. An input loses focus when any country changes, because the DOM element is replaced.
+> Every update re-renders the whole tree from the root and replaces the container's contents. An uncontrolled input loses whatever was typed in it, because the element is built again from its props.
 
-A controlled input (one with a `value` prop) is the exception: Jact posts every edit to the server and waits for the answer, then puts the focus and caret back on the new element. It is slower than an uncontrolled one, on purpose, until the first failure or slow answer, after which the remote is not asked again on that page. Password and one-time-code fields, and static exports, are never asked. See [Controlled elements](/api/jact/#controlled-elements). Do not type the S-word into one whose value goes into `useCountry`.
+A controlled input (one with a `value` prop) is the exception: Jact posts every edit to the server and waits for the answer, then rebuilds with the confirmed value, and the rebuild puts the focus and caret back on the new element. It is slower than an uncontrolled one, on purpose, until the first failure or slow answer, after which the remote is not asked again on that page. Password and one-time-code fields, and static exports, are never asked. See [Controlled elements](/api/jact/#controlled-elements). Do not type the S-word into one whose value goes into `useCountry`.
 
 ### useIncreaser
 
@@ -148,7 +148,7 @@ export default function NoteComponent() {
 
 `useCause(fn, deps)` runs after the render, in the browser only. On the server it never runs. Return a function to clean up before the next run. Omit `deps` to run after every render, or pass `[]` to run once.
 
-`useLayoutCause` is the same function as `useCause`. It does not run earlier and does not block paint. The name is aspirational.
+`useLayoutCause` behaves exactly like `useCause`. It does not run earlier and does not block paint. The name is aspirational.
 
 Every run is doubled. Jact runs the effect, runs its cleanup, and runs the effect again, on mount and each time the dependencies change. See [Permanent Strict Mode™](#permanent-strict-mode).
 

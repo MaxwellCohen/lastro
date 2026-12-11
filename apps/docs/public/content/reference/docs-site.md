@@ -10,7 +10,7 @@ The docs site is a Lastro app, rendered only in the browser, following its own r
 | [Breadcrumb Sincerity™](#breadcrumb-sincerity) | Above every title | None | A trail should start where you actually are. |
 | [Last Updated Honesty™](#last-updated-honesty) | Page footer | One clock read per render | A page that says when it was edited is guessing. |
 | [Table of Contents Completeness™](#table-of-contents-completeness) | Under "On this page" | Five DOM queries per render | A list of headings should say how many things it left out. |
-| [Print Stylesheet™](#print-stylesheet) | Printing any page | None on screen | A printed page deserves the same care as the screen one. |
+| [Print Stylesheet™](#print-stylesheet) | Printing any page | None on screen | The screen theme does not survive the printer. |
 | [404 Directory™](#404-directory) | The not-found page | One sort of the page list | You came here for a page. Here are all of them. |
 | [Waiting Room™](#waiting-room) | The loading screen, before the app has rendered | One file read per page, at build time | The page should be readable while it loads. |
 

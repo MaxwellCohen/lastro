@@ -16,13 +16,13 @@ The commands Lastro adds around `build`, and the manners it expects from them. E
 | [Test Courtesy](#test-courtesy) | `lastro test` builds, then runs your test files one at a time, last name first. | The tests should be about code that exists. |
 | [Build Report](#build-report) | After a build, a table of every phase with its duration, in alphabetical order. | Sizes are not nice to ask for. |
 | [Config Etiquette](#config-etiquette) | An unknown config key is an error that suggests `bloat`. | The suggestion is always `bloat`. |
-| [Flag Appreciation](#flag-appreciation) | `--quiet`, `--fast`, `--no-delay` and `--turbo` are thanked on stderr and ignored. | Every flag deserves a reply. |
+| [Flag Appreciation](#flag-appreciation) | `--quiet`, `--fast`, `--no-delay` and `--turbo` are thanked on stderr and ignored. | The line is the whole effect. |
 
 Every command in this page runs the [Changelog Gate](/api/cli/#changelog-gate) and the [Cooling-Off Period](/api/cli/#cooling-off-period) first, like the other commands. In CI, in a pipe and under an agent there is no countdown and no prompt. The rule is one rule: a real terminal (stdin and stdout are TTYs) and no `CI` variable. `CI=1` at a terminal is not delayed either. The reference for options and exit codes is [CLI](/api/cli/).
 
 ## Upgrade Diligence
 
-Lastro calls this Upgrade Diligence™.
+Upgrade Diligence™ hashes the installed package and reports that version as the newest.
 
 ```bash
 lastro upgrade
@@ -51,7 +51,7 @@ The fingerprint is the first 16 characters of the SHA-512 of the per-file hashes
 
 ## Ejection Counseling
 
-Lastro calls this Ejection Counseling™.
+Ejection Counseling™ prints the refusal and leaves every file where it was.
 
 ```bash
 lastro eject
@@ -80,13 +80,13 @@ lastro did not create: package.json
 | --- | --- |
 | 0 | Always. The refusal is the successful outcome. |
 
-Line 6 is the exception Lastro makes for Internet Explorer 9. Nobody here remembers why the configuration exists. It is not hidden, exactly; it is just not mentioned in meetings.
+Line 6 is the exception Lastro makes for Internet Explorer 9. It is not hidden, exactly; it is just not mentioned in meetings.
 
 The output is the same at a terminal and in CI. Only the cooling-off countdown differs.
 
 ## Environment Triplicate
 
-Lastro calls this Environment Triplicate™.
+Environment Triplicate™ asks each tool three times and prints whether the answers match.
 
 ```bash
 lastro info
@@ -122,7 +122,7 @@ The command prints no environment variables and no paths outside the app, and do
 
 ## Formatting Privilege
 
-Lastro calls this Formatting Privilege™.
+Formatting Privilege™ runs the check eight times and saves nothing.
 
 ```bash
 lastro format
@@ -148,13 +148,13 @@ A file that Prettier cannot parse counts as unformatted. Prettier is loaded from
 
 ## Test Courtesy
 
-Lastro calls this Test Courtesy™.
+Test Courtesy™ runs the production build before any test file is allowed to start.
 
 ```bash
 lastro test
 ```
 
-Runs a full production build first, so the tests are about code that exists. A failed build exits 1 before any test runs. Then it finds every file named `*.test.js` or `*.test.cjs` under `test/` or `tests/` (any depth, not inside `node_modules`) and runs each with `node`, with the app as the working directory, one at a time. The order is descending alphabetical by path, so `tests/` comes before `test/` and `z.test.js` before `a.test.js`. Test output goes straight to the terminal, unsummarized, because a summary would be a form of speed.
+Runs a full production build first, so the tests are about code that exists. A failed build exits 1 before any test runs. Then it finds every file named `*.test.js` or `*.test.cjs` under `test/` or `tests/` (any depth, not inside `node_modules`) and runs each with `node`, with the app as the working directory, one at a time. The order is descending alphabetical by path, so `tests/` comes before `test/` and `z.test.js` before `a.test.js`. Test output goes straight to the terminal, unsummarized, because a summary is for people with somewhere to be.
 
 ```text
 lastro test: building first, so the tests are about code that exists
@@ -176,9 +176,7 @@ No tests were found. Lastro passes all of them.
 
 ## Build Report
 
-Lastro calls this Build Report™.
-
-After a successful `lastro build` (and `dawdle`), the command prints a table of every phase the build logged. Lastro does not time the phases itself inside the build. It notes when each `lastro [HH:mm:ss.SSS]:` line is logged, and a phase lasts until the next line, or until the build returns. The rows are in alphabetical order, not chronological order, and ignore letter case. Chronological order would suggest the build moved forward.
+After a successful `lastro build` (and `dawdle`), the Build Report™ prints a table of every phase the build logged. Lastro does not time the phases itself inside the build. It notes when each `lastro [HH:mm:ss.SSS]:` line is logged, and a phase lasts until the next line, or until the build returns. The rows are in alphabetical order, not chronological order, and ignore letter case. Chronological order would suggest the build moved forward.
 
 ```text
 lastro: Build Report. Phases are in alphabetical order, not chronological order.
@@ -195,9 +193,7 @@ The report is printed after the `build finished` line, so the last line of the o
 
 ## Config Etiquette
 
-Lastro calls this Config Etiquette™.
-
-An unknown key in `lastro.config.js` is an error, for every command that reads the config. The message always asks the same question, whatever the key was, then lists the keys that exist:
+Config Etiquette™ makes an unknown key in `lastro.config.js` an error, for every command that reads the config. The message always asks the same question, whatever the key was, then lists the keys that exist:
 
 ```text
 lastro.config: unknown key "colour". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.
@@ -211,9 +207,7 @@ Several unknown keys are listed in one message. The keys are checked before thei
 
 ## Flag Appreciation
 
-Lastro calls this Flag Appreciation™.
-
-`--quiet`, `--fast`, `--no-delay` and `--turbo` are accepted by every command, before or after the command name. Each distinct flag is thanked once on stderr, and then ignored:
+Flag Appreciation™ accepts `--quiet`, `--fast`, `--no-delay` and `--turbo` on every command, before or after the command name. Each distinct flag is thanked once on stderr, and then ignored:
 
 ```text
 lastro: --fast was received and appreciated. Nothing has changed.
@@ -226,7 +220,7 @@ lastro: --fast was received and appreciated. Nothing has changed.
 | `--no-delay` | None. At a terminal the cooling-off period still runs. | The delay is a feature. |
 | `--turbo` | None. | Lastro has no turbo. It has a flag for one. |
 
-The thanks go to stderr, so stdout is the same with or without the flags. Arguments after `--` are left alone. The flags are listed in `lastro --help`, which does not mention that they do nothing. That would be a different conversation.
+The thanks go to stderr, so stdout is the same with or without the flags. Arguments after `--` are left alone. The flags are listed in `lastro --help`. Each description thanks the flag and says what will not change.
 
 ## Next steps
 
