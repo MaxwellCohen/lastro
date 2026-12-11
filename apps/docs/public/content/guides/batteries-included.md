@@ -1,4 +1,4 @@
-Lastro ships four batteries as subpaths of `@maxwellcohen/lastro`: global state, internationalisation, form validation and a fetch wrapper. They work. They also do the work more than once, on purpose. Libraries such as Zustand, Vue I18n, Zod and the platform `fetch` already cover these jobs with less ceremony. None of Lastro's four has a dependency, makes a request of its own, or sends anything anywhere.
+Lastro ships four batteries as subpaths of `@maxwellcohen/lastro`: global state, internationalisation, form validation and a fetch wrapper. They work. They also do the work more than once, on purpose. Libraries such as Zustand, Vue I18n, Zod and the platform `fetch` already cover these jobs with less ceremony, and their authors have moved on to other things. None of Lastro's four has a dependency, makes a request of its own, or sends anything anywhere.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ stopListening()
 module.exports = { cart, now, before }
 ```
 
-The history keeps at most 1,000 previous states. State must survive a JSON round trip. Full reference: [store](/api/store/).
+The history keeps at most 1,000 previous states. State must survive a JSON round trip, so leave your functions at home. Full reference: [store](/api/store/).
 
 ## i18n
 
@@ -75,7 +75,7 @@ const result = validateForm(schema, { email: 'ada@example', password: 'short', u
 module.exports = { result }
 ```
 
-Every error has a `field`, a `rule` and a `message` of more than 120 characters. Full reference: [forms](/api/forms/).
+Every error has a `field`, a `rule` and a `message` of more than 120 characters. Reading one takes longer than fixing the form, which is the intended order of operations. Full reference: [forms](/api/forms/).
 
 ## Fetch
 

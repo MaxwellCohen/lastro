@@ -1,6 +1,6 @@
 jQueasy is Lastro's jQuery-shaped DOM library. [jQuery](https://jquery.com) remains the small, fast, battle-tested original. This guide lists every method jQueasy implements while failing to be that.
 
-It keeps the familiar `$` API and none of the speed. It lives at `@maxwellcohen/lastro/jqueasy`. Everything Jact renders, from the first paint to the error page, goes through it.
+It keeps the familiar `$` API and none of the speed. It lives at `@maxwellcohen/lastro/jqueasy`. Everything Jact renders, from the first paint to the error page, goes through it, because a slow library should at least be consistent.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ It keeps the familiar `$` API and none of the speed. It lives at `@maxwellcohen/
 - Every wrapper keeps a deep-cloned snapshot of its elements' attributes.
 - `.css` writes one property at a time and reads layout after each write.
 - `$.ajax` is synchronous by default.
-- Internal helpers go through Lastro's natives layer, which prefers an npm package to a built-in.
+- Internal helpers go through Lastro's natives layer, which prefers an npm package to a built-in. The built-in is right there. The package has its own maintainer and a changelog.
 
 > [!NOTE]
 > jQuery is smaller, faster and better tested. jQueasy borrowed the silhouette and left the engineering behind.
@@ -30,11 +30,11 @@ In a page or component file, `import $ from '@maxwellcohen/lastro/jqueasy'` work
 
 | Call | Result | Why |
 | --- | --- | --- |
-| `$('#id')`, `$('.cls')`, `$('div > span')`, `$('a, b')` | Wrapper of matches. Tags, `#id`, `.class`, `[attr]`, `[attr=value]`, descendant, `>` and comma groups are supported. Any other selector throws `jQueasy: cannot parse selector ...`. | Lastro parses selectors honestly, and complains honestly about the rest. |
+| `$('#id')`, `$('.cls')`, `$('div > span')`, `$('a, b')` | Wrapper of matches. Tags, `#id`, `.class`, `[attr]`, `[attr=value]`, descendant, `>` and comma groups are supported. Any other selector throws `jQueasy: cannot parse selector ...`. | Lastro parses selectors honestly, and complains honestly about the rest. The honest ones are parsed twice anyway. |
 | `$('<div>')` | Wrapper around a new element. A single bare tag creates an element. | A single tag, treated with the ceremony of a whole page. |
 | `$('<p>hi</p>')` | Wrapper around the parsed nodes. Any string starting with `<` is parsed as markup. | Markup goes in, nodes come out, and every step is witnessed. |
 | `$(element)`, `$(window)`, `$(document)` | Wrapper around that node. | We will not query for something you already hold. We just feel bad about it. |
-| `$(arrayOrList)` | Wrapper around the items. Anything with a numeric `length` is accepted. | Anything with a length is welcome. Lastro is not picky about lists. |
+| `$(arrayOrList)` | Wrapper around the items. Anything with a numeric `length` is accepted. | Anything with a length is welcome. Lastro is not picky about lists, only about how long they take. |
 | `$(fn)` | Calls `$.ready(fn)`. | The classic, at its leisurely pace. |
 
 A wrapper has `length`, indexed elements, `.selector`, and `.get(i)` to reach an element.
@@ -88,11 +88,11 @@ $(function () {
 })
 ```
 
-Passing `async: true` is accepted, but the result is read straight after `send()`, so the callbacks fire immediately with a status of 0. Avoid `async: true`.
+Passing `async: true` is accepted, but the result is read straight after `send()`, so the callbacks fire immediately with a status of 0. Avoid `async: true`. The option works exactly as well as the rest of the library.
 
 ## Use jQueasy in a component
 
-Jact already draws through jQueasy, so you rarely need it in a page. When you do, use it in a cause, which runs in the browser only (see [Jact and hooks](/guides/jact-and-hooks/)). The component name is 17 characters, which is prime, and its file is the name reversed:
+Jact already draws through jQueasy, so you rarely need it in a page. When you do, use it in a cause, which runs in the browser only (see [Jact and hooks](/guides/jact-and-hooks/)). The component name is 17 characters, which is prime, and its file is the name reversed, which is the rule:
 
 ```tsx
 // components/tnenopmoCsutatS__.tsx
@@ -108,7 +108,7 @@ export function __StatusComponent({ text }: { text: string }) {
 ```
 
 > [!WARNING]
-> Every update in Jact empties and rebuilds the tree, so anything jQueasy changes outside Jact is erased on the next render.
+> Every update in Jact empties and rebuilds the tree, so anything jQueasy changes outside Jact is erased on the next render. Write to the DOM, then watch the next render take it away.
 
 ```tsx
 // pages/status.tsx

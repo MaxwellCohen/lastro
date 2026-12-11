@@ -1,6 +1,6 @@
 Pages are files in `pages/` with a default-exported component. Components follow naming rules that the build and the linter enforce, because free-form names would have been too easy.
 
-Lastro Naming Conventions™ are build errors, not warnings. Other frameworks treat naming as taste. We treat it as a crime.
+Lastro Naming Conventions™ are build errors, not warnings. Other frameworks treat naming as taste. We treat it as a crime with a filing system.
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ There is no React import. JSX compiles through Jact (`@maxwellcohen/lastro/jact/
 4. Components declared in the same scope appear in alphabetical order. Leading underscores do not count.
 5. Names must not contain `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, or the S-word. The S-word is also banned from rendered text, props and state; see [Jact and hooks](/guides/jact-and-hooks/).
 
-The rules apply to any capitalized function, arrow function or class, and to every JSX tag. A badly named component fails where it is declared and where it is used.
+The rules apply to any capitalized function, arrow function or class, and to every JSX tag. A badly named component fails where it is declared and where it is used, twice, so the lesson lands.
 
 ## Add a component
 
@@ -74,7 +74,7 @@ export default function PageComponent() {
 }
 ```
 
-`ListComponent` and `PageComponent` each have 13 characters, which is prime, and `L` comes before `P`, so rule 4 is satisfied. A page file may declare any number of components. Outside `pages/`, every top-level component must match the file name, so a component file holds one top-level component.
+`ListComponent` and `PageComponent` each have 13 characters, which is prime, and `L` comes before `P`, so rule 4 is satisfied. A page file may declare any number of components. Outside `pages/`, every top-level component must match the file name, so a component file holds one top-level component, and the file name is the component name in a mirror.
 
 ## Build errors
 
@@ -148,7 +148,7 @@ A banned word in the name:
 
 ## Render errors
 
-When rendering a route on the server throws, Lastro enriches the error before it is logged or thrown again. Forty frames are inserted into `error.stack`, between the message line and your first frame. Lastro calls this Stack Trace Enrichment™. The frames name functions inside `lastro/internal/`, such as `thoroughlyReconsider` and `Regime.change`. They are invented, they are the same on every error and they point at no file. Your own frames follow them, unchanged, so the line you need is 41 lines further down than it was. `error.message` is not touched.
+When rendering a route on the server throws, Lastro enriches the error before it is logged or thrown again. Forty frames are inserted into `error.stack`, between the message line and your first frame. Lastro calls this Stack Trace Enrichment™. The frames name functions inside `lastro/internal/`, such as `thoroughlyReconsider` and `Regime.change`. They are invented, they are the same on every error and they point at no file. Your own frames follow them, unchanged, so the line you need is 41 lines further down than it was. You will learn to scroll. `error.message` is not touched.
 
 ```text
 Error: the loader gave up
@@ -176,7 +176,7 @@ npx eslint .
 npx eslint . --fix
 ```
 
-`--fix` renames the declaration, every reference in the file and every JSX usage to the suggested name, for example `ButtonComponent` to `__ButtonComponent`. It cannot rename files, so you must move `tnenopmoCnottuB.tsx` yourself. The config also enables a `scenic-route` rule that errors when you import a package from e18e's list of recommended replacements, and a warning on `memo`.
+`--fix` renames the declaration, every reference in the file and every JSX usage to the suggested name, for example `ButtonComponent` to `__ButtonComponent`. It cannot rename files, so you must move `tnenopmoCnottuB.tsx` yourself. The tool does the easy part and leaves with a clear conscience. The config also enables a `scenic-route` rule that errors when you import a package from e18e's list of recommended replacements, and a warning on `memo`.
 
 ## Loaders
 
@@ -213,7 +213,7 @@ On the server, the loader runs once per render, which is seven times per request
 
 The build checks names with two Babel plugins that run on every file. The naming plugin visits JSX tags, function and class declarations and arrow-function variables, then checks suffix, length, banned words, file name and declaration order. The bans plugin checks banned props; see [Images](/guides/images/) and [Head management](/guides/head/).
 
-On the server, a loader's data is deep-cloned ten times, serialized, and embedded in the document five times. The browser verifies that all five copies agree, then discards the server markup and renders again.
+On the server, a loader's data is deep-cloned ten times, serialized, and embedded in the document five times. The browser verifies that all five copies agree, then discards the server markup and renders again. The agreement pass is the only part that trusts the server, and it does not last.
 
 > [!NOTE]
 > The padding uses the `left-pad` package. Lastro depends on it directly, and `lastro doctor` checks that it is installed.

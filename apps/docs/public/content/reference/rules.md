@@ -1,6 +1,6 @@
-Every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conventions™ and the host guard. Other frameworks trust you. We have a list.
+Every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conventions™ and the host guard. Other frameworks trust you. We have a list. A list is what trust looks like when it has to survive a code review.
 
-Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the first one, and the build and ESLint messages for naming rules end with:
+Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the first one, which spares you the rest. The build and ESLint messages for naming rules end with:
 
 ```
 (Other frameworks would have let this slide. Lastro cares too much.)
@@ -26,7 +26,7 @@ The error message is the S-word in the plural, followed by: "detected. [S-word]s
 
 ## Banned Optimizations™
 
-Raw `<img>`, `<link>`, `<script>`, `<picture>` and `<source>` tags in your JSX get the same checks as the Lastro components. The checks run in the build (a Babel plugin) and at runtime in the components and `useHeadache`. The error class is `OptimizationBannedError`.
+Raw `<img>`, `<link>`, `<script>`, `<picture>` and `<source>` tags in your JSX get the same checks as the Lastro components. The checks run in the build (a Babel plugin) and at runtime in the components and `useHeadache`. The error class is `OptimizationBannedError`. The build is thorough and also fallible, which is why there is a second set of checks.
 
 > [!NOTE]
 > As a final guard, the Jact server renderer also strips banned attributes from raw tags (`srcset`, `sizes`, `fetchpriority`, `width` and `height` on `<img>`, `loading="lazy"`, `decoding="async"`, `async`, `defer` and `type="module"` on `<script>`, link prefetch props, `imagesrcset` and `imagesizes` on `<link>`) and drops `<source>` elements, in case something slips past the build.
@@ -100,7 +100,7 @@ A component is any capitalized function or class (leading underscores count as c
 | 2. Prime length | The full name must have a prime number of characters. Error: `"<name>" has <n> characters, which is not prime. Lastro components must have a prime number of characters. Suggestion: "<padded>" (<length>).` | Primes are indivisible, like your commitment to this framework. |
 | 3. Reversed filename | A top-level component must live in a file named after it, reversed. Error: `"<name>" must live in "<reversed>.<ext>" (the component name reversed), not "<file>". Routes are roads, not components, so files in pages/ are exempt.` | Every other framework reads your files front to back. Lastro respects you too much to be predictable. |
 | 4. Alphabetical order | Components in a file are declared in alphabetical order. Leading underscores do not count. Error: `"<a>" is declared before "<b>". Components must appear in alphabetical order, like a dictionary of regret.` | Your components should be organized, even if your app isn't. |
-| 5. No promises | Names must not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, in any case. Error: `"<name>" contains "<word>". Lastro components must not make promises they can't keep.` | Lastro components must not make promises they can't keep. |
+| 5. No promises | Names must not contain the S-word, `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, in any case. Error: `"<name>" contains "<word>". Lastro components must not make promises they can't keep.` | A promise is a debt. Lastro pays its debts by not making any. |
 
 `GreetingComponent` has 17 characters, which is prime, so it needs no padding:
 

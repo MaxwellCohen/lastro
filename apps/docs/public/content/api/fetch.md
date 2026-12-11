@@ -2,7 +2,7 @@
 import { fetchEventually } from '@maxwellcohen/lastro/fetch'
 ```
 
-A wrapper around the global `fetch` with Eventual Consistency™. A successful GET or HEAD request is performed three times in series. The last response is returned only if all three statuses agree. Other methods run once. There is no caching and no deduplication.
+A wrapper around the global `fetch` with Eventual Consistency™. A successful GET or HEAD request is performed three times in series. The last response is returned only if all three statuses agree. Other methods run once. There is no caching and no deduplication, so nothing is trusted and nothing is shared.
 
 The `exports` map resolves this subpath to `pkg/fetch/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies. It calls the global `fetch` that exists when `fetchEventually` is called.
 
@@ -24,11 +24,11 @@ function fetchEventually(url: string | URL | Request, options?: RequestInit): Pr
 **Behavior.**
 - The method is `options.method`, else the `method` of a `Request`-like first argument, else `GET`, upper-cased.
 - `GET` and `HEAD`: the request is sent, and when the response arrives Lastro waits `PAUSE_MS`, 50 milliseconds (Courtesy Pause™), and sends it again, waits again, and sends it a third time. Never in parallel. When the third response arrives, the three `status` values are compared. If they are all equal, the third response is the result. Error statuses count: three `404` responses agree.
-- The first and second responses are never read. Their bodies are cancelled.
+- The first and second responses are never read. Their bodies are cancelled, so the server does the work three times and the browser keeps one of the results.
 - If any request fails outright (a network error, for example), the promise rejects with that error at once. It is not retried. Responses already received are released.
 - `POST`, `PUT`, `PATCH`, `DELETE` and every other method: sent exactly once, and the response is returned untouched. Repeating a write would be harmful, and Lastro is rude, never harmful.
 - The first request starts at once. The two pauses are the only waiting that `fetchEventually` adds: 100 milliseconds per call. A hidden tab may run its timers later than 50 ms, as browsers allow. A request that fails outright rejects at once, with no pause, and every other method is sent immediately.
-- No timeout. A slow server makes a `GET` three times slower.
+- No timeout. A slow server makes a `GET` three times slower, and Lastro calls that honesty.
 
 **Returns** a promise for the last `Response`.
 

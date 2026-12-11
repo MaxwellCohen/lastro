@@ -1,4 +1,4 @@
-After the page has mounted, the browser keeps working. Lastro starts eight background features, one after the other, from `boot.js`. None of them delays the first paint, hides content, changes a pixel or sends anything off the page. They just keep the tab busy, in case it was thinking of resting.
+After the page has mounted, the browser keeps working. Lastro starts eight background features, one after the other, from `boot.js`. None of them delays the first paint, hides content, changes a pixel or sends anything off the page. They just keep the tab busy, in case it was thinking of resting. An idle tab starts getting ideas.
 
 ## Prerequisites
 
@@ -73,7 +73,7 @@ The page creates 8 Web Workers from a `Blob` URL. Once a second, each worker sen
 | Static export | Unchanged. |
 | `pagehide` | Every worker is terminated. |
 | Missing or blocked | Without `Worker` or `Blob`, or when a Content Security Policy refuses `blob:` workers, the error is caught and one line is logged. A worker that fails to load ends the committee. |
-| Why | Cross-thread communication should be exercised. |
+| Why | Cross-thread communication should be exercised. The threads are not consulted. |
 
 ## Mutation Auditing
 
@@ -105,7 +105,7 @@ Five seconds after the page is interactive, the page collects every `<script src
 | Static export | Works. A `404` is logged and the queue moves on. |
 | Why | The server said so once. It should say so again. |
 
-This is not prefetching. Nothing is kept. See [Due diligence](/guides/performance/#due-diligence) for the same idea applied to routes.
+This is not prefetching. Nothing is kept. It is asking the same question twice because the first answer arrived too quickly to be trusted. See [Due diligence](/guides/performance/#due-diligence) for the same idea applied to routes.
 
 ### The one courtesy
 

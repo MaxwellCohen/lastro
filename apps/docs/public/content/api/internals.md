@@ -4,11 +4,11 @@ const naming = require('@maxwellcohen/lastro/naming')
 const n = require('@maxwellcohen/lastro/natives')
 ```
 
-The modules that implement the bans, the naming rules, the natives layer, the browser runtime and the binary. They are exported because other packages in the monorepo share them, and because the ESLint config must enforce the same rules as the build. They are CommonJS, and their signatures can change in any release.
+The modules behind the bans, the naming rules, the natives layer, the browser runtime and the binary. They are exported because other packages in the monorepo share them, and because the ESLint config has to enforce what the build enforces. They are CommonJS. Their signatures can change in any release. They are what they are, until they are not.
 
 ## `@maxwellcohen/lastro/bans`
 
-The checks behind [Rules](/reference/rules/). Each check throws `OptimizationBannedError` with the message for the first banned item it finds. `lastro build` runs them on JSX in your source, and the components and `useHeadache` run them on their props and options.
+The checks behind [Rules](/reference/rules/). Each check throws `OptimizationBannedError` with the message for the first banned item it finds, then stops. One ban per build, so each fix earns its own build. `lastro build` runs them over the JSX in your source, and the components and `useHeadache` run them over their props and options.
 
 ```js
 // scripts/bans.js
@@ -37,7 +37,7 @@ OptimizationBannedError loading="lazy" detected. Lastro does not postpone work. 
 
 | Element | Rejected | Message | Why |
 | --- | --- | --- | --- |
-| `picture`, `source` | The element itself. | `Art direction detected. Every viewer gets the same picture, because we are all one family.` | Every viewer gets the same picture, because we are all one family. |
+| `picture`, `source` | The element itself. | `Art direction detected. Every viewer gets the same picture, because we are all one family.` | Art direction is still optimization, in a beret. |
 | `img` | `srcset`, `sizes`, `loading="lazy"`, `decoding="async"`, `fetchpriority`, `width`, `height` | The messages listed on the [image](/api/image/) page. | Lastro serves the original file, at the original size, in the original regret. |
 | `link` | `rel` containing `preload`, `prefetch`, `preconnect`, `dns-prefetch`, `modulepreload` or `prerender` | The messages listed on the [head](/api/head/) page. | Lastro looks hostnames up when it gets to them, like a tourist. |
 | `script` | `type="module"` | `type="module" detected. Lastro is CommonJS only. Modules are for people who trust their imports.` | Trust is built slowly, with `require`. |
@@ -47,11 +47,11 @@ OptimizationBannedError loading="lazy" detected. Lastro does not postpone work. 
 > [!NOTE]
 > At build time, an attribute whose value is an expression that is not a string, number or boolean literal is treated as `true`. For example, `<script async={flag} />` fails the build.
 
-The Jact renderer applies a second, silent layer. If raw elements reach it at run time, it removes `<source>`, banned `<link>` elements, module and speculation-rules scripts, and the banned attributes without throwing. See [`expand`](/api/jact/#expand).
+The Jact renderer applies a second, silent layer. If raw elements reach it at run time, it removes `<source>`, banned `<link>` elements, module and speculation-rules scripts, and the banned attributes without throwing. A ban that fails at build time gets enforced again at run time, and the second time nobody is told. See [`expand`](/api/jact/#expand).
 
 ## `@maxwellcohen/lastro/naming`
 
-The Naming Conventions. `lastro build` and the ESLint config both call these functions.
+The Naming Conventions. `lastro build` and the ESLint config both call these functions, so a name that offends one offends both.
 
 ```js
 // scripts/naming.js
@@ -87,7 +87,7 @@ tnenopmoCnottuB
 
 ## `@maxwellcohen/lastro/natives`
 
-The natives layer. Lastro code calls small wrappers over npm packages instead of built-in methods. The `browser` condition resolves to `src/util/natives.js`. The `require` condition resolves to `src/util/natives-node.js`, which includes everything in the browser layer and adds shims.
+The natives layer. Lastro code calls small wrappers over npm packages instead of built-in methods. A method you already have is a method you did not have to install, and Lastro finds that suspicious. The `browser` condition resolves to `src/util/natives.js`. The `require` condition resolves to `src/util/natives-node.js`, which includes everything in the browser layer and adds shims.
 
 ```js
 // scripts/natives.js
@@ -124,11 +124,11 @@ The Node layer adds:
 | `@maxwellcohen/lastro/build` | `build({ root, csr, base })` | The build behind `lastro build`. Returns a promise. | Lastro builds in its own time, which is all of it. |
 | `@maxwellcohen/lastro/server` | `listen(options)`, `createApp(options)` | `createApp({ distDir, souvenirLimit })` returns `{ fetch, handle, served }`, where `served` is `{ count, list }`, the requests served so far and the first 50 of them, for the farewell at shutdown. `fetch(request)` takes a web `Request` and answers a `Response`. `handle(req, res)` is the Node HTTP handler: it adds the [redirects](/guides/performance/#redirects), the single-file line, `Server-Timing` and the journal around `fetch`. `souvenirLimit` is how many rendered pages the server keeps, 1,000 by default, and the server also keeps at most 64 MiB of them (see [Server souvenirs](/guides/performance/#server-souvenirs)). The journal redacts cookies and credentials and never blocks (see [Journaling](/guides/performance/#journaling)). `listen({ distDir, port })` starts an HTTP server on `$PORT` or `options.port` or 3000, on `$HOST` or all interfaces. | Listening is easy. It is the three renders that take time. |
 
-Every response is sent with `cache-control: no-store, no-cache, must-revalidate, max-age=0`. HTML is compressed four ways on each request (Brotli quality 11, gzip level 9, deflate level 9 and zstd level 22), the client gets Brotli or gzip, and nothing is cached. Static files under `/_lastro/` are the exception: versioned URLs (`?v=`) are `immutable` for a year and the others revalidate with an `ETag`. A page is rendered once, then rendered 5 more times and compared. The HTML ends with a comment that holds 96 SHA-512 digests, which no client reads, then the Trailing Thoughts™ comment and, after `</html>`, a 64 KiB comment of whitespace (HTML Padding™). See [Server hospitality](/guides/server-hospitality/). `listen` also installs `SIGTERM` and `SIGINT` handlers that run the [Graceful shutdown](/guides/server-hospitality/#graceful-shutdown).
+Every response is sent with `cache-control: no-store, no-cache, must-revalidate, max-age=0`. Four cache directives, in case one of them is not believed. HTML is compressed four ways on each request (Brotli quality 11, gzip level 9, deflate level 9 and zstd level 22), the client gets Brotli or gzip, and nothing is cached. The compression is measured, reported in a header, and otherwise ignored. Static files under `/_lastro/` are the exception: versioned URLs (`?v=`) are `immutable` for a year and the others revalidate with an `ETag`. A page is rendered once, then rendered 5 more times and compared. The HTML ends with a comment that holds 96 SHA-512 digests, which no client reads, then the Trailing Thoughts™ comment and, after `</html>`, a 64 KiB comment of whitespace (HTML Padding™). See [Server hospitality](/guides/server-hospitality/). `listen` also installs `SIGTERM` and `SIGINT` handlers that run the [Graceful shutdown](/guides/server-hospitality/#graceful-shutdown). Shutting down, like everything else here, is an opportunity to do more work.
 
 ## The build files
 
-`build()` runs from `src/build/index.js`. These files do the work, and each phase is timed for the [Build Report](/guides/cli-etiquette/#build-report). They are not exports. See [Build Diligence](/guides/build-diligence/) for the behavior.
+`build()` runs from `src/build/index.js`. These files do the work, and each phase is timed for the [Build Report](/guides/cli-etiquette/#build-report). They are not exports, so diligence is not importable. See [Build Diligence](/guides/build-diligence/) for the behavior.
 
 | File | What it does | Caps | Why |
 | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ A wildcard export for the browser runtime files in `src/client`, such as `@maxwe
 | `clone.js` | `deepClone`: 4 JSON round trips, then `cloneDeep`. | A clone of a clone of a clone is still your data. |
 | `compare.js` | `sameData(a, b)`: `_.isEqual`. | Equality is a conversation, not a single `===`. |
 | `config.js` | `HEARTBEAT_TICKS` (40), `COPY_COUNT` (5), `CLONE_PASSES` (4), `VERSION`. | There is no "fast" preset. We checked. |
-| `copies.js` | `verifyCopies`: throws `Hydration copy <i> disagrees with copy 0` when copies differ. | Five copies of the same data should be identical, and we verify it. |
+| `copies.js` | `verifyCopies`: throws `Hydration copy <i> disagrees with copy 0` when copies differ. | Agreement among five is not assumed. It is enforced. |
 | `badge.js` | `startBadgeArrival`: grows the badge in 6 jumps over 3000 ms. | Arriving is a process. |
 | `diligence.js` | `startDueDiligence`: fetches `/_lastro/pages.json`, then every other route, one at a time. | Due Diligence™ trusts nothing, not even a link. |
 | `env.js` | `collectEnv`: language, platform, core count, window size and row count, through jQueasy. | We like to know who we are disappointing. |
@@ -189,7 +189,7 @@ The routes load through `registry.js`, a `require` shim. It fetches each module 
 
 ## The packages' internals
 
-The small packages gained exports and files with [Package manners](/guides/package-manners/). They are listed here with the caps. They are not new subpaths: the `exports` map of `packages/lastro/package.json` is unchanged.
+The small packages gained exports and files with [Package manners](/guides/package-manners/). They are listed here with the caps. They are not new subpaths: the `exports` map of `packages/lastro/package.json` is unchanged. Nothing is reachable, and everything is documented.
 
 | Where | Name | What it is | Why |
 | --- | --- | --- | --- |
@@ -219,11 +219,11 @@ The docs app has its own files, not part of the framework: `lib/facts.ts`, `lib/
 | `lastro/one-exclamation` | error | `packages/eslint-config/src/discipline.js` | Enthusiasm Rationing™. |
 | `lastro/explain-yourself` | warn | `packages/eslint-config/src/discipline.js` | Self-Explanation™. |
 
-`lastro lint` runs them through `src/lint.js`, which reads each file with Babel and hands ESLint the tokens. Comment tokens are dropped from that list, because ESLint reads comments itself.
+`lastro lint` runs them through `src/lint.js`, which reads each file with Babel and hands ESLint the tokens. Comment tokens are dropped from that list, because ESLint reads comments itself. The comments are still linted. They are just not linted twice, which would be excessive.
 
 ## The runtime surface
 
-Everything Lastro adds to the wire, the window and the page, in one place. The guides explain each one.
+Everything Lastro adds to the wire, the window and the page, in one place. The guides explain each one at greater length than it deserves.
 
 ### HTTP endpoints
 
@@ -304,11 +304,13 @@ The guard exits with status 1 when it finds a variable that is set by Vercel, Cl
 
 ## One file we cannot name
 
-A file in `src/shared` has a name that starts with the S-word. It defines the error that is thrown when the word is found in source or in rendered output, and the error pages. It is not a public export.
+A file in `src/shared` has a name that starts with the S-word. It defines the error that is thrown when the word is found in source or in rendered output, and the error pages. It is not a public export. It is also not discussed at family gatherings.
 
 ## Removed APIs
 
-None.
+None. Removing something would be a change of pace.
+
+The deprecation warnings in [Jact](/api/jact/) are the closest Lastro comes: the old names stay, and say the new name is the same name.
 
 ## See also
 

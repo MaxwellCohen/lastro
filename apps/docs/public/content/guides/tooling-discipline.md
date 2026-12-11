@@ -1,6 +1,6 @@
-Four lint rules, three test helpers, two additions to the Second Thoughts Bubble™, and two honest pages about Prettier and `tsconfig.json`. ESLint and Prettier already do this job elsewhere; Lastro brought opinions and a stopwatch.
+Four lint rules, three test helpers, two additions to the Second Thoughts Bubble™, and two honest pages about Prettier and `tsconfig.json`. ESLint and Prettier already do this job elsewhere. Lastro brought opinions and a stopwatch.
 
-None of this changes the output of `lastro build`. The rules run in `lastro lint` and in your ESLint. The helpers run in your tests. The bubble additions run in the browser after mount.
+None of this changes the output of `lastro build`. The rules run in `lastro lint` and in your ESLint. The helpers run in your tests. The bubble additions run in the browser after mount. All of them cost a little time and none of them buys any back.
 
 ## Prerequisites
 
@@ -23,7 +23,7 @@ None of this changes the output of `lastro build`. The rules run in `lastro lint
 
 ## Speed Suspicion™
 
-`lastro/no-fast-names` is an `error`. It reports a name when one of its parts is `fast`, `quick`, `speed`, `turbo`, `rapid`, `instant` or a form of `optimize` or `optimise`, in any letter case. The message is `` `quickSort` suggests speed. Lastro does not. ``
+`lastro/no-fast-names` is an `error`. It reports a name when one of its parts is `fast`, `quick`, `speed`, `turbo`, `rapid`, `instant` or a form of `optimize` or `optimise`, in any letter case. The message is `` `quickSort` suggests speed. Lastro does not. `` It is short, because a long message would read as urgent.
 
 | Item | Behavior | Why |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ function quickSort(list) {
 | --- | --- | --- |
 | Counted | Each `!` character in a string, in the text of a template literal (not in its `${}` expressions) and in JSX text, including JSX attribute strings. `"Hi!!"` is two. | Doubling it does not help. |
 | Not counted | `!==`, `!=` and `!x`; the TypeScript non-null `!`; comments; regular expressions. | Operators are not enthusiasm. |
-| Cap | 1 per file. The first `!` is free. | One is enough. |
+| Cap | 1 per file. The first `!` is free. | One is enough. Two is a scene. |
 | Fix | None. | Choosing which one to keep is editorial. |
 | CI | No difference. | |
 
@@ -100,7 +100,7 @@ Three helpers for `@maxwellcohen/lastro/test-utils`. See [Test utils](/api/test-
 | `expectEventually(fn, { tries })` | Calls `fn` (sync or async) up to `tries` times, 10 ms apart. It resolves once `fn` has passed 3 calls in a row. A failure resets the count. After the last try it rejects with the last error. | `tries` defaults to 100 and is capped at 100. At most about 1 second between the first and the last call. 3 consecutive passes, so at least 20 ms. | One pass is luck. Three is a trend. |
 | `renderTwice(Page, props)` | Calls `renderRoute` twice, which renders twice each, so 4 renders. Throws `Nondeterministic render, twice` when the two HTML strings differ. Returns the second. | 4 renders per call. | Render twice, trust once. Render four times, trust twice. |
 
-CI behavior: the helpers do not look at `CI` or at the terminal. `waitPatiently` is the only helper that is slow when everything passes: 250 ms. `expectEventually` rejects with the last error of `fn` when it never passes 3 times in a row, or with `Passed <n> times in a row after <tries> tries. 3 are required.` when `fn` never failed but `tries` is below 3.
+CI behavior: the helpers do not look at `CI` or at the terminal. `waitPatiently` is the only helper that is slow when everything passes: 250 ms, paid whether the test needed to wait or not. `expectEventually` rejects with the last error of `fn` when it never passes 3 times in a row, or with `Passed <n> times in a row after <tries> tries. 3 are required.` when `fn` never failed but `tries` is below 3.
 
 ```js
 const { createElement } = require('@maxwellcohen/lastro/jact')

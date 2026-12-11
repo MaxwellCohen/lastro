@@ -1,4 +1,4 @@
-How Lastro tests itself, how to test your pages with `@maxwellcohen/lastro/test-utils`, and which scripts to run before a pull request. Vitest and Playwright remain fine choices if you want tools that finish this century.
+How Lastro tests itself, how to test your pages with `@maxwellcohen/lastro/test-utils`, and which scripts to run before a pull request. Vitest and Playwright remain fine choices if you want tools that finish this century. Nothing here will.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ pnpm cjs:check             # fails on any ESM syntax in Lastro's sources
 pnpm check:bots            # fails unless the latest commit was co-authored by a bot
 ```
 
-Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines. Lastro's own tests have no test runner. (Your app has `lastro test`; see [below](#run-your-tests-with-lastro-test).) `pnpm -r test` runs the `test` script of each workspace package:
+Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines. Lastro's own tests have no test runner, because a runner is one more thing to stand between an assertion and the truth. (Your app has `lastro test`; see [below](#run-your-tests-with-lastro-test).) `pnpm -r test` runs the `test` script of each workspace package:
 
 | Package | What its test checks | Why |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Every test is a plain Node script that uses `node:assert/strict` and prints `ok`
 
 ### The guard test
 
-`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. See [Deploying](/guides/deploying/) for the list.
+`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. Refusing is the only mode worth testing, since it is the only mode with consequences. See [Deploying](/guides/deploying/) for the list.
 
 ### Integration tests
 
@@ -73,7 +73,7 @@ APP_DIR=/path/to/your/app pnpm test:integration
 | build the starter and the docs | `pnpm docs:build` and `lastro build` for the starter | A build that type-checks eight times should be checked at least once. |
 | bot attestation | `pnpm check:bots` on the pull request's head commit | Pull requests only. A human-only commit fails the run. |
 
-The docs site deploys and `@maxwellcohen/lastro` publishes only after every job passes.
+The docs site deploys and `@maxwellcohen/lastro` publishes only after every job passes. Passing is a precondition, not an announcement.
 
 ## Use `@maxwellcohen/lastro/test-utils`
 
@@ -140,7 +140,7 @@ fetchRoute('http://localhost:3000/about').then((html) => {
 })
 ```
 
-`fetchRoute` follows redirects. `lastro start` sends every page request through three `301` redirects first (see [Performance](/guides/performance/#redirects)), so the request takes four round trips. A client that does not follow redirects sees the `301`. Add `?lastro-hop=3` to the URL to skip the welcome.
+`fetchRoute` follows redirects. `lastro start` sends every page request through three `301` redirects first (see [Performance](/guides/performance/#redirects)), so the request takes four round trips. Four round trips is one polite conversation. A client that does not follow redirects sees the `301`. Add `?lastro-hop=3` to the URL to skip the welcome.
 
 > [!WARNING]
 > The served HTML includes the hydration payload five times, plus a hash-chain comment. Assert on content, not on exact bytes.
@@ -160,7 +160,7 @@ pnpm exec lastro build
 pnpm run type-check
 ```
 
-The build needs a `lastro.config.js` with the [acknowledgement](/api/config/#acknowledgement). A missing file is an error. In CI and other non-terminals the build asks nothing and waits for nothing: the [Changelog Gate™](/api/cli/#changelog-gate) prints and continues, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) are skipped. At a terminal they apply as usual, unless `CI` is set, so a script that runs `lastro build` by hand waits ten seconds.
+The build needs a `lastro.config.js` with the [acknowledgement](/api/config/#acknowledgement). A missing file is an error. In CI and other non-terminals the build asks nothing and waits for nothing: the [Changelog Gate™](/api/cli/#changelog-gate) prints and continues, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) are skipped. At a terminal they apply as usual, unless `CI` is set, so a script that runs `lastro build` by hand waits ten seconds. The ten seconds are not a bug. They are the acknowledgement, taken literally.
 
 `type-check` is `tsc --noEmit` in the starter. This is a page that does not compile:
 
@@ -179,7 +179,7 @@ The code samples in this documentation are held to the same standard. A script c
 
 ## How it works
 
-`renderRoute` calls `renderToString` twice on the same element and compares the strings. The server does the same on every request, five more times, which is why a nondeterministic page fails in production and in your test.
+`renderRoute` calls `renderToString` twice on the same element and compares the strings. The server does the same on every request, five more times, which is why a nondeterministic page fails in production and in your test. A page that renders the same way six times has probably earned the word.
 
 ### `check:bots`
 

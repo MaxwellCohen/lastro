@@ -1,4 +1,4 @@
-Jact is Lastro's React-shaped UI library built on jQueasy: function components, renamed hooks, whole-tree re-renders and Hydration via Replacement™. React already solved most of this with better names and a virtual DOM. [Preact](https://preactjs.com) solved it again, smaller.
+Jact is Lastro's React-shaped UI library built on jQueasy: function components, renamed hooks, whole-tree re-renders and Hydration via Replacement™. React already solved most of this with better names and a virtual DOM. [Preact](https://preactjs.com) solved it again, smaller. Jact solved it slower, which was the part nobody had covered.
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ Jact is a small, synchronous renderer. Function components return elements, hook
 | `render(vnode, container)` | Browser only. Renders into an element or selector string. | The browser has all the time in the world. |
 | `hydrate(vnode, container)` | Browser only. Empties the container, then renders. | Replacement is the sincerest form of hydration. |
 | `renderToString(vnode)` | Server only. Returns an HTML string. | It is the only synchronous thing we are proud of. |
-| `renderToStaticMarkup(vnode)` | Same function as `renderToString`. | There were never any hydration markers to strip, because Lastro just starts over. |
+| `renderToStaticMarkup(vnode)` | Same function as `renderToString`. | There were never any hydration markers to strip, because Lastro starts over regardless. |
 | `@maxwellcohen/lastro/jact/jsx-runtime` | `jsx`, `jsxs` and `Fragment` for the automatic JSX runtime. | So that you never have to type `createElement` again. |
 
 `render` and `hydrate` throw the concurrency message on the server. `renderToString` throws `Jact: renderToString is only available on the server, where it belongs` in the browser.
@@ -148,7 +148,7 @@ export default function NoteComponent() {
 
 `useCause(fn, deps)` runs after the render, in the browser only. On the server it never runs. Return a function to clean up before the next run. Omit `deps` to run after every render, or pass `[]` to run once.
 
-`useLayoutCause` is the same function as `useCause`. It does not run earlier and does not block paint.
+`useLayoutCause` is the same function as `useCause`. It does not run earlier and does not block paint. The name is aspirational.
 
 Every run is doubled. Jact runs the effect, runs its cleanup, and runs the effect again, on mount and each time the dependencies change. See [Permanent Strict Mode™](#permanent-strict-mode).
 
@@ -227,7 +227,7 @@ A component with five hooks logs five warnings per render on the server, and ten
 
 ## Concurrency stubs
 
-`Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use`, `renderToPipeableStream` and `renderToReadableStream` all throw `Lastro does not support concurrency. Please wait your turn.` Jact has no scheduler, so none of these features can be implemented.
+`Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use`, `renderToPipeableStream` and `renderToReadableStream` all throw `Lastro does not support concurrency. Please wait your turn.` Jact has no scheduler, so none of these features can be implemented. They are exported anyway, so that the error finds you early.
 
 ## How it works
 
@@ -246,7 +246,7 @@ A component with five hooks logs five warnings per render on the server, and ten
 
 ## Permanent Strict Mode
 
-React's StrictMode calls effects twice in development, to find code that does not clean up. Jact does it everywhere, always, and calls it Permanent Strict Mode™. It cannot be turned off.
+React's StrictMode calls effects twice in development, to find code that does not clean up. Jact does it everywhere, always, and calls it Permanent Strict Mode™. It cannot be turned off. There is no development mode, so there is nothing to be gentle about.
 
 | Where | What Jact does | Why |
 | --- | --- | --- |
@@ -258,7 +258,7 @@ State is stored by position and is not touched by rendering, so the second call 
 
 ## The S-word ban
 
-Jact checks rendered text, attribute names and values, props and country values for one word, and fails the render with an error whose name starts with the S-word when it finds it. On the server the request returns a 500 page, and in the browser the body is replaced with the error message. The standard abort API is not counted. See [Rules](/reference/rules/).
+Jact checks rendered text, attribute names and values, props and country values for one word, and fails the render with an error whose name starts with the S-word when it finds it. The list of places it looks is longer than the list of words it forbids. On the server the request returns a 500 page, and in the browser the body is replaced with the error message. The standard abort API is not counted. See [Rules](/reference/rules/).
 
 ## Next steps
 

@@ -1,9 +1,9 @@
-Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization. Next.js Image, Nuxt Image and friends exist for people who prefer narrower files.
+Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization. Next.js Image, Nuxt Image and friends exist for people who prefer their images smaller than their pages.
 
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
-- An image file in `public/`.
+- An image file in `public/`, ideally one you are prepared to see at full size.
 
 ## Add an image
 
@@ -23,7 +23,7 @@ export default function _GalleryComponent() {
 }
 ```
 
-The server reads the file from `public/` relative to the project root. `.png`, `.jpg`, `.jpeg` and `.webp` get their own MIME type, and any other extension is sent as `application/octet-stream`. A `src` that climbs out of `public/` throws `src escapes public/. Lastro will serve any picture, but only from home.`
+The server reads the file from `public/` relative to the project root. `.png`, `.jpg`, `.jpeg` and `.webp` get their own MIME type, and any other extension is sent as `application/octet-stream`. The browser usually guesses right. A `src` that climbs out of `public/` throws `src escapes public/. Lastro will serve any picture, but only from home.`
 
 The old names are stubs that throw:
 
@@ -50,7 +50,7 @@ Every image optimization is detected and fails with an `OptimizationBannedError`
 Only the optimizing values are banned. `loading="eager"` and `decoding="sync"` pass the check.
 
 > [!WARNING]
-> `width` and `height` are banned on images, so every image renders without dimensions and the page shifts layout as images arrive.
+> `width` and `height` are banned on images, so every image renders without dimensions and the page shifts layout as images arrive. Readers will find the text again. They always do.
 
 A banned prop fails the build with a code frame pointing at the tag:
 
@@ -80,7 +80,7 @@ export default function BareComponent() {
 OptimizationBannedError: loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.
 ```
 
-A plain `<img src alt>` with none of these attributes is allowed.
+A plain `<img src alt>` with none of these attributes is allowed, and served at whatever size it happens to be.
 
 ## How it works
 

@@ -11,7 +11,7 @@ module.exports = {
 }
 ```
 
-Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is an error, because the file must contain the [acknowledgement](#acknowledgement). The config is validated each time `build`, `lint`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
+Options for `lastro.config.js`. The file is CommonJS and is found at the app root by `cosmiconfig`, with `lastro.config.js` as the only search place. A missing file is an error, because the file must contain the [acknowledgement](#acknowledgement), and an unacknowledged framework is just a folder with opinions. The config is validated each time `build`, `lint`, `dev`, `start` or `preview` loads it. For a walkthrough, see [Configuration](/guides/configuration/).
 
 ## Options
 
@@ -28,7 +28,7 @@ Options for `lastro.config.js`. The file is CommonJS and is found at the app roo
 
 ### `acknowledgement`
 
-Required. Must be exactly `'I understand that Lastro is slow on purpose.'`, with the capital letter and the full stop. This is the Mandatory Acknowledgement™. A missing option, any other value and a missing `lastro.config.js` each throw an error that quotes the required line, so it can be copied:
+Required. Must be exactly `'I understand that Lastro is slow on purpose.'`, with the capital letter and the full stop. This is the Mandatory Acknowledgement™. A missing option, any other value and a missing `lastro.config.js` each throw an error that quotes the required line, so it can be copied. Copying is the whole point of an acknowledgement:
 
 `lastro.config: acknowledgement is missing. Add this line to lastro.config.js, exactly: acknowledgement: 'I understand that Lastro is slow on purpose.'`
 
@@ -42,13 +42,15 @@ Must be `'maximum'`. Any other value throws:
 
 `lastro.config: thoroughness "<value>" is not available. The only setting is 'maximum'. There is no lower setting; we looked.`
 
-Runtime effects are described in [thoroughness](/api/thoroughness/).
+Runtime effects are described in [thoroughness](/api/thoroughness/). The setting is read on every load, in case it changed. It cannot have.
 
 ### `bloat`
 
 Must be `true`. Any other value throws:
 
 `lastro.config: bloat cannot be set to false. Bloat is not a setting, it is a lifestyle.`
+
+Setting it to `true`, which is the default, is also allowed. Lastro likes the enthusiasm.
 
 ### `adapters`
 
@@ -58,7 +60,7 @@ Must be an empty array. Anything else, including a non-array, throws:
 
 ### `render`
 
-`'server'` renders each page on request. `'client'` makes `lastro build` produce a static client-side export, as with `--csr`, and `lastro start` exits with an error. Any other value throws:
+`'server'` renders each page on request. `'client'` makes `lastro build` produce a static client-side export, as with `--csr`, and `lastro start` exits with an error. Client rendering moves the work to the visitor's machine, where it is cheaper and further away. Any other value throws:
 
 `lastro.config: render "<value>" is not available. Choose 'server' or 'client'. ('client' because server rendering was too fast for documentation.)`
 
@@ -76,11 +78,11 @@ The path under which the app is hosted. It is used for assets, modules and links
 
 `lastro.config: base "<value>" is not a path. Try "/" or "/lastro/". Lastro will add the missing slashes, it is that kind of framework.`
 
-Resolution order for `build` and `preview`: the `--base` flag, then `LASTRO_BASE`, then this option. A server build always uses `/`.
+Resolution order for `build` and `preview`: the `--base` flag, then `LASTRO_BASE`, then this option. A server build always uses `/`, the one base nobody argues with.
 
 ### `bubble`
 
-Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtools/) is shown everywhere, production included. Any other value, including `false`, throws:
+Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtools/) is shown everywhere, production included. Any other value, including `false`, throws. There is no development-only mode, because development is not a place Lastro hides:
 
 `lastro.config: bubble cannot be turned off. Lastro does not hide from its users.`
 
@@ -88,7 +90,7 @@ Must be `'production'`, which means the [Second Thoughts Bubble™](/api/devtool
 
 Optional, and not a default: leave it out and there is no waiting room. A function `(path) => string | null`. In a client-rendered static export (`render: 'client'` or `--csr`), the build calls it once per static path, at build time, with the path (the 404 page gets `/404`). It returns plain text, not HTML. This is Waiting Room™.
 
-The build escapes the text and puts it in each HTML shell, inside the loading screen, as `<div id="lastro-waiting-room" role="region" aria-label="Page text while the app loads" tabindex="0">`, below the line `The page is still loading. Here is its text in the meantime.` The room is scrollable, reachable with the keyboard and readable in light and dark and at 360 px wide. It uses system fonts, so it never waits for a font file. It is removed together with the loading screen when the app has rendered. Returning `null` or an empty string gives that page no room. The text is cut, on a character boundary, at 200 KiB per page. A server build does not call the function.
+The build escapes the text and puts it in each HTML shell, inside the loading screen, as `<div id="lastro-waiting-room" role="region" aria-label="Page text while the app loads" tabindex="0">`, below the line `The page is still loading. Here is its text in the meantime.` The room is scrollable, reachable with the keyboard and readable in light and dark and at 360 px wide. It uses system fonts, so it never waits for a font file. It is removed together with the loading screen when the app has rendered. Returning `null` or an empty string gives that page no room, and the visitor goes back to reading the loading screen, which says nothing. The text is cut, on a character boundary, at 200 KiB per page. A server build does not call the function, since the page is already the page.
 
 Any value that is not a function throws:
 
@@ -109,7 +111,7 @@ See [Performance](/guides/performance/#waiting-room).
 
 ## Notes
 
-- A key that is not listed is an error, before any option is validated. The message always asks ``Did you mean `bloat`?`` and lists the valid keys (Config Etiquette™): `lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.` See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
+- A key that is not listed is an error, before any option is validated. The message always asks ``Did you mean `bloat`?`` and lists the valid keys (Config Etiquette™): `lastro.config: unknown key "bloot". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.` The suggestion is `bloat` even when it is not close, because `bloat` is usually the answer. See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
 - The loader uses `require`. If the exported object has a `default` property, that property is used.
 - `export default` is not CommonJS, and `lastro.config.js` with it fails to load.
 

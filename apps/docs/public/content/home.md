@@ -1,13 +1,13 @@
 > [!WARNING]
 > **Never use this framework.**
 
-Lastro is a parody that also runs. It is a working SSR + CSR meta-framework built to finish last on every benchmark. Pages render. Links navigate. The suite validates. None of that is an excuse.
+Lastro is a parody that also runs. It is a working SSR + CSR meta-framework built to finish last on every benchmark. Pages render. Links navigate. The suite validates. Every check is green, and the green checks are the problem. None of that is an excuse.
 
 If you want something that ships little JavaScript, try [Astro](https://astro.build). If you want an ecosystem that has survived real production, try [Next.js](https://nextjs.org). If you want fine-grained updates that do not re-render the solar system, try [Solid](https://www.solidjs.com), [Svelte](https://svelte.dev) or [Preact](https://preactjs.com). If you want a lean install that still finishes the race, try [Pracht](https://pracht.resynapse.dev/). Lastro is here for people who have already made a worse decision and want company.
 
 ## Installation
 
-One npm package. Node `>=26.13.0`.
+One npm package, so there is one thing to regret installing. Node `>=26.13.0`.
 
 ```bash
 npm install @maxwellcohen/lastro

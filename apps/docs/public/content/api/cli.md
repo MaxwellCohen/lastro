@@ -2,9 +2,9 @@
 npx lastro --help
 ```
 
-The `lastro` command-line interface. The package installs one binary, and each command has an alias.
+The `lastro` command-line interface. The package installs one binary. Most commands carry an alias; the rest are already long enough to say.
 
-Before any command runs, the binary checks the environment for variables set by Vercel, Cloudflare (Pages or Workers) and Netlify. If it finds one, it prints a message that names the host and the variable, and exits with status 1. See [Deploying](/guides/deploying/).
+Before any command runs, the binary checks the environment for variables set by Vercel, Cloudflare (Pages or Workers) and Netlify. If it finds one, it names the host and the variable, then exits with status 1. Lastro would rather not be deployed than be deployed quickly. See [Deploying](/guides/deploying/).
 
 ## Commands
 
@@ -21,7 +21,7 @@ Before any command runs, the binary checks the environment for variables set by 
 | `lastro eject` | none | Refuses, in 12 numbered lines, and lists the files it did not create. | There is nothing underneath to eject to. |
 | `lastro info` | none | Prints Node, npm, pnpm and git versions (each asked three times), the OS, the CPU count and the acknowledgement status. | One answer is an anecdote. |
 | `lastro format` | `tidy` | Checks the app against the bundled Prettier config 8 times, writes nothing, and exits 1 if any file would change. | Formatting is the developer's privilege. |
-| `lastro test` | none | Builds, then runs every `*.test.js` and `*.test.cjs` under `test/` or `tests/`, one at a time, in descending order. | The tests should be about code that exists. |
+| `lastro test` | none | Builds, then runs every `*.test.js` and `*.test.cjs` under `test/` or `tests/`, one at a time, in descending order. | A passing test against a stale build proves nothing. |
 
 Global options:
 
@@ -31,11 +31,11 @@ Global options:
 | `-h, --help` | Prints help, slowly at a terminal. See [Considered help](#considered-help). The help text ends with a short FAQ. | The help is accurate and complete, and it takes its time. |
 | `--quiet`, `--fast`, `--no-delay`, `--turbo` | Accepted by every command, in any position. Each is thanked once on stderr and otherwise ignored. See [Flag appreciation](#flag-appreciation). | Every flag deserves a reply. |
 
-Exit codes: 0 for success, 1 for any failure. Each command's table lists what counts as one. The commands added in 0.0.7 are described in full, with output examples, in [CLI etiquette](/guides/cli-etiquette/).
+Exit codes: 0 for success, 1 for any failure. Each command's table says which is which. A few commands always exit 0, having arranged their lives so that nothing can fail. The commands added in 0.0.7 are described in full, with output examples, in [CLI etiquette](/guides/cli-etiquette/).
 
 ## Changelog gate
 
-The first command that runs after the installed Lastro version changes prints the whole changelog, then continues. Lastro calls this the Changelog Gate™. It applies to every command, `create` and `doctor` included, and runs before the [cooling-off period](#cooling-off-period). When both stdin and stdout are a terminal (and `CI` is not set), it then prints `Press Enter to confirm you have read the changelog.` and waits for Enter. In CI, in a pipe and under an agent it prints the changelog and does not wait.
+The first command that runs after the installed Lastro version changes prints the whole changelog, then continues. Lastro calls this the Changelog Gate™. It applies to every command, `create` and `doctor` included, and runs before the [cooling-off period](#cooling-off-period). When both stdin and stdout are a terminal (and `CI` is not set), it then prints `Press Enter to confirm you have read the changelog.` and waits for Enter. In CI, in a pipe and under an agent it prints the changelog and does not wait. It trusts those contexts more.
 
 The version already seen is recorded in `node_modules/.cache/lastro/changelog-seen` inside the app, so the gate opens once per version per app. Nothing is recorded where there is no `package.json`, such as when `create` runs in an empty folder, and the gate then opens again for the new app. The file is written only inside the project directory. The changelog is shipped in the package as `CHANGELOG.md`, copied from the docs by the package's build, and is the same text as the [Changelog](/reference/changelog/). Deleting `node_modules/.cache/lastro` opens the gate again.
 
@@ -47,17 +47,17 @@ The version already seen is recorded in `node_modules/.cache/lastro/changelog-se
 Allow Lastro to collect no data whatsoever? [Y/y]
 ```
 
-Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are accepted. Any other answer prints a message that starts with `That was not one of the options.` and asks again, and the messages escalate politely. Accepting does nothing, because there is nothing to collect. Lastro sends no data to anyone, and the question says so. The question is asked only when stdin and stdout are a terminal and `CI` is not set, by the same rule as the changelog gate. In CI, in a pipe and under an agent it is skipped without a message. If input ends at the prompt, Lastro stops asking and continues. Nothing is sent anywhere.
+Lastro calls this Consent Theater™. Only `Y`, `y` and `yes`, in any case, are accepted. Any other answer prints a message that starts with `That was not one of the options.` and asks again, and the messages escalate politely. There is one correct answer, and the prompt will wait all day for it. Accepting does nothing, because there is nothing to collect. Lastro has never collected anything, and it would like that on the record. Lastro sends no data to anyone, and the question says so. The question is asked only when stdin and stdout are a terminal and `CI` is not set, by the same rule as the changelog gate. In CI, in a pipe and under an agent it is skipped without a message. If input ends at the prompt, Lastro stops asking and continues. Nothing is sent anywhere.
 
 ## Cooling-off period
 
-`build`, `dev`, `start`, `preview`, `lint`, `upgrade`, `eject`, `info`, `format` and `test` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only at a real terminal, where both stdin and stdout are TTYs, with the `CI` environment variable unset. `CI=1` at a terminal is not delayed. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it.
+`build`, `dev`, `start`, `preview`, `lint`, `upgrade`, `eject`, `info`, `format` and `test` wait ten seconds before they do anything. A countdown asks you to press Ctrl+C to reconsider. Lastro calls this the Cooling-Off Period™. It applies only at a real terminal, where both stdin and stdout are TTYs, with the `CI` environment variable unset. `CI=1` at a terminal is not delayed. CI and AI agents are not terminals. Agents have already reconsidered, and CI has no feelings. There is no flag to skip it. There is a flag named `--fast`. It is thanked and ignored.
 
 One rule covers every delay Lastro adds to the command line: a real terminal and no `CI`. The Changelog Gate's wait for Enter, [Consent Theater](#consent-theater), the onboarding questionnaire, [Considered help](#considered-help), the bell, Build Meditation™ and the Graceful Shutdown wait all use it, and so does the cooling-off period.
 
 ## Considered help
 
-`lastro`, `lastro --help`, `lastro -h`, `lastro help` and an unknown command print the help one line every 250 ms, then a blank line and `This help was provided thoughtfully.` Lastro calls this Considered Help™. The help is about twenty lines, so it takes about six seconds. An unknown command first prints `lastro: unknown command '<name>'.` to stderr, then the help, and exits with status 1.
+`lastro`, `lastro --help`, `lastro -h`, `lastro help` and an unknown command print the help one line every 250 ms, then a blank line and `This help was provided thoughtfully.` Lastro calls this Considered Help™. The help is about twenty lines, so it takes about six seconds. An unknown command first prints `lastro: unknown command '<name>'.` to stderr, then the help, and exits with status 1. Making the help shorter would be a form of speed, so it stays twenty lines.
 
 | Where | What happens | Why |
 | --- | --- | --- |
@@ -69,11 +69,11 @@ One rule covers every delay Lastro adds to the command line: a real terminal and
 
 At a terminal, `lastro build` and `lastro dev` write the terminal bell (`\x07`) once each time a build finishes. `dev` rings after the first build and after every rebuild. It is one bell per build, not one per log line. A failed build does not ring. Lastro calls this Audible Logging™.
 
-The bell is written only when both stdin and stdout are a terminal and `CI` is unset, the same rule as the [Cooling-off period](#cooling-off-period). Piped output and CI never contain it. What the terminal does with a bell is up to the terminal: it may beep, flash or do nothing.
+The bell is written only when both stdin and stdout are a terminal and `CI` is unset, the same rule as the [Cooling-off period](#cooling-off-period). Piped output and CI never contain it. What the terminal does with a bell is up to the terminal: it may beep, flash or do nothing. Lastro considers all three a reply.
 
 ## Flag appreciation
 
-`--quiet`, `--fast`, `--no-delay` and `--turbo` are accepted by every command, before or after the command name. Each distinct flag is thanked once on stderr, as `lastro: --fast was received and appreciated. Nothing has changed.`, and is then removed from the arguments. Lastro calls this Flag Appreciation™. Arguments after `--` are left alone. See [CLI etiquette](/guides/cli-etiquette/#flag-appreciation).
+`--quiet`, `--fast`, `--no-delay` and `--turbo` are accepted by every command, before or after the command name. Each distinct flag is thanked once on stderr, as `lastro: --fast was received and appreciated. Nothing has changed.`, and is then removed from the arguments. Lastro calls this Flag Appreciation™. Arguments after `--` are left alone. They have been through enough. See [CLI etiquette](/guides/cli-etiquette/#flag-appreciation).
 
 ## `lastro build`
 
@@ -98,9 +98,9 @@ lastro build [--csr] [--base <path>]
    At a terminal, a proverb and a 1 second pause follow some phases, at most 5 times (Build Meditation™).
 6. Writes the server files, or the static shells with `--csr`.
 
-Client code is compiled with Babel for Internet Explorer 9. Each module is a separate file, which the browser fetches in its own request, one at a time, when the route loads.
+Client code is compiled with Babel for Internet Explorer 9. Every browser made since is therefore supported by accident. Each module is a separate file, which the browser fetches in its own request, one at a time, when the route loads.
 
-When it finishes it prints `lastro: build finished in <seconds>s.` and one of three remarks: `You could have made coffee.` (under 10 seconds), `You could have made a pot of coffee.` (10 to 20 seconds) or `You could have learned to roast your own beans.` (20 seconds or more). A failed build prints the error and exits with status 1.
+When it finishes it prints `lastro: build finished in <seconds>s.` and one of three remarks: `You could have made coffee.` (under 10 seconds), `You could have made a pot of coffee.` (10 to 20 seconds) or `You could have learned to roast your own beans.` (20 seconds or more). A failed build prints the error and exits with status 1, and gets no remark about coffee.
 
 After a successful build it also prints the Build Report™: a table of every phase the build logged with its measured duration, in alphabetical order, ending with `Sizes are not reported. It is not nice to ask an app its weight.` A failed build prints no report. See [CLI etiquette](/guides/cli-etiquette/#build-report).
 
@@ -144,7 +144,7 @@ Alias: `ponder`.
 lastro dev
 ```
 
-Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and serves `dist/` on the next port in the Port Hopping™ sequence (see below). `$PORT` overrides the port, and `$HOST` the host. It watches `pages/` recursively. After a change it waits 100 ms, then runs the whole build again. If the rebuild fails, it prints the error and keeps the previous build. There is no hot reload.
+Prints `lastro: Starting the slowest dev server in the West...`, runs a full production build, and serves `dist/` on the next port in the Port Hopping™ sequence (see below). `$PORT` overrides the port, and `$HOST` the host. It watches `pages/` recursively. After a change it waits 100 ms, then runs the whole build again. If the rebuild fails, it prints the error and keeps the previous build. There is no hot reload. There is barely a warm one.
 
 > [!NOTE]
 > Only `pages/` is watched. Changes to files outside it, such as `components/`, do not start a rebuild until a file in `pages/` changes.
@@ -163,7 +163,7 @@ Alias: `amble`.
 lastro start
 ```
 
-Serves `dist/` with the production server. The port is 3000 unless `$PORT` is set, and the host is all interfaces unless `$HOST` is set. Reads `.env` from the current directory. Prints `Lastro listening on http://localhost:3000 (take your time)`. Shuts down on `SIGTERM` or `SIGINT`.
+Serves `dist/` with the production server. The port is 3000 unless `$PORT` is set, and the host is all interfaces unless `$HOST` is set. Reads `.env` from the current directory. Prints `Lastro listening on http://localhost:3000 (take your time)`. Shuts down on `SIGTERM` or `SIGINT`. Requests are welcome to arrive whenever.
 
 The server welcomes every page request through three `301` redirects (see [Redirects](/guides/performance/#redirects)), writes every request to stdout as JSON, without cookies or credentials (see [Journaling](/guides/performance/#journaling)) and keeps its last 1,000 rendered pages, up to 64 MiB, in memory (see [Server souvenirs](/guides/performance/#server-souvenirs)). `lastro dev` runs the same server for a server build.
 
@@ -188,7 +188,7 @@ Serves `dist/` the way GitHub Pages does: under the base path, with directory in
 npx @maxwellcohen/lastro create my-app
 ```
 
-Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Without `-y`, it asks the twenty questions of the Onboarding Questionnaire™: the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, a host, and sixteen more, such as a favorite loading spinner, a preferred number of renders per request and how you feel about left-pad. The answers do not change the output, except for the name, which names the app, and the host: choosing Vercel, Cloudflare or Netlify prints a refusal and exits with status 1. Every other answer is ignored. Without `-y`, `create` away from a terminal does not prompt: it skips the questionnaire, uses the defaults and names the app `my-slow-app` unless you give a name.
+Copies the starter into `./<name>`, sets `name` in its `package.json`, and runs `git init`. It does not install dependencies. Those can wait. Without `-y`, it asks the twenty questions of the Onboarding Questionnaire™: the name, a thoroughness level (`maximum`, `maximum (again)` or `maximum (but sincerely)`), whether to include bloat, a host, and sixteen more, such as a favorite loading spinner, a preferred number of renders per request and how you feel about left-pad. The answers do not change the output, except for the name, which names the app, and the host: choosing Vercel, Cloudflare or Netlify prints a refusal and exits with status 1. Every other answer is ignored, and the questions are asked anyway. Without `-y`, `create` away from a terminal does not prompt: it skips the questionnaire, uses the defaults and names the app `my-slow-app` unless you give a name.
 
 | Option | Description | Why |
 | --- | --- | --- |
@@ -220,14 +220,14 @@ Alias: `therapy`.
 lastro doctor
 ```
 
-First, the Comprehensive Doctor™ examines every file under `node_modules` in the current directory. Each file is hashed with SHA-512 twice, one file at a time, with synchronous reads. Symlinks (pnpm's `node_modules` is made of them) are followed, and each directory is entered once per real path, so a link back up the tree ends the walk. A progress line is printed every 1,000 files, and then a summary:
+First, the Comprehensive Doctor™ examines every file under `node_modules` in the current directory. Each file is hashed with SHA-512 twice, one file at a time, with synchronous reads. Nothing else can happen meanwhile, which is the point. Symlinks (pnpm's `node_modules` is made of them) are followed, and each directory is entered once per real path, so a link back up the tree ends the walk. A progress line is printed every 1,000 files, and then a summary:
 
 ```text
 lastro doctor: examined 1000 files so far...
 lastro doctor: examined 4312 files (63.4 MB) in 9.8s. All of them are files.
 ```
 
-The hashes are discarded. A file that cannot be read is skipped, counted, and mentioned at the end of the summary (`2 could not be read and were skipped.`). Without a `node_modules` directory it examines 0 files.
+The hashes are discarded. A file that cannot be read is skipped, counted, and mentioned at the end of the summary (`2 could not be read and were skipped.`). Without a `node_modules` directory it examines 0 files, and reports it with the same confidence.
 
 Then it resolves every dependency listed in Lastro's `package.json`, hashes their manifests with SHA-512, and prints the counts and the first 16 characters of the hash:
 
@@ -235,7 +235,7 @@ Then it resolves every dependency listed in Lastro's `package.json`, hashes thei
 lastro doctor: 210 dependencies present, 0 missing, fingerprint 04f73a8c7fc32d25
 ```
 
-The exit status is 0 even when dependencies are missing.
+The exit status is 0 even when dependencies are missing. A missing dependency is a fact to report, not a problem to solve.
 
 ## `lastro upgrade`
 
@@ -261,7 +261,7 @@ lastro upgrade: 0.0.8 is the newest version Lastro is aware of, because it is th
 lastro eject
 ```
 
-Prints a 12-line numbered refusal, then `lastro did not create: <name>` for each top-level entry of the current directory (at most 50, without `node_modules` and `.git`). Changes nothing.
+Prints a 12-line numbered refusal, then `lastro did not create: <name>` for each top-level entry of the current directory (at most 50, without `node_modules` and `.git`). Changes nothing. The numbering is the most organized part of the command.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -273,7 +273,7 @@ Prints a 12-line numbered refusal, then `lastro did not create: <name>` for each
 lastro info
 ```
 
-Asks Node, npm, pnpm and git for `--version` three times each, serially, and prints the three answers and whether they agree. A missing tool prints `not found, which is one way to be fast`. Then it prints the OS and architecture, the CPU count and the acknowledgement status. It prints no environment variables and no paths outside the app.
+Asks Node, npm, pnpm and git for `--version` three times each, serially, and prints the three answers and whether they agree. A missing tool prints `not found, which is one way to be fast`. A tool that agrees with itself three times is reported as reliable. Then it prints the OS and architecture, the CPU count and the acknowledgement status. It prints no environment variables and no paths outside the app.
 
 ```text
 Node: v22.1.0, v22.1.0, v22.1.0 (all three agree)
@@ -323,7 +323,7 @@ Runs a full production build, then every `*.test.js` and `*.test.cjs` under `tes
 
 ## Config etiquette
 
-Any command that reads `lastro.config.js` fails with exit status 1 on an unknown key. The message always asks ``Did you mean `bloat`?``, whatever the key was, and then lists the valid keys. Lastro calls this Config Etiquette™. See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
+Any command that reads `lastro.config.js` fails with exit status 1 on an unknown key. The message always asks ``Did you mean `bloat`?``, whatever the key was, and then lists the valid keys. Lastro calls this Config Etiquette™. It is confident about the guess and gives you no way to accept it. See [CLI etiquette](/guides/cli-etiquette/#config-etiquette).
 
 ## Environment variables
 

@@ -2,7 +2,7 @@
 import { encode, decode, WIDTH, REHEARSALS, REHEARSAL_MAX_CHARS } from '@maxwellcohen/lastro/serializer'
 ```
 
-The format that carries a page's data from the server to the browser. Every line of a payload is left-padded to a fixed width, and the decoder rejects any payload that is not.
+The format that carries a page's data from the server to the browser. Every line of a payload is left-padded to a fixed width, and the decoder rejects any payload that is not. The padding is not a detail. It is the format.
 
 The `exports` map resolves this subpath to `pkg/serializer/client.js` for the `browser` condition and to `pkg/serializer/index.js` for `require`. The browser build exports only `decode`.
 
@@ -45,7 +45,7 @@ function encode(data: any): string
 
 **Behavior.** Server build only. The value is passed to `JSON.stringify`, then `<` is replaced with `<` and `&` with `&`. The JSON is cut into 256-character chunks, and each chunk is padded with the `left-pad` package. The padding makes the payload larger than the JSON by up to 267 characters per 256-character chunk. The checksum footer adds one more 267-character line.
 
-Before it returns, `encode` rehearses the payload (Round Trip Rehearsal™): it decodes it `REHEARSALS` times, 3, and compares each result with the input as JSON reads it (`undefined` properties are gone, a `Date` is its ISO string). Payloads whose JSON is longer than `REHEARSAL_MAX_CHARS` characters, 1,000,000, are not rehearsed.
+Before it returns, `encode` rehearses the payload (Round Trip Rehearsal™): it decodes it `REHEARSALS` times, 3, and compares each result with the input as JSON reads it (`undefined` properties are gone, a `Date` is its ISO string). Payloads whose JSON is longer than `REHEARSAL_MAX_CHARS` characters, 1,000,000, are not rehearsed. The largest payloads get the least rehearsal, which is the arrangement you would expect.
 
 **Throws**
 
@@ -70,7 +70,7 @@ function decode(text: string): any
 
 **Returns** the parsed value.
 
-**Behavior.** Reads fixed offsets, with no searching. Every line is validated before its chunk is used. When the last line is a checksum footer, it is removed first, and all three checksums are verified against the joined JSON text before `JSON.parse` runs. A payload without a footer is accepted and not checked. The browser calls `decode` five times per page load, once for each copy of the payload in the document. See [Internals](/api/internals/).
+**Behavior.** Reads fixed offsets, with no searching. Every line is validated before its chunk is used. When the last line is a checksum footer, it is removed first, and all three checksums are verified against the joined JSON text before `JSON.parse` runs. A payload without a footer is accepted and not checked, on the theory that anyone who stripped it had a reason. The browser calls `decode` five times per page load, once for each copy of the payload in the document. See [Internals](/api/internals/).
 
 **Throws**
 

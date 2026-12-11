@@ -1,4 +1,4 @@
-Every framework on the [e18e framework tracker](https://github.com/e18e/framework-tracker) beat Lastro on the metrics measured. Each one is a better choice for a real project. See [Benchmarks](/reference/benchmarks/) if you need the numbers that prove it.
+Every framework on the [e18e framework tracker](https://github.com/e18e/framework-tracker) beat Lastro on the metrics measured. Each one is a better choice for a real project. See [Benchmarks](/reference/benchmarks/) if you need the numbers that prove it, in public, with dates.
 
 Lastro's contribution to this list is moral support and a last-place finish.
 
@@ -8,7 +8,7 @@ Lastro's contribution to this list is moral support and a last-place finish.
 | --- | --- | --- |
 | [Astro](https://astro.build) | Ships almost no JavaScript by default. Led paint, interaction and SSR throughput. | We ship the encyclopedia, twice, and call it hospitality. |
 | [Next.js](https://nextjs.org) | Huge ecosystem, broad hosting, years of production scar tissue, wide Node support. | We have never powered anything on purpose. |
-| [Nuxt](https://nuxt.com) | Full-stack Vue with a DX that does not feel like a waiting room. | Our DX *is* a waiting room. |
+| [Nuxt](https://nuxt.com) | Full-stack Vue with a DX that does not feel like a waiting room. | Our DX *is* a waiting room. The chairs are bolted down. |
 | [Pracht](https://pracht.resynapse.dev/) | Smallest starter install on the tracker. Lean routing, no postinstall sermon, finishes before Lastro has found its shoes. | Our installs have a postinstall, and it has opinions. |
 | [React Router](https://reactrouter.com) | Fastest install on the tracker. A routing model people trust with real apps. | Our router is a full page reload with feelings. |
 | [Solid](https://www.solidjs.com) | Fine-grained reactivity, fastest builds on the tracker, almost no dependencies. | We cannot print the S-word that makes Solid great, and the page would break if we tried. |
@@ -31,13 +31,15 @@ Pick the one that matches the job. Do not pick Lastro.
 - Lean install without the luggage: **Pracht**.
 - Lean and new: **Void**.
 
+Good answers, every one of them. Lastro is not among them.
+
 ## Libraries
 
 [jQuery](https://jquery.com) is small, reliable and still doing honest work in production. jQueasy, Lastro's DOM library, is jQuery-shaped the way a cardboard cutout is person-shaped. See [jQueasy](/guides/jqueasy/).
 
 [Preact](https://preactjs.com) is the small React-compatible runtime people reach for when they want the familiar model without React's weight. Jact kept the rename table and none of the restraint.
 
-React, Vue, Angular, Preact, Solid and Svelte all have real communities and real docs. Lastro has Naming Conventions™.
+React, Vue, Angular, Preact, Solid and Svelte all have real communities and real docs. Lastro has Naming Conventions™ and a postinstall script that reads your dependency tree out loud.
 
 ## Reactive frameworks
 

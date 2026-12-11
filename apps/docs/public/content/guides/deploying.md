@@ -3,7 +3,7 @@ Deploy Lastro as a static export on GitHub Pages or as a Node server you host yo
 ## Prerequisites
 
 - A Lastro project that builds locally; see [Getting started](/guides/getting-started/).
-- Node.js 26.13.0 or newer on the build machine.
+- Node.js 26.13.0 or newer on the build machine. The build will use it thoroughly.
 
 ## Supported hosts
 
@@ -24,7 +24,7 @@ GitHub Pages serves plain files, which is what `lastro build --csr` produces. Ea
 pnpm exec lastro build --csr --base /my-repo/
 ```
 
-`--base` is the path your site lives under. A project site at `https://<user>.github.io/my-repo/` needs `/my-repo/`. The same value can come from `LASTRO_BASE` or from `lastro.config.js`:
+`--base` is the path your site lives under. A project site at `https://<user>.github.io/my-repo/` needs `/my-repo/`. Lastro could guess. Guessing is how you get a fast wrong answer. The same value can come from `LASTRO_BASE` or from `lastro.config.js`:
 
 ```js
 // lastro.config.js

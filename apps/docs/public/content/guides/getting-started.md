@@ -1,6 +1,6 @@
 Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and a clearer sense of why people use Next, Nuxt, SvelteKit, SolidStart or Pracht instead.
 
-Lastro is a server-rendered and client-rendered meta-framework. The output is correct. The path there is scenic, expensive and mandatory.
+Lastro is a server-rendered and client-rendered meta-framework. The output is correct. The path there is scenic and expensive, and there is no other path.
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ To add Lastro to an existing project instead, install the one published package.
 pnpm add @maxwellcohen/lastro
 ```
 
-The package runs a `postinstall` step. It audits every dependency Lastro ships, then transpiles a sample file 25 times to warm up the compiler. You can repeat the audit at any time with `lastro doctor`.
+The package runs a `postinstall` step. It audits every dependency Lastro ships, then transpiles a sample file 25 times to warm up the compiler. The compiler was never cold. It gets warmed anyway. You can repeat the audit at any time with `lastro doctor`.
 
 ## Build and start
 
@@ -84,7 +84,7 @@ Open `http://localhost:3000`. Set the `PORT` environment variable to listen on a
 
 `lastro build` accepts `--csr` and `--base <path>`. Every command accepts `--help`, and `lastro --version` prints the version.
 
-At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. All of it follows one rule: it happens only at a real terminal (stdin and stdout are TTYs) with the `CI` environment variable unset. `CI=1` at a terminal is not delayed. Nothing happens in CI, in a pipe or under an agent, so scripts are never held up.
+At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog the first time you run a new version and waits for Enter. `build` asks [Consent Theater™](/api/cli/#consent-theater)'s question. `build`, `dev`, `start`, `preview`, `lint`, `test`, `format`, `info`, `upgrade` and `eject` then count down the [Cooling-Off Period™](/api/cli/#cooling-off-period), ten seconds. All of it follows one rule: it happens only at a real terminal (stdin and stdout are TTYs) with the `CI` environment variable unset. `CI=1` at a terminal is not delayed. Nothing happens in CI, in a pipe or under an agent, so scripts are never held up. A pipeline has no time for manners, and Lastro knows better than to offer.
 
 ## Export a static site
 
@@ -121,11 +121,11 @@ my-app/
   .lastro/               build scratch space, deleted on every build
 ```
 
-Shared components usually live in a `components/` folder next to `pages/`. Their file names are the component name reversed; see [Writing pages and components](/guides/writing-pages/).
+Shared components usually live in a `components/` folder next to `pages/`. Their file names are the component name reversed, which makes tab completion a small act of faith; see [Writing pages and components](/guides/writing-pages/).
 
 ## A second example
 
-The starter is one page of each kind. `examples/kitchen-sink` in the Lastro repository is the second example: six routes that use Jact state, a store, controlled inputs, form validation, a loader, translations, the image component and `fetchEventually` together, with unit tests and a browser test. Read it after your first page. See [Kitchen sink](/guides/kitchen-sink/).
+The starter is one page of each kind. `examples/kitchen-sink` in the Lastro repository is the second example: six routes that use Jact state, a store, controlled inputs, form validation, a loader, translations, the image component and `fetchEventually` together, with unit tests and a browser test. Read it after your first page, once you have recovered. See [Kitchen sink](/guides/kitchen-sink/).
 
 ## How it works
 

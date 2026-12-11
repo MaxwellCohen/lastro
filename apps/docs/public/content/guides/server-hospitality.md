@@ -1,6 +1,6 @@
 Eight things `lastro start` does to every page it serves, and to a few URLs that are not pages: ETag Theater™, Middleware Parade™, Response Proofreading™, Sitemap Completeness™, Health Check™, HTML Padding™, Graceful Shutdown™ and Trailing Thoughts™.
 
-All eight run in the Node server (`lastro start` and `lastro dev` in server mode). None of them changes the page a visitor sees. They change how long the visitor waits to see it.
+All eight run in the Node server (`lastro start` and `lastro dev` in server mode). None of them changes the page a visitor sees. They change how long the visitor waits to see it. Each one adds time in a different place, so the wait has variety.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ All eight run in the Node server (`lastro start` and `lastro dev` in server mode
 
 Every HTML response carries a strong `ETag`: the SHA-512 of the document, hashed 100 times, written as 128 hexadecimal characters in double quotes.
 
-The server reads the request's `If-None-Match`, compares it with the `ETag`, and says what it found in `x-lastro-etag-matched`. It then sends the whole `200` body. It never sends a `304` for a page.
+The server reads the request's `If-None-Match`, compares it with the `ETag`, and says what it found in `x-lastro-etag-matched`. It then sends the whole `200` body. It never sends a `304` for a page. Knowing the page has not changed is a reason to send it again.
 
 | `If-None-Match` | `x-lastro-etag-matched` |
 | --- | --- |
@@ -44,7 +44,7 @@ Static files keep their own `ETag` and still answer `304` when the validator mat
 
 ## Middleware Parade
 
-Before a request is routed, it passes through 100 middlewares. Each one is `async`, has a name, does nothing, and yields to the event loop once with `setImmediate`.
+Before a request is routed, it passes through 100 middlewares. Each one is `async`, has a name, does nothing, and yields to the event loop once with `setImmediate`. The yield is the work.
 
 The names are an adjective and a noun, in order: `courteous-usher`, `patient-usher`, and so on through `unhurried-archivist`. All 100 are different. There is no way to configure, reorder or remove them.
 

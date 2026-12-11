@@ -2,7 +2,7 @@
 import { thoroughClone, mustMatch } from '@maxwellcohen/lastro/thoroughness'
 ```
 
-Verification helpers that the server and the browser run before and after most operations. The server build has the clone and comparison helpers. The browser build has the clone helper and the DOM audits.
+Verification helpers that the server and the browser run before and after most operations. The server build has the clone and comparison helpers. The browser build has the clone helper and the DOM audits. Between them, something is always being checked.
 
 The `exports` map resolves this subpath to `pkg/thoroughness/client.js` for the `browser` condition and to `pkg/thoroughness/index.js` for `require`. See [Config Options](/api/config/) for the `thoroughness` setting. Its only valid value is `'maximum'`.
 
@@ -21,7 +21,7 @@ function thoroughClone<T>(data: T, passes: number): T
 
 **Returns** a deep copy, produced by `passes` JSON round trips followed by `_.cloneDeep` from lodash.
 
-**Behavior.** Available in both builds. Values that JSON cannot represent (functions, `undefined` properties, `Date` objects) are lost or converted when `passes` is 1 or more. With `passes` of `0`, only `cloneDeep` runs. The server clones each loader result 10 times, and calls the loader 7 times per request. The browser clones the page data 4 times before mounting, and the heartbeat clones with 15 passes.
+**Behavior.** Available in both builds. Values that JSON cannot represent (functions, `undefined` properties, `Date` objects) are lost or converted when `passes` is 1 or more. With `passes` of `0`, only `cloneDeep` runs, and the copy is merely correct. The server clones each loader result 10 times, and calls the loader 7 times per request. The browser clones the page data 4 times before mounting, and the heartbeat clones with 15 passes.
 
 **Throws** `SyntaxError` when `passes` is 1 or more and `data` is `undefined`.
 
@@ -56,7 +56,7 @@ function rehearse<T>(fn: () => T, times?: number): T
 
 **Returns** the last result.
 
-**Behavior.** Both builds. Calls `fn` `times` times and compares every result with the first by deep equality (Lodash `isEqual`). Nothing in the framework calls it (Rehearsal™). There is no ceiling on `times`.
+**Behavior.** Both builds. Calls `fn` `times` times and compares every result with the first by deep equality (Lodash `isEqual`). Nothing in the framework calls it (Rehearsal™), so the one thing it verifies is that you called it. There is no ceiling on `times`.
 
 **Throws**
 
@@ -84,7 +84,7 @@ function layoutAudit(root: Element): number
 
 **Returns** the sum of `offsetHeight` and `getBoundingClientRect().height` of every row.
 
-**Behavior.** Browser build only. For each `<tr>` under `root`, it writes `outline: 0 solid transparent` and then reads layout. This forces a reflow for every row.
+**Behavior.** Browser build only. For each `<tr>` under `root`, it writes `outline: 0 solid transparent` and then reads layout. This forces a reflow for every row. The outline itself is invisible, so the reflow is the only part you can measure.
 
 ### `snapshot`
 

@@ -1,4 +1,4 @@
-Benchmark results for Lastro, measured with the e18e framework-tracker suite. Lastro was last on 183 of the 191 metrics compared. Every framework named below beat it, often by enough that the table feels personal.
+Benchmark results for Lastro, measured with the e18e framework-tracker suite. Lastro was last on 183 of the 191 metrics compared. Every framework named below beat it, often by enough that the table feels personal. The rest of the rows are explained at the end, and they are not wins either.
 
 ## Methodology
 
@@ -12,7 +12,7 @@ Lastro is not on the public [e18e framework tracker](https://github.com/e18e/fra
 | Comparison | Per metric, respecting direction: lower is better, except requests and throughput, where higher is better |
 | Source data | `latest.json` for each framework |
 
-Compare the order, not the absolute numbers. One laptop produced the Lastro numbers, and the other frameworks' numbers come from the tracker's runners.
+Compare the order, not the absolute numbers. One laptop produced the Lastro numbers, and the other frameworks' numbers come from the tracker's runners. The laptop has been resting since.
 
 ## Results
 
@@ -23,7 +23,7 @@ Each row shows the best framework for a metric and Lastro's value. Sizes use bin
 | Install time | [React Router](https://reactrouter.com) | 1.3 s | 19.7 s | Our postinstall is thorough, which is a polite word for it. |
 | Cold build | [Solid](https://www.solidjs.com) | 594 ms | 10.7 s | We build the way we do everything else: completely, and then again. |
 | Warm build | [Solid](https://www.solidjs.com) | 552 ms | 9.6 s | Our warm build is the cold build wearing a sweater. |
-| Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | 10.6 s | We build the whole site before we say hello. |
+| Dev server startup | [Solid](https://www.solidjs.com) | 808 ms | 10.6 s | We build the whole site before we say hello. Then we say hello slowly. |
 | Starter `node_modules` size | [SvelteKit](https://svelte.dev/docs/kit) | 90.3 MiB | 1,067.4 MiB | All 210 of our dependencies wanted a seat, and we could not say no. |
 | Starter dependency install size | [Pracht](https://pracht.resynapse.dev/) | 80.5 MiB | 1,059.8 MiB | Every dependency arrived with luggage. |
 | Core production dependencies | [Solid](https://www.solidjs.com) | 3 | 212 | We counted ours with pride, then lost count. |
@@ -46,9 +46,9 @@ The install-size numbers (`node_modules` size, dependency install size and the d
 - **Astro** led every paint, interaction, transfer-size and SSR throughput row. A few kilobytes and a sub-millisecond click is what competence looks like.
 - **Solid** had the fastest builds and dev server startup, with three core production dependencies. Its warm build is as fast as its cold build. Lastro's warm build is a cold build in denial.
 - **React Router** has the fastest install. Small dependency set, no drama.
-- **SvelteKit** has the smallest `node_modules` and the fewest duplicate dependencies. Lastro treats duplicates as a feature.
+- **SvelteKit** has the smallest `node_modules` and the fewest duplicate dependencies. Lastro treats duplicates as a feature, and the count as a trophy.
 - **Pracht** has the smallest starter install size. Lean enough that Lastro's dependency list looks like a dare.
-- **Void** vendors no core-js at all. Lastro vendors enough for a museum.
+- **Void** vendors no core-js at all. Lastro vendors enough for a museum, with a wing for each browser nobody uses.
 - **Next.js** supports the oldest Node.js version on the tracker. Lastro requires the newest and still loses.
 
 ### Metrics where Lastro was not last
@@ -62,14 +62,14 @@ The install-size numbers (`node_modules` size, dependency install size and the d
 | `ssrLoad.stage7.p50Latency` | 328 ms | At 200 connections Lastro completes about 20 requests, and the median is taken over the few early ones. Its p75, p90, p99 and requests per second are last. |
 | `browserBaseline.baselineYear` | N/A | Lastro uses a feature outside the Baseline set (`escape-unescape`). The compare script cannot order a null value, so it is shown as N/A. |
 
-Counting rows, that is 2 + 2 + 2 + 1 + 1 = 8 metrics. `*.connections` (test configuration) and `*.errors` (zero for every framework, including Lastro) are not compared.
+Counting rows, that is 2 + 2 + 2 + 1 + 1 = 8 metrics. `*.connections` (test configuration) and `*.errors` (zero for every framework, including Lastro) are not compared. Eight rows is not a race Lastro won.
 
 ## Caveats
 
 - **Local run.** Lastro was measured on one laptop and compared with results published by the tracker. Absolute numbers will differ on other hardware.
 - **Not on the public tracker.** These results are not published on the tracker and have not been reviewed by its maintainers.
 - **Install sizes predate an alias removal.** Two `onnxruntime-node` aliases were removed after the measurement, so install-size and dependency-count numbers may be slightly high.
-- **Fixed test duration.** The load stages run for 5 seconds, which caps the maximum-latency metrics for every framework.
-- **Frameworks differ in scope.** The tracker compares a starter app for each framework. A starter does not represent every project, and the best result for a metric does not make a framework the right choice for yours.
+- **Fixed test duration.** The load stages run for 5 seconds, which caps the maximum-latency metrics for every framework. Lastro's cap is doing better than Lastro.
+- **Frameworks differ in scope.** The tracker compares a starter app for each framework. A starter does not represent every project, and the best result for a metric does not make a framework the right choice for yours. It does make a framework the right choice for the metric.
 
 For the work behind these numbers, see [Doing the opposite](/reference/opposite/). To choose a different framework, see [Alternatives](/reference/alternatives/).

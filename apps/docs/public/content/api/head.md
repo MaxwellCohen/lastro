@@ -2,7 +2,7 @@
 import { useHeadache } from '@maxwellcohen/lastro/head'
 ```
 
-Document head management. `useHeadache` sets the page title and description in the browser, after hydration. The module also contains the server helper that builds the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
+Document head management. `useHeadache` sets the page title and description in the browser, after hydration, which is later than you might want it. The module also contains the server helper that builds the `<head>` of every response. For a walkthrough, see [Head Management](/guides/head/).
 
 The `exports` map resolves this subpath to `pkg/head/client.js` for the `browser` condition and to `pkg/head/index.js` for `require`. The browser build exports `useHeadache`. The server build exports `useHeadache` and `renderHead`.
 
@@ -27,9 +27,10 @@ interface HeadOptions {
 | --- | --- | --- |
 | `titleOrOptions` | `string \| HeadOptions` | A title, or an options object. |
 
-**Behavior.** Only `title` and `description` are applied. The other options are checked against the bans, and are then ignored.
-- On the server, the hook only checks the options against the bans. The server-rendered `<head>` always has the title `Lastro` and no description.
-- In the browser, after hydration, the hook sets the text of the `<title>` element through jQueasy. When `description` is given, it finds or creates `<meta name="description">` and sets its `content`. The hook runs on every render, because every state change renders again.
+**Behavior.** Only `title` and `description` are applied. The other options are checked against the bans, and are then ignored. Being ignored is the gentlest outcome an option can get here.
+
+- On the server, the hook only checks the options against the bans. The server-rendered `<head>` always has the title `Lastro` and no description. Your title is real, and it lives in the browser.
+- In the browser, after hydration, the hook sets the text of the `<title>` element through jQueasy. When `description` is given, it finds or creates `<meta name="description">` and sets its `content`. The hook runs on every render, because every state change renders again, and the title is set fresh each time it is already correct.
 - An options object without `title` leaves the title unchanged in the browser.
 - Head Roll Call™: after every head update in the browser, every element in `<head>` is read back, with its tag and its `name`, `property`, `rel`, `charset`, `http-equiv`, `href` and `src` attributes, and one `console.info` line reports it: `Lastro: head roll call <n>, <count> elements present: meta charset=utf-8; title; ...`. Nothing is changed. At most 50 roll calls per page load. The server does not call the roll. See [Runtime courtesies](/guides/runtime-courtesies/#head-roll-call).
 
@@ -71,7 +72,7 @@ function renderHead(opts: {
 }): string
 ```
 
-Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, `<meta name="robots" content="noindex, nofollow">` ([Stage Fright™](/guides/seo-and-agents/#indexing)), a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. `renderHead` itself still writes the script tags; the server then moves them, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. Stylesheets stay in the head. Throws a `TypeError` when `styles` or `scripts` is missing.
+Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, `<meta name="robots" content="noindex, nofollow">` ([Stage Fright™](/guides/seo-and-agents/#indexing)), a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. `renderHead` itself still writes the script tags; the server then moves them, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. Stylesheets stay in the head, where they can hold the paint up for a while. Throws a `TypeError` when `styles` or `scripts` is missing.
 
 > [!NOTE]
 > Versions before 0.0.3 also exported `takeHeadache` and `takeDescription`, which handed the stored title and description to the server. They were removed, because the server no longer renders either.

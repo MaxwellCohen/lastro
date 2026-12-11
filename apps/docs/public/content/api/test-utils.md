@@ -2,7 +2,7 @@
 import { renderRoute, fetchRoute, waitPatiently, expectEventually, renderTwice } from '@maxwellcohen/lastro/test-utils'
 ```
 
-Helpers for testing pages. This module is server-side only and has no browser build. For a walkthrough, see [Testing](/guides/testing/).
+Helpers for testing pages. This module is server-side only and has no browser build, which is not a limitation anyone plans to fix. For a walkthrough, see [Testing](/guides/testing/).
 
 ## Exports
 
@@ -19,7 +19,7 @@ function renderRoute(Page: Function, props?: object): string
 
 **Returns** the HTML string.
 
-**Behavior.** Calls Jact's `renderToString(createElement(Page, props))` twice and compares the strings. Hooks that need a browser, such as `useCause`, do not run.
+**Behavior.** Calls Jact's `renderToString(createElement(Page, props))` twice and compares the strings. Hooks that need a browser, such as `useCause`, do not run, and nothing tells you which ones they were.
 
 **Throws** `Nondeterministic render` when the two renders differ. Also throws anything that `renderToString` throws, including the S-word error.
 
@@ -60,7 +60,7 @@ function waitPatiently(ms?: number): Promise<number>
 
 **Returns** a promise for the number of milliseconds actually waited.
 
-**Behavior.** Waits `Math.max(ms, 250)` milliseconds, then logs `[lastro:test-utils] waited <n> ms (asked for <ms> ms, minimum 250 ms)` and resolves. Cost: at least 250 ms per call, with no maximum. See [Patience Training™](/guides/tooling-discipline/#patience-training).
+**Behavior.** Waits `Math.max(ms, 250)` milliseconds, then logs `[lastro:test-utils] waited <n> ms (asked for <ms> ms, minimum 250 ms)` and resolves. Cost: at least 250 ms per call, with no maximum and no apology. See [Patience Training™](/guides/tooling-discipline/#patience-training).
 
 ### `expectEventually`
 
@@ -75,7 +75,7 @@ function expectEventually(fn: () => unknown, options?: { tries?: number }): Prom
 
 **Returns** a promise that resolves after `fn` has passed 3 calls in a row.
 
-**Behavior.** Calls `fn` up to `tries` times, 10 ms apart. A failure sets the count of consecutive passes back to 0. Cost: up to about 1 second when `fn` never passes, and at least 20 ms when it always does.
+**Behavior.** Calls `fn` up to `tries` times, 10 ms apart. A failure sets the count of consecutive passes back to 0. Cost: up to about 1 second when `fn` never passes, and at least 20 ms when it always does. An assertion that passes once has not yet earned anyone's trust.
 
 **Throws** (rejects with) the last error that `fn` threw. When `fn` never failed but `tries` is below 3, it rejects with `Passed <n> times in a row after <tries> tries. 3 are required.`
 

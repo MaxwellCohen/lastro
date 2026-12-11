@@ -1,4 +1,4 @@
-Lastro's runtime packages perform eight checks that nothing asked for. Each one is bounded, logs through `console` and leaves the rendered DOM alone. Caps below.
+Lastro's runtime packages perform eight checks that nothing asked for. Each one is bounded, logs through `console` and leaves the rendered DOM alone. The bounds are below, and they are generous.
 
 ## Prerequisites
 
@@ -37,11 +37,11 @@ Before each component function runs, Jact deep-clones its props. After the funct
 | Cost | One clone and one comparison per component render, on the server and in the browser. |
 | Output | Unchanged. The mutation still happens. |
 
-A prop whose getter throws is not audited.
+A prop whose getter throws is not audited. It has enough problems.
 
 ## Render Receipts
 
-Every component function call appends `{ name, ms, at }` to a list. `ms` is the duration (`performance.now`, or `Date.now` where it is missing) and `at` is `Date.now()` when the call ended. The list keeps the last 1,000 receipts. Because of Permanent Strict Mode™, a browser render of one component adds two.
+Every component function call appends `{ name, ms, at }` to a list. `ms` is the duration (`performance.now`, or `Date.now` where it is missing) and `at` is `Date.now()` when the call ended. The list keeps the last 1,000 receipts. Because of Permanent Strict Mode™, a browser render of one component adds two. Every render is billed twice.
 
 ```tsx
 // pages/tickets.tsx
@@ -87,7 +87,7 @@ Keys are then ignored. They are never written to the DOM, and they never decide 
 | No `deps` | The factory runs. The result is stored and returned. |
 | Counter | `memoRecomputations()` counts every factory run since the module loaded. It has no cap and does not reset. |
 
-Keep a factory free of side effects. It runs on every render, and twice per render in the browser.
+Keep a factory free of side effects. It runs on every render, and twice per render in the browser. It is a factory in the sense that it manufactures the same problem repeatedly.
 
 ## Selector Second Guess
 
@@ -103,6 +103,8 @@ jQueasy: second guess differs for .item (3 then 2 elements). The first answer wa
 | Count | `$.secondGuesses()`. No cap. |
 | Logged | The first 50 differences, with `console.warn`. |
 | Cost | Every selection costs twice as much. |
+
+The second guess is not looking for a bug. It is looking for company.
 
 ## Chain Hesitation
 
@@ -121,7 +123,7 @@ A click on a `___ChainComponent` waits 300 ms before it navigates, in case it wa
 | Hidden tab | The same. The click was the user's. |
 | Static export | The same. |
 
-The pre-navigation audit and your `onClick` run at click time, before the wait. The link is never removed, hidden or covered. Code that waits for a navigation, such as a test, must wait at least 300 ms more.
+The pre-navigation audit and your `onClick` run at click time, before the wait. The link is never removed, hidden or covered. Code that waits for a navigation, such as a test, must wait at least 300 ms more. The hesitation is not optional and not configurable.
 
 ## Alt Appraisal
 
@@ -131,7 +133,7 @@ Each render of `____Picture1000WordsComponent` counts the words in `alt` and log
 Lastro: alt text appraised at 6 words. It is noted.
 ```
 
-A one-word alt gets `It is a start.` The count splits on runs of whitespace. The appraisal is never a warning, however short or long the alt is, and the `<img>` is the same as without it.
+A one-word alt gets `It is a start.` The count splits on runs of whitespace. The appraisal is never a warning, however short or long the alt is, and the `<img>` is the same as without it. A six-word alt and a one-word alt both ship.
 
 | Rule | Value |
 | --- | --- |

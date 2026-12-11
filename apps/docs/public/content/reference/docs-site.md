@@ -27,11 +27,11 @@ Each page shows an estimate under its title, for example `Estimated reading time
 | When | After every render, measured from the DOM, never from the markdown source |
 | Before the first measurement | `Estimated reading time: calculating. Lastro reads carefully.` |
 
-The estimate is the same for everyone. It does not know how fast you read, and it does not ask.
+The estimate is the same for everyone. It does not know how fast you read, and it does not ask. It assumes the worst, at 40 words a minute, and then rounds up.
 
 ## Helpfulness Poll
 
-The bottom of each page asks `Was this page helpful?` with two buttons: `Yes` and `Yes, slowly`. Either answer shows one thank-you sentence in place.
+The bottom of each page asks `Was this page helpful?` with two buttons: `Yes` and `Yes, slowly`. Either answer shows one thank-you sentence in place. There is no `No`. The poll was designed by the same people who named the framework.
 
 | Behaviour | Value |
 | --- | --- |

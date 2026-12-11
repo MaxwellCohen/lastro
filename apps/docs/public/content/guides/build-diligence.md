@@ -1,4 +1,4 @@
-Seven things `lastro build` does to a build that was already correct: Triple Compilation™, Minifier Rounds™, Dist Verification™, Licence Reading™, Selector Formality™, Source Map Abundance™ and Build Meditation™. None of them changes how a page renders. All of them are in the [Build Report](/guides/cli-etiquette/#build-report). Solid's warm build finishes while we are still agreeing with ourselves.
+Seven things `lastro build` does to a build that was already correct: Triple Compilation™, Minifier Rounds™, Dist Verification™, Licence Reading™, Selector Formality™, Source Map Abundance™ and Build Meditation™. None of them changes how a page renders. All of them are in the [Build Report](/guides/cli-etiquette/#build-report). Solid's warm build finishes while Lastro is still agreeing with itself.
 
 ## Prerequisites
 
@@ -42,7 +42,7 @@ Each route's client graph is compiled twice, as before, and the two results are 
 | CI or terminal | Identical. |
 | Static export or server build | Identical. Every route is compiled in both. |
 | Reuse | Babel runs in all three compiles. Terser runs once per distinct input per build: a module that is identical in the second compile, in the third compile or in another route reuses the first result. That is why the third compile costs 1 second and not 3. |
-| Why | A build that is reproducible in one direction has not been shown to be reproducible. |
+| Why | A build that is reproducible in one direction has not been shown to be reproducible. Doing it backwards is the second opinion. |
 
 ## Minifier Rounds
 
@@ -147,7 +147,7 @@ lastro build
 
 | Item | Detail |
 | --- | --- |
-| What | A proverb, then a 1 second pause. The proverb is one of 20, in order, starting at a position that changes from build to build. Each is logged as `<proverb> (pausing 1 s)`. |
+| What | A proverb, then a 1 second pause. The proverb is one of 20, in order, starting at a position that changes from build to build, so two builds in a row do not offer the same advice. Each is logged as `<proverb> (pausing 1 s)`. |
 | When | After the type checks, after the server graph, after the routes are compiled, after the stylesheets, and after Dist Verification. |
 | Cap | At most 5 pauses of 1 second each: 5 seconds, in total, at most. |
 | CI or terminal | Terminal only: stdin and stdout are terminals and `CI` is unset. This is the rule every slow CLI feature uses. In CI, in a pipe and under an agent there are no proverbs and no pauses. |
@@ -155,7 +155,7 @@ lastro build
 | Build Report | Each proverb line is a phase, so it is reported with a duration of about 1,000 ms. |
 | Why | A build should be allowed to finish a thought. |
 
-The pause is not interruptible, because nothing needs to be. Ctrl-C ends the build as it always did.
+The pause is not interruptible, because nothing needs to be. Ctrl-C ends the build as it always did, and the proverb is lost.
 
 ## Next steps
 

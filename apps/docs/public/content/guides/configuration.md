@@ -1,4 +1,4 @@
-Configure Lastro in `lastro.config.js`. Seven options, one optional function. One option is required. Five of the rest accept exactly one value, which is Lastro's idea of choice.
+Configure Lastro in `lastro.config.js`. Seven options, one optional function. One option is required. Five of the rest accept exactly one value. That is Lastro's idea of a choice.
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ module.exports = {
 }
 ```
 
-Omitted options take their defaults, except `acknowledgement`, which has none. A key that is not one of the seven is an error; see [Unknown keys](#unknown-keys). A missing `lastro.config.js` fails the same way as a missing acknowledgement. Lastro looks only for the file name `lastro.config.js`. It loads the file with cosmiconfig.
+Omitted options take their defaults, except `acknowledgement`, which has none. A key that is not one of the seven is an error; see [Unknown keys](#unknown-keys). A missing `lastro.config.js` fails the same way as a missing acknowledgement. Lastro looks only for the file name `lastro.config.js`, and no other name is looked for. It loads the file with cosmiconfig, which is the long way to open a file.
 
 ## Options
 
@@ -51,7 +51,7 @@ The only valid value is the sentence below, exactly. Anything else, or nothing, 
 lastro.config: acknowledgement is missing. Add this line to lastro.config.js, exactly: acknowledgement: 'I understand that Lastro is slow on purpose.'
 ```
 
-A near miss counts as a miss. The error then shows your value in quotes instead of the word `missing`. If there is no `lastro.config.js` at all, the error says so and shows a complete file to create.
+A near miss counts as a miss. The error then shows your value in quotes instead of the word `missing`. If there is no `lastro.config.js` at all, the error says so and shows a complete file to create, which is the closest Lastro comes to scaffolding.
 
 ### Unknown keys
 
@@ -140,11 +140,11 @@ The `--base` flag overrides `LASTRO_BASE`, and `LASTRO_BASE` overrides `base` in
 | `HOST` | `lastro start` | Sets the listen address. Defaults to `::`. | Lastro will listen to anyone who asks, patiently. |
 | `LASTRO_BASE` | `lastro build`, `lastro preview` | Sets the base path; see above. | Lastro keeps its address in the environment, where it is easier to forget. |
 | `.env` file | `lastro build`, `lastro start` | Loaded with dotenv from the project root. | Lastro keeps notes in a dotfile so they stay out of sight. |
-| `VERCEL`, `CF_PAGES`, `NETLIFY` and others | every command | If any is set, the command exits non-zero. See [Deploying](/guides/deploying/). | Lastro recognises a hosting platform by its variables, and leaves politely. |
+| `VERCEL`, `CF_PAGES`, `NETLIFY` and others | every command | If any is set, the command exits non-zero. See [Deploying](/guides/deploying/). | Lastro recognises a hosting platform by its variables, and leaves politely. It does not say goodbye. |
 
 ## How it works
 
-`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then rejects unknown keys, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `bubble`, `base`. The first invalid option throws. Because `thoroughness`, `bloat`, `adapters` and `bubble` each accept one value, validating them can never change what Lastro does. The checks exist to make sure you cannot try.
+`loadConfig` runs at the start of `lastro build`, `lastro dev` and `lastro start`. It merges your file over the defaults, then rejects unknown keys, then validates the options in order: `thoroughness`, `bloat`, `adapters`, `render`, `bubble`, `base`. The first invalid option throws. Because `thoroughness`, `bloat`, `adapters` and `bubble` each accept one value, validating them can never change what Lastro does. The checks exist so you cannot try, and so the error is the only part of those four options that does any work.
 
 > [!NOTE]
 > There is no option to enable caching, parallelism or any other speedup. The config file cannot lower the number of type-check passes or render verifications.

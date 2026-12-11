@@ -2,16 +2,16 @@
 import $ from '@maxwellcohen/lastro/jqueasy'
 ```
 
-jQueasy is the jQuery-shaped DOM library Jact uses to create, change and remove every node in the browser. [jQuery](https://jquery.com) remains the better library; this one borrowed the silhouette. Guide: [jQueasy](/guides/jqueasy/).
+jQueasy is the jQuery-shaped DOM library Jact uses to create, change and remove every node in the browser. [jQuery](https://jquery.com) remains the better library. This one borrowed the silhouette and left the engineering where it found it. Guide: [jQueasy](/guides/jqueasy/).
 
-The module exports a function. `require('@maxwellcohen/lastro/jqueasy')` returns `$`, and the same function is also available as `$.$`, `$.jQueasy` and `$.default`. It needs a DOM, so call it from `useCause`, event handlers or browser scripts.
+The module exports a function. `require('@maxwellcohen/lastro/jqueasy')` returns `$`, and the same function also answers to `$.$`, `$.jQueasy` and `$.default`, in case you forget which name you meant. It needs a DOM, so call it from `useCause`, event handlers or browser scripts.
 
 ## Behavior that affects performance
 
 - A wrapper created from a selector re-queries the DOM from the document root on every chained call.
 - The selector engine walks the whole tree recursively and never calls `querySelectorAll`.
-- `.css()` writes one property at a time and reads `offsetHeight` after every write, which forces layout each time.
-- Every wrapper stores a deep-cloned snapshot of its elements' attributes when it is created.
+- `.css()` writes one property at a time and reads `offsetHeight` after every write, which forces the browser to lay the page out again and confirm it.
+- Every wrapper stores a deep-cloned snapshot of its elements' attributes when it is created, in case the attributes change and someone asks what they used to be.
 - `.find()` queries the whole document for the selector, then keeps the matches that are inside one of the wrapper's elements.
 
 > [!NOTE]
@@ -145,7 +145,7 @@ function secondGuesses(): number
 
 **Returns** how many string selections have differed from themselves since the page loaded.
 
-**Behavior.** Selector Second Guess™: every `$(selector)` with a selector string (not markup, not an element) runs the selector engine twice and compares the two results element by element. The first result is used. The two can differ only if the DOM changed during the selection. A difference increments the counter and logs `jQueasy: second guess differs for <selector> (<n> then <m> elements). The first answer was used.` with `console.warn`, for the first 50 differences. See [Runtime courtesies](/guides/runtime-courtesies/#selector-second-guess).
+**Behavior.** Selector Second Guess™: every `$(selector)` with a selector string (not markup, not an element) runs the selector engine twice and compares the two results element by element. The first result is used. The two can differ only if the DOM changed during the selection. A difference increments the counter and logs `jQueasy: second guess differs for <selector> (<n> then <m> elements). The first answer was used.` with `console.warn`, for the first 50 differences. Two opinions per selection, and the first one wins. See [Runtime courtesies](/guides/runtime-courtesies/#selector-second-guess).
 
 ### `fn`
 
@@ -186,7 +186,7 @@ The wrapped event passed to handlers has `type`, `target`, `currentTarget`, `whi
 
 ## Removed APIs
 
-jQueasy has no removed exports. Methods that jQuery has and jQueasy does not, such as `.animate`, `.closest`, `.siblings`, `.show` and `.hide`, are undefined, and calling them throws a `TypeError`.
+jQueasy has no removed exports. Methods that jQuery has and jQueasy does not, such as `.animate`, `.closest`, `.siblings`, `.show` and `.hide`, are undefined, and calling them throws a `TypeError`. The absence is intentional and load-bearing.
 
 ## See also
 

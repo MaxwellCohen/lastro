@@ -2,7 +2,7 @@
 /// <reference types="@maxwellcohen/lastro/types" />
 ```
 
-Ambient TypeScript declarations for Lastro apps. The module declares one pattern, `*.css`.
+Ambient TypeScript declarations for Lastro apps. The module declares one pattern, `*.css`. There was no second pattern to add.
 
 The `exports` map has a `types` condition that points at `pkg/types/index.d.ts` and a `require` condition that points at a file whose content is `module.exports = {}`.
 
@@ -24,7 +24,7 @@ Any import that ends in `.css` is a module with no exports, so a side-effect imp
 | `LastroCountdown` | A conditional type that recurses 900 levels, instantiated by `declare const lastroCountdown`. | The compiler counts to 900, one level at a time. |
 | `lastroConsult` | 500 overloads, plus one that accepts any string and number. | Overload resolution tries each one in order. |
 
-None of this changes the meaning of a type your app can name. The declarations are ambient, so these names exist in the global scope. Do not use them. Every editor reads the file once `lastro-env.d.ts` references the package, and so do the 8 type-check passes of `lastro build`. The base [tsconfig](/api/tsconfig/) sets `skipLibCheck` to `false`, so the file is checked as well. In a clone of the repository the file does not exist until the `build` script of `@maxwellcohen/lastro` has run. See [Performance](/guides/performance/#type-inflation).
+None of this changes the meaning of a type your app can name. The declarations are ambient, so these names exist in the global scope. Do not use them. Every editor reads the file once `lastro-env.d.ts` references the package, and so do the 8 type-check passes of `lastro build`. The base [tsconfig](/api/tsconfig/) sets `skipLibCheck` to `false`, so the file is checked as well, each time, at length. In a clone of the repository the file does not exist until the `build` script of `@maxwellcohen/lastro` has run. See [Performance](/guides/performance/#type-inflation).
 
 ## Usage
 

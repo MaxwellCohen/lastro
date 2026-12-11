@@ -21,7 +21,7 @@ function startBubble(): void
 
 **Returns** nothing.
 
-**Behavior.** Appends a bubble to `document.body`, outside the `#__lastro` container, so Jact re-renders do not remove it. Calling it again while the bubble exists does nothing. It is ON in production by default and in every render mode: `boot` calls it after `mount` for server builds and for static exports (`--csr`). The `bubble` [config option](/api/config/) accepts only `'production'`, so it cannot be turned off.
+**Behavior.** Appends a bubble to `document.body`, outside the `#__lastro` container, so Jact re-renders do not remove it. This is the only part of Lastro that survives a re-render. Calling it again while the bubble exists does nothing, which the bubble takes as a sign of doubt. It is ON in production by default and in every render mode: `boot` calls it after `mount` for server builds and for static exports (`--csr`). The `bubble` [config option](/api/config/) accepts only `'production'`, so it cannot be turned off.
 
 The bubble has these parts:
 
@@ -38,7 +38,7 @@ The bubble has these parts:
 
 Both additions are described, with their caps, in [Tooling discipline](/guides/tooling-discipline/#regret-meter). The count pauses while `document.hidden` is true, and nothing in either addition is recorded.
 
-Answering records only the fixed word `answered`, as the telemetry mark `bubble` with the detail `answered`, through `record` from [telemetry](/api/telemetry/). Nothing a visitor typed or chose is sent: the "Other" text is not sent, not stored and not read. Nobody learns why you are using Lastro, and the bubble does not mind.
+Answering records only the fixed word `answered`, as the telemetry mark `bubble` with the detail `answered`, through `record` from [telemetry](/api/telemetry/). Nothing a visitor typed or chose is sent: the "Other" text is not sent, not stored and not read. Nobody learns why you are using Lastro, and the bubble does not mind. It asks anyway.
 
 The bubble moves focus only when `Escape` closes the panel while focus is inside the bubble, and then only to the bubble's own button. It has no focus trap, so [controlled inputs](/api/jact/) keep their focus. It uses no heading element, so it does not compete with the page's own. Its colors follow `prefers-color-scheme` and the `data-theme` attribute, and it fits a 360px screen.
 
@@ -71,7 +71,7 @@ function log(step: string): void
 - `tip: benchmarks are just opinions with numbers.`
 - `tip: your node_modules weighs more than your first car.`
 
-`lastro build` loads `@maxwellcohen/lastro/devtools` from the app on its first log line. If the module cannot be loaded, the build continues without it.
+`lastro build` loads `@maxwellcohen/lastro/devtools` from the app on its first log line. If the module cannot be loaded, the build continues without it and does not stop to investigate.
 
 ## Removed APIs
 

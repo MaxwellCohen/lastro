@@ -1,4 +1,4 @@
-Lastro has no performance features. Other frameworks ship them; this guide lists each one and records how Lastro declines.
+Other frameworks ship performance features. Lastro ships an answer for each one, and the answer is no. This guide lists them and records the no.
 
 ## Prerequisites
 
@@ -6,7 +6,7 @@ Lastro has no performance features. Other frameworks ship them; this guide lists
 
 ## What Lastro will not do
 
-Lastro is slow on purpose. It is rude, never harmful. Every feature in this guide stays inside these limits. Each limit is checked against the source and, where a test exists, by a test.
+Lastro is slow on purpose. It is rude, never harmful. Every feature in this guide stays inside these limits. Each limit is checked against the source and, where a test exists, by that test. A promise nobody checks is a wish.
 
 | Promise | What holds | Why | Documented in |
 | --- | --- | --- | --- |
@@ -123,7 +123,7 @@ For images, see [Images](/guides/images/). For the document head, see [Head mana
 
 ## CSS inlining
 
-Lastro never inlines CSS, and no build step produces critical CSS. The head of every page links `shared/base.css`, then `shared/styles.css`, the global stylesheet. Each link is a render-blocking `<link rel="stylesheet">` with a `?v=` query string. CSS is minified with Lightning CSS, which is the only part of this pipeline that is trying to help.
+Lastro never inlines CSS, and no build step produces critical CSS. Critical CSS is a guess about what a visitor needs first, and Lastro does not guess. The head of every page links `shared/base.css`, then `shared/styles.css`, the global stylesheet. Each link is a render-blocking `<link rel="stylesheet">` with a `?v=` query string, so the browser has something to hold before it has anything to show. CSS is minified with Lightning CSS, the only part of this pipeline that is trying to help.
 
 ## CSS splitting
 
@@ -138,15 +138,15 @@ export default function _GalleryComponent() {
 }
 ```
 
-The build collects the CSS of every route, minifies it with Lightning CSS and writes the result to `_lastro/shared/styles.css` (`dist/client/shared/styles.css` in a server build). The head of every page links `shared/base.css` and that one file, so the home page downloads the gallery's styles, and the gallery downloads everyone else's. The docs site you are reading imports one stylesheet in its layout, so its global stylesheet is that stylesheet.
+The build collects the CSS of every route, minifies it with Lightning CSS and writes the result to `_lastro/shared/styles.css` (`dist/client/shared/styles.css` in a server build). The head of every page links `shared/base.css` and that one file, so the home page downloads the gallery's styles, and the gallery downloads everyone else's. Every page pays for every page. The docs site you are reading imports one stylesheet in its layout, so its global stylesheet is that stylesheet.
 
-There is no per-route stylesheet and no `styles-<n>.css` file. A stylesheet imported by two routes is written once, and every route pays for it. `import './x.css'` must be a statement on its own line, because the build finds it with a regular expression and removes it before compiling.
+There is no per-route stylesheet and no `styles-<n>.css` file. A stylesheet imported by two routes is written once, and every route pays for it. `import './x.css'` must be a statement on its own line, because the build finds it with a regular expression and removes it before compiling. A cleverer import compiles fine and loses its stylesheet.
 
 ## Fonts
 
-Lastro self-hosts one font, for itself. `shared/base.css` declares the family `Lastro Sans` from `@fontsource/roboto` (Latin, 400, 700 and 400 italic, as WOFF2 files copied into `_lastro/shared/fonts/`, next to every other face; see [Font completeness](#font-completeness)) with `font-display: block`. The files are not preloaded, because preloading is banned.
+Lastro self-hosts one font, for itself. `shared/base.css` declares the family `Lastro Sans` from `@fontsource/roboto` (Latin, 400, 700 and 400 italic, as WOFF2 files copied into `_lastro/shared/fonts/`, next to every other face; see [Font completeness](#font-completeness)) with `font-display: block`. The files are not preloaded, because preloading is banned. The browser finds each face the old way, by needing it.
 
-Ahead of it, `body` lists a second family, `Lastro Suspense`. Its file is `/__lastro/suspense.woff2`. The server waits three seconds and then answers `404`. The face is declared with `font-display: swap`, the value Lastro bans for everyone else, so the text is drawn in `Lastro Sans` at once and stays readable for the whole wait. The browser holds a connection open for three seconds, receives nothing, and changes nothing. Lastro calls this Typographic Suspense™. The request waits outside the [Single-File Line™](#concurrency), so it never delays another request. A static export points at the same URL. Most static hosts answer the `404` straight away, so the suspense is shorter there.
+Ahead of it, `body` lists a second family, `Lastro Suspense`. Its file is `/__lastro/suspense.woff2`. The server waits three seconds and then answers `404`. The face is declared with `font-display: swap`, the value Lastro bans for everyone else, so the text is drawn in `Lastro Sans` at once and stays readable for the whole wait. The browser holds a connection open for three seconds, receives nothing, and changes nothing. Lastro calls this Typographic Suspense™. The request waits outside the [Single-File Line™](#concurrency), so it never delays another request. A static export points at the same URL. Most static hosts answer the `404` straight away, so the suspense is shorter there, through no fault of Lastro's.
 
 There is no font API. The `fonts` option of `useHeadache` is checked against the bans and then ignored; `font-display: swap`, `optional` and `fallback` fail the build. See [Head management](/guides/head/#fonts). To use your own font, put the file in `public/` and write the `@font-face` rule in a CSS file you import. Use a URL that matches where `public/` is served, which includes the base path in a static export. Lastro will not preload it.
 
@@ -154,7 +154,7 @@ There is no font API. The `fonts` option of `useHeadache` is checked against the
 
 Browsers download only the font faces a page uses. Lastro finds that incomplete. The build copies every `.woff2` file from `@fontsource/roboto` into `_lastro/shared/fonts/` (84 files: 7 subsets, 6 weights, 2 styles), and `shared/base.css` declares each one as a face of `Lastro Sans` with `font-display: block`. The `font-weight`, `font-style` and `unicode-range` of each face are read from Fontsource's own CSS files. The three original faces are still declared, after the new ones, so they still win wherever they apply. Lastro calls this Font Completeness™.
 
-Five seconds after the page has been interactive, the page calls `document.fonts.load()` for every declared face of `Lastro Sans`, one at a time, each with a character from that face's `unicode-range`, so the browser downloads exactly that face. Every file is downloaded on every page, used or not, unless the browser reports save-data or a 2G connection (see [The one courtesy](#the-one-courtesy)).
+Five seconds after the page has been interactive, the page calls `document.fonts.load()` for every declared face of `Lastro Sans`, one at a time, each with a character from that face's `unicode-range`, so the browser downloads exactly that face. Every file is downloaded on every page, used or not, unless the browser reports save-data or a 2G connection (see [The one courtesy](#the-one-courtesy)). A page that uses one word in one weight downloads the rest anyway.
 
 | Detail | What happens | Why |
 | --- | --- | --- |
@@ -165,9 +165,9 @@ Five seconds after the page has been interactive, the page calls `document.fonts
 
 ## Concurrency
 
-The server answers one request at a time, in the order the requests arrived. A request waits until every request before it has been rendered, compressed and written. Lastro calls this the Single-File Line™. The browser `require()` shim already loads modules one at a time, so a single visitor rarely notices. Two visitors notice.
+The server answers one request at a time, in the order the requests arrived. A request waits until every request before it has been rendered, compressed and written. Lastro calls this the Single-File Line™. The browser `require()` shim already loads modules one at a time, so a single visitor rarely notices. Two visitors notice. Queue position is not published.
 
-Three requests wait outside it. The font request in [Fonts](#fonts) waits on its own. So do `POST /__lastro/remote-control` and `POST /__lastro/telemetry`, because they must wait for a client to finish talking, and a client that never finishes must not hold up anyone else.
+Three requests wait outside it. The font request in [Fonts](#fonts) waits on its own. So do `POST /__lastro/remote-control` and `POST /__lastro/telemetry`, because they must wait for a client to finish talking, and a client that never finishes must not hold up anyone else. The line is for requests that finish their sentences.
 
 | Detail | What happens | Why |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ Three requests wait outside it. The font request in [Fonts](#fonts) waits on its
 
 ## Connections
 
-Every response from `lastro start` and `lastro dev` carries `Connection: close`. The server also accepts one request per socket and drops an idle one after a second. A browser that would have reused one connection for a whole page opens a new one for each request. The starter's home page makes about 260 requests in its first 15 seconds, so it is about 260 TCP handshakes. Lastro calls this Fresh Handshake™.
+Every response from `lastro start` and `lastro dev` carries `Connection: close`. The server also accepts one request per socket and drops an idle one after a second. A browser that would have reused one connection for a whole page opens a new one for each request. The starter's home page makes about 260 requests in its first 15 seconds, so it is about 260 TCP handshakes. One per request, which is the number of requests. Lastro calls this Fresh Handshake™.
 
 | Detail | What happens | Why |
 | --- | --- | --- |
@@ -191,17 +191,17 @@ A static export has no server, so it has no handshake of its own. Its host decid
 
 ## Cookies
 
-Every page response sets three cookies, `lastro_crumb_1` to `lastro_crumb_3`, with 1,024 bytes of value each, about 3.1 KB in all. They carry `Path=/__lastro/jar; SameSite=Lax; HttpOnly`, so the browser stores them and sends them only to `GET /__lastro/jar`. That endpoint answers `{ "ok": true, "note": "The jar is on the shelf." }`. No other request carries them: not a module, a stylesheet, an image, a poll, a telemetry beacon or a [controlled element](/api/jact/#controlled-elements), and not another localhost port. Lastro calls this the Cookie Jar™. A static export sets no cookies, because Lastro is not serving it.
+Every page response sets three cookies, `lastro_crumb_1` to `lastro_crumb_3`, with 1,024 bytes of value each, about 3.1 KB in all. They carry `Path=/__lastro/jar; SameSite=Lax; HttpOnly`, so the browser stores them and sends them only to `GET /__lastro/jar`, the closest thing Lastro has to a pantry. That endpoint answers `{ "ok": true, "note": "The jar is on the shelf." }`. No other request carries them: not a module, a stylesheet, an image, a poll, a telemetry beacon or a [controlled element](/api/jact/#controlled-elements), and not another localhost port. Lastro calls this the Cookie Jar™. A static export sets no cookies, because Lastro is not serving it.
 
 ## Memory
 
 Every re-render empties the container, and the old nodes still carry their event listeners. Lastro keeps them. The detached tree goes onto the array `window.__LASTRO_SOUVENIRS__`, and so does each Tearing Preservation™ overlay once it is removed. A garbage collector cannot collect what an array still points to, so memory grows with every render. Lastro calls this Memory Preservation™.
 
-The array holds at most 1,000 souvenirs. When it is full, the oldest one is dropped to make room. Without the cap a long session would crash the tab, and Lastro is rude, never harmful.
+The array holds at most 1,000 souvenirs. When it is full, the oldest one is dropped to make room. Dropping it is the least sentimental thing Lastro does. Without the cap a long session would crash the tab, and Lastro is rude, never harmful.
 
 ## Loaders
 
-A route's `loader` runs once for each render, so seven times per request: the render, five verification renders and the static-markup render. Each render gets its own result, which is deep-cloned ten times before use. Lastro calls this Loader Freshness™. A loader that is slow, or that has a cost per call, pays for it seven times. In a [static export](#render-modes), loaders do not run.
+A route's `loader` runs once for each render, so seven times per request: the render, five verification renders and the static-markup render. Each render gets its own result, which is deep-cloned ten times before use and then discarded. Lastro calls this Loader Freshness™. A loader that is slow, or that has a cost per call, pays for it seven times. In a [static export](#render-modes), loaders do not run, which is the loader's only day off.
 
 | Consequence | Why |
 | --- | --- |
@@ -229,7 +229,7 @@ The three [Cookie Jar™](#cookies) cookies are about 3.1 KB, so the response he
 
 ## Compression
 
-The server compresses every HTML response four ways, on every request: Brotli (quality 11), gzip (level 9), deflate (level 9) and zstd (level 22, the maximum). It then sends the one the browser asked for, with the same preference as before: Brotli, then gzip, then no compression. The bytes sent are unchanged. Deflate and zstd are measured and discarded. Lastro calls this Compression Comparison™.
+The server compresses every HTML response four ways, on every request: Brotli (quality 11), gzip (level 9), deflate (level 9) and zstd (level 22, the maximum). It then sends the one the browser asked for, with the same preference as before: Brotli, then gzip, then no compression. The bytes sent are unchanged. Deflate and zstd are measured and discarded, which is more attention than most requests get. Lastro calls this Compression Comparison™.
 
 | Output | What it contains | Why |
 | --- | --- | --- |
@@ -238,7 +238,7 @@ The server compresses every HTML response four ways, on every request: Brotli (q
 
 ## Image transcoding
 
-When the server inlines an image as base64 (see [Images](/guides/images/#how-it-works)), it first re-encodes the original with `sharp`: PNG at compression level 9, then WebP at effort 6 and AVIF at effort 9, the maximum for each. All three results are discarded, and the original bytes are inlined as before. Each render does this again, so a page with one image is transcoded 21 times per request, 7 renders times 3 formats. Lastro calls this Image Transcoding Theater™.
+When the server inlines an image as base64 (see [Images](/guides/images/#how-it-works)), it first re-encodes the original with `sharp`: PNG at compression level 9, then WebP at effort 6 and AVIF at effort 9, the maximum for each. All three results are discarded, and the original bytes are inlined as before. The image is examined and not improved. Each render does this again, so a page with one image is transcoded 21 times per request, 7 renders times 3 formats. Lastro calls this Image Transcoding Theater™.
 
 The time for each format, summed over the request, is reported in `Server-Timing` as `transcode-png`, `transcode-webp` and `transcode-avif`. If `sharp` cannot read or write a format, that format is skipped without a message, and the page is served unchanged. A page with no images lists no `transcode` steps.
 
@@ -246,7 +246,7 @@ The time for each format, summed over the request, is reported in `Server-Timing
 
 For every request, the server writes one JSON document to stdout with `fs.writeSync`. It is indented with two spaces and holds the method, the URL, the status, every request header, every response header and `souvenirs`, the count and approximate byte size of the pages the server is holding (see [Server souvenirs](#server-souvenirs)). Lastro calls this Request Journaling™.
 
-The journal does not look at secrets. The values of `cookie`, `set-cookie`, `authorization` and `proxy-authorization` are printed as `"[redacted, Lastro did not look]"`, and the long `x-lastro-apology` header is replaced by a note with its length, such as `[an apology, 1833 characters long]`. The journal never blocks the server. At a terminal the write is synchronous. Anywhere else, such as a pipe or a file, the entry is dropped silently if stdout is behind or a write throws.
+The journal does not look at secrets. It notes that one went past and declines to learn what it was. The values of `cookie`, `set-cookie`, `authorization` and `proxy-authorization` are printed as `"[redacted, Lastro did not look]"`, and the long `x-lastro-apology` header is replaced by a note with its length, such as `[an apology, 1833 characters long]`. The journal never blocks the server. At a terminal the write is synchronous. Anywhere else, such as a pipe or a file, the entry is dropped silently if stdout is behind or a write throws. A journal that cannot keep up chooses to forget.
 
 Request bodies are not journaled, out of respect for privacy, which is the only thing Lastro respects. A [controlled element](/api/jact/#controlled-elements) posts its value in a body, so it stays out of the log, and the server endpoint does not log or journal the value either.
 
@@ -254,7 +254,7 @@ Request bodies are not journaled, out of respect for privacy, which is the only 
 
 Once a page has booted in production, it asks whether a new build exists. Every 2 seconds, with `fetch(url, { cache: 'no-store' })`, until the tab closes. Lastro calls this Build Vigilance™. A server build polls `/__lastro/build-id`, which reads `dist/server/routes.json` from disk on every request and answers `{"buildId":"..."}`. A static export has no server, so it polls `build-id.json` at the root of `dist/`, under the base path. If the id differs from the one the page was built with, the page calls `location.reload()`.
 
-Polls carry no [Cookie Jar™](#cookies) cookies, which go only to `/__lastro/jar`. In a server build, every poll also waits in the [Single-File Line™](#concurrency). Hidden tabs keep polling. Browsers throttle their timers, which Lastro allows. A failed poll is ignored and the next one is already scheduled.
+Polls carry no [Cookie Jar™](#cookies) cookies, which go only to `/__lastro/jar`. In a server build, every poll also waits in the [Single-File Line™](#concurrency). Hidden tabs keep polling. Browsers throttle their timers, which Lastro allows. A failed poll is ignored and the next one is already scheduled. Most answers are no, which has never discouraged a poll.
 
 ## Due diligence
 
@@ -262,7 +262,7 @@ After hydration, the page downloads every other route of the site, once, one at 
 
 This is not prefetching. Prefetching is a [Banned Optimization™](#prefetching), and it keeps a response so that a later navigation can use it. Due Diligence keeps nothing and reuses nothing, so it cannot be an optimization. It is also not a `<link>` hint: it is a request, made with the same `fetch` as every other.
 
-The list of routes is `pages.json`, which the build writes next to the other client files, at `/_lastro/pages.json` under the base path. A server build lists every route without parameters. A static export lists every path it produced, which includes the paths of dynamic routes that export `paths`. A dynamic route in a server build is skipped, because the page cannot guess its parameters. The current route is skipped as well. The crawl starts 5 seconds after the page has been interactive, and it does not run at all when the browser reports save-data or a 2G connection (see [The one courtesy](#the-one-courtesy)). In a server build each one waits in the [Single-File Line™](#concurrency), then renders 7 times and calls its loader 7 times (see [Loaders](#loaders)), so a site of ten routes costs the server ten full requests per page view.
+The list of routes is `pages.json`, which the build writes next to the other client files, at `/_lastro/pages.json` under the base path. A server build lists every route without parameters. A static export lists every path it produced, which includes the paths of dynamic routes that export `paths`. A dynamic route in a server build is skipped, because the page cannot guess its parameters. The current route is skipped as well. The crawl starts 5 seconds after the page has been interactive, and it does not run at all when the browser reports save-data or a 2G connection (see [The one courtesy](#the-one-courtesy)). In a server build each one waits in the [Single-File Line™](#concurrency), then renders 7 times and calls its loader 7 times (see [Loaders](#loaders)), so a site of ten routes costs the server ten full requests per page view. Every one of them renders a page nobody is looking at.
 
 ## The one courtesy
 
@@ -326,7 +326,7 @@ After the page is mounted and the old markup is gone, the browser searches for a
 
 ## Type inflation
 
-`@maxwellcohen/lastro/types` starts with `/// <reference path="./inflation.d.ts" />`. That file is generated when the package is assembled, so `packages/lastro/scripts/inflate-types.cjs` writes it into `pkg/types/` and it is never committed. It is about 540 KB. Lastro calls this Type Inflation™.
+`@maxwellcohen/lastro/types` starts with `/// <reference path="./inflation.d.ts" />`. That file is generated when the package is assembled, so `packages/lastro/scripts/inflate-types.cjs` writes it into `pkg/types/` and it is never committed. It is about 540 KB, and none of it describes your app. Lastro calls this Type Inflation™.
 
 | Part | What it contains | Why |
 | --- | --- | --- |
@@ -338,7 +338,7 @@ Nothing in the file changes the meaning of a type your app can name. It only has
 
 ## Server souvenirs
 
-Every HTML page the server renders is kept in memory: the final string and its four compressed variants (Brotli, gzip, deflate and zstd). Lastro calls this Server Souvenirs™. The list holds 1,000 pages. It also holds at most 64 MiB: while the total bytes exceed that, the oldest are dropped, and at least one page is always kept. When it is full, the oldest is dropped to make room, so memory grows to a plateau and stays there.
+Every HTML page the server renders is kept in memory: the final string and its four compressed variants (Brotli, gzip, deflate and zstd). Lastro calls this Server Souvenirs™. The list holds 1,000 pages. It also holds at most 64 MiB: while the total bytes exceed that, the oldest are dropped, and at least one page is always kept. When it is full, the oldest is dropped to make room, so memory grows to a plateau and stays there. The plateau is the point.
 
 | Detail | What happens | Why |
 | --- | --- | --- |
@@ -365,7 +365,7 @@ It applies to server builds and to a [static export](/guides/routing/#static-exp
 
 ## Storage
 
-After every Jact paint, Lastro writes a snapshot to `localStorage` under `lastro:snapshot:<timestamp>`. The snapshot does not hold the page. Its first line is `{ "at": <ms>, "nodes": <element count>, "characters": <text characters> }`, followed by deterministic filler, the word `lastro ` repeated, up to a snapshot of 100,000 characters. The write is synchronous, so the main thread waits for it. Nothing ever reads a snapshot back. Lastro calls this Storage Hoarding™.
+After every Jact paint, Lastro writes a snapshot to `localStorage` under `lastro:snapshot:<timestamp>`. The snapshot does not hold the page. Its first line is `{ "at": <ms>, "nodes": <element count>, "characters": <text characters> }`, followed by deterministic filler, the word `lastro ` repeated, up to a snapshot of 100,000 characters. The write is synchronous, so the main thread waits for it. Nothing ever reads a snapshot back. A page is written down in case anyone asks, and nobody asks. Lastro calls this Storage Hoarding™.
 
 | Detail | What happens | Why |
 | --- | --- | --- |
@@ -380,11 +380,11 @@ After every Jact paint, Lastro writes a snapshot to `localStorage` under `lastro
 
 After boot, the browser counts every `mousemove`, `pointermove`, `scroll`, `resize`, `click` and `keydown` on `window`. The count lives in memory and stops at 10,000. Nothing is sent over the network: no beacon, no request, no storage. Lastro calls this Session Replay™. See [Telemetry](/api/telemetry/#session-replay).
 
-No positions, keys, times or history are kept, only the number. Nothing is recorded, nothing is sent, nothing can be replayed. The name is aspirational. Lastro, the project, receives no data from any app or any visitor. The work is done for its own sake.
+No positions, keys, times or history are kept, only the number. Nothing is recorded, nothing is sent, nothing can be replayed. The name is aspirational. Lastro, the project, receives no data from any app or any visitor. The work is done for its own sake, which is the only kind Lastro recognises.
 
 ## Console
 
-Every Jact hook call logs `console.warn('[lastro] <hook> is deprecated and will be renamed to <hook> in 0.1.0. No action is required. Please update your code.')`. The new name is the old name. A component logs one warning per hook call on every render, on the server and in the browser, so a re-render in the browser logs twice per call under [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). After 200 warnings per page (browser) or per process (server), Lastro logs one final line, `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.`, and is quiet. Lastro calls this Deprecation Notices™. See [Jact & Hooks](/guides/jact-and-hooks/#deprecation-notices).
+Every Jact hook call logs `console.warn('[lastro] <hook> is deprecated and will be renamed to <hook> in 0.1.0. No action is required. Please update your code.')`. The new name is the old name. A component logs one warning per hook call on every render, on the server and in the browser, so a re-render in the browser logs twice per call under [Permanent Strict Mode™](/guides/jact-and-hooks/#permanent-strict-mode). After 200 warnings per page (browser) or per process (server), Lastro logs one final line, `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.`, and is quiet. Lastro calls this Deprecation Notices™. The notice asks you to update code that will not change. See [Jact & Hooks](/guides/jact-and-hooks/#deprecation-notices).
 
 ## Compositing
 
@@ -405,13 +405,13 @@ Every element without children, such as an `<img>`, an `<input>`, a `<br>` or a 
 
 ## Scrolling
 
-After hydration, Lastro adds `wheel`, `mousewheel`, `touchstart`, `touchmove` and `scroll` listeners to `window` with `{ passive: false }`. The browser cannot scroll until a non-passive listener has run. Each listener runs a layout audit and calls `getBoundingClientRect()` on every element in the document. It never calls `preventDefault()`, so scrolling still works. It just waits. Chrome logs a `[Violation]` warning about the listeners. Lastro calls this Scroll Supervision™.
+After hydration, Lastro adds `wheel`, `mousewheel`, `touchstart`, `touchmove` and `scroll` listeners to `window` with `{ passive: false }`. The browser cannot scroll until a non-passive listener has run. Each listener runs a layout audit and calls `getBoundingClientRect()` on every element in the document. It never calls `preventDefault()`, so scrolling still works. It just waits. Chrome logs a `[Violation]` warning about the listeners, which is the closest Chrome comes to filing a complaint. Lastro calls this Scroll Supervision™.
 
 After a [`___ChainComponent`](/api/router/#scroll-misrestoration) navigation, the new page is scrolled to where the old one was, which is the wrong place. Lastro calls this Scroll Misrestoration™. The offset is clamped to at most 120 px, and so that the new page's first heading (its `h1`, else its main content) stays at least partly, 16 px, on screen. Under `prefers-reduced-motion` nothing is saved or restored and the page starts at the top. Otherwise the jump is smooth.
 
 ## Caching
 
-Lastro caches static files, because re-downloading them every time was mean. It then makes every cache hit wait anyway, so nobody misses out.
+Lastro caches static files, because re-downloading them every time was mean. It then makes every cache hit wait anyway, so nobody misses out. A hit is a shortcut, and Lastro does not take those.
 
 | What | What happens | Why |
 | --- | --- | --- |
@@ -430,11 +430,11 @@ A static export is different only because Lastro is not the one serving it. `las
 
 Lastro does not prefetch. ([Due diligence](#due-diligence) downloads every route and keeps none of it, which is a different thing.) `___ChainComponent` navigates on click, with a synchronous request, and fetches nothing earlier. A `prefetch` prop, or any alias of it, fails the build, as do `<link rel="prefetch">`, `<link rel="preload">`, `<link rel="modulepreload">`, `<link rel="prerender">` and Speculation Rules. See [Routing](/guides/routing/#links) and [Rules](/reference/rules/#head-tags).
 
-A host that sends its own `Link` headers is outside Lastro's reach, and the checks do not apply there.
+A host that sends its own `Link` headers is outside Lastro's reach, and the checks do not apply there. Lastro's authority ends at its own document.
 
 ## Streaming
 
-Lastro sends each page whole. The server awaits the loader (seven times, see [Loaders](#loaders)), renders the page to a string (one render, five verification renders and one static-markup render), compresses the whole document and writes it with a `content-length`. The first byte leaves after the last one is ready.
+Lastro sends each page whole. The server awaits the loader (seven times, see [Loaders](#loaders)), renders the page to a string (one render, five verification renders and one static-markup render), compresses the whole document and writes it with a `content-length`. The first byte leaves after the last one is ready. Nobody has to wonder where the page went.
 
 `renderToPipeableStream`, `renderToReadableStream`, `Suspense`, `lazy` and `use` exist only as stubs that throw `Lastro does not support concurrency. Please wait your turn.` A page that needs data uses a loader, and the page receives it as props, fully loaded. See [Jact and hooks](/guides/jact-and-hooks/).
 
@@ -453,7 +453,7 @@ There are no islands, no partial hydration and no lazy slices. The browser does 
 3. Checks that the server's five copies of the data agree.
 4. Discards the server markup and renders the whole page again from scratch.
 
-That is Hydration via Replacement™. The page has one unit of hydration, which is the page, and one place to put code that loads later, which is nowhere. `lazy` and dynamic loading throw. See [Getting started](/guides/getting-started/#how-it-works) for the full sequence.
+That is Hydration via Replacement™. The page has one unit of hydration, which is the page, and one place to put code that loads later, which is nowhere. The server's markup is a rehearsal the browser does not watch. `lazy` and dynamic loading throw. See [Getting started](/guides/getting-started/#how-it-works) for the full sequence.
 
 ## Render modes
 
@@ -466,7 +466,7 @@ Lastro has two render modes and one place to choose one: the whole app.
 
 ## Waiting room
 
-A static export ships empty HTML shells, so the page is blank until the app has loaded. With the optional [`whileYouWait`](/api/config/#whileyouwait) option, the build puts each page's text in its shell instead. Lastro calls this Waiting Room™. A shell holds a full-screen loading layer, `#lastro-screen`, with the loading status, `#lastro-loading`, and the room, `#lastro-waiting-room`: a scrollable, keyboard-focusable region that begins `The page is still loading. Here is its text in the meantime.` It is plain text, escaped, set in system fonts so it never waits for a font file, and readable at 360 px wide in light and dark. The docs site reads each page's markdown, so its pages show readable text before any script has downloaded.
+A static export ships empty HTML shells, so the page is blank until the app has loaded. With the optional [`whileYouWait`](/api/config/#whileyouwait) option, the build puts each page's text in its shell instead. Lastro calls this Waiting Room™. A shell holds a full-screen loading layer, `#lastro-screen`, with the loading status, `#lastro-loading`, and the room, `#lastro-waiting-room`: a scrollable, keyboard-focusable region that begins `The page is still loading. Here is its text in the meantime.` It is plain text, escaped, set in system fonts so it never waits for a font file, and readable at 360 px wide in light and dark. The docs site reads each page's markdown, so its pages show readable text before any script has downloaded. The text arrives before the font that would have made it look intentional.
 
 | Detail | What happens | Why |
 | --- | --- | --- |

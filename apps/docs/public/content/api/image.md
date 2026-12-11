@@ -2,7 +2,7 @@
 import { ____Picture1000WordsComponent } from '@maxwellcohen/lastro/image'
 ```
 
-One image component. It serves the original file at its original size, with no responsive sources, no lazy loading and no format conversion. For a walkthrough, see [Images](/guides/images/).
+One image component. It serves the original file at its original size, with no responsive sources, no lazy loading and no format conversion. The original is the only version Lastro trusts. For a walkthrough, see [Images](/guides/images/).
 
 The `exports` map resolves this subpath to `pkg/image/client.js` for the `browser` condition and to `pkg/image/index.js` for `require`.
 
@@ -22,9 +22,9 @@ function ____Picture1000WordsComponent(props: { src: string; alt?: string }): VN
 **Returns** an `<img>` element with `src`, `alt` and a `data-lastro-src` attribute that holds the original `src`.
 
 **Behavior.**
-- On the server, the component reads the file from `<cwd>/public/<src>` with `readFileSync` on every render and inlines it as a base64 `data:` URL. There is no caching. The MIME type comes from the extension: `.jpg` and `.jpeg` are `image/jpeg`, `.webp` is `image/webp`, `.png` is `image/png`. Any other extension is `application/octet-stream`.
+- On the server, the component reads the file from `<cwd>/public/<src>` with `readFileSync` on every render and inlines it as a base64 `data:` URL. There is no caching, so the file is read again for each visitor, as if the disk might have changed its mind. The MIME type comes from the extension: `.jpg` and `.jpeg` are `image/jpeg`, `.webp` is `image/webp`, `.png` is `image/png`. Any other extension is `application/octet-stream`.
 - Alt Appraisal™: every render counts the words in `alt` (runs of whitespace separate words) and logs one `console.info` line, `Lastro: alt text appraised at <n> words. It is noted.` (`1 word. It is a start.` for one word). It is never a warning, whatever the alt, and the output does not change. An empty or whitespace-only `alt`, which marks a decorative image, and a missing `alt` are respected silently. At most 100 lines per page load, or per server process. See [Runtime courtesies](/guides/runtime-courtesies/#alt-appraisal).
-- In the browser, the component first renders the original `src`. After mounting, `useCause` downloads the image again with `fetch(src + '?v=' + Date.now(), { cache: 'no-store' })`, converts it to a blob URL and re-renders with that URL. The blob URL is revoked when the effect's cleanup runs. This happens for every image on every page load.
+- In the browser, the component first renders the original `src`. After mounting, `useCause` downloads the image again with `fetch(src + '?v=' + Date.now(), { cache: 'no-store' })`, converts it to a blob URL and re-renders with that URL. The blob URL is revoked when the effect's cleanup runs. This happens for every image on every page load, so the bytes you already had are fetched once more to be sure.
 
 **Throws**
 - `OptimizationBannedError` for a banned prop. See the table below.

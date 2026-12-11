@@ -2,11 +2,11 @@
 import { createStore } from '@maxwellcohen/lastro/store'
 ```
 
-A global state container with Global State Hygiene™. Every read returns a deep clone. Every write clones the whole state, appends the previous state to a history capped at 1,000 entries, and tells every listener about it twice. There are no selectors, no batching and no equality checks.
+A global state container with Global State Hygiene™. Every read returns a deep clone. Every write clones the whole state, appends the previous state to a history capped at 1,000 entries, and tells every listener about it twice. There are no selectors, no batching and no equality checks, so nothing is ever missed. Nothing is ever cheap either.
 
 The `exports` map resolves this subpath to `pkg/store/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies. Cloning is a `JSON.stringify` and `JSON.parse` round trip. The serializer package is not used, because its browser build only decodes.
 
-The store makes no network requests, starts no timers and touches no DOM. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. It works the same in all of them.
+The store makes no network requests, starts no timers and touches no DOM. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. It works the same in all of them, at the same speed, which is the store's only real promise.
 
 ## Exports
 
@@ -57,7 +57,7 @@ write(patch: Partial<T>): void
 3. Replaces the state.
 4. Calls every listener, in the order they were added, with a fresh clone of the new state. Then calls every listener again, in the same order, with another fresh clone. Two rounds, always.
 
-A write notifies every listener whether or not anything that listener reads has changed. Writing the same value again is a write. Writing `{}` is a write.
+A write notifies every listener whether or not anything that listener reads has changed. Writing the same value again is a write. Writing `{}` is a write. A listener that reads one field sits through the whole state twice like everyone else.
 
 A listener that throws does not stop the others. When both rounds are finished, `write` rethrows the first error. The state and the history have already changed by then.
 
@@ -85,7 +85,7 @@ listen(listener: (state: T) => void): () => void
 history(): T[]
 ```
 
-**Returns** a new array of clones of every previous state, oldest first, up to 1,000. The current state is not included. Each call clones all of it.
+**Returns** a new array of clones of every previous state, oldest first, up to 1,000. The current state is not included, because it is not history yet. Each call clones all of it.
 
 ```ts
 const store = createStore({ count: 0 })
@@ -106,7 +106,7 @@ minutes(): string[]
 Write 14: 3 keys considered, 1 changed, 2 listeners told twice.
 ```
 
-"Considered" is the number of keys in the patch. "Changed" is the number of those keys whose JSON differs from the state before the write. "Listeners" is the number of listeners at that moment. The number counts every write the store has had, so numbering carries on after the oldest line is dropped. A write that throws because the patch is not a plain object leaves no line.
+"Considered" is the number of keys in the patch. "Changed" is the number of those keys whose JSON differs from the state before the write. "Listeners" is the number of listeners at that moment. The number counts every write the store has had, so numbering carries on after the oldest line is dropped. The minutes are written before anyone is told anything, because the record should exist before the audience arrives. A write that throws because the patch is not a plain object leaves no line.
 
 ```ts
 const store = createStore({ count: 0 })
@@ -147,7 +147,7 @@ How many times each listener is called for each write.
 | `history()` | up to 1,000 | The history is honest about what it holds. |
 | `minutes()` | 0 (a copy of up to 1,000 strings) | The minutes are circulated, not cloned. |
 
-Every `write()` also does 2 `JSON.stringify` calls for each key in the patch, to write the minutes.
+Every `write()` also does 2 `JSON.stringify` calls for each key in the patch, to write the minutes. Those calls happen after the state has already been stringified twice, and nobody has found a way to reuse the result.
 
 ## Removed APIs
 

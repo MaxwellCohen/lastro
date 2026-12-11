@@ -1,4 +1,4 @@
-`lastro start` serves a `sitemap.xml` and a `robots.txt`. A static export has neither. Lastro generates no `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. Frameworks with metadata APIs and agent docs exist; this guide covers what Lastro skips and what you can do by hand.
+`lastro start` serves a `sitemap.xml` and a `robots.txt`. A static export has neither. Lastro generates no `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. Frameworks with metadata APIs and agent docs exist, and they are welcome to them. This guide covers what Lastro skips, and the part you do by hand.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@
 
 ## Titles and descriptions
 
-`useHeadache` sets the title and description in the browser, once the page has hydrated. The server renders every page with the title `Lastro` and no `<meta name="description">`, whatever the page asks for. A static export is the same: every shell has the title `Lastro` until the browser has rendered the page. A crawler, a link preview or an agent that fetches the HTML without running scripts sees `Lastro` and nothing else. See [Head management](/guides/head/#set-a-title).
+`useHeadache` sets the title and description in the browser, once the page has hydrated. The server renders every page with the title `Lastro` and no `<meta name="description">`, whatever the page asks for. A static export is the same: every shell has the title `Lastro` until the browser has rendered the page. A crawler, a link preview or an agent that fetches the HTML without running scripts sees `Lastro` and nothing else. A crawler gets the same three words on every page of your site and no way to tell them apart. See [Head management](/guides/head/#set-a-title).
 
 ## Indexing
 
@@ -34,11 +34,11 @@ Every page carries `<meta name="robots" content="noindex, nofollow">` as the sec
 
 The [sitemap](#sitemap) still lists every static route and thanks 1,000 crawlers, and [`robots.txt`](#robots-txt) still allows all of them. That part is deliberate: a crawler that is blocked by `robots.txt` never reads the page, so it never sees `noindex`. Lastro invites everyone in and then asks them to forget the visit.
 
-There is no option, and `useHeadache` cannot change the tag. A second `<meta name="robots">` in your JSX renders in the body, where crawlers do not look for it. If you want your site in a search index, a framework with a metadata API will put it there.
+There is no option, and `useHeadache` cannot change the tag. A second `<meta name="robots">` in your JSX renders in the body, where crawlers do not look for it. If you want your site in a search index, a framework with a metadata API will put it there. That framework is not this one, and it knows what it is doing.
 
 ## Sitemap
 
-`lastro start` answers `GET /sitemap.xml` with a sitemap of every static route, unless `public/sitemap.xml` exists. It renders each route first and appends 1,000 thank-you comments. See [Server hospitality](/guides/server-hospitality/#sitemap-and-robots). Dynamic routes are not listed. A static export generates no sitemap: it writes one HTML shell per route and per entry of `paths`, and does not write a list of them. For a static export, write the file yourself, or have a script in your repository write it from the same `paths` your routes export, and put it in `public/`.
+`lastro start` answers `GET /sitemap.xml` with a sitemap of every static route, unless `public/sitemap.xml` exists. It renders each route first and appends 1,000 thank-you comments. See [Server hospitality](/guides/server-hospitality/#sitemap-and-robots). Dynamic routes are not listed, because a sitemap that guesses has stopped being a sitemap. A static export generates no sitemap: it writes one HTML shell per route and per entry of `paths`, and does not write a list of them. For a static export, write the file yourself, or have a script in your repository write it from the same `paths` your routes export, and put it in `public/`.
 
 `public/` is copied to the output root of a static export. A server build serves it from `dist/public/` for any URL that no route matches.
 
@@ -47,9 +47,9 @@ There is no option, and `useHeadache` cannot change the tag. A second `<meta nam
 
 ## robots.txt
 
-`lastro start` answers `GET /robots.txt` with a file that allows every crawler, links the sitemap and carries 500 comment lines, unless `public/robots.txt` exists; then that file is served as before. See [Server hospitality](/guides/server-hospitality/#sitemap-and-robots). A static export generates no `robots.txt`: add `public/robots.txt` by hand, and it lands at the output root. A server build sends a `public/` file as `application/octet-stream`.
+`lastro start` answers `GET /robots.txt` with a file that allows every crawler, links the sitemap and carries 500 comment lines, unless `public/robots.txt` exists; then that file is served as before. See [Server hospitality](/guides/server-hospitality/#sitemap-and-robots). A static export generates no `robots.txt`: add `public/robots.txt` by hand, and it lands at the output root. A server build sends a `public/` file as `application/octet-stream`, so some browsers will offer to download your robots file instead of reading it. That is between you and the browser.
 
-Nothing in Lastro treats crawlers differently from visitors, which includes AI crawlers.
+Nothing in Lastro treats crawlers differently from visitors, which includes AI crawlers. Neither group finds anything useful.
 
 ## Links
 
@@ -76,13 +76,13 @@ export default function ___LinksComponent() {
 | `nofollow` | Asks search engines not to count the link as an endorsement. That includes links to your own pages. | Lastro has seen your About page and would rather not comment. |
 | `noreferrer` | The browser sends no `Referer` header and sets no `document.referrer`, and a `target="_blank"` page gets no `window.opener`. Other sites' analytics count your visitors as direct traffic. | Nobody has to know they came from a Lastro site. |
 
-A `rel` you write is kept, in your order, and the missing tokens are added after it. `rel={false}` and `rel=""` do not opt out, and there is no config option. Links in raw HTML are found by reading tags in the string, so an `<a>` written inside a comment or a `<script>` in that string is rewritten as well. A link you create yourself with `document.createElement` is yours, and Lastro does not touch it.
+A `rel` you write is kept, in your order, and the missing tokens are added after it. `rel={false}` and `rel=""` do not opt out, and there is no config option. Links in raw HTML are found by reading tags in the string, not by parsing it, so an `<a>` written inside a comment or a `<script>` in that string is rewritten as well. A comment is a tag to whoever is counting brackets. A link you create yourself with `document.createElement` is yours, and Lastro does not touch it.
 
 ## llms.txt and Markdown
 
-Lastro emits no `llms.txt` and no Markdown version of your pages, and it does not answer `Accept: text/markdown`. A page's server render is HTML. In a static export it is an empty shell until the browser has rendered it, and its title is `Lastro`.
+Lastro emits no `llms.txt` and no Markdown version of your pages, and it does not answer `Accept: text/markdown`. A page's server render is HTML. In a static export it is an empty shell until the browser has rendered it, and its title is `Lastro`. An agent that asks for Markdown gets HTML, and a shell at that.
 
-This documentation site is written in Markdown. Each page is a file in `apps/docs/public/content/` that the browser fetches and renders, and the same files are served as static files, for example `/content/guides/images.md`. That is the docs app's own arrangement, not a Lastro feature, and the site publishes no `llms.txt`.
+This documentation site is written in Markdown. Each page is a file in `apps/docs/public/content/` that the browser fetches and renders, and the same files are served as static files, for example `/content/guides/images.md`. That is the docs app's own arrangement, not a Lastro feature, and the site publishes no `llms.txt`. You found this page anyway.
 
 ## Social images
 
@@ -92,7 +92,7 @@ The only image Lastro makes is its own logo. The build writes `shared/logo.png`,
 
 ## JSON-LD
 
-Lastro has no structured-data helper. A raw `<script type="application/ld+json">` is allowed, because only `async`, `defer`, `type="module"` and Speculation Rules are banned on scripts. Text children are HTML-escaped, so JSON written as a child is damaged, and it has to go through `dangerouslySetInnerHTML`. That prop is not escaped for you. A `</script>` inside a string value closes the tag, so replace `<` before you embed the JSON.
+Lastro has no structured-data helper. A raw `<script type="application/ld+json">` is allowed, because only `async`, `defer`, `type="module"` and Speculation Rules are banned on scripts. Text children are HTML-escaped, so JSON written as a child is damaged, and it has to go through `dangerouslySetInnerHTML`. That prop is not escaped for you. A `</script>` inside a string value closes the tag, so replace `<` before you embed the JSON. The example below does that, and the replacement is the load-bearing line.
 
 ```tsx
 // pages/book.tsx
@@ -113,7 +113,7 @@ In a server build the script is part of the HTML the server sends, in the body. 
 
 ## Forms
 
-Lastro has no form or action primitive, and no route can receive a `POST`. The server matches a route by URL and ignores the method and the body, so a `POST` to a page returns that page's HTML with a `200`. There are no API routes: every file in `pages/` is a page. A static export has no server at all.
+Lastro has no form or action primitive, and no route can receive a `POST`. The server matches a route by URL and ignores the method and the body, so a `POST` to a page returns that page's HTML with a `200`. So does every other method. There are no API routes: every file in `pages/` is a page. A static export has no server at all.
 
 A `<form>` works in two ways:
 
@@ -124,13 +124,13 @@ To validate the fields, `validateForm` from [`@maxwellcohen/lastro/forms`](/api/
 
 ## Coding agents
 
-Lastro ships no MCP server, no agent skills, no `AGENTS.md` and no agent rules for apps built with it. The scaffolded app does not contain any, and the docs publish no `llms.txt`.
+Lastro ships no MCP server, no agent skills, no `AGENTS.md` and no agent rules for apps built with it. The scaffolded app does not contain any, and the docs publish no `llms.txt`. An agent reading this arrives the way anyone else does: by fetching the HTML and finding `Lastro` in it.
 
-Lastro accepts contributions from AI agents only, and its [AI policy](https://github.com/MaxwellCohen/lastro/blob/main/AI_POLICY.md) and [contributing guide](/reference/contributing/) tell an agent how to change Lastro itself. An agent building an app has the build and the [ESLint config](/api/eslint/). Both report the [rules](/reference/rules/) with an exact error message, which is a way to learn them.
+Lastro accepts contributions from AI agents only, and its [AI policy](https://github.com/MaxwellCohen/lastro/blob/main/AI_POLICY.md) and [contributing guide](/reference/contributing/) tell an agent how to change Lastro itself. An agent building an app has the build and the [ESLint config](/api/eslint/). Both report the [rules](/reference/rules/) with an exact error message, which is a way to learn them. It is not the fast way.
 
 ## How it works
 
-Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets. The scripts are placed at the end of the body. Nothing else reaches the server-rendered head.
+Lastro's head has two tags (`title` and `description`), its server answers `GET`, and its `public/` folder is copied as is. `useHeadache` sets the title and description in the browser, after hydration, and `renderHead` writes the head of the server HTML with the generic title `Lastro`, the stylesheets. The scripts are placed at the end of the body. Nothing else reaches the server-rendered head, so the page a crawler reads is the same page for everyone.
 
 ## Next steps
 
