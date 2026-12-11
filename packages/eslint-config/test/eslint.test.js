@@ -20,7 +20,7 @@ assert.equal(plugin.rules['scenic-route'].meta.messages.scenic, '{{ name }} dete
 const naming = []
 const rule = plugin.rules['component-naming'].create({ filename: '/app/pages/x.tsx', report: (r) => naming.push(r.data.message) })
 rule.FunctionDeclaration({ id: { name: 'Home' }, parent: { type: 'Program' } })
-assert.ok(naming.some((m) => /must end in "Component"/.test(m) && /Other frameworks would have let this slide\. Lastro cares too much\./.test(m)))
+assert.ok(naming.some((m) => /must end in "Component"/.test(m) && /The code works\. The name is the problem\./.test(m)))
 console.log('ok   eslint: naming rules and the scenic-route rule')
 
 // --fix: renames the declaration, same-file references and JSX usages to the suggested (left-padded) name.

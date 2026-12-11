@@ -1,6 +1,6 @@
 Two small Jact components, source beside the real component running on this page.
 
-These are not sandboxes. The code is static; the result beside it is the same file, built into these docs and rendered by Jact. Click as much as you like. Every click re-renders the whole page, tear line included, which is Jact's idea of interactivity.
+These are not sandboxes. The code is static. The result beside it is the same file, built into these docs and rendered by Jact. Click as much as you like. Every click re-renders the whole page, tear line included.
 
 ## Prerequisites
 
@@ -31,11 +31,11 @@ export default function _CounterComponent() {
 }
 ```
 
-`_CounterComponent` has a leading underscore because `CounterComponent` is 16 characters long, and 16 is not prime. The file is the name reversed. See [useCountry](/guides/jact-and-hooks/#usecountry).
+`_CounterComponent` has a leading underscore because `CounterComponent` is 16 characters long, and 16 is not prime. The underscore costs nothing and settles the matter. The file is the name reversed. See [useCountry](/guides/jact-and-hooks/#usecountry).
 
 ## Todo list
 
-The list lives in one `useCountry`. Adding, ticking and removing an item each replace the whole array.
+The list lives in one `useCountry`. Adding, ticking and removing an item each replace the whole array, including every item you did not touch.
 
 ```tsx live=todo
 // components/tnenopmoCtsiLodoT.tsx

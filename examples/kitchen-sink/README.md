@@ -26,7 +26,7 @@ The browser test lives in the framework package: `pnpm --filter @maxwellcohen/la
 | `/` | `pages/index.tsx` | Links to every other page. | `___ChainComponent`, `useHeadache` | A home page is a table of contents that waits. |
 | `/todos` | `pages/todos.tsx`, `components/tnenopmoCmetIodoT.tsx`, `lib/todoStore.ts` | Adds, toggles and removes items. The new item is typed into a controlled input and validated before it is added. | `useCountry`, `useCause`, `usePostIt`, `useCallMeMaybe`, Remote-Controlled Elements™, `createStore`, `validateForm` | Global state, local state and a server round trip on every keystroke, in one list. |
 | `/contact` | `pages/contact.tsx`, `components/tnenopmoCdleiF___.tsx`, `lib/schemas.ts` | A form with `required`, `email` and `minLength` rules. Errors are shown beside the field. Nothing is sent. | `validateForm`, `useEgo`, controlled inputs | A refusal should be polite, and the form should not pretend to have a backend. |
-| `/greeting/[name]` | `pages/greeting/[name].tsx`, `pages/greeting/[name].server.ts`, `lib/messages.ts` | Greets the name in the URL and counts its letters: `1 letter`, `3 letters`. | Dynamic route, `loader`, `createTranslator`, plurals | A parameter means a paramedic, and a plural means a plan. |
+| `/greeting/[name]` | `pages/greeting/[name].tsx`, `pages/greeting/[name].server.ts`, `lib/messages.ts` | Greets the name in the URL and counts its letters: `1 letter`, `3 letters`. | Dynamic route, `loader`, `createTranslator`, plurals | The plural is the one job a single locale leaves for i18n to do. |
 | `/gallery` | `pages/gallery.tsx`, `public/*.png` | Three 32 by 32 pictures. | `____Picture1000WordsComponent` | Small files at full size are still full size. |
 | `/status` | `pages/status.tsx` | Reads `/__lastro/health` three times in series and shows the result. | `fetchEventually`, `useCause`, the health check | A page that asks the server how it is feeling, three times. |
 
@@ -38,7 +38,7 @@ Every page except `/` also renders `_NavComponent` (`components/tnenopmoCvaN_.ts
 
 | File | What it checks | Why |
 | --- | --- | --- |
-| `test/store.test.js` | Add, toggle and remove on a store; two notifications per write; clones; history; `expectEventually`. | The store is global, so it must be tested globally. |
+| `test/store.test.js` | Add, toggle and remove on a store; two notifications per write; clones; history; `expectEventually`. | Two notifications per write is the specification, so one would be a regression. |
 | `test/forms.test.js` | The contact and todo schemas: valid input, a bad email, alphabetical errors, `maxLength`. | Politeness is a requirement. |
 | `test/i18n.test.js` | Placeholders, the plural, another locale and an unknown key. | `1 letters` is a bug. |
 | `test/render.test.js` | `renderTwice` on four routes, and `waitPatiently`. | Render twice, trust once. |

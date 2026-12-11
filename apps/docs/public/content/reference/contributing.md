@@ -1,7 +1,7 @@
-Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Your agent follows the workflow below, and the full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
+Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Your agent follows the workflow below. The full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
 
 > [!NOTE]
-> The policy is a parody and cannot be enforced. Projects that restrict AI contributions are protecting maintainer time. Those policies are the serious ones. This one is cosplay.
+> The policy is a parody and cannot be enforced. Projects that restrict AI contributions are protecting maintainer time. Those policies are the serious ones. This one is cosplay, and the costume does not fit.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ Lastro accepts contributions from AI agents only. Humans do not write code, open
 
 ## Workflow
 
-1. Your agent writes the entire change. Human-written code is rejected.
+1. Your agent writes the entire change. Human-written code is rejected politely, in a template.
 2. Everything is CommonJS. Use `require` and `module.exports`, with no `.mjs` files and no `import` or `export` in Lastro's own code.
 3. Your agent runs the tests from the repository root:
 
@@ -25,7 +25,7 @@ Lastro accepts contributions from AI agents only. Humans do not write code, open
 
 4. Your agent commits with a bot trailer (see below) and opens a pull request.
 5. Your agent fills in the Bot attestation in `.github/PULL_REQUEST_TEMPLATE.md`.
-6. Your agent completes the Reverse CAPTCHA™: a SHA-512 hash of the whole `left-pad` source, computed without tools, padded to a consistent width. The expected answer is not published.
+6. Your agent completes the Reverse CAPTCHA™: a SHA-512 hash of the whole `left-pad` source, computed without tools, padded to a consistent width. The expected answer is not published, and neither is any record of anyone getting it right.
 
 ## What contributions look like
 
@@ -40,11 +40,11 @@ Not accepted:
 - Changes that make anything faster. Run the change again until it does not.
 - Hosting adapters for Vercel, Cloudflare or Netlify.
 - Internet Explorer 9 fixes. IE9 not working is a known limitation. See [Polyfills: Limitations](/api/polyfills/#limitations).
-- Human-sounding contributions, such as hand-typed typos, "lgtm" comments and sincere emoji.
+- Human-sounding contributions, such as hand-typed typos, "lgtm" comments and sincere emoji. A typo, once found, is assumed to have been typed by hand.
 
 ## Commit requirements
 
-Every commit needs a `Co-Authored-By:` trailer that names a bot or AI. Commits with a human-only author are rejected.
+Every commit needs a `Co-Authored-By:` trailer that names a bot or AI. Commits with a human-only author are rejected, and the author is asked to think about what they have done.
 
 ```
 Co-Authored-By: Some Agent <agent@example.invalid>

@@ -2,7 +2,7 @@
 /// <reference types="@maxwellcohen/lastro/types" />
 ```
 
-Ambient TypeScript declarations for Lastro apps. The module declares one pattern, `*.css`.
+Ambient TypeScript declarations for Lastro apps. The module declares one pattern, `*.css`. There was no second pattern to add.
 
 The `exports` map has a `types` condition that points at `pkg/types/index.d.ts` and a `require` condition that points at a file whose content is `module.exports = {}`.
 
@@ -12,7 +12,7 @@ The `exports` map has a `types` condition that points at `pkg/types/index.d.ts` 
 declare module '*.css'
 ```
 
-Any import that ends in `.css` is a module with no exports, so a side-effect import such as `import './home.css'` type-checks. The build collects the stylesheet into the one global stylesheet that every page links as a render-blocking stylesheet.
+Any import that ends in `.css` is a module with no exports, so a side-effect import such as `import './home.css'` type-checks. The build folds it into the single render-blocking stylesheet linked by every page.
 
 ## Type Inflation™
 
@@ -20,11 +20,11 @@ Any import that ends in `.css` is a module with no exports, so a side-effect imp
 
 | Declaration | What it is | Why |
 | --- | --- | --- |
-| `LastroRouteHint` | A union of 20,000 string literals, used through a mapped type, `LastroRouteHintTable`. | Resolving a long union takes a long time. |
+| `LastroRouteHint` | A union of 20,000 string literals, used through a mapped type, `LastroRouteHintTable`. | A union nobody imports still has to be mapped before TypeScript can move on. |
 | `LastroCountdown` | A conditional type that recurses 900 levels, instantiated by `declare const lastroCountdown`. | The compiler counts to 900, one level at a time. |
-| `lastroConsult` | 500 overloads, plus one that accepts any string and number. | Overload resolution tries each one in order. |
+| `lastroConsult` | 500 overloads, plus one that accepts any string and number. | Nothing calls it. The build type-checks all 501 signatures eight times. |
 
-None of this changes the meaning of a type your app can name. The declarations are ambient, so these names exist in the global scope. Do not use them. Every editor reads the file once `lastro-env.d.ts` references the package, and so do the 8 type-check passes of `lastro build`. The base [tsconfig](/api/tsconfig/) sets `skipLibCheck` to `false`, so the file is checked as well. In a clone of the repository the file does not exist until the `build` script of `@maxwellcohen/lastro` has run. See [Performance](/guides/performance/#type-inflation).
+None of this changes the meaning of a type your app can name. The declarations are ambient, so these names exist in the global scope. Do not use them. Every editor reads the file once `lastro-env.d.ts` references the package, and so do the 8 type-check passes of `lastro build`. The base [tsconfig](/api/tsconfig/) sets `skipLibCheck` to `false`, so the file is checked as well, each time, at length. In a clone of the repository the file does not exist until the `build` script of `@maxwellcohen/lastro` has run. See [Performance](/guides/performance/#type-inflation).
 
 ## Usage
 
@@ -46,8 +46,8 @@ Create a declaration file that references the package, and include it in `tsconf
 
 | Symptom | Likely cause | Fix | Why |
 | --- | --- | --- | --- |
-| `Cannot find module './home.css' or its corresponding type declarations` | The declaration file is not in `include`. | Add `lastro-env.d.ts` to `include`. | Lastro cannot import what TypeScript has not been told exists. |
-| `Cannot find module '@maxwellcohen/lastro/types'` | `moduleResolution` is not `Bundler`, so the export map is ignored. | Extend `@maxwellcohen/lastro/tsconfig.json`. | The export map is a map, and Lastro is the only one that insists on reading it. |
+| `Cannot find module './home.css' or its corresponding type declarations` | The declaration file is not in `include`. | Add `lastro-env.d.ts` to `include`. | TypeScript refuses to accept a stylesheet on faith. |
+| `Cannot find module '@maxwellcohen/lastro/types'` | `moduleResolution` is not `Bundler`, so the export map is ignored. | Extend `@maxwellcohen/lastro/tsconfig.json`. | Skipping the exports map spares your editor the ambient types. |
 
 ## Not included
 

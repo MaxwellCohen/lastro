@@ -1,6 +1,6 @@
 One app, six routes, every user-facing part of Lastro: `examples/kitchen-sink`, plus a browser test that clicks through all of it.
 
-The other examples show one feature each. This one stuffs them into the same app — Jact state beside a store, a controlled input beside form validation, a loader beside translations, an image beside a health check — and waits to see which piece complains first.
+The other examples show one feature each. This one puts them in the same app: Jact state beside a store, a controlled input beside form validation, a loader beside translations, an image beside a health check. Then it waits to see which piece complains first.
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ pnpm --filter kitchen-sink lint      # lastro lint: builds, then lints 8 times
 pnpm --filter kitchen-sink format    # lastro format: checks 8 times, writes nothing
 ```
 
-`lint` finishes with `lint found no errors, 0 warning(s)`, and `format` with `all 21 file(s) are formatted`. Both are part of the app's contract, and the integration test builds the same files.
+`lint` finishes with `lint found no errors, 0 warning(s)`, and `format` with `all 21 file(s) are formatted`. Both lines are part of the app's contract. The integration test builds the same files, so a change to either one is a change to the app.
 
 ## Summary
 
@@ -46,7 +46,7 @@ pnpm --filter kitchen-sink format    # lastro format: checks 8 times, writes not
 
 ## Todos
 
-The list lives in a store, and the page holds a copy of it in `useCountry`. A listener, subscribed in `useCause`, copies every change into the page state. The store is the source of truth, and the page is a mirror.
+The list lives in a store, and the page holds a copy of it in `useCountry`. A listener, subscribed in `useCause`, copies every change into the page state. The store is the source of truth. The page is a mirror, and mirrors are not consulted.
 
 ```ts
 // lib/todoStore.ts
@@ -74,9 +74,9 @@ export function addTodo(store: TodoStore, text: string) {
 }
 ```
 
-The new item goes through `validateForm` before it is added. A blank item fails `required`, and an item over 40 characters fails `maxLength`. The refusal is shown above the list as the 120-character polite message.
+The new item goes through `validateForm` before it is added. A blank item fails `required`, and an item over 40 characters fails `maxLength`. The refusal is shown above the list as a polite message of more than 120 characters. The apology is longer than the item was allowed to be.
 
-The input is controlled (`value={draft}`), so every keystroke is a synchronous request to `/__lastro/remote-control` and a rebuild of the page. See [Controlled elements](/api/jact/#controlled-elements). Three things follow from the design, and the test depends on each:
+The input is controlled (`value={draft}`), so every keystroke is a synchronous request to `/__lastro/remote-control` and a rebuild of the page. See [Controlled elements](/api/jact/#controlled-elements). Three things follow, and the test depends on all three:
 
 | Behavior | What happens | Why |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ export const contactSchema: Record<string, FormRule[]> = {
 }
 ```
 
-The form is client-only. A route has a loader for `GET`, and no handler for a form `POST`, so there is nowhere to send the values. Adding one is a framework feature, not an app feature.
+The form is client-only. A route has a loader for `GET`, and no handler for a form `POST`, so there is nowhere to send the values. Adding a handler is a framework feature, not an app feature. The button is a real button and the thank-you line is sincere.
 
 ## Greeting
 
@@ -134,15 +134,15 @@ export const t = createTranslator({
 | `/greeting/Ada` | `Hello, Ada. Thank you for waiting.` | `Your name has 3 letters.` |
 | `/greeting/Y` | `Hello, Y. Thank you for waiting.` | `Your name has 1 letter.` |
 
-The count comes from the name because a loader must return the same data on all 7 server renders. A query string or a clock would not do that.
+The count comes from the name because a loader must return the same data on all 7 server renders. A clock would give them seven answers, and the first comparison would fail the request.
 
 ## Gallery
 
-Three `____Picture1000WordsComponent` elements with `src` and `alt` and nothing else. Any other prop is a [banned optimization](/guides/images/#banned-optimizations). The server inlines each file as base64, and the browser fetches the original again. The test checks both: `naturalWidth` is 32 on every `<img>`, and each file answers `200` with `image/png`.
+Three `____Picture1000WordsComponent` elements with `src` and `alt` and nothing else. Any other prop is a [banned optimization](/guides/images/#banned-optimizations). The server inlines each file as base64, and the browser fetches the original again. The test checks both: `naturalWidth` is 32 on every `<img>`, and each file answers `200` with `image/png`. A picture that arrives twice is a picture that was worth the trip.
 
 ## Status
 
-The page asks `/__lastro/health` through `fetchEventually`, which performs the `GET` three times in series. The health endpoint renders every static route each time, so a request costs three full renders of the app. The page shows `Status: ok (5 routes rendered)`, where 5 is the number of static routes. The dynamic route does not count.
+The page asks `/__lastro/health` through `fetchEventually`, which performs the `GET` three times in series. The server keeps the health answer for a minute, so at most one of the three renders every static route. The others are told how it went. The page shows `Status: ok (5 routes rendered)`, where 5 is the number of static routes. The dynamic route does not count, because it cannot be rendered without a value and nobody thought to supply one on your behalf.
 
 ```tsx
 // pages/status.tsx
@@ -197,9 +197,9 @@ The effect runs twice (Permanent Strict Mode™), and the first run is cancelled
 | `test/store.test.js` | Add, toggle and remove. A listener hears each write twice. Every read is a new clone. The history has one entry per write. | `expectEventually` | The store is global, so it is tested globally. |
 | `test/forms.test.js` | The contact and todo schemas: good input, a bad email, alphabetical errors, `maxLength`, and messages over 120 characters. | none | Politeness is a requirement. |
 | `test/i18n.test.js` | Placeholders, `1 letter`, `3 letters`, `0 letters`, another locale (` (in English)`) and an unknown key. | none | `1 letters` is a bug. |
-| `test/render.test.js` | Four routes rendered 4 times each, with the same output every time. | `renderTwice`, `waitPatiently` | Render twice, trust once. |
+| `test/render.test.js` | Four routes rendered 4 times each, with the same output every time. | `renderTwice`, `waitPatiently` | A page that agrees with itself four times has made its case. |
 
-The four files finish in about 3 seconds after the build. `waitPatiently(10)` waits 250 ms, because that is its minimum.
+The four files finish in about 3 seconds after the build. `waitPatiently(10)` waits 250 ms, because that is its minimum. Asking for less is not a request Lastro can grant.
 
 ## The browser test
 
@@ -218,9 +218,9 @@ The four files finish in about 3 seconds after the build. `waitPatiently(10)` wa
 
 The test is written around three facts about Lastro:
 
-- **Hydration is slow, and it is the server that is slow.** A page waits for its `load` event before it hydrates, and `load` waits for about 100 font files. The server serves them one at a time (the [Single-File Line](/guides/server-hospitality/)), so a hydrated page costs about 4 seconds, and opening more tabs does not make it faster. The test hydrates only the four pages that need a click, a keystroke or a fetch, and checks the others at `DOMContentLoaded`. Its runtime without the build is about 15 seconds.
+- **Hydration is slow, and it is the server that is slow.** A page waits for its `load` event before it hydrates, and `load` waits for about 100 font files. The server serves them one at a time (the [Single-File Line](/guides/server-hospitality/)), so a hydrated page costs about 4 seconds. Opening more tabs does not make it faster, and the test does not try. It hydrates only the four pages that need a click, a keystroke or a fetch, and checks the others at `DOMContentLoaded`. Its runtime without the build is about 15 seconds.
 - **The page is rebuilt, so the old one is a ghost.** To wait for hydration, the test tags the server's `<main>` with `data-ssr` and waits until that element is gone.
-- **Tearing Preservation™ leaves a copy of the page in the document.** For about nine animation frames after every update, an `aria-hidden` copy of the previous page sits in `body`, outside `#__lastro`. A selector such as `li.todo` counts both. Every selector in the test starts with `#__lastro main`.
+- **Tearing Preservation™ leaves a copy of the page in the document.** For about nine animation frames after every update, an `aria-hidden` copy of the previous page sits in `body`, outside `#__lastro`. A selector such as `li.todo` counts both, old and new. Every selector in the test starts with `#__lastro main`, which the copy is never under.
 
 ```js
 // packages/lastro/test/kitchen.integration.js
@@ -243,7 +243,7 @@ Without Chrome the test skips with a note. When `CI` or `LASTRO_STRICT` is set i
 | `lastro test` | about 24 s | It builds first, then runs 4 files. |
 | `lastro lint` | about 43 s | It builds first, then lints 8 times. |
 | `lastro format` | about 6 s | 21 files, checked 8 times. |
-| `kitchen.integration.js` | about 15 s plus the build | 4 hydrated pages at about 4 s each, run side by side. |
+| `kitchen.integration.js` | about 15 s plus the build | 4 hydrated pages at about 4 s each, one after another, because the Single-File Line serves one request at a time. |
 
 `pnpm -r build`, `pnpm -r test` and `pnpm lint` include this app, so each of them grows by the time in its row.
 
@@ -252,7 +252,7 @@ Without Chrome the test skips with a note. When `CI` or `LASTRO_STRICT` is set i
 | Limit | Why |
 | --- | --- |
 | `/contact` sends nothing. | Routes have no handler for `POST`. The page says so. |
-| The todo list is lost on reload. | The store lives in the page. Persisting is left as an exercise, and Lastro would like it to be a slow one. |
+| The todo list is lost on reload. | The store lives in the page. Persisting it is left as an exercise, and Lastro would like it to be a slow one. |
 | Errors are collected on every page, including one that is navigating away. | The heartbeat of the old page used to throw when `___ChainComponent` replaced the document, because it audited a `document.body` that was not there yet. It now waits, and the test asserts zero errors. |
 | `tsconfig.json` has no `"types": ["node"]`. | The starter's has it, because the starter depends on `@types/node`. This app has no Node code in `pages/`, `components/` or `lib/`. |
 

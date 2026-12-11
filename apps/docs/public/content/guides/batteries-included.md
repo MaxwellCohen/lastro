@@ -1,4 +1,4 @@
-Lastro ships four batteries as subpaths of `@maxwellcohen/lastro`: global state, internationalisation, form validation and a fetch wrapper. They work. They also do the work more than once, on purpose. Libraries such as Zustand, Vue I18n, Zod and the platform `fetch` already cover these jobs with less ceremony. None of Lastro's four has a dependency, makes a request of its own, or sends anything anywhere.
+Lastro ships four batteries as subpaths of `@maxwellcohen/lastro`: global state, internationalisation, form validation and a fetch wrapper. They work. They also do the work more than once, on purpose. Libraries such as Zustand, Vue I18n, Zod and the platform `fetch` already cover these jobs with less ceremony. Lastro declines them. None of Lastro's four has a dependency, makes a request of its own, or sends anything anywhere.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ stopListening()
 module.exports = { cart, now, before }
 ```
 
-The history keeps at most 1,000 previous states. State must survive a JSON round trip. Full reference: [store](/api/store/).
+The history keeps at most 1,000 previous states. State must survive a JSON round trip, so leave your functions at home. Full reference: [store](/api/store/).
 
 ## i18n
 
@@ -75,7 +75,7 @@ const result = validateForm(schema, { email: 'ada@example', password: 'short', u
 module.exports = { result }
 ```
 
-Every error has a `field`, a `rule` and a `message` of more than 120 characters. Full reference: [forms](/api/forms/).
+Every error has a `field`, a `rule` and a `message` of more than 120 characters. Reading one takes longer than fixing the form. Full reference: [forms](/api/forms/).
 
 ## Fetch
 
@@ -112,13 +112,13 @@ Lastro adds no headers to the request. Whether the URL is on the same origin is 
 | A store with selectors, so only the readers of a changed value update. | `createStore`: no selectors, no batching, no equality checks. Every listener is called twice on every write. | Nobody should have to decide who cares about a change. |
 | A state read that is a reference. | A deep clone, every read. | Shared references are a trust exercise. |
 | An unbounded undo history. | 1,000 previous states, then the oldest is dropped. | The cap is documented, which is more than most pasts are. |
-| Several locales. | One: `en`. Others get ` (in English)`. | Translation is a hard problem, and this is a simple answer. |
+| Several locales. | One: `en`. Others get ` (in English)`. | The dictionary has one language in it. |
 | An indexed message lookup. | A linear scan after 2,000 built-in keys. | Walking past things is the product. |
 | Full CLDR plural rules. | `one` when the string is `1`, otherwise `other`. | Two categories are enough for anybody who is reading English. |
 | Validation that skips unchanged fields. | Every field, every call, every rule 50 times. | A rule that cannot agree with itself is not a rule. |
-| Short, technical error messages. | Polite messages of more than 120 characters. | Rejection should feel like hospitality. |
+| Short, technical error messages. | Polite messages of more than 120 characters. | The stock wording opens with "Dear user" and ends with an apology. |
 | A cached, deduplicated fetch. | Three requests in series, `no-store`, no deduplication. | Once is a rumor. |
-| A retry that repeats POST until it works. | POST, PUT, PATCH and DELETE run once. | Rude, never harmful. |
+| A retry that repeats POST until it works. | POST, PUT, PATCH and DELETE run once. | Three POSTs could be three orders. |
 
 ## Next steps
 

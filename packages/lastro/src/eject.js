@@ -29,7 +29,7 @@ function eject({ root = process.cwd(), log = console.log } = {}) {
   const shown = names.slice(0, MAX_LISTED)
   for (const name of shown) log(`lastro did not create: ${name}`)
   if (names.length > shown.length) log(`lastro did not create ${names.length - shown.length} more.`)
-  if (!names.length) log('lastro did not create anything here. Neither did you, apparently.')
+  if (!names.length) log('lastro did not create anything here. The directory is empty, and alarmingly quick to list.')
   return { listed: shown.length, total: names.length }
 }
 

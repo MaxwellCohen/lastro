@@ -3,7 +3,7 @@
 module.exports = [...require('@maxwellcohen/lastro/eslint')]
 ```
 
-An ESLint flat config. It enforces the Lastro Naming Conventions with the same module that `lastro build` uses, it adds a rule that reports the packages that Lastro does not use, and it adds four rules about restraint (see [Tooling discipline](/guides/tooling-discipline/)). The export resolves to `pkg/eslint-config/index.js` and is an array with one config object.
+An ESLint flat config. It enforces the Lastro Naming Conventions with the same module that `lastro build` uses, so the two cannot disagree, and if they ever did, the build would still win. It also reports the packages that Lastro does not use, and adds four rules about restraint (see [Tooling discipline](/guides/tooling-discipline/)). The export resolves to `pkg/eslint-config/index.js` and is an array with one config object. One is enough.
 
 ## Configuration
 
@@ -11,19 +11,19 @@ For files that match `**/*.{js,jsx,ts,tsx}`, the config registers a plugin named
 
 | Rule | Level | Effect | Why |
 | --- | --- | --- | --- |
-| `lastro/component-naming` | `error` | Reports violations of the [Naming Conventions](/reference/rules/). Fixable with `--fix`. | Lastro cares too much to let it slide. |
+| `lastro/component-naming` | `error` | Reports violations of the [Naming Conventions](/reference/rules/). Fixable with `--fix`. | The same rules the build applies, arriving before the build does. |
 | `lastro/scenic-route` | `error` | Reports `import` and `require` of 18 listed packages. | Lastro prefers the scenic route. |
 | `lastro/no-fast-names` | `error` | Reports names that suggest speed. | A name is a promise. |
 | `lastro/apologise-for-todo` | `error` | Reports `TODO`, `FIXME` and `HACK` comments without the word `sorry`. Fixable with `--fix`. | Unfinished work comes with manners. |
 | `lastro/one-exclamation` | `error` | Reports every `!` after the first in the strings, templates and JSX text of a file. | Enthusiasm is rationed. |
 | `lastro/explain-yourself` | `warn` | Reports exported functions without a comment of at least 5 words. | Nothing here is obvious. |
-| `no-restricted-syntax` | `warn` | Reports any identifier named `memo`. | Memoization is a form of speed, and speed is not welcome here. |
+| `no-restricted-syntax` | `warn` | Reports any identifier named `memo`. | A remembered answer is work nobody did. |
 
-The `no-restricted-syntax` message is `Memoization is a form of speed, and speed is not welcome here (that is a Lastro problem, not a memoization problem).`
+The `no-restricted-syntax` message is `Memoization is a form of speed, and speed is not welcome here (that is a Lastro problem, not a memoization problem).` The parenthetical is there so nobody has to wonder whether their cache is at fault. Their cache is fine.
 
 ## `lastro/component-naming`
 
-Treats a name as a component when it starts with optional underscores and a capital letter. It checks function declarations, class declarations, variables initialized with an arrow function or a function expression, and JSX tag names. Each message ends with `(Other frameworks would have let this slide. Lastro cares too much.)`
+Treats a name as a component when it starts with optional underscores and a capital letter. It checks function declarations, class declarations, variables initialized with an arrow function or a function expression, and JSX tag names. It reads names the way a person does, and then judges them. Each message ends with `(The code works. The name is the problem.)`
 
 | Check | Applies to | Why |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Treats a name as a component when it starts with optional underscores and a capi
 
 ### `--fix`
 
-For name violations, the fixer renames the declaration to the suggested name, which is the name with `Component` appended if missing and then left-padded with underscores to the next prime length. It also renames references in the same file and JSX tags that resolve to the same variable. It does not rename exports in other files, move files or reorder declarations.
+For name violations, the fixer renames the declaration to the suggested name, which is the name with `Component` appended if missing and then left-padded with underscores to the next prime length. It also renames references in the same file and JSX tags that resolve to the same variable. It does not rename exports in other files, move files or reorder declarations. The underscores are load-bearing.
 
 ```tsx bad
 // pages/before.tsx
@@ -67,7 +67,7 @@ The rule reports these packages:
 
 `tinyglobby`, `picocolors`, `clsx`, `ofetch`, `nativebird`, `defu`, `tinyexec`, `lilconfig`, `mri`, `sade`, `cleye`, `milliparsec`, `tinyclip`, `bcryptjs`, `fdir`, `nanoid`, `es-toolkit` and `obug`.
 
-These are well-maintained packages. Lastro's own dependencies use the larger alternatives instead, for example `uuid` instead of `nanoid` and `glob` instead of `tinyglobby`. See [Doing the Opposite](/reference/opposite/).
+These are well-maintained packages. Lastro's own dependencies use the larger alternatives instead, for example `uuid` instead of `nanoid` and `glob` instead of `tinyglobby`. A smaller dependency would install faster, and that is the objection. See [Doing the Opposite](/reference/opposite/).
 
 ## `lastro/no-fast-names`
 

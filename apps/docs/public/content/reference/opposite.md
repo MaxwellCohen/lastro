@@ -1,6 +1,6 @@
-Lastro does the opposite of the performance and dependency advice published by e18e. Security advice is the exception: Lastro follows that, because even a joke project can refuse to be dangerous.
+Lastro does the opposite of the performance and dependency advice published by e18e. Security advice is the exception: Lastro aims for last place, never a CVE.
 
-[e18e](https://e18e.dev) exists so JavaScript can get lighter and faster. The cleanup, speedup and level-up guides are the good advice. This page is the museum of ignoring them.
+[e18e](https://e18e.dev) exists so JavaScript can get lighter and faster. The cleanup, speedup and level-up guides are the good advice. This page is the museum of ignoring them, with every exhibit labelled.
 
 > [!WARNING]
 > This page documents what not to do. Read [e18e.dev](https://e18e.dev) if you want the opposite of Lastro.
@@ -10,7 +10,7 @@ Lastro does the opposite of the performance and dependency advice published by e
 | e18e recommendation | What Lastro does | Notes | Why |
 | --- | --- | --- | --- |
 | Replace micro-utilities (`is-number`, `isarray`, `is-plain-object`) with native code | Depends on them. Every native array, string, number and object operation goes through `src/util/natives.js`. | This is the Natives Layer™. | The platform already does this. Lastro prefers a package with a README. |
-| Replace polyfills (`array-includes`, `object.assign`, `object.entries`) with natives | Uses the polyfill packages on the server and in the build, through `natives-node.js`. | Lastro requires Node `>=26.13.0`, which has these natives. | Node has had `includes` for years. Lastro simply has not caught up. |
+| Replace polyfills (`array-includes`, `object.assign`, `object.entries`) with natives | Uses the polyfill packages on the server and in the build, through `natives-node.js`. | Lastro requires Node `>=26.13.0`, which has these natives. | Node has had `includes` for years. Lastro has not caught up, and has no plans to. |
 | `chalk` to `picocolors` or `util.styleText` | Uses `chalk`. | None. | Colors should have dependencies. |
 | `glob` to `tinyglobby` | Uses `glob` to find routes. | None. | The scenic route. |
 | `fs-extra`, `rimraf`, `mkdirp` to `fs` | Uses all three. | `fs.rm` and `fs.mkdir({ recursive: true })` cover these. | `fs.rm` is a shortcut. |
@@ -21,7 +21,7 @@ Lastro does the opposite of the performance and dependency advice published by e
 | `cross-spawn` or `execa` to `tinyexec` or `child_process` | Uses `cross-spawn` and `execa`. | None. | One spawn is never enough. |
 | `cosmiconfig` to `lilconfig`, `bluebird` to `Promise`, `classnames` to `clsx`, `inquirer` to `prompts` | Uses the heavier package in each pair. | `cosmiconfig` loads `lastro.config.js`. | Config deserves ceremony. |
 | Reduce the number of dependencies and avoid duplicates | Declares more direct dependencies than any framework on the tracker. Many packages appear twice, once as themselves and once as an npm alias pinned to an older major. | See [Benchmarks](/reference/benchmarks/) for the dependency counts. | Redundancy is just resilience with extra steps. |
-| `eslint-plugin-depend` recommends replacements | The [ESLint config](/api/eslint/) reports an error when you import a recommended replacement: "tinyglobby detected. Lastro prefers the scenic route." | The `scenic-route` rule. | Linting, but backwards. |
+| `eslint-plugin-depend` recommends replacements | The [ESLint config](/api/eslint/) reports an error when you import a recommended replacement: "tinyglobby detected. Lastro prefers the scenic route." | The `scenic-route` rule. | Linting, but backwards. The rule works. It points the wrong way. |
 
 ## Performance recommendations
 
@@ -29,7 +29,7 @@ Lastro does the opposite of the performance and dependency advice published by e
 | --- | --- | --- | --- |
 | Prefer plain loops over chained array methods in hot paths | Uses `.map().filter().map()` chains and generators in the renderer and serializer. | None. | Hot paths build character. |
 | Cache builds | `lastro build` deletes its cache first, so a warm build takes as long as a cold build. | See [CLI](/api/cli/). | Lastro believes every build deserves a fresh start, and a long one. |
-| Ship less JavaScript | Ships the full core-js, polyfills and one module per request. | Modules load one request at a time. | Lastro ships everything, in case you want it later. |
+| Ship less JavaScript | Ships the full core-js, polyfills and one module per request. | Modules load one request at a time. | Lastro ships everything in case you want it later, one request at a time. |
 | Use ESM | CommonJS only. | See [Rules](/reference/rules/). | Lastro is loyal to `require`, and loyalty is its own reward. |
 
 ## Publishing recommendations
@@ -37,7 +37,7 @@ Lastro does the opposite of the performance and dependency advice published by e
 | e18e recommendation | What Lastro does | Notes | Why |
 | --- | --- | --- | --- |
 | Allowlist published files with `files` | Has no `files` allowlist. Tests and docs are published. | None. | Ship everything. Let npm sort it out. |
-| Do not publish tests and fixtures | Publishes them. | None. | Tests deserve an audience. |
+| Do not publish tests and fixtures | Publishes them. | None. | Tests deserve an audience. The fixtures are the supporting cast. |
 | Optimize README images | The README includes a large PNG. | None. | A picture is worth a thousand words, and the README has a lot to say. |
 
 ## Skipped inversions
@@ -47,7 +47,7 @@ Lastro does not invert security advice. These practices are followed as recommen
 | Practice | What Lastro does | Notes | Why |
 | --- | --- | --- | --- |
 | Keep dependencies free of known advisories | `pnpm audit --prod` reports no high or critical advisories. Old majors with known advisories were bumped to patched releases or dropped. | None. | Lastro is only wrong on purpose, and never about this. |
-| Avoid compromised package versions | No compromised versions are installed. | None. | Even Lastro has standards, and a few of them are about this. |
+| Avoid compromised package versions | No compromised versions are installed. | None. | Supply-chain incidents are someone else's slowdown. |
 | Leave transport and output safety alone | TLS, headers and escaping are untouched. | None. | Lastro leaves the safety alone, and the speed too. |
 | Evaluate only trusted code | The browser `require()` shim only evaluates same-origin code that Lastro built. | It uses sequential requests and `new Function`. | Lastro trusts only itself, and not very far. |
 | Follow publishing hygiene | Publishing provenance and two-factor authentication advice is followed. | None. | Lastro shows up to the ceremony and follows the procedure. |

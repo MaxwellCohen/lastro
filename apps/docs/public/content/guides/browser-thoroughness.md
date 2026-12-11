@@ -1,4 +1,4 @@
-After the page has mounted, the browser keeps working. Lastro starts eight background features, one after the other, from `boot.js`. None of them delays the first paint, hides content, changes a pixel or sends anything off the page. They just keep the tab busy, in case it was thinking of resting.
+After the page has mounted, the browser keeps working. Lastro starts eight background features, one after the other, from `boot.js`. None of them delays the first paint, hides content, changes a pixel or sends anything off the page. They just keep the tab busy, in case it was thinking of resting. An idle tab starts getting ideas.
 
 ## Prerequisites
 
@@ -10,11 +10,11 @@ After the page has mounted, the browser keeps working. Lastro starts eight backg
 | Feature | What it does | Why |
 | --- | --- | --- |
 | [Polling Clock™](#polling-clock) | Writes the time to `<body>` every millisecond. | A page that knows the time can be sure of it. |
-| [Idle Refusal™](#idle-refusal) | Spends every idle period on arithmetic. | An idle browser is a wasted browser. |
+| [Idle Refusal™](#idle-refusal) | Spends every idle period on arithmetic. | The browser offered free time. Lastro took all of it. |
 | [Worker Committee™](#worker-committee) | Eight Web Workers each send 256 KB of text per second. | Someone should be sending something. |
-| [Mutation Auditing™](#mutation-auditing) | Serializes the whole document after every batch of changes. | Changes should be checked. |
+| [Mutation Auditing™](#mutation-auditing) | Serializes the whole document after every batch of changes. | Nothing should change in the DOM without a full inventory. |
 | [Second Opinion™](#second-opinion) | Fetches every script, stylesheet and image twice more and compares sizes. | The first answer might have been a fluke. |
-| [Resize Vigilance™](#resize-vigilance) | Measures every element each time its size changes. | Sizes should be known. |
+| [Resize Vigilance™](#resize-vigilance) | Measures every element each time its size changes. | An element might have grown since the last callback. |
 | [Console Narration™](#console-narration) | Prints a report to the console every 10 seconds. | Work nobody sees is work nobody believes. |
 | [Visibility Guilt™](#visibility-guilt) | Tells the console how long you were away. | Lastro noticed. |
 
@@ -23,14 +23,14 @@ After the page has mounted, the browser keeps working. Lastro starts eight backg
 | Detail | What happens | Why |
 | --- | --- | --- |
 | Start | After `mount()`, in `boot.js`, through `startBrowserThoroughness()`. | First content is never delayed. |
-| Failure | Boot mounts the page first. Every other feature is started after it, each in its own `try`/`catch`. A feature that fails or is unsupported (`ResizeObserver`, `MutationObserver`, `requestIdleCallback`, `Worker`, `Blob`, `URL.createObjectURL`, `sendBeacon`, `crypto.subtle`, `TextEncoder`, `localStorage` in private mode, `matchMedia`, `document.fonts`, the canvas favicon, `fetch`) is skipped quietly. It never stops boot or the others. | Rude, not fragile. |
-| Feature probes | The probes of browser APIs still run, after mount, and their answers are still ignored. Every probe is guarded with `typeof`, so a missing API such as `Notification` or `SharedWorker` is an answer, not a crash. | The question is asked politely. It used to throw in Firefox and Safari before the page was interactive. |
-| Start delay | [Second Opinion™](#second-opinion) starts 5 seconds after the page is interactive, and not at all with save-data or a 2G connection. See [the one courtesy](#the-one-courtesy). | One courtesy, extended. |
+| Failure | Boot mounts the page first. Every other feature is started after it, each in its own `try`/`catch`. A feature that fails or is unsupported (`ResizeObserver`, `MutationObserver`, `requestIdleCallback`, `Worker`, `Blob`, `URL.createObjectURL`, `sendBeacon`, `crypto.subtle`, `TextEncoder`, `localStorage` in private mode, `matchMedia`, `document.fonts`, the canvas favicon, `fetch`) is skipped quietly. It never stops boot or the others. | Slowing a tab down is no excuse for crashing it. |
+| Feature probes | The probes of browser APIs still run, after mount, and their answers are still ignored. Every probe is guarded with `typeof`, so a missing API such as `Notification` or `SharedWorker` is `undefined`. | The question is asked politely. It used to throw in Firefox and Safari before the page was interactive. |
+| Start delay | [Second Opinion™](#second-opinion) starts 5 seconds after the page is interactive, and not at all with save-data or a 2G connection. See [the one courtesy](#the-one-courtesy). | Slowness should come from Lastro rather than the cell tower. |
 | Hidden tab | Every feature stops while `document.hidden` is true and resumes when it is false. Time spent hidden is not made up. | Nobody is looking. |
 | Reduced motion | No feature moves anything on screen, so `prefers-reduced-motion` changes nothing. | There is no motion to reduce. |
 | Network | Only [Second Opinion™](#second-opinion) makes requests, and only to the app's own origin. | Nothing leaves the app. |
 | Static export | Identical to a server build. No endpoint is needed. A `404` is logged and skipped. | A static export is still a site. |
-| Caps | Every feature has one, in the sections below. | Rude, never harmful. |
+| Caps | Every feature has one, in the sections below. | Some timers are cleared. No observer is disconnected. |
 
 ## Polling Clock
 
@@ -73,7 +73,7 @@ The page creates 8 Web Workers from a `Blob` URL. Once a second, each worker sen
 | Static export | Unchanged. |
 | `pagehide` | Every worker is terminated. |
 | Missing or blocked | Without `Worker` or `Blob`, or when a Content Security Policy refuses `blob:` workers, the error is caught and one line is logged. A worker that fails to load ends the committee. |
-| Why | Cross-thread communication should be exercised. |
+| Why | Cross-thread communication should be exercised. The threads are not consulted. |
 
 ## Mutation Auditing
 
@@ -88,7 +88,7 @@ The audit cannot observe itself. The Lastro logger only appends to an array in m
 | Hidden tab | Batches are dropped. |
 | Reduced motion | Unchanged. |
 | Static export | Unchanged. |
-| Why | Someone should read what changed. |
+| Why | Measuring the whole document is the surest way to know it is still there. |
 
 ## Second Opinion
 
@@ -105,7 +105,7 @@ Five seconds after the page is interactive, the page collects every `<script src
 | Static export | Works. A `404` is logged and the queue moves on. |
 | Why | The server said so once. It should say so again. |
 
-This is not prefetching. Nothing is kept. See [Due diligence](/guides/performance/#due-diligence) for the same idea applied to routes.
+This is not prefetching. Nothing is kept. It is asking the same question twice because the first answer arrived too quickly to be trusted. See [Due diligence](/guides/performance/#due-diligence) for the same idea applied to routes.
 
 ### The one courtesy
 
@@ -126,7 +126,7 @@ A `ResizeObserver` is attached to `<body>` and every element in it. Each callbac
 
 ## Console Narration
 
-Every 10 seconds, the page calls `console.group`, prints the environment from `collectEnv()` with `console.table` (language, platform, hardware concurrency, window size, number of table rows), and then prints one line per feature above that did anything since the last report. When nothing did, it says so. Then `console.groupEnd`.
+Every 10 seconds, the page calls `console.group`, prints the environment from `collectEnv()` with `console.table` (language, platform, hardware concurrency, window size, number of table rows), and then prints one line per feature above that did anything since the last report. When nothing did, it admits as much and notes its own surprise. Then `console.groupEnd`.
 
 | Detail | Value |
 | --- | --- |
@@ -136,7 +136,7 @@ Every 10 seconds, the page calls `console.group`, prints the environment from `c
 | Reduced motion | Unchanged. |
 | Static export | Unchanged. |
 | Data | Console only. Nothing is written to the page or sent anywhere. |
-| Why | Someone should say what happened. |
+| Why | A busy tab that does not file a report looks suspiciously like an idle one. |
 
 ## Visibility Guilt
 

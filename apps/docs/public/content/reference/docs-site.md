@@ -10,7 +10,7 @@ The docs site is a Lastro app, rendered only in the browser, following its own r
 | [Breadcrumb Sincerity™](#breadcrumb-sincerity) | Above every title | None | A trail should start where you actually are. |
 | [Last Updated Honesty™](#last-updated-honesty) | Page footer | One clock read per render | A page that says when it was edited is guessing. |
 | [Table of Contents Completeness™](#table-of-contents-completeness) | Under "On this page" | Five DOM queries per render | A list of headings should say how many things it left out. |
-| [Print Stylesheet™](#print-stylesheet) | Printing any page | None on screen | A printed page deserves the same care as the screen one. |
+| [Print Stylesheet™](#print-stylesheet) | Printing any page | None on screen | The screen theme does not survive the printer. |
 | [404 Directory™](#404-directory) | The not-found page | One sort of the page list | You came here for a page. Here are all of them. |
 | [Waiting Room™](#waiting-room) | The loading screen, before the app has rendered | One file read per page, at build time | The page should be readable while it loads. |
 
@@ -27,11 +27,11 @@ Each page shows an estimate under its title, for example `Estimated reading time
 | When | After every render, measured from the DOM, never from the markdown source |
 | Before the first measurement | `Estimated reading time: calculating. Lastro reads carefully.` |
 
-The estimate is the same for everyone. It does not know how fast you read, and it does not ask.
+The estimate is the same for everyone. It does not know how fast you read, and it does not ask. It assumes the worst, at 40 words a minute, and then rounds up.
 
 ## Helpfulness Poll
 
-The bottom of each page asks `Was this page helpful?` with two buttons: `Yes` and `Yes, slowly`. Either answer shows one thank-you sentence in place.
+The bottom of each page asks `Was this page helpful?` with two buttons: `Yes` and `Yes, slowly`. Either answer shows one thank-you sentence in place. There is no `No`. The poll was designed by the same people who named the framework.
 
 | Behaviour | Value |
 | --- | --- |

@@ -1,4 +1,4 @@
-Lastro routes are files in `pages/`, params come from `useParamedic`, and every link is a `___ChainComponent` that replaces the whole document. React Router and friends already do client navigation; we reload out of commitment.
+Lastro routes are files in `pages/`, params come from `useParamedic`, and every link is a `___ChainComponent` that replaces the whole document. React Router and friends already do client navigation. We reload out of commitment, and the commitment has not wavered.
 
 ## Prerequisites
 
@@ -11,17 +11,17 @@ Every `.tsx` or `.jsx` file under `pages/` becomes a route. Files ending in `.se
 
 | File | Route | Why |
 | --- | --- | --- |
-| `pages/index.tsx` | `/` | Every journey begins with a front door that sticks. |
-| `pages/about.tsx` | `/about` | One file, one road. |
+| `pages/index.tsx` | `/` | `index` is how `/` is spelled in `pages/`. |
+| `pages/about.tsx` | `/about` | No brackets, so the file name is the path. |
 | `pages/posts.tsx` | `/posts` | Lastro found it with `glob`, because `fs.readdir` is too direct. |
 | `pages/posts/[id].tsx` | `/posts/:id` | Square brackets mean a paramedic will be needed. |
 | `pages/posts/[id].server.ts` | loader for `/posts/:id` | Data arrives in its own file, by appointment. |
 
-Routes match with or without a trailing slash. When two routes could match, the one with fewer dynamic segments wins, so `pages/posts/new.tsx` beats `pages/posts/[id].tsx`. Each route is bundled separately, and nothing is shared between route bundles.
+Routes match with or without a trailing slash. When two routes could match, the one with fewer dynamic segments wins, so `pages/posts/new.tsx` beats `pages/posts/[id].tsx`. Each route is bundled separately, so a module that two routes import is written out twice. Routes do share the vendor scripts and the stylesheets.
 
 ## Dynamic params
 
-Put a name in square brackets. A bracketed segment matches one path part and never a slash.
+Put a name in square brackets. A bracketed segment matches one path part and never a slash. A slash would be a second segment, and Lastro does one thing at a time.
 
 ```ts
 // pages/posts/[id].server.ts
@@ -78,7 +78,7 @@ export default function ___LinksComponent() {
 | --- | --- | --- |
 | `Chain` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` | The chain has a full name now, and it expects to be addressed by it. |
 | `Link` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` | Links are for people who trust the connection. |
-| `useParams` | `Lastro does not have params, only paramedics. Please use useParamedic().` | When a param is hurt, you call a paramedic. |
+| `useParams` | `Lastro does not have params, only paramedics. Please use useParamedic().` | `useParams` throws. `useParamedic` returns the params. |
 
 ## Static export and dynamic routes
 
@@ -89,7 +89,7 @@ A static export cannot guess which values a dynamic route accepts. Export `paths
 export const paths = () => [{ id: '1' }, { id: '2' }, { id: '3' }]
 ```
 
-The build writes one HTML shell per entry. Without `paths`, the build logs `skipping /posts/:id` and writes nothing for that route. A route named `pages/404.tsx` becomes `404.html`.
+The build writes one HTML shell per entry. Without `paths`, the build logs `skipping /posts/:id` and writes nothing for that route. A route named `pages/404.tsx` becomes `404.html`, which is the one page guaranteed to be found.
 
 > [!NOTE]
 > In a static export no server runs, so loaders do not run either. The page receives `params` and no loader data.
@@ -119,7 +119,7 @@ There is no client-side router. On a plain left click on a same-origin link, `__
 4. If the response status is not 200, calls `window.location.assign` and lets the browser handle it.
 5. Otherwise calls `history.pushState`, then `document.open()`, `document.write(response)` and `document.close()`, replacing the entire document.
 
-This is Documents Written Twice™: the network delivers the document once and Lastro writes it again. Scripts run again, all page state is lost and the page renders from nothing. Clicks with a modifier key, a non-left button, a `target` attribute or a cross-origin `href` are left to the browser.
+This is Documents Written Twice™: the network delivers the document once and Lastro writes it again. Scripts run again, all page state is lost, and the page renders from nothing. The first visit was the faster of the two. Clicks with a modifier key, a non-left button, a `target` attribute or a cross-origin `href` are left to the browser.
 
 > [!WARNING]
 > Prefetching is banned. A `prefetch` prop, or any of its aliases, on `___ChainComponent` fails the build.

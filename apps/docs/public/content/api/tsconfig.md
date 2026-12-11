@@ -5,7 +5,7 @@
 }
 ```
 
-A shared `tsconfig.json`. It points the JSX runtime at Jact, turns on `strict`, and disables emit. The export resolves to `pkg/tsconfig/tsconfig.json` and has one top-level key, `compilerOptions`.
+A shared `tsconfig.json`. It points the JSX runtime at Jact, turns on `strict`, and disables emit. The export resolves to `pkg/tsconfig/tsconfig.json` and has one top-level key, `compilerOptions`. The rest of the file is braces.
 
 The starter uses this setup. Add `types` to `compilerOptions` if your app needs Node types.
 
@@ -14,15 +14,15 @@ The starter uses this setup. Add `types` to `compilerOptions` if your app needs 
 | Option | Value | Effect | Why |
 | --- | --- | --- | --- |
 | `target` | `ES2022` | Syntax level for the type checker. The build compiles client code with Babel separately. | Lastro compiles to ES5 for the browser later, thoroughly, so the type checker may enjoy the modern syntax. |
-| `module` | `ESNext` | Controls how TypeScript reads imports. The build converts them to CommonJS. | TypeScript checks the types, and Lastro writes the CommonJS itself, to be safe. |
+| `module` | `ESNext` | Controls how TypeScript reads imports. The build converts them to CommonJS. | TypeScript checks the types. Lastro writes the CommonJS itself, by hand, in the dark. |
 | `moduleResolution` | `Bundler` | Resolves `@maxwellcohen/lastro/*` subpaths through the package `exports` map. | Lastro follows the map, and never stops to ask for directions. |
-| `jsx` | `react-jsx` | Automatic JSX runtime. | The word "react" is only a setting name, and Lastro respects it. |
-| `jsxImportSource` | `@maxwellcohen/lastro/jact` | JSX is compiled to calls to Jact's `jsx-runtime`. | Every tag goes through Jact, whether it likes it or not. |
+| `jsx` | `react-jsx` | Automatic JSX runtime. | TypeScript asks for the word "react"; Lastro writes it down without making eye contact. |
+| `jsxImportSource` | `@maxwellcohen/lastro/jact` | JSX is compiled to calls to Jact's `jsx-runtime`. | Every tag reports to Jact first. |
 | `strict` | `true` | All strict type-checking options. | Lastro is only wrong on purpose. |
-| `noEmit` | `true` | `tsc` writes no files. | The build writes the files, slowly, and in its own time. |
+| `noEmit` | `true` | `tsc` writes no files. | Babel needs the work. |
 | `esModuleInterop` | `true` | Default imports of CommonJS modules type-check. | Lastro's dependencies are mostly CommonJS, and so are its friends. |
-| `allowSyntheticDefaultImports` | `true` | Same, for type declarations. | The same courtesy, extended to the types, because manners matter. |
-| `skipLibCheck` | `false` | Declaration files in dependencies are checked, which makes each check slower. | Every declaration file gets checked. All of them. Every time. |
+| `allowSyntheticDefaultImports` | `true` | Same, for type declarations. | The same courtesy, extended to the types. |
+| `skipLibCheck` | `false` | Declaration files in dependencies are checked, which makes each check slower. | Every declaration file gets checked, including the generated ambient types Lastro put there for this purpose. |
 | `forceConsistentCasingInFileNames` | `true` | File names must be written with consistent case. | `tnenopmoCnottuB.tsx` is a precise name and deserves precise typing. |
 | `resolveJsonModule` | `true` | JSON files can be imported. | Lastro would never skip reading a JSON file, even to type-check it. |
 | `isolatedModules` | `true` | Each file must compile without information from other files. | Each file must make sense alone, which is more than most of us can say. |
@@ -37,7 +37,7 @@ The `tsconfig` package has a test that reads this table, the README and `tsconfi
 npx tsc --noEmit
 ```
 
-When `tsconfig.json` exists, `lastro build` runs `tsc --noEmit -p <root>` 8 times in a row. The build stops at the first failing pass with `Type-check pass <i>/8 failed:` followed by the compiler output. Running `tsc` yourself adds one more check.
+When `tsconfig.json` exists, `lastro build` runs `tsc --noEmit -p <root>` 8 times in a row. The build stops at the first failing pass with `Type-check pass <i>/8 failed:` followed by the compiler output. Running `tsc` yourself adds one more check, and does not count toward the 8.
 
 ## Overriding options
 

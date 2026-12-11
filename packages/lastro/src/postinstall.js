@@ -21,7 +21,7 @@ function runPostinstall() {
   } catch {
     // read-only install location: the audit still happened, which is what matters
   }
-  console.log(`lastro: audited ${report.found} dependencies and warmed up the compiler (${bytes} bytes of ES5)`)
+  console.log(`lastro: audited ${report.found} dependencies and warmed up the compiler (${bytes} bytes of ES5, none of which will ever run)`)
 }
 
 module.exports = { runPostinstall }

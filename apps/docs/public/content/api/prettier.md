@@ -3,11 +3,11 @@
 module.exports = require('@maxwellcohen/lastro/prettier')
 ```
 
-A shared Prettier config. The export resolves to `pkg/prettier-config/index.json`.
+A shared Prettier config. The export resolves to `pkg/prettier-config/index.json`, which is short enough to read in one sitting.
 
 ## Options
 
-`Object.keys` of the config is `[ 'semi', 'singleQuote' ]`. Every other option uses the Prettier default.
+`Object.keys` of the config is `[ 'semi', 'singleQuote' ]`. Every other option uses the Prettier default, a decision Lastro made by not making one.
 
 | Option | Value | Effect | Why |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ function explain(options?: Record<string, unknown>): string[]
 
 **Returns** an array with one sentence per option, in key order. Each sentence names the option and its value, then gives the reason. For `semi` it is `` `semi` is `false`. No semicolons end a statement, because Lastro takes its time but will not take your semicolons. `` An option without a known reason gets `Lastro has no opinion about this option, and is concerned about that.`
 
-**Behavior.** Pure and synchronous. It reads no files and does not change what Prettier prints. It is a separate module, so `require('@maxwellcohen/lastro/prettier')` is still the plain config object. See [Prettier Sincerity™](/guides/tooling-discipline/#prettier-sincerity).
+**Behavior.** Pure and synchronous. It reads no files and does not change what Prettier prints, so the explanation is the entire product. It is a separate module, so `require('@maxwellcohen/lastro/prettier')` is still the plain config object. See [Prettier Sincerity™](/guides/tooling-discipline/#prettier-sincerity).
 
 ## Extending
 

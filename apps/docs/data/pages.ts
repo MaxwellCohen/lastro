@@ -54,6 +54,7 @@ export const PAGES = [
   { section: 'reference', slug: 'rules', title: 'Rules' },
   { section: 'reference', slug: 'errors', title: 'Error codes' },
   { section: 'reference', slug: 'opposite', title: 'Doing the Opposite™' },
+  { section: 'reference', slug: 'features', title: 'Features That Make Things Slow' },
   { section: 'reference', slug: 'benchmarks', title: 'Benchmarks (Hall of Fame)' },
   { section: 'reference', slug: 'docs-site', title: 'Docs Site Features' },
   { section: 'reference', slug: 'faq', title: 'FAQ' },

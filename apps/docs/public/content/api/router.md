@@ -2,9 +2,9 @@
 import { ___ChainComponent, useParamedic } from '@maxwellcohen/lastro/router'
 ```
 
-Navigation and route parameters. `___ChainComponent` renders an anchor that navigates by fetching the next page and rewriting the document, and `useParamedic` reads the current route's parameters. For a walkthrough, see [Routing with ChainComponent](/guides/routing/).
+Navigation and route parameters. `___ChainComponent` renders an anchor that navigates by fetching the next page and rewriting the document, and `useParamedic` reads the current route's parameters. Rewriting the document is the part where the browser forgets everything and starts again. For a walkthrough, see [Routing with ChainComponent](/guides/routing/).
 
-The `exports` map resolves this subpath to `pkg/router/client.js` for the `browser` condition and to `pkg/router/index.js` for `require`. The browser build exports everything below. The server build exports `___ChainComponent`, `useParamedic` and the removed names.
+The `exports` map resolves this subpath to `pkg/router/client.js` for the `browser` condition and to `pkg/router/index.js` for `require`. The browser build exports everything below. The server build exports `___ChainComponent`, `useParamedic` and the removed names, which are there to throw.
 
 ## Exports
 
@@ -26,26 +26,26 @@ function ___ChainComponent(props: {
 | `onClick` | `(event) => void` | Browser only. Called after the pre-navigation audit and before the navigation. |
 | other props | `any` | Spread onto the `<a>` element. |
 
-**Returns** an `<a>` element with `href` and a `data-lastro-link` attribute (empty string). Like every link, it is rendered with `rel="nofollow noreferrer"`; see [Plausible Deniability™](/guides/seo-and-agents/#links).
+**Returns** an `<a>` element with `href` and a `data-lastro-link` attribute (empty string). Nothing in Lastro reads that attribute. Like every link, it is rendered with `rel="nofollow noreferrer"`; see [Plausible Deniability™](/guides/seo-and-agents/#links).
 
 **Behavior.** On the server, the element is a plain anchor, and a click is a normal browser navigation. In the browser, a click runs these steps in order:
 
 1. `beforeNavigate(href)` from [thoroughness](/api/thoroughness/) audits the DOM. This takes 40 snapshots, 12 clone passes and a layout audit of every table row.
 2. Your `onClick` runs.
 3. The navigation is handled by Lastro only if all of these hold: the event was not default-prevented, it was a primary-button click (`which === 1`), no modifier key (meta, ctrl, shift, alt) was held, the link has no `target`, and the URL has the same origin as the current page. Otherwise the browser navigates in its usual way.
-4. For a handled click, Lastro calls `event.preventDefault()` and waits 300 ms (see [Chain Hesitation](#chain-hesitation)). Then it requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives.
-5. If the status is not `200`, Lastro calls `window.location.assign(href)`.
-6. Otherwise Lastro saves the current scroll position (see [Scroll Misrestoration™](#scroll-misrestoration)), calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
+4. For a handled click, Lastro calls `event.preventDefault()` and waits 300 ms (see [Chain Hesitation](#chain-hesitation)). Then it requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives, so the page stops accepting clicks, scrolling and input until the server has finished thinking.
+5. If the status is not `200`, Lastro calls `window.location.assign(href)`. After all that, a normal navigation.
+6. Otherwise Lastro saves the current scroll position (see [Scroll Misrestoration™](#scroll-misrestoration)), calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window. Every script, every time.
 
 #### Chain Hesitation
 
-A handled click waits 300 ms before navigating, in case it was a mistake. The wait is a single `setTimeout`.
+A handled click waits 300 ms before navigating, in case it was a mistake. The wait is a single `setTimeout`, which is the only cheap thing in this file.
 
 | Case | Result | Why |
 | --- | --- | --- |
 | Plain click or Enter on the link | The link gets `aria-busy="true"` and `cursor: progress` for 300 ms, then navigates. | It might have been a mistake. |
 | A second click on a handled link during the wait | Navigates at once, to the link clicked. The first timer is cancelled. | The second click settles it. |
-| Modifier click, middle click, `target`, cross-origin link, default-prevented click | Not intercepted and not delayed. | Lastro is rude, never harmful. |
+| Modifier click, middle click, `target`, cross-origin link, default-prevented click | Not intercepted and not delayed. | Following a link is a skill the browser already has. |
 | Navigation starts | `aria-busy` is set to `false` and the previous `cursor` is restored. | Everything is given back. |
 | Hidden tab | Unchanged. The click was the user's. | The user was here a moment ago. |
 
@@ -58,7 +58,7 @@ Before the document is replaced, Lastro stores the current scroll position as a 
 | Case | Result | Why |
 | --- | --- | --- |
 | Normal click | The new page scrolls to the old fraction, clamped to 120 px and to the first heading, with `behavior: 'smooth'`. | We restored your scroll position. It was on another page. |
-| `prefers-reduced-motion: reduce` | Nothing is saved or restored, and the page starts at the top. | Lastro is rude, never harmful. |
+| `prefers-reduced-motion: reduce` | Nothing is saved or restored, and the page starts at the top. | The restore is a smooth scroll, and this visitor has declined it. |
 | Link with a `#hash` | Nothing is saved. The browser scrolls to the anchor. | A destination was given. |
 | Back and forward | Nothing is saved or applied. The browser restores its own position. | The history is not Lastro's to rewrite. |
 | Storage blocked or full | Nothing is restored. The navigation is unaffected. | The page still arrives. |
@@ -85,7 +85,7 @@ export function NextLinkComponent() {
 function useParamedic(): Record<string, string>
 ```
 
-**Returns** the route parameters as an object, for example `{ id: '42' }` for `pages/posts/[id].tsx` at `/posts/42`. It returns `{}` when there are none.
+**Returns** the route parameters as an object, for example `{ id: '42' }` for `pages/posts/[id].tsx` at `/posts/42`. It returns `{}` when there are none. An empty object is still an answer.
 
 **Behavior.** In the browser it reads `window.__LASTRO_PARAMS__`. On the server it reads `globalThis.__LASTRO_PARAMS__`, which Lastro does not set during server rendering, so it returns `{}` there. The page component receives the same object as its `params` prop on both the server and the browser.
 

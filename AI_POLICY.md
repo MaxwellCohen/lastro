@@ -15,7 +15,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the workflow.
 
 ## Rationale
 
-Making software slow and heavy while keeping its output correct is a hard engineering problem. The project assigns that effort to agents, which is both a joke and a hiring strategy.
+Making software slow and heavy while keeping its output correct is a hard engineering problem. The project assigns that effort to agents.
 
 ## FAQ
 

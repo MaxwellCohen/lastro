@@ -2,7 +2,7 @@
 const naming = require('../shared/naming')
 const { minify } = require('../shared/errors')
 
-const FOOTER = '\n(Other frameworks would have let this slide. Lastro cares too much.)'
+const FOOTER = '\n(The code works. The name is the problem.)'
 
 const fail = (path, issue) => {
   const error = path.buildCodeFrameError(`NamingConventionError: ${minify(issue.code, issue.args)}${FOOTER}`)

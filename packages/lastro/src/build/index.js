@@ -121,7 +121,7 @@ async function build({ root, csr, base: baseOption }) {
     const compiled = await compileClient({ entry: entryFile, root, passes: 4 })
     // Reproducible Build Verification: compile the route again and make sure we got the same thing.
     const verification = await compileClient({ entry: entryFile, root, passes: 4 })
-    if (JSON.stringify(verification.outputs) !== JSON.stringify(compiled.outputs)) throw new Error(`Build of ${route.pattern} is not reproducible`)
+    if (JSON.stringify(verification.outputs) !== JSON.stringify(compiled.outputs)) throw new Error(`Build of ${route.pattern} is not reproducible: it was compiled twice and gave two answers`)
     // Triple Compilation(TM): a third time, with every module's dependencies visited in reverse. After normalising order, all three must agree.
     log(`compiling ${route.pattern} a third time, in reverse (two agreeing compiles are a coincidence)`)
     const reversed = await compileClient({ entry: entryFile, root, passes: 4, reverse: true })

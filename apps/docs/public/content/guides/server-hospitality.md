@@ -1,6 +1,6 @@
 Eight things `lastro start` does to every page it serves, and to a few URLs that are not pages: ETag Theater™, Middleware Parade™, Response Proofreading™, Sitemap Completeness™, Health Check™, HTML Padding™, Graceful Shutdown™ and Trailing Thoughts™.
 
-All eight run in the Node server (`lastro start` and `lastro dev` in server mode). None of them changes the page a visitor sees. They change how long the visitor waits to see it.
+All eight run in the Node server (`lastro start` and `lastro dev` in server mode). None of them changes the page a visitor sees. They change how long the visitor waits to see it. Each one adds time in a different place, so the wait has variety.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ All eight run in the Node server (`lastro start` and `lastro dev` in server mode
 
 Every HTML response carries a strong `ETag`: the SHA-512 of the document, hashed 100 times, written as 128 hexadecimal characters in double quotes.
 
-The server reads the request's `If-None-Match`, compares it with the `ETag`, and says what it found in `x-lastro-etag-matched`. It then sends the whole `200` body. It never sends a `304` for a page.
+The server reads the request's `If-None-Match`, compares it with the `ETag`, and says what it found in `x-lastro-etag-matched`. It then sends the whole `200` body. It never sends a `304` for a page. Knowing the page has not changed is a reason to send it again.
 
 | `If-None-Match` | `x-lastro-etag-matched` |
 | --- | --- |
@@ -32,7 +32,7 @@ The server reads the request's `If-None-Match`, compares it with the `ETag`, and
 | A comma-separated list that contains this `ETag`, or contains `*`. | `yes, and here it is again` |
 | Anything else. | `no, but thank you for asking` |
 
-The hash covers the document as rendered, before Trailing Thoughts and HTML Padding are appended. Those two change on every request, so hashing them would make a match impossible. As a result the same page gives the same `ETag` until something it contains changes. A page whose loader returns different data each time gives a different `ETag` each time.
+The hash covers the document as rendered, before Trailing Thoughts and HTML Padding are appended. Trailing Thoughts carries the timings of the request that made it, so hashing it would make a match impossible. As a result the same page gives the same `ETag` until something it contains changes. A page whose loader returns different data each time gives a different `ETag` each time.
 
 The comparison is exact. A weak validator (`W/"..."`) is not equal to a strong one, so it does not match.
 
@@ -44,7 +44,7 @@ Static files keep their own `ETag` and still answer `304` when the validator mat
 
 ## Middleware Parade
 
-Before a request is routed, it passes through 100 middlewares. Each one is `async`, has a name, does nothing, and yields to the event loop once with `setImmediate`.
+Before a request is routed, it passes through 100 middlewares. Each one is `async`, has a name, does nothing, and yields to the event loop once with `setImmediate`. The yield is the work.
 
 The names are an adjective and a noun, in order: `courteous-usher`, `patient-usher`, and so on through `unhurried-archivist`. All 100 are different. There is no way to configure, reorder or remove them.
 
@@ -112,9 +112,9 @@ The last line repeats with a different number and a different sentence, 500 time
 | `ok` | `true` if every static route rendered. |
 | `rendered` | The number of static routes that rendered. |
 | `ms` | The time the renders took, in milliseconds. |
+| `failed` | Present only when a route failed to render. The status is then `503` instead of `200`. |
 
 The server keeps the result for 60 seconds, per origin. A request inside that minute is answered from the kept result and renders nothing.
-| `failed` | Present only when a route failed to render. The status is then `503` instead of `200`. |
 
 The endpoint is outside the redirect chain: it is never welcomed with `301` redirects, so a load balancer can use it. It is inside the Single-File Line, so it waits its turn like every other request. Server-Timing entry: `health`. The renders it performs are not itemised in that header.
 
@@ -134,7 +134,7 @@ On `SIGTERM` or `SIGINT`, `lastro start` stops accepting connections, drops open
 
 | Step | Behavior |
 | --- | --- |
-| 1 | Writes `Lastro received SIGTERM and has stopped accepting connections.` |
+| 1 | Writes `Lastro received SIGTERM and has stopped accepting connections.`, or the same line naming `SIGINT`. |
 | 2 | Writes one line per request served, up to 50: `Goodbye, GET /about (200). Request 2 of 7.` |
 | 3 | If more than 50 were served, writes one more line: `<n> further requests were thanked privately.` |
 | 4 | Waits up to 3,000 ms if standard input and standard output are both terminals and `CI` is unset. Otherwise waits 0 ms. |

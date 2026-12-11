@@ -4,29 +4,29 @@ Questions people ask before installing something better.
 
 ### Is Lastro a real framework?
 
-Yes. It renders pages, navigates between them and fails benchmarks with professional consistency. It is also slower and heavier than every framework. See [Benchmarks](/reference/benchmarks/).
+Yes. It renders pages, navigates between them and fails benchmarks with professional consistency. It is also slower and heavier than every framework listed anywhere. See [Benchmarks](/reference/benchmarks/).
 
 ### Should I use Lastro?
 
-No. Open [alternatives](/reference/alternatives/) and pick anything else. Astro, Next, Nuxt, Solid, SvelteKit, Pracht, Preact — the list is long and flattering to everyone but us.
+No. Open [alternatives](/reference/alternatives/). Astro, Next, Nuxt, Solid, SvelteKit, Pracht, Preact. Any of them.
 
 ### Why is Lastro slow?
 
-It does the opposite of common performance advice. Builds are never cached. Every module loads in its own request, one at a time. Every interaction re-renders the whole tree. Other frameworks skip that nonsense. See [Doing the opposite](/reference/opposite/).
+It does the opposite of common performance advice. Builds are never cached. Every module loads in its own request, one at a time. Every interaction re-renders the whole tree. Other frameworks skip all of that and finish their builds. See [Doing the opposite](/reference/opposite/).
 
 ### What will Lastro not do?
 
-It will not draw the page after its scripts, show a blank screen, send what a visitor types off the app's origin, repeat a `POST`, delay a CI run on purpose or ignore `prefers-reduced-motion`. Some promises have exceptions, and the table lists them. See [What Lastro will not do](/guides/performance/#what-lastro-will-not-do).
+It will not draw the page after its scripts, show a blank screen, send what a visitor types off the app's origin, repeat a `POST`, delay a CI run on purpose or ignore `prefers-reduced-motion`. That list is the whole of Lastro's good behavior. Some of it has exceptions, and the table lists them. See [What Lastro will not do](/guides/performance/#what-lastro-will-not-do).
 
 ### Can I make it faster?
 
-No. The `thoroughness` option accepts only `'maximum'`. See [Config](/api/config/). Frameworks that let you turn things off exist. We are not one of them.
+No. The `thoroughness` option accepts only `'maximum'`. See [Config](/api/config/).
 
 ## Rules
 
 ### Why is the S-word banned?
 
-Reactive systems built on it update only what changed, which tends to be faster. Solid, Svelte, Preact, Angular and Vue use it well. A Lastro page that contains the word fails to build. These docs cannot print it. See [Rules](/reference/rules/).
+Reactive systems built on it update only what changed, which tends to be faster. Solid, Svelte, Preact, Angular and Vue use it well. A Lastro page that contains the word fails to build. These docs cannot print it either. See [Rules](/reference/rules/).
 
 ### Why are my components named so strangely?
 
@@ -42,7 +42,7 @@ React minifies its errors in production to save bytes, and links to the full mes
 
 ### Why does `lastro dev` listen on a different port every time?
 
-Each run takes the next port after the previous one's, from 3737 to 3799 and then back to 3737 (Port Hopping™). The last port is stored in `node_modules/.cache/lastro/dev-port`. Bookmarks are a form of caching, and Lastro does not cache. Set `$PORT` to pin the port. See [CLI](/api/cli/#port-hopping).
+Each run takes the next port after the previous one's, from 3737 to 3799 and then back to 3737 (Port Hopping™). The last port is stored in `node_modules/.cache/lastro/dev-port`. Bookmarks are a form of caching, and Lastro does not cache. Set `$PORT` to pin the port, and accept that you have now remembered something. See [CLI](/api/cli/#port-hopping).
 
 ### Why is `useState` not defined?
 
@@ -64,13 +64,13 @@ The docs are a static CSR export built with `lastro build --csr` and hosted on G
 
 ### Why does a click reload the whole page?
 
-`<___ChainComponent>` navigates with a full page load and does not support prefetching. React Router, among others, has already solved this. See [Routing](/guides/routing/).
+`<___ChainComponent>` navigates with a full page load and does not support prefetching. React Router, among others, solved this years ago and has not mentioned it since. See [Routing](/guides/routing/).
 
 ## Installation and language
 
 ### Why is the install so large?
 
-Lastro has many direct dependencies, native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits dependencies and warms up the compiler. Solid gets by with three core production dependencies. See [Benchmarks](/reference/benchmarks/) for the measured sizes.
+Lastro has many direct dependencies, native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits dependencies and warms up the compiler. The warm-up does not make the next run faster. Solid gets by with three core production dependencies. See [Benchmarks](/reference/benchmarks/) for the measured sizes.
 
 ### Which Node.js version do I need?
 

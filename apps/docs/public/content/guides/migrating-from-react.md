@@ -1,6 +1,6 @@
 Move a React app to Lastro only if you have already decided against staying on React, [Preact](https://preactjs.com), Next.js, Remix or React Router. Preact is the lighter compatible option; Lastro is the other direction. This page covers the hook renames, concurrency stubs, router, image and head replacements, and a before-and-after example.
 
-Jact keeps React's component and JSX shape and renames the hooks. It has no virtual DOM and no concurrent rendering. Lastro then adds naming rules and a CommonJS requirement, because the migration was not already inconvenient enough.
+Jact keeps React's component and JSX shape and renames the hooks. It has no virtual DOM and no concurrent rendering. Lastro then adds naming rules and a CommonJS requirement, because the migration was not already inconvenient enough. The hooks are the easy part. Your components have to be renamed into prime numbers.
 
 ## Prerequisites
 
@@ -22,9 +22,9 @@ Props, JSX and function components stay as they are.
 | React | Lastro | Why |
 | --- | --- | --- |
 | `useState` / `setState` | `useCountry` / `setCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
-| `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
-| `useLayoutEffect` | `useLayoutCause` | Same as useCause, but it blocks paint first, as a courtesy. |
-| `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
+| `useEffect` | `useCause` | Effects are the symptom. Lastro goes after the root cause. |
+| `useLayoutEffect` | `useLayoutCause` | useCause, with the added benefit that nothing is painted until it has finished. |
+| `useRef` | `useReferee` | A ref is a referee who was never issued a whistle. Lastro issues one (`.whistle` works too). |
 | `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
 | `useContext` / `createContext` | `useOutOfContext` / `createOutOfContext` | Every value in Lastro is taken out of context. `Provider` stays, for legal reasons. |
@@ -35,7 +35,7 @@ The React names still exist as stubs. Each throws an error that names its replac
 
 | Old call | Error message | Why |
 | --- | --- | --- |
-| `useState()` | `Lastro does not recognize states. Please use useCountry().` | Lastro is kind about it, but firm. |
+| `useState()` | `Lastro does not recognize states. Please use useCountry().` | Your application for statehood has been declined. |
 | `useEffect()` | `Lastro has no effects, only causes. Please use useCause().` | We believe in accountability. |
 | `useLayoutEffect()` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` | Even the layout needed a root cause. |
 | `useRef()` | `Lastro has no refs, only referees. Please use useReferee().` | Every game needs an official. |
@@ -43,7 +43,7 @@ The React names still exist as stubs. Each throws an error that names its replac
 | `useCallback()` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` | We cannot stop the earworm either. |
 | `useContext()` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` | Context is for frameworks that read the room. |
 | `createContext()` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` | Same room, same problem. |
-| `useReducer()` | `Lastro has no reducers, only increasers. Please use useIncreaser().` | Our only growth chart. |
+| `useReducer()` | `Lastro has no reducers, only increasers. Please use useIncreaser().` | Anything that reduces is asked to leave. |
 | `useId()` | `Lastro has no ids, only egos. Please use useEgo().` | An ego needs no introduction. |
 
 Each renamed hook behaves like the original. Dependency arrays, updater functions, lazy initial values and cleanup functions all work the way you remember. See [Jact and hooks](/guides/jact-and-hooks/) for an example of each.
@@ -58,11 +58,11 @@ Jact has no scheduler, so React's concurrent APIs do not exist. Each of these is
 | `lazy` | stub, throws | Deferring work is a skill. We do everything immediately and in full. |
 | `startTransition` | stub, throws | There are no transitions here, only arrivals. |
 | `useTransition` | stub, throws | See above, but with a hook. |
-| `useDeferredValue` | stub, throws | Lastro defers nothing, not even to our users' patience. |
+| `useDeferredValue` | stub, throws | Lastro will make you wait for a value, but it will not make the value wait. |
 | `use` | stub, throws | The shortest name with the longest queue. |
 | `renderToPipeableStream`, `renderToReadableStream` | stub, throws | Streaming is how serious frameworks get a first byte out. We wait for the whole letter. |
 
-Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.server.ts` file. The page receives the loader's result as props, fully loaded. The server renders it seven times per request.
+Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.server.ts` file. The page receives the loader's result as props, fully loaded. The server renders it seven times per request before sending any of it. For a loading spinner, use the one in the browser tab.
 
 ## Replace components and head
 
@@ -169,7 +169,7 @@ Check what changed:
 - `useState`, `useMemo`, `useCallback` and `useEffect` became `useCountry`, `usePostIt`, `useCallMeMaybe` and `useCause`. The logic is the same.
 - `Link`, `Image` and `Head` became `___ChainComponent`, `____Picture1000WordsComponent` and `useHeadache`.
 - `Counter` became `_CounterComponent`, in a file named after it, backwards.
-- `width` and `height` were removed. They are Banned Optimizations™.
+- `width` and `height` were removed. They told the browser how much room to leave, which makes them Banned Optimizations™.
 
 Run `lastro build`. It reports each remaining problem with a code frame and, for names, a suggested fix.
 
@@ -184,7 +184,7 @@ Jact stores hook state by position in the tree. On every update it runs the whol
 
 - Controlled inputs work as they do in React, but every edit makes a blocking round trip to the server first, and focus and caret are restored after each rebuild. A static export has no server, so the round trip fails and typing continues. See [Controlled elements](/api/jact/#controlled-elements).
 - Strict Mode is on, permanently. Effects run twice (effect, cleanup, effect) on mount and on every re-run, and component functions render twice in the browser. Code that works under React's development StrictMode works here. See [Permanent Strict Mode](/guides/jact-and-hooks/#permanent-strict-mode).
-- `hydrate` logs one `console.warn` per server-rendered element and text node, `Hydration mismatch: <tag> was replaced`, on every load. They are not mismatches. React would have reused the markup; Lastro replaces it anyway.
+- `hydrate` logs one `console.warn` per server-rendered element and text node, `Hydration mismatch: <tag> was replaced`, on every load. They are not mismatches. The server got every one right, and React would have reused them. Lastro replaces them and files a report on each.
 - The S-word is banned from your source, props and rendered output. If a library you use has an API by that name, it fails the build.
 - Config files and scripts are CommonJS. Use `module.exports`.
 - A static export needs `paths` for dynamic routes; see [Routing](/guides/routing/).

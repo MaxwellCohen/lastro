@@ -2,11 +2,11 @@
 import { validateForm } from '@maxwellcohen/lastro/forms'
 ```
 
-Validation with Redundant Verification™. Every field is validated on every call, with no dirty tracking. Every rule runs 50 times, and the 50 answers must agree. Errors come back for all fields, alphabetically.
+Validation with Redundant Verification™. Every field is validated on every call, with no dirty tracking. Every rule runs 50 times, and the 50 answers must agree. Errors come back for all fields, alphabetically, including fields you did not ask about.
 
 The `exports` map resolves this subpath to `pkg/forms/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies.
 
-Validation makes no network requests, starts no timers and touches no DOM. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. It works the same in all of them. The cost is bounded: fields times rules times 50 calls.
+Validation makes no network requests, starts no timers and touches no DOM. It never checks for `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export, so none of them gets a discount. The cost is bounded: fields times rules times 50 calls, on every call, valid or not. The bound is not small.
 
 ## Exports
 
@@ -40,16 +40,16 @@ interface FormResult {
 | --- | --- | --- |
 | `required` | The value is not `undefined`, `null`, an empty or whitespace-only string, or an empty array. `0` and `false` pass. | Absence deserves a polite word. |
 | `email` | The value matches `EMAIL_PATTERN` and is at most 254 characters, with at most 64 before the `@`. | Long, correct enough and linear. |
-| `{ rule: 'minLength', value: n }` | `String(value).length >= n`. | Brevity is for other frameworks. |
+| `{ rule: 'minLength', value: n }` | `String(value).length >= n`. | The rule counts the characters. It has not read them. |
 | `{ rule: 'maxLength', value: n }` | `String(value).length <= n`. | Everything has a limit, even politeness. |
-| `{ rule: 'matches', value: pattern }` | The pattern matches. A string is turned into a `RegExp`. A `g` or `y` flag is harmless: the match always starts from index 0. | Patterns are matched from the beginning, as is tradition. |
+| `{ rule: 'matches', value: pattern }` | The pattern matches. A string is turned into a `RegExp`. A `g` or `y` flag is harmless: the match always starts from index 0. | The last match is forgotten before the next one is looked for. |
 | a function | It returns `true`. A string is the error message. Anything else fails with the generic message. The function receives the field value and all values. | Your rule, our patience. |
 
 Every rule except `required` passes on an empty value (`undefined`, `null`, a blank string or an empty array). Add `required` if you mean it.
 
 **Behavior.**
 - Fields are visited in alphabetical order, compared by code unit (`B` before `a`, `_x` after `Z`). Rules within a field run in the order given.
-- Each rule runs 50 times. If any run answers differently from the first (compared with `===`), `validateForm` throws and reports the rule, the field and the first run that disagreed. A rule that cannot agree with itself is not a rule.
+- Each rule runs 50 times. If any run answers differently from the first (compared with `===`), `validateForm` throws and reports the rule, the field and the first run that disagreed. A rule that cannot agree with itself is not a rule, and 49 agreements do not outvote one disagreement.
 - Every failing rule produces one error. A field can have several.
 - Built-in messages begin with `Dear user, we would be most grateful if the field "<field>" ` and end with `Thank you for your patience, and we are sorry for the inconvenience.` Each is more than 120 characters. A function rule that fails without a message gets `Dear user, we regret to inform you that the field "<field>" did not satisfy the rule "<name>".` plus the same ending, where the name is the function's name or `custom`.
 
@@ -68,7 +68,7 @@ validateForm({ email: ['required', 'email'] }, { email: 'nope' })
 function secondReader(schema: Record<string, FormRule | FormRule[]>, values?: Record<string, any>): FormResult
 ```
 
-The second implementation behind `validateForm` (Second Reader™). It is separate and plain: it walks an email address character by character with no regular expression, asks each rule once, and shares nothing with `rules` or the 50 runs. It reuses only the wording of the messages. It does not check the schema: `validateForm` has the first reader do that, and it throws the errors listed above.
+The second implementation behind `validateForm` (Second Reader™). It is separate and plain: it walks an email address character by character with no regular expression, asks each rule once, and shares nothing with `rules` or the 50 runs. It reuses only the wording of the messages. It does not check the schema: `validateForm` has the first reader do that, and it throws the errors listed above. Two readers that agree are still two readers, which is the point.
 
 `validateForm` calls both readers on every call and compares the two results, field by field, rule by rule and message by message. A custom rule is not called again: the second reader takes the answer that the first reader got from it. When the results differ, `validateForm` throws an `Error` named `SecondReaderError`:
 
@@ -92,7 +92,7 @@ const rules: {
 }
 ```
 
-The built-in rules as plain check functions. They run once per call, with none of the repetition that `validateForm` adds. They return a boolean, and the empty-value behavior is the same as above.
+The built-in rules as plain check functions. They run once per call, with none of the repetition that `validateForm` adds. They return a boolean, and the empty-value behavior is the same as above. Calling them directly is the fast path, which is why the docs mention it quietly.
 
 ### `RUNS`
 
@@ -108,7 +108,7 @@ How many times `validateForm` runs each rule.
 const EMAIL_PATTERN: RegExp
 ```
 
-The expression behind `email`: an address with a local part of ordinary characters, an `@`, and two or more dot-separated labels of 1 to 63 letters, digits and inner hyphens. Every quantifier is bounded or next to a character that cannot match it, so there is no nested repetition and no catastrophic backtracking. A 10,000-character input is rejected in well under a millisecond. It does not accept quoted local parts, comments or IP-literal domains.
+The expression behind `email`: an address with a local part of ordinary characters, an `@`, and two or more dot-separated labels of 1 to 63 letters, digits and inner hyphens. Every quantifier is bounded or next to a character that cannot match it, so there is no nested repetition and no catastrophic backtracking. A 10,000-character input is rejected in well under a millisecond, the only fast thing on this page. It does not accept quoted local parts, comments or IP-literal domains.
 
 ## Removed APIs
 

@@ -9,7 +9,7 @@ const rule = {
   create(context) {
     const file = context.filename || context.getFilename()
     const isPage = naming.isPageFile(file)
-    const report = (node, message, fix) => context.report({ node, messageId: 'violation', data: { message: message + ' (Other frameworks would have let this slide. Lastro cares too much.)' }, fix })
+    const report = (node, message, fix) => context.report({ node, messageId: 'violation', data: { message: message + ' (The code works. The name is the problem.)' }, fix })
     const getSourceCode = () => context.sourceCode || context.getSourceCode()
     // --fix: rename the declaration, every reference in this file, and JSX tag usages, to naming.suggest(name) (left-padded).
     const renameFix = (declNode, idNode) => {

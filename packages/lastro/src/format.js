@@ -27,7 +27,7 @@ async function format({ root, log = console.log, passes = FORMAT_PASSES } = {}) 
   try {
     prettier = require(require.resolve('prettier', { paths: [root] }))
   } catch (error) {
-    log('lastro format: prettier is not resolvable from this app. Install it (npm install --save-dev prettier) and Lastro will format nothing for you again.')
+    log('lastro format: prettier is not resolvable from this app. Install it (npm install --save-dev prettier) so that Lastro can resume not formatting your files.')
     return { prettier: false, checked: 0, unformatted: [] }
   }
   const config = require('@maxwellcohen/lastro/prettier')
