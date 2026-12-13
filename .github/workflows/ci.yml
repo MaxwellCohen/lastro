@@ -22,57 +22,79 @@ env:
   PUPPETEER_FROM: ${{ github.workspace }}/../puppeteer/package.json
 
 jobs:
+  # Every job stays under two minutes of wall time: the slow parts are split across runners instead of queued on one.
   unit:
-    name: unit tests and lint
+    name: unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
-          node-version: 26
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 30
-      - name: Install puppeteer-core for the browser tests
-        run: npm install --prefix "$(dirname "$PUPPETEER_FROM")" puppeteer-core@24.43.1
+          browser: true
       - name: Build the starter (the server tests render its pages)
         run: pnpm --filter @maxwellcohen/lastro build && pnpm --filter ./examples/starter build
       - run: pnpm -r test
-      - run: pnpm lint
       - run: pnpm cjs:check
 
-  integration:
-    name: integration tests
+  lint:
+    name: lint
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 26
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 30
-      - name: Install puppeteer-core for the browser tests
-        run: npm install --prefix "$(dirname "$PUPPETEER_FROM")" puppeteer-core@24.43.1
+      - uses: ./.github/actions/setup
       - run: pnpm --filter @maxwellcohen/lastro build
-      - run: pnpm test:integration
+      - run: pnpm lint
+
+  integration:
+    # Every case is a full (deliberately slow, ~25 s) build, so the scripts and the slowest ones' cases spread across runners.
+    name: integration ${{ matrix.test }} ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { test: signal, browser: true }
+          - { test: bans, shard: 1/8 }
+          - { test: bans, shard: 2/8 }
+          - { test: bans, shard: 3/8 }
+          - { test: bans, shard: 4/8 }
+          - { test: bans, shard: 5/8 }
+          - { test: bans, shard: 6/8 }
+          - { test: bans, shard: 7/8 }
+          - { test: bans, shard: 8/8 }
+          - { test: naming, shard: 1/4 }
+          - { test: naming, shard: 2/4 }
+          - { test: naming, shard: 3/4 }
+          - { test: naming, shard: 4/4 }
+          - test: lint
+          - { test: kitchen, browser: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browser: ${{ matrix.browser || false }}
+      - run: pnpm --filter @maxwellcohen/lastro build
+      - run: node packages/lastro/test/${{ matrix.test }}.integration.js
+        env:
+          SHARD: ${{ matrix.shard }}
 
   build:
-    name: build the starter and the docs
+    name: build the ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: docs, run: pnpm docs:build }
+          - { name: starter, run: pnpm --filter @maxwellcohen/lastro build && pnpm --filter starter build }
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 26
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 30
-      - run: pnpm docs:build
-      - run: pnpm --filter starter build
+      - uses: ./.github/actions/setup
+      - run: ${{ matrix.run }}
 
   bots:
     name: bot attestation

@@ -1,0 +1,10 @@
+#!/bin/sh
+# The CI unit job, locally (about a minute). Integration builds stay in CI. Skip with git push --no-verify.
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+if ! { pnpm -s --filter @maxwellcohen/lastro build && pnpm -s --filter ./examples/starter build && pnpm -s -r test; } >"$log" 2>&1; then
+  tail -n 60 "$log"
+  echo 'pre-push: unit tests failed (full log above). Push aborted.'
+  exit 1
+fi
+echo 'pre-push: unit tests pass.'

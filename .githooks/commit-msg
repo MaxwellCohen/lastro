@@ -1,0 +1,3 @@
+#!/bin/sh
+# Same check as CI's bot attestation job, before the commit exists. (See AI_POLICY.md)
+exec node scripts/check-bot-authorship.cjs "$1"
