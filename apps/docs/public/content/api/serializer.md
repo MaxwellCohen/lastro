@@ -1,3 +1,5 @@
+In Node, try `decode(encode({ ticket: 7 })).ticket`. You should get `7`. If a saved payload fails to decode, check whether anything trimmed its spaces. These are load-bearing spaces.
+
 ```ts
 import { encode, decode, WIDTH, REHEARSALS, REHEARSAL_MAX_CHARS } from '@maxwellcohen/lastro/serializer'
 ```

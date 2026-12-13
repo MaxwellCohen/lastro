@@ -1,3 +1,5 @@
+For the smallest valid config, copy the example below and keep only `acknowledgement`. Add `render` and `base` when you need a static export under a subdirectory. Copy the acknowledgement verbatim. The computer is checking whether you meant the period.
+
 ```js
 // lastro.config.js
 module.exports = {

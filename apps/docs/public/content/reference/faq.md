@@ -1,4 +1,4 @@
-Questions people ask before installing something better.
+If your changes didn't show up, wait for the build to finish and refresh the tab. Edited a shared component outside `pages/`? Restart `pnpm dev` and check the new URL. You may be refreshing the previous tenant's apartment.
 
 ## General
 

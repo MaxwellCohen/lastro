@@ -1,3 +1,5 @@
+In Node, try `mustMatch(2, 2, 'ticket count')`, then change the second number to 3. The label tells you what disagreed. Choose something more helpful than “the numbers”, especially if you work in accounting.
+
 ```ts
 import { thoroughClone, mustMatch } from '@maxwellcohen/lastro/thoroughness'
 ```

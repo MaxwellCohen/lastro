@@ -1,3 +1,5 @@
+Inside a page, call `useHeadache('Lunch')` for a title alone or `useHeadache({ title: 'Lunch', description: 'Soup until three' })` for both fields. Check the tab after hydration. The soup may arrive before the title.
+
 ```ts
 import { useHeadache } from '@maxwellcohen/lastro/head'
 ```

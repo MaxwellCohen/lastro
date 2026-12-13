@@ -1,4 +1,4 @@
-`lastro start` serves a `sitemap.xml` and a `robots.txt`. A static export has neither. Lastro generates no `llms.txt`, social images or structured data, and it has no form actions or coding-agent tooling. Frameworks with metadata APIs and agent docs exist, and they are welcome to the search traffic. This guide covers what Lastro skips, and the part you do by hand.
+Run `pnpm start` after building the starter, then open `/sitemap.xml` and `/robots.txt` on that server. For a static export, add your own files under `public/` before building. Lastro generates no `llms.txt`. The robots will have to read the docs like everybody else.
 
 ## Prerequisites
 

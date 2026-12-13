@@ -7,42 +7,38 @@ If you want something that ships little JavaScript, try [Astro](https://astro.bu
 
 ## Installation
 
-One npm package, so there is one thing to regret installing. Node `>=26.13.0`.
+Use Node.js 26.13.0 or newer. For a new app, run the scaffolder from the directory where you want to create `my-app`. Type `y` if it asks whether you really want to skip the questionnaire. Apparently we need that in writing.
 
 ```bash
-npm install @maxwellcohen/lastro
-```
-
-Or scaffold an app and answer twenty questions Lastro will ignore:
-
-```bash
-npx @maxwellcohen/lastro create my-app
+npx @maxwellcohen/lastro create my-app --yes
 cd my-app
+npm install
+npm run dev
 ```
+
+Open the URL printed in your terminal. Keep it handy. Lastro changes ports between runs like a witness in protective custody.
+
+Already have a project? Run `npm install @maxwellcohen/lastro` and follow the [project layout](/guides/getting-started/#project-layout).
 
 ## Quick Start
 
-Pages live in `pages/`. Each file is a route.
+Replace `pages/index.tsx` with this counter. Lastro serves it at `/` because `index` is the default page in a directory.
 
 ```tsx
 // pages/index.tsx
 import { useCountry } from '@maxwellcohen/lastro/jact'
 
 export default function HomeComponent() {
-  const [visits, setVisits] = useCountry(0)
-  return <button onClick={() => setVisits(visits + 1)}>Visits: {visits}</button>
+  const [clicks, setClicks] = useCountry(0)
+  return <button onClick={() => setClicks(clicks + 1)}>Clicks: {clicks}</button>
 }
 ```
 
-Build and run it:
+Save the file, wait for the rebuild, and refresh. Click the button twice to see “Clicks: 2”. Refresh again and you're back to zero. You have just built a website with the memory of a goldfish.
 
-```bash
-lastro dev     # development server
-lastro build   # production build (alias: dawdle)
-lastro start   # production server (alias: amble)
-```
+For a production build, stop the dev server and run `npm run build`, then `npm start`. Open `http://localhost:3000` unless you set `PORT`.
 
-The full walkthrough is in [Getting Started](/guides/getting-started/). Bring a chair.
+Try [Getting Started](/guides/getting-started/) to add navigation, or [Examples](/guides/examples/) to play with a working todo list without installing anything.
 
 ## Core Concepts
 

@@ -1,5 +1,7 @@
 Lastro does the opposite of the performance and dependency advice published by e18e. Security advice is the exception: Lastro aims for last place, never a CVE.
 
+Read the first column for the recommendation and the second for a working demonstration of why someone bothered writing it down. If you're reviewing a production pull request, stop after column one.
+
 [e18e](https://e18e.dev) exists so JavaScript can get lighter and faster. The cleanup, speedup and level-up guides are the good advice. This page is the museum of ignoring them, with every exhibit labelled.
 
 > [!WARNING]

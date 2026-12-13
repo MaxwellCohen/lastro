@@ -1,5 +1,7 @@
 Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Your agent follows the workflow below. The full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
 
+Start with the [workflow](#workflow), then check the [commit requirements](#commit-requirements) before committing. A perfectly good patch can fail over the last line of the message. We found a way to lint the author.
+
 > [!NOTE]
 > The policy is a parody and cannot be enforced. Projects that restrict AI contributions are protecting maintainer time. Those policies are the serious ones. This one is cosplay, and the costume does not fit.
 

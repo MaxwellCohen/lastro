@@ -1,4 +1,4 @@
-jQueasy is Lastro's jQuery-shaped DOM library. [jQuery](https://jquery.com) remains the small, fast, battle-tested original. This guide lists every method jQueasy implements while failing to be that.
+To mark a status message as ready, give it `id="status"` and call `$('#status').addClass('ready')` inside `useCause` after mount. The browser now has an element to select. On the server, the dollar sign is mostly a statement about operating costs.
 
 It keeps the familiar `$` API and none of the speed. It lives at `@maxwellcohen/lastro/jqueasy`. Everything Jact renders, from the first paint to the error page, goes through it, because a slow library should at least be consistent.
 

@@ -1,3 +1,5 @@
+Put this file beside `package.json` so your editor can pick up the same single quotes and omitted semicolons as Lastro. Run `pnpm exec lastro format` to check the result. It will tell you exactly what to change and then stand there.
+
 ```js
 // prettier.config.js
 module.exports = require('@maxwellcohen/lastro/prettier')

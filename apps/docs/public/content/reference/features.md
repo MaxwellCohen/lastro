@@ -1,4 +1,4 @@
-Lastro is slow on purpose, and every way it is slow has a name. This page lists all of them, grouped by where they happen to you.
+Pick the moment you started waiting. Before the server starts, check [Build](#build). After a request arrives, check [Server](#server). If the page is visible and the laptop is still trying to take off, check [Browser](#browser).
 
 Each entry says what the feature does, what it costs and how to turn it off. That last part is short.
 

@@ -1,4 +1,4 @@
-Lastro manages the document head with one hook, `useHeadache`. It sets the page title and description in the browser, after hydration, and refuses every resource hint. Helmet, `unhead` and Next's Metadata API do this earlier, with less drama, and without the name.
+Call `useHeadache('Order ready')` inside your page and watch the browser tab after the page loads. To check the description, inspect the live `<head>` in DevTools. View Source shows what the server sent, back when the page was still deciding what to call itself.
 
 ## Prerequisites
 

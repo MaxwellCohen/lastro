@@ -1,5 +1,11 @@
+Lastro starts the bubble for you. If you're calling these helpers yourself, use the first import in a build script and the second in browser code. The two departments share a mailbox and have never met.
+
 ```ts
-import { log, startBubble } from '@maxwellcohen/lastro/devtools'
+import { log } from '@maxwellcohen/lastro/devtools' // Node
+```
+
+```ts
+import { startBubble } from '@maxwellcohen/lastro/devtools' // browser
 ```
 
 Build output commentary, and the Second Thoughts Bubble™. When this module is installed in the app, `lastro build` passes each of its log lines to `log`. In the browser, Lastro calls `startBubble` after every mount.

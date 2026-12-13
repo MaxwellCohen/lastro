@@ -1,4 +1,4 @@
-Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization. Next.js Image, Nuxt Image and friends exist for people who prefer their images smaller than their pages.
+Save a photo as `public/soup.jpg`. Pass `src="/soup.jpg"` and an `alt` description to the image component below. Leave `public` out of the URL. Choose the file size carefully. The browser gets the soup in the HTML and orders another bowl by URL.
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ export default function _GalleryComponent() {
   return (
     <main>
       <h1>Gallery</h1>
-      <____Picture1000WordsComponent src="/hero.png" alt="Lastro hero image: full size, unoptimized, noise" />
+      <____Picture1000WordsComponent src="/soup.jpg" alt="Tomato soup with a swirl of cream" />
     </main>
   )
 }
