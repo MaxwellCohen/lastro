@@ -119,7 +119,7 @@ async function main() {
     process.stdin.isTTY = false
     process.stdout.isTTY = false
     try {
-      const target = await Promise.race([create({ name: undefined, yes: false, cwd: dir }), new Promise((_, reject) => setTimeout(() => reject(new Error('create waited for a prompt')), 20000))])
+      const target = await Promise.race([create({ name: undefined, yes: false, cwd: dir }), new Promise((_, reject) => setTimeout(() => reject(new Error('create waited for a prompt')), 20000).unref())])
       assert.ok(fs.existsSync(path.join(target, 'package.json')), 'the app was created')
       assert.equal(path.basename(target), 'my-slow-app', 'with the default name')
     } finally {

@@ -10,6 +10,9 @@ const { spawn, spawnSync } = require('node:child_process')
 
 const APP_DIR = process.env.APP_DIR || path.join(__dirname, '..', '..', '..', 'examples', 'starter')
 const PORT = '3078'
+// SHARD=k/n runs every nth case (CI splits the builds across runners); the last shard also runs the passing build.
+const [SHARD, SHARDS] = (process.env.SHARD || '1/1').split('/').map(Number)
+const mine = (_, i) => i % SHARDS === SHARD - 1
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lastro-bans-'))
 for (const f of ['package.json', 'tsconfig.json', 'lastro-env.d.ts', 'lastro.config.js']) fs.copyFileSync(path.join(APP_DIR, f), path.join(tmp, f))
 fs.symlinkSync(path.join(APP_DIR, 'node_modules'), path.join(tmp, 'node_modules'))
@@ -56,7 +59,7 @@ async function main() {
     ['useHeadache type=module', `${IMPORTS}export default function _BComponent() { useHeadache({ scripts: [{ type: 'module' }] }); return <p>b</p> }\n`, /error #216;/],
     ['useHeadache speculationrules', `${IMPORTS}export default function _BComponent() { useHeadache({ scripts: [{ type: 'speculationrules' }] }); return <p>b</p> }\n`, /error #218;/],
   ]
-  for (const [label, source, pattern] of cases) {
+  for (const [label, source, pattern] of cases.filter(mine)) {
     page('bad.tsx', source)
     const r = build()
     assert.notEqual(r.status, 0, label + ' should fail the build')
@@ -64,6 +67,7 @@ async function main() {
     console.log('ok   build fails: ' + label)
   }
   remove('bad.tsx')
+  if (SHARD !== SHARDS) return console.log('\nShard ' + SHARD + '/' + SHARDS + ': banned optimizations stay banned.')
 
   const r = build()
   assert.equal(r.status, 0, 'baseline build should pass:\n' + r.stderr)

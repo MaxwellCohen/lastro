@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fast checks only (well under a second): conflict markers and whitespace errors in what is staged, and CommonJS everywhere.
+set -e
+git diff --cached --check
+node packages/lastro/test/cjs-only.test.js >/dev/null
