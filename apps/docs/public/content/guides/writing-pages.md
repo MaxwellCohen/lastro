@@ -1,6 +1,4 @@
-Pages are files in `pages/` with a default-exported component. Components follow naming rules that the build and the linter enforce, because free-form names would have been too easy.
-
-Break one of the Lastro Naming Conventions™ and the build fails. Bad naming is a crime here, and the law comes with a filing system. It runs backwards.
+To put a page at `/about/`, create `pages/about.tsx` and export a component as its default. The URL comes from the file name. The component name is a separate matter handled by the Department of Prime Numbers.
 
 ## Prerequisites
 
