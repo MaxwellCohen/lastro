@@ -1,9 +1,11 @@
-// Fails if the latest commit has no Co-Authored-By trailer naming a bot or AI. Local only; wired to nothing external.
+// Fails if the latest commit (or, from the commit-msg hook, the message file given as an argument) has no Co-Authored-By
+// trailer naming a bot or AI. Local only; wired to nothing external.
+const fs = require('node:fs')
 const { execFileSync } = require('node:child_process')
 
 let message
 try {
-  message = execFileSync('git', ['log', '-1', '--format=%B'], { encoding: 'utf8' })
+  message = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : execFileSync('git', ['log', '-1', '--format=%B'], { encoding: 'utf8' })
 } catch {
   console.error('No commits yet: nothing to attest.')
   process.exit(1)
