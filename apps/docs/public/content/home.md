@@ -12,13 +12,13 @@ Use Node.js 26.13.0 or newer. For a new app, run the scaffolder from the directo
 ```bash
 npx @maxwellcohen/lastro create my-app --yes
 cd my-app
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open the URL printed in your terminal. Keep it handy. Lastro changes ports between runs like a witness in protective custody.
 
-Already have a project? Run `npm install @maxwellcohen/lastro` and follow the [project layout](/guides/getting-started/#project-layout).
+Already have a project? Run `pnpm add @maxwellcohen/lastro` and follow the [project layout](/guides/getting-started/#project-layout).
 
 ## Quick Start
 
@@ -36,7 +36,7 @@ export default function HomeComponent() {
 
 Save the file, wait for the rebuild, and refresh. Click the button twice to see “Clicks: 2”. Refresh again and you're back to zero. You have just built a website with the memory of a goldfish.
 
-For a production build, stop the dev server and run `npm run build`, then `npm start`. Open `http://localhost:3000` unless you set `PORT`.
+For a production build, stop the dev server and run `pnpm build`, then `pnpm start`. Open `http://localhost:3000` unless you set `PORT`.
 
 Try [Getting Started](/guides/getting-started/) to add navigation, or [Examples](/guides/examples/) to play with a working todo list without installing anything.
 

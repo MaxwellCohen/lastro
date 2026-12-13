@@ -1,5 +1,7 @@
 Find the part that feels slow in the [summary](#summary). Start with redirects if the page takes ages to appear, or look for hydration if you can read a button before you can click it. Lastro gives you time to review the terms on the button.
 
+Other frameworks ship performance features. Lastro ships an answer for each one, and the answer is no. This guide lists them and records the no.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

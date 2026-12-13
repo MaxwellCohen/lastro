@@ -1,5 +1,7 @@
 Run `examples/kitchen-sink` from the repository when you want to trace a click all the way to the code that handles it. Start with the [layout](#layout), find the page under `pages/` and follow its imports. Six routes share one kitchen. Nobody has volunteered to do the dishes.
 
+One app, six routes, every user-facing part of Lastro: `examples/kitchen-sink`, plus a browser test that clicks through all of it.
+
 The other examples show one feature each. This one puts them in the same app: Jact state beside a store, a controlled input beside form validation, a loader beside translations, an image beside a health check. Then it waits to see which piece complains first.
 
 ## Prerequisites

@@ -1,5 +1,7 @@
 Run `pnpm build` in the starter and follow one route through the build log. If you see it compiled three times, leave the terminal alone. The third pass reverses the module order to see if anyone changes their story.
 
+Seven things `lastro build` does to a build that was already correct: Triple Compilation™, Minifier Rounds™, Dist Verification™, Licence Reading™, Selector Formality™, Source Map Abundance™ and Build Meditation™. None of them changes how a page renders. All of them are in the [Build Report](/guides/cli-etiquette/#build-report). Solid's warm build finishes while Lastro is still agreeing with itself.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

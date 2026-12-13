@@ -1,5 +1,7 @@
 To link to a post, point `___ChainComponent` at `/posts/42/`. Lastro matches `pages/posts/[id].tsx`, and `useParamedic()` gives the page an `id` of `"42"`. Every link loads a fresh document. Even the trip back counts as international travel.
 
+Lastro routes are files in `pages/`, params come from `useParamedic`, and every link is a `___ChainComponent` that replaces the whole document. React Router and friends already do client navigation. We reload out of commitment, and the commitment has not wavered.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

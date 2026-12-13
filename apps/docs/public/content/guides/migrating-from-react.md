@@ -1,4 +1,6 @@
-Move one page first. Copy its JSX into `pages/index.tsx`, name the default export `HomeComponent`, and import `useCountry` from `@maxwellcohen/lastro/jact` wherever you used `useState`. Keep the setter name. Redrawing the map was expensive enough.
+Move a React app to Lastro only if you have already decided against staying on React, [Preact](https://preactjs.com), Next.js, Remix or React Router. Preact is the lighter compatible option; Lastro is the other direction. This page covers the hook renames, concurrency stubs, router, image and head replacements, and a before-and-after example.
+
+Move one page first. Copy its JSX into `pages/index.tsx`, give the default export a prime-length name such as `HomeComponent`, and import `useCountry` from `@maxwellcohen/lastro/jact` wherever you used `useState`. Keep the setter name. Redrawing the map was expensive enough.
 
 Jact keeps React's component and JSX shape and renames the hooks. It has no virtual DOM and no concurrent rendering. Lastro then adds naming rules and a CommonJS requirement, because the migration was not already inconvenient enough. The hooks are the easy part. Your components have to be renamed into prime numbers.
 

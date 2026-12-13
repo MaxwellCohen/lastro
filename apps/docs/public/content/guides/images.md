@@ -1,5 +1,7 @@
 Save a photo as `public/soup.jpg`. Pass `src="/soup.jpg"` and an `alt` description to the image component below. Leave `public` out of the URL. Choose the file size carefully. The browser gets the soup in the HTML and orders another bowl by URL.
 
+Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization. Next.js Image, Nuxt Image and friends exist for people who prefer their images smaller than their pages.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

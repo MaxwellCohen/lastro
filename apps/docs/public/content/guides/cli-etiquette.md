@@ -1,5 +1,7 @@
 Run `pnpm exec lastro info` from your app to check the tool versions. If the terminal starts counting down, wait ten seconds. If it shows the changelog, press Enter. If it asks Node for its version three times, give Node some privacy.
 
+The commands Lastro adds around `build`, and the manners it expects from them. Each one does what it says, contacts nobody, and only rushes when CI is watching. Vite and friends start faster, because that is the job they were given. Lastro was given a different job.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

@@ -1,5 +1,7 @@
 If a value changes on the way from server to browser, start with the serializer rows below. To see what a store update changed, check [Write Minutes](#write-minutes). The cap column tells you when Lastro will stop. It's the closest thing we have to a progress bar.
 
+Lastro's small packages picked up nine habits. Each one has a cap, runs only where this guide says, and leaves the rendered DOM alone. What each one costs, and how to notice it, is below. None of them has an off switch. Manners are not a preference.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

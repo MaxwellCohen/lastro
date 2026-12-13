@@ -1,5 +1,7 @@
 Open DevTools, inspect `<body>` and watch `data-lastro-now` change while you sit perfectly still. Switch tabs and come back. The clock pauses while you're away, and the console reports your absence. Your website has started taking attendance.
 
+After the page has mounted, the browser keeps working. Lastro starts eight background features, one after the other, from `boot.js`. None of them delays the first paint, hides content, changes a pixel or sends anything off the page. They just keep the tab busy, in case it was thinking of resting. An idle tab starts getting ideas.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).

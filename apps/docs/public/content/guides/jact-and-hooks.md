@@ -1,5 +1,7 @@
 Start with [useCountry](#usecountry) for a value that changes on click. Call it at the top of your component, read the value in JSX and call the setter from the click handler. Jact remembers which hook is which by position. Conditional hooks are how the shopping cart ends up named Brenda.
 
+Jact is Lastro's React-shaped UI library built on jQueasy: function components, renamed hooks, whole-tree re-renders and Hydration via Replacement™. React already solved most of this with better names and a virtual DOM. [Preact](https://preactjs.com) solved it again, smaller. Jact solved it slower, which was the part nobody had covered.
+
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
