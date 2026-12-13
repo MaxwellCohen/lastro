@@ -1,3 +1,5 @@
+Lastro already loads five polyfill bundles for each route. When testing one in isolation, use a bare import like the one below. There is no function to call. By the time you look for one, the furniture has already been moved.
+
 ```ts
 import '@maxwellcohen/lastro/polyfills'
 ```

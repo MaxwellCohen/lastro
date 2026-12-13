@@ -1,5 +1,7 @@
+From your app directory, run `pnpm exec lastro dev` to work on pages. For a production run, use `pnpm exec lastro build` first and `pnpm exec lastro start` second. To see every command, ask for help. It arrives one line at a time, like a ransom note through a fax machine.
+
 ```bash
-npx lastro --help
+pnpm exec lastro --help
 ```
 
 The `lastro` command-line interface. The package installs one binary. Half the commands carry an alias; the rest were already unhurried.

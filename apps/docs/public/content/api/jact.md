@@ -1,5 +1,7 @@
+For a button, start with `const [count, setCount] = useCountry(0)` inside the component. In its click handler, call `setCount(n => n + 1)`. Import only the hooks you use. Lastro handles rendering, with enough enthusiasm for both of you.
+
 ```ts
-import { useCountry, useCause, createElement, renderToString } from '@maxwellcohen/lastro/jact'
+import { useCountry } from '@maxwellcohen/lastro/jact'
 ```
 
 Jact is the component and hooks library behind Lastro. React already covers this ground with better names; [Preact](https://preactjs.com) covers it with less weight. Lastro covers it with more waiting. The server build renders strings; the browser build creates DOM through [jQueasy](/api/jqueasy/). Rendering is synchronous and blocking. There is no scheduler. There is no queue, either, because a queue would imply something starts next. Walkthrough: [Jact & Hooks](/guides/jact-and-hooks/).

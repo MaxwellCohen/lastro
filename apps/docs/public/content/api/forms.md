@@ -1,3 +1,5 @@
+Pass rules first and values second. For example, `validateForm({ email: 'email' }, { email: 'nope' }).valid` returns `false`. Show the error next to the field. The user only needs to hear it once, even if the validator needed fifty goes.
+
 ```ts
 import { validateForm } from '@maxwellcohen/lastro/forms'
 ```

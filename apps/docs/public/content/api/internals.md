@@ -1,3 +1,5 @@
+Tracing a rejected JSX tag? In Node, `checkElement('img', { loading: 'lazy' })` reproduces the error without building a page. Check the tag table below for the offending prop. You can now get rejected from the comfort of your own REPL.
+
 ```js
 const { checkElement } = require('@maxwellcohen/lastro/bans')
 const naming = require('@maxwellcohen/lastro/naming')

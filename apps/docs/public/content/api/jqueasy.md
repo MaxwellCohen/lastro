@@ -1,3 +1,5 @@
+In the browser, `$('#notice').text('Sold out')` writes plain text into the matching element. Leave off the argument to read it back. If the result is still “Sold out”, refreshing the page will do little for the bakery.
+
 ```ts
 import $ from '@maxwellcohen/lastro/jqueasy'
 ```

@@ -1,3 +1,5 @@
+Try `const response = await fetchEventually('/menu.json')` in the browser with a file at `public/menu.json`. Read the result with `await response.json()`. Three 200s can describe three different lunches. Only the last menu reaches your table.
+
 ```ts
 import { fetchEventually } from '@maxwellcohen/lastro/fetch'
 ```

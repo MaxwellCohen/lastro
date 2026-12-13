@@ -1,3 +1,5 @@
+Run `pnpm exec lastro lint` to check names and comments, then `pnpm exec lastro format` to see which files need formatting. Edit them yourself or run Prettier with `--write`. Lastro reads the manuscript eight times and still refuses to hold the pen.
+
 Four lint rules, three test helpers, two additions to the Second Thoughts Bubble™, and two honest pages about Prettier and `tsconfig.json`. ESLint and Prettier already do this job elsewhere. Lastro brought opinions and a stopwatch.
 
 None of this changes the output of `lastro build`. The rules run in `lastro lint` and in your ESLint. The helpers run in your tests. The bubble additions run in the browser after mount. All of them cost a little time and none of them buys any back.

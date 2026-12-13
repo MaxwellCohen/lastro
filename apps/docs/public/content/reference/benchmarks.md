@@ -1,5 +1,7 @@
 Benchmark results for Lastro, measured with the e18e framework-tracker suite. Lastro was last on 183 of the 191 metrics compared. Every framework named below beat it, often by enough that the table feels personal. The rest of the rows are explained at the end, and they are not wins either.
 
+Read across the cold build row. Solid finished in 594 ms. Lastro took 10.7 seconds. In the warm build, Lastro got that down to 9.6 seconds. We saved a second and immediately spent it telling you.
+
 ## Methodology
 
 Lastro is not on the public [e18e framework tracker](https://github.com/e18e/framework-tracker). The results here were measured locally with the tracker's own stats-generator and compared against the published `latest.json` of every other framework on the tracker. The baseline HTML entry was excluded.

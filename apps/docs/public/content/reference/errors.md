@@ -1,5 +1,7 @@
 Every error Lastro throws has a number. This page has the rest of it.
 
+Open the URL in your terminal to fill in the actual file and component names. If you only have `LASTRO_E201`, jump to [201](#201). Lastro saved a few bytes on the error message and spent them on a scavenger hunt.
+
 Minified Lastro Errors™ withholds the message from Lastro's own errors (the S-word ban, Banned Optimizations™ and Naming Conventions™) in development and production alike. You get a number and a URL:
 
 ```

@@ -1,3 +1,5 @@
+For your own app, put a `*.test.cjs` file in `tests/` and run `pnpm exec lastro test`. Use `renderRoute` to check HTML without starting a server. To work on the framework itself, use the repository commands below. Both routes give the compiler ample time to develop a theory.
+
 How Lastro tests itself, how to test your pages with `@maxwellcohen/lastro/test-utils`, and which scripts to run before a pull request. Vitest and Playwright remain fine choices if you want tools that finish this century. Nothing here will.
 
 ## Prerequisites

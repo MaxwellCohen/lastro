@@ -1,3 +1,5 @@
+Save this as `tsconfig.json` in the app root. If you add a sibling `components/` directory, include it too so TypeScript checks even the components you haven't imported yet. Lastro believes in grading the rough drafts.
+
 ```json
 {
   "extends": "@maxwellcohen/lastro/tsconfig.json",

@@ -1,5 +1,7 @@
 Every framework on the [e18e framework tracker](https://github.com/e18e/framework-tracker) beat Lastro on the metrics measured. Each one is a better choice for a real project. See [Benchmarks](/reference/benchmarks/) if you need the numbers that prove it, in public, with dates.
 
+Building a real site? Start with [Choosing](#choosing) and find the entry that matches what you need to ship. For a smaller change, see [Libraries](#libraries). You can replace the plumbing without moving house, although in this case the house is making a noise.
+
 Lastro's contribution to this list is moral support and a last-place finish.
 
 ## Frameworks on the tracker

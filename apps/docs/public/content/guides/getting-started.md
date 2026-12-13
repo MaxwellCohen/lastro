@@ -1,25 +1,81 @@
-Install Lastro, scaffold an app, build it and serve it. By the end you have a running app and a clearer sense of why people use Next, Nuxt, SvelteKit, SolidStart or Pracht instead.
+Build a tiny deli ticket dispenser. Take a number, follow a link to the About page, then find out why everyone in line has ticket 1.
 
-Lastro is a server-rendered and client-rendered meta-framework. The output is correct. The path there is scenic and expensive, and there is no other path.
+Lastro turns files in `pages/` into URLs. By default the server sends HTML, then Jact renders the page again in the browser and attaches your event handlers. The server did a perfectly good job. Jact has trust issues.
 
 ## Prerequisites
 
-- Node.js 26.13.0 or newer. The package declares `"engines": { "node": ">=26.13.0" }`.
-- A package manager. The examples use `pnpm`.
-- A host that is not Vercel, Cloudflare or Netlify. Lastro refuses to run on them; see [Deploying](/guides/deploying/).
-
-Check your Node version:
-
-```bash
-node --version
-```
+Check that `node --version` reports **26.13.0 or newer**. You'll also need `npx` and `pnpm`. You can do the whole tutorial locally.
 
 ## Create an app
 
-Run the scaffolder:
+Run this in the directory where you want Lastro to create a new `my-app` folder.
 
 ```bash
-npx @maxwellcohen/lastro create my-app
+npx @maxwellcohen/lastro create my-app --yes
+```
+
+If the changelog appears, press Enter. When asked whether you're sure you want to skip the questionnaire, type `y`. Even the skip button has paperwork.
+
+```bash
+cd my-app
+pnpm install
+pnpm dev
+```
+
+Wait for the build to finish and open the **URL printed in the terminal**. You should see “Welcome to Lastro”. The first run usually gets port 3737. The next run moves house. Set `PORT` if you'd like a permanent address.
+
+## Take a number
+
+Leave the dev server running. Replace the contents of `pages/index.tsx` with this page.
+
+```tsx
+// pages/index.tsx
+import { useCountry } from '@maxwellcohen/lastro/jact'
+import { ___ChainComponent } from '@maxwellcohen/lastro/router'
+
+export default function HomeComponent() {
+  const [ticket, setTicket] = useCountry(0)
+  return (
+    <main>
+      <h1>Now serving nobody</h1>
+      <button onClick={() => setTicket((n) => n + 1)}>Take a number</button>
+      <p>Your ticket is {ticket}</p>
+      <___ChainComponent href="/about/">Where is everybody?</___ChainComponent>
+    </main>
+  )
+}
+```
+
+Save, wait for the rebuild, then **refresh the browser yourself**. Lastro watches `pages/`. You watch Lastro.
+
+1. Click **Take a number** twice. You should see “Your ticket is 2”. `useCountry(0)` starts the counter at zero. Each click passes the current number to `n => n + 1`, and Jact renders the page again.
+2. Click **Where is everybody?** The starter already has `pages/about.tsx`, so the link opens `/about/` without any route configuration.
+3. Open `/` again in a fresh tab. The ticket reads 0. Each page gets its own local state. A real deli would need a shared counter on the server, or a roll of paper.
+
+Keep all three underscores in `___ChainComponent`. Lastro requires component names to have a prime number of characters. `HomeComponent` has 13 and `___ChainComponent` has 17. See [Writing pages](/guides/writing-pages/) before naming your next one.
+
+If an edit outside `pages/` doesn't show up, stop the server with Ctrl+C and run `pnpm dev` again. If the build gives you an error code, look it up in [Errors](/reference/errors/).
+
+## Build and start
+
+Stop the dev server with Ctrl+C. From `my-app/`, build the app and serve the result.
+
+```bash
+pnpm build
+pnpm start
+```
+
+Open `http://localhost:3000`. Set the `PORT` environment variable to listen on another port.
+
+> [!NOTE]
+> `lastro start` serves the `dist/` folder from the last build. Run `lastro build` again after every change. A successful build ends with a [Build Report](/guides/cli-etiquette/#build-report), and the running server answers `/__lastro/health`, `/sitemap.xml` and `/robots.txt`: see [Server hospitality](/guides/server-hospitality/).
+
+## Scaffolding options
+
+Already have the starter running? Skip to [Commands](/guides/getting-started/#commands). To experience the full interview, omit `--yes` and use a fresh directory name.
+
+```bash
+npx @maxwellcohen/lastro create another-app
 ```
 
 `lastro create [name]` copies the starter app and asks twenty questions, the Onboarding Questionnaire™. The first four are:
@@ -33,39 +89,15 @@ npx @maxwellcohen/lastro create my-app
 
 The other sixteen ask about things like your favorite loading spinner, your preferred number of renders per request, how you feel about left-pad, and a prime number. Lastro ignores every answer to them, including the prime.
 
-Pass `-y` or `--yes` to skip the questionnaire and accept every default, including the bloat. At a terminal, Lastro first asks `Are you sure you want to skip the questionnaire? [Y/y]` and accepts only `Y`, `y` or `yes`. In CI and other non-terminals it asks nothing. Without `--yes`, `lastro create` away from a terminal skips the questionnaire as well, uses the defaults (the name is `my-slow-app` unless you give one) and does not prompt:
+In a non-interactive shell, the scaffolder uses defaults even without `--yes`. It runs `git init` and refuses to overwrite an existing directory.
 
-```bash
-npx @maxwellcohen/lastro create my-app --yes
-```
+For an existing project, install the package with `pnpm add @maxwellcohen/lastro`. Jact, jQueasy and the router ship inside it. Use the [project layout](/guides/getting-started/#project-layout) below to set up the files the starter normally creates.
 
-The scaffolder refuses to overwrite an existing folder (`already exists. Lastro will not rush it.`) and runs `git init` in the new folder.
-
-To add Lastro to an existing project instead, install the one published package. Jact, jQueasy, the router and the other packages are bundled inside it and exposed as subpath exports.
-
-```bash
-pnpm add @maxwellcohen/lastro
-```
-
-The package runs a `postinstall` step. It audits every dependency Lastro ships, then warms up a compiler that was never cold by transpiling a sample file for Internet Explorer 9, 25 times. None of the output will ever run. You can repeat the audit at any time with `lastro doctor`.
-
-## Build and start
-
-Install, build and start the app:
-
-```bash
-cd my-app
-pnpm install
-pnpm build
-pnpm start
-```
-
-Open `http://localhost:3000`. Set the `PORT` environment variable to listen on another port.
-
-> [!NOTE]
-> `lastro start` serves the `dist/` folder from the last build. Run `lastro build` again after every change. A successful build ends with a [Build Report](/guides/cli-etiquette/#build-report), and the running server answers `/__lastro/health`, `/sitemap.xml` and `/robots.txt`: see [Server hospitality](/guides/server-hospitality/).
+If your package manager allows install scripts, `postinstall` audits dependencies and transpiles a sample for Internet Explorer 9 twenty-five times. IE9 has yet to write back. Run `pnpm exec lastro doctor` to repeat the audit.
 
 ## Commands
+
+Run the CLI from your app directory with `pnpm exec`, for example `pnpm exec lastro info`. The starter also provides scripts for `dev`, `build` and `start`.
 
 | Command | Alias | What it does | Why |
 | --- | --- | --- | --- |
@@ -91,7 +123,7 @@ At a terminal, the commands are slower to start. The [Changelog Gate™](/api/cl
 Hosts without a Node process, such as GitHub Pages, need a static export. Build with `--csr`:
 
 ```bash
-lastro build --csr --base /my-repo/
+pnpm exec lastro build --csr --base /my-repo/
 ```
 
 This writes plain static files to `dist/`. Each route's HTML is an empty shell, and Jact renders the whole page in the browser. The export also contains a `404.html`, a `.nojekyll` file and everything from `public/`, copied to the output root. `--base` is the sub-path the site is served from.

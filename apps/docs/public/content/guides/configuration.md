@@ -1,3 +1,5 @@
+Open `lastro.config.js` next to `package.json`. Keep the acknowledgement exactly as written. To publish under `/menu/` on a static host, set `render` to `'client'` and `base` to `'/menu/'`, then rebuild.
+
 Configure Lastro in `lastro.config.js`. Seven options, one optional function. One option is required. Four of the rest accept exactly one value, which leaves you free to agree.
 
 ## Prerequisites

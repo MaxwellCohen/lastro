@@ -1,3 +1,5 @@
+Call `record('menu-opened')` when the menu opens. Use `count()` for the number of stored events in that runtime. A browser and its server keep separate books, which is how a small restaurant ends up with two accountants.
+
 ```ts
 import { record, count, ledger, MAX_MARKS } from '@maxwellcohen/lastro/telemetry'
 ```

@@ -1,3 +1,5 @@
+Open the browser console, click once and compare the messages with the [summary](#summary). Check the server terminal for work marked server-side. A render receipt means Jact rendered something. Keep it in case you need to return the page.
+
 Lastro's runtime packages perform eight checks that nothing asked for. Each one is bounded, logs through `console` and leaves the rendered DOM alone. The bounds are below, and they are generous.
 
 ## Prerequisites

@@ -1,5 +1,7 @@
 All notable changes to Lastro are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+Run `pnpm exec lastro --version` in your app, find that release below and read upward for changes since then. If you're here because your links suddenly say `nofollow`, start at 0.0.8. Lastro has begun distancing itself from its own pages.
+
 ## [0.0.8] - 2026-12-10
 
 ### Added

@@ -1,6 +1,6 @@
-Two small Jact components, source beside the real component running on this page.
+Try the buttons and add a todo right here. Each demo runs the same source shown beside it. To edit one, copy the code into your app at the path on its first line and render the component from a [page](/guides/writing-pages/#add-a-component).
 
-These are not sandboxes. The code is static. The result beside it is the same file, built into these docs and rendered by Jact. Click as much as you like. Every click re-renders the whole page, tear line included.
+The source on this page is read-only. The buttons work. Click once and Jact re-renders the entire page, including this sentence, which had no involvement in the incident.
 
 ## Prerequisites
 

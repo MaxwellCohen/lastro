@@ -1,3 +1,5 @@
+Save this as `eslint.config.js` in the app root. Run `pnpm exec lastro lint` to check pages and shared components. If `BadgeComponent` fails, try `___BadgeComponent`. Those three underscores take the name from 14 characters to 17 and the linter from furious to indifferent.
+
 ```js
 // eslint.config.js
 module.exports = [...require('@maxwellcohen/lastro/eslint')]

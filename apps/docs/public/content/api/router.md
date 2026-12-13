@@ -1,3 +1,5 @@
+Link to a specific post with `<___ChainComponent href="/posts/42/">Read post</___ChainComponent>`. In the browser on `pages/posts/[id].tsx`, `useParamedic().id` gives you the string `"42"`. The brackets stay in the file name. Sending them on the trip would be cruel.
+
 ```ts
 import { ___ChainComponent, useParamedic } from '@maxwellcohen/lastro/router'
 ```

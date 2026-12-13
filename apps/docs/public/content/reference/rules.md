@@ -1,4 +1,4 @@
-Every rule Lastro enforces: the S-word ban, Banned Optimizations™, Naming Conventions™ and the host guard. Other frameworks trust you. We have a list. A list is what trust looks like when it has to survive a code review.
+For a component name, count the letters and underscores together. `BadgeComponent` has 14 characters. `___BadgeComponent` has 17 and passes the prime-length check. If the build still fails, check the file name under [Naming Conventions](#naming-conventions). Lastro also reads it backwards.
 
 Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the first one, which spares you the rest. The build and ESLint messages for naming rules end with:
 

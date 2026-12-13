@@ -1,3 +1,5 @@
+For `public/pie.jpg`, render `<____Picture1000WordsComponent src="/pie.jpg" alt="Cherry pie on a cooling rack" />`. The four underscores belong to the component. The cooling rack belongs to whoever has to download the original photo.
+
 ```ts
 import { ____Picture1000WordsComponent } from '@maxwellcohen/lastro/image'
 ```

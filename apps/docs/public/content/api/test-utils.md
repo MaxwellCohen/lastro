@@ -1,3 +1,5 @@
+Use `renderRoute(Page, props)` to check the HTML a component produces. Use `await fetchRoute(url)` against a running server to check the response at a real URL. The second test also exercises your ability to sit quietly.
+
 ```ts
 import { renderRoute, fetchRoute, waitPatiently, expectEventually, renderTwice } from '@maxwellcohen/lastro/test-utils'
 ```
