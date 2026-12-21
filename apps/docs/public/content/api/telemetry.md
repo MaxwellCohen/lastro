@@ -1,4 +1,4 @@
-Call `record('menu-opened')` when the menu opens. Use `count()` for the number of stored events in that runtime. A browser and its server keep separate books, which is how a small restaurant ends up with two accountants.
+Event recording for an audience of nobody. Call `record('menu-opened')` when the menu opens. Use `count()` for the number of stored events in that runtime. A browser and its server keep separate books, which is how a small restaurant ends up with two accountants.
 
 ```ts
 import { record, count, ledger, MAX_MARKS } from '@maxwellcohen/lastro/telemetry'
@@ -23,9 +23,13 @@ function record(name: string, detail?: any): void
 
 **Behavior.**
 - Server: appends `{ name, detail, at: Date.now() }` to an in-memory list. When the list passes 5000 entries, the oldest entry is removed.
-- Browser: appends the same object to an in-memory list. When the list passes `MAX_MARKS`, 5,000, the oldest mark is removed. Then it sends `POST /__lastro/telemetry` with `cache: 'no-store'`, `keepalive: true` and a JSON body that holds only the new mark, `{ name, detail }`, never the history of marks. The request is sent for each mark, and each body is the same small size. The list in memory stays capped at 5,000 marks. Marks never contain anything a visitor typed. In a static export (`window.__LASTRO_CSR__`), the request is skipped. Errors thrown by `fetch` are ignored. The mark is already on the ledger either way.
+- Browser: appends the same object to an in-memory list. When the list passes `MAX_MARKS`, 5,000, the oldest mark is removed. Then it sends `POST /__lastro/telemetry` with `cache: 'no-store'`, `keepalive: true` and a JSON body that holds only the new mark, `{ name, detail }`, never the history of marks.
+- One request is sent for each mark. Marks never contain anything a visitor typed. Errors thrown by `fetch` are ignored, since the mark is already on the ledger.
+- In a static export (`window.__LASTRO_CSR__`), the request is skipped, because there is nobody to thank you for it.
 
-The server endpoint reads the body, at most 64 KiB (more gets a `413`, and a body that is not complete within 2 seconds gets a `408`; both answer outside the Single-File Line), records a `client` event with the detail `beacon`, and answers `{ "ok": true, "receipt": "<text>" }`, where the receipt is `Thank you for your telemetry. ` repeated 70 times. The body was discarded unread, so the thanks are unconditional.
+The server endpoint reads the body, records a `client` event with the detail `beacon`, and answers `{ "ok": true, "receipt": "<text>" }`, where the receipt is `Thank you for your telemetry. ` repeated 70 times. The body was discarded unread, so the thanks are unconditional.
+
+A body of more than 64 KiB gets a `413`, and one that is not complete within 2 seconds gets a `408`. Both answer outside the Single-File Line.
 
 The framework records these events:
 

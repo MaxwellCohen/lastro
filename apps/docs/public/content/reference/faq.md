@@ -1,10 +1,10 @@
-If your changes didn't show up, wait for the build to finish and refresh the tab. Edited a shared component outside `pages/`? Restart `pnpm dev` and check the new URL. You may be refreshing the previous tenant's apartment.
+Answers to common questions about Lastro. If yours is about a change that did not show up, wait for the build to finish, refresh the tab, and see whether the port has changed.
 
 ## General
 
 ### Is Lastro a real framework?
 
-Yes. It renders pages, navigates between them and fails benchmarks with professional consistency. It is also slower and heavier than every framework listed anywhere. See [Benchmarks](/reference/benchmarks/).
+Yes. It renders pages, navigates between them and passes its own tests. It is also slower and heavier than every framework it has been measured against. See [Benchmarks](/reference/benchmarks/).
 
 ### Should I use Lastro?
 
@@ -12,7 +12,7 @@ No. Open [alternatives](/reference/alternatives/). Astro, Next, Nuxt, Solid, Sve
 
 ### Why is Lastro slow?
 
-It does the opposite of common performance advice. Builds are never cached. Every module loads in its own request, one at a time. Every interaction re-renders the whole tree. Other frameworks skip all of that and finish their builds. See [Doing the opposite](/reference/opposite/).
+It reads performance advice carefully and does the opposite. Builds are never cached. Every module loads in its own request, one at a time. Every interaction re-renders the whole tree. None of this is an accident, which is the disappointing part. See [Doing the opposite](/reference/opposite/).
 
 ### What will Lastro not do?
 
@@ -38,7 +38,7 @@ Banned Optimizations™ throw an `OptimizationBannedError` for these attributes 
 
 ### Why do errors only show a number?
 
-React minifies its errors in production to save bytes, and links to the full message. Lastro does the same in development, production and everywhere else. The message was the only thing Lastro ever saved bytes on. Look the code up in [Error codes](/reference/errors/).
+React minifies its errors in production to save bytes, and links to the full message. Lastro does the same, in development too, and then ships everything else at full size. Look the code up in [Error codes](/reference/errors/).
 
 ### Why does `lastro dev` listen on a different port every time?
 
@@ -56,7 +56,7 @@ No. The host guard exits with code 1 when it finds those platforms' environment 
 
 ### Where can I deploy?
 
-Anywhere else that can run Node.js, or any static file host for a `lastro build --csr` export. GitHub Pages is supported and asks nothing clever of us. See [Deploying](/guides/deploying/).
+Anywhere else that can run Node.js, or any static file host for a `lastro build --csr` export. GitHub Pages is supported, and has never asked what the files are for. See [Deploying](/guides/deploying/).
 
 ### Why are these docs rendered in the browser only?
 
@@ -64,13 +64,13 @@ The docs are a static CSR export built with `lastro build --csr` and hosted on G
 
 ### Why does a click reload the whole page?
 
-`<___ChainComponent>` navigates with a full page load and does not support prefetching. React Router, among others, solved this years ago and has not mentioned it since. See [Routing](/guides/routing/).
+`<___ChainComponent>` navigates with a full page load and does not support prefetching. Other routers solved this years ago and have been gracious about it. See [Routing](/guides/routing/).
 
 ## Installation and language
 
 ### Why is the install so large?
 
-Lastro has many direct dependencies, native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits dependencies and warms up the compiler. The warm-up does not make the next run faster. Solid gets by with three core production dependencies. See [Benchmarks](/reference/benchmarks/) for the measured sizes.
+Lastro has many direct dependencies, native packages (`onnxruntime-node`, `@swc/core`, `sharp`, `esbuild`) and a postinstall step that audits dependencies and warms up the compiler. The warm-up does not make the next run faster. See [Benchmarks](/reference/benchmarks/) for the measured sizes.
 
 ### Which Node.js version do I need?
 
@@ -96,7 +96,7 @@ Only through an AI agent. See [Contributing](/reference/contributing/).
 
 ### Can I report a bug?
 
-Ask your agent to report it. Humans may star the repository.
+Ask your agent to report it. Humans may star the repository, which we understand is also a form of feedback.
 
 ### Is the bot-only policy enforceable?
 
@@ -110,4 +110,4 @@ Yes. It was measured with the e18e tracker's own stats-generator. See [Benchmark
 
 ### Does Lastro follow security advice?
 
-Yes. Security advice is never inverted. `pnpm audit --prod` reports no high or critical advisories. Even Lastro has a line, and that is where it is. See [Doing the opposite](/reference/opposite/).
+Yes. Security advice is never inverted. `pnpm audit --prod` reports no high or critical advisories. Being slow is a position. Being insecure is only a mistake. See [Doing the opposite](/reference/opposite/).

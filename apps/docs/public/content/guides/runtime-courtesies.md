@@ -1,6 +1,6 @@
-Open the browser console, click once and compare the messages with the [summary](#summary). Check the server terminal for work marked server-side. A render receipt means Jact rendered something. Keep it in case you need to return the page.
+Lastro's runtime packages perform eight checks that nothing asked for. This guide describes each one, with its cap, so that you know when it will stop.
 
-Lastro's runtime packages perform eight checks that nothing asked for. Each one is bounded, logs through `console` and leaves the rendered DOM alone. The bounds are below, and they are generous.
+To see them at work, open the browser console, click once and compare the messages with the [summary](#summary). Most of them also run on the server, and log to its terminal. Each one leaves the rendered DOM alone, and a page that has passed all eight looks exactly like one that has not.
 
 ## Prerequisites
 
@@ -20,11 +20,13 @@ Lastro's runtime packages perform eight checks that nothing asked for. Each one 
 | [Alt Appraisal™](#alt-appraisal) | Image | Both | 100 lines per page load or server process | Words are counted so that nobody has to. |
 | [Head Roll Call™](#head-roll-call) | Head | Browser | 50 roll calls per page | Attendance is taken after every `useHeadache`. |
 
-None of these changes the HTML or the DOM that a page renders. None of them sends anything anywhere. Output goes only to the browser console or, on the server, to the process's console.
+None of these changes the HTML or the DOM that a page renders, and none sends anything anywhere. Output goes to the browser console or, on the server, to the process's console, where it will have company.
 
 ## Prop Auditing
 
-Before each component function runs, Jact deep-clones its props. After the function has run (after both runs, in the browser, because of [Permanent Strict Mode™](/guides/jact-and-hooks/)), it compares the props with the clone. A component that changed its props logs one `console.warn`:
+Props are read-only by convention. Jact does not enforce the convention, but it does take photographs.
+
+Before each component function runs, Jact deep-clones its props. After the function has run, it compares the props with the clone. (In the browser this is after both runs, because of [Permanent Strict Mode™](/guides/jact-and-hooks/).) A component that changed its props logs one `console.warn`:
 
 ```text
 [lastro] Prop Auditing: Rude mutated its props. The audit noticed. Props are not yours to change.
@@ -43,7 +45,15 @@ A prop whose getter throws is not audited. It has enough problems.
 
 ## Render Receipts
 
-Every component function call appends `{ name, ms, at }` to a list. `ms` is the duration (`performance.now`, or `Date.now` where it is missing) and `at` is `Date.now()` when the call ended. The list keeps the last 1,000 receipts. Because of Permanent Strict Mode™, a browser render of one component adds two. Every render is billed twice.
+Jact keeps a receipt for every component it renders. The render cannot be returned.
+
+Each call to a component function appends `{ name, ms, at }` to a list:
+
+- `name` is the component's name.
+- `ms` is the duration, from `performance.now`, or `Date.now` where that is missing.
+- `at` is `Date.now()` when the call ended.
+
+The list keeps the last 1,000 receipts. Because of Permanent Strict Mode™, a browser render of one component adds two.
 
 ```tsx
 // pages/tickets.tsx
@@ -69,7 +79,9 @@ When a list of sibling elements has `key` props, Jact collects them and sorts th
 [lastro] Key Skepticism: duplicate key "a" among the children at r.0/c. Keys are ignored anyway.
 ```
 
-Keys are then ignored. They are never written to the DOM, and they never decide which element is reused, because every render rebuilds the whole DOM anyway. Reordering a list cannot make anything faster or slower. The one thing a key still does is name a child's position for its hook state, which is how it worked before.
+Then the keys are ignored. They are never written to the DOM, and they never decide which element is reused, because no element is reused: every render rebuilds the whole DOM. Reordering a list makes nothing faster or slower.
+
+A key still does one thing. It names a child's position for its hook state, so a missing or duplicate key can hand one child's state to another. The warning is worth reading.
 
 | Rule | Value |
 | --- | --- |
@@ -79,7 +91,9 @@ Keys are then ignored. They are never written to the DOM, and they never decide 
 
 ## Memo Amnesia
 
-`usePostIt` and `useCallMeMaybe` used to remember. They no longer do. The factory runs on every render, whatever the dependencies are. The new result is stored only on the first render and when a dependency has changed. While the dependencies are equal, the earlier result is returned, so the value keeps its identity and code that relies on it stays correct.
+`usePostIt` and `useCallMeMaybe` accept a list of dependencies and run the factory on every render, whatever the list says.
+
+They do still compare it. While the dependencies are equal, the fresh result is discarded and the earlier one is returned, so the value keeps its identity and code that relies on it stays correct. You get everything memoization promises, except the saving.
 
 | Case | Behavior |
 | --- | --- |
@@ -89,7 +103,7 @@ Keys are then ignored. They are never written to the DOM, and they never decide 
 | No `deps` | The factory runs. The result is stored and returned. |
 | Counter | `memoRecomputations()` counts every factory run since the module loaded. It has no cap and does not reset. |
 
-Keep a factory free of side effects. It runs on every render, and twice per render in the browser. It is a factory in the sense that it manufactures the same problem repeatedly.
+Keep a factory free of side effects. It runs on every render, and twice per render in the browser.
 
 ## Selector Second Guess
 
@@ -106,11 +120,11 @@ jQueasy: second guess differs for .item (3 then 2 elements). The first answer wa
 | Logged | The first 50 differences, with `console.warn`. |
 | Cost | Every selection costs twice as much. |
 
-The second guess is not looking for a bug. It is looking for company.
+The second guess has never been used. It is taken anyway, so that the first one knows.
 
 ## Chain Hesitation
 
-A click on a `___ChainComponent` waits 300 ms before it navigates, in case it was a mistake. While it waits, the link has `aria-busy="true"` and `cursor: progress`. When the wait ends, both are put back and the navigation runs, as before.
+A click on a `___ChainComponent` waits 300 ms before it navigates, in case it was a mistake. During the wait the link has `aria-busy="true"` and `cursor: progress`. Then both are put back and the navigation runs. A visitor who is sure can click again, which navigates at once.
 
 | Case | Behavior |
 | --- | --- |
@@ -125,17 +139,17 @@ A click on a `___ChainComponent` waits 300 ms before it navigates, in case it wa
 | Hidden tab | The same. The click was the user's. |
 | Static export | The same. |
 
-The pre-navigation audit and your `onClick` run at click time, before the wait. The link is never removed, hidden or covered. Code that waits for a navigation, such as a test, must wait at least 300 ms more. The hesitation cannot be configured away. A second click skips the wait.
+The pre-navigation audit and your `onClick` run at click time, before the wait. The link is never removed, hidden or covered. A test that waits for a navigation must wait at least 300 ms more. The hesitation cannot be configured away.
 
 ## Alt Appraisal
 
-Each render of `____Picture1000WordsComponent` counts the words in `alt` and logs one line with `console.info`:
+A picture is worth a thousand words. Each render of `____Picture1000WordsComponent` counts the words in `alt`, to see how you are getting on, and logs one line with `console.info`:
 
 ```text
 Lastro: alt text appraised at 6 words. It is noted.
 ```
 
-A one-word alt gets `It is a start.` The count splits on runs of whitespace. The appraisal is never a warning, however short or long the alt is, and the `<img>` is the same as without it. A six-word alt and a one-word alt both ship.
+A one-word alt gets `It is a start.` The count splits on runs of whitespace. The appraisal is never a warning, however short or long the alt is, and the `<img>` is not affected by it. Write the alt text that describes the picture. A thousand words is not a target.
 
 | Rule | Value |
 | --- | --- |
@@ -146,7 +160,7 @@ A one-word alt gets `It is a start.` The count splits on runs of whitespace. The
 
 ## Head Roll Call
 
-After every `useHeadache` update in the browser, the head package reads back every element in `<head>` through jQueasy and logs one line with `console.info`:
+After every `useHeadache` update in the browser, the head package reads back every element in `<head>` through jQueasy, to confirm that they are all still there, and logs one line with `console.info`:
 
 ```text
 Lastro: head roll call 1, 4 elements present: meta charset=utf-8; title; meta name=description; link rel=stylesheet href=/a.css

@@ -1,4 +1,4 @@
-Try `const response = await fetchEventually('/menu.json')` in the browser with a file at `public/menu.json`. Read the result with `await response.json()`. Three 200s can describe three different lunches. Only the last menu reaches your table.
+The platform's `fetch`, performed three times. Try `const response = await fetchEventually('/menu.json')` in the browser with a file at `public/menu.json`. Read the result with `await response.json()`. Three 200s can describe three different lunches. Only the last menu reaches your table.
 
 ```ts
 import { fetchEventually } from '@maxwellcohen/lastro/fetch'
@@ -8,7 +8,7 @@ A wrapper around the global `fetch` with Eventual Consistency™. A successful G
 
 The `exports` map resolves this subpath to `pkg/fetch/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies. It calls the global `fetch` that exists when `fetchEventually` is called.
 
-It starts no timers and touches no DOM. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. Lastro adds no headers, cookies or identifiers to any request, and nothing is sent anywhere except where the URL you passed points. Whether that is the same origin as the page is up to you.
+It touches no DOM. Its only timers are the two 50 ms pauses between requests, described below. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. Lastro adds no headers, cookies or identifiers to any request, and nothing is sent anywhere except where the URL you passed points. Whether that is the same origin as the page is up to you.
 
 ## Exports
 
@@ -67,7 +67,7 @@ How many milliseconds `fetchEventually` waits between the repeated attempts of a
 
 | Method | Requests | Why |
 | --- | --- | --- |
-| `GET`, `HEAD` | 3 in series, 2 pauses of 50 ms | Once is a rumor, and the server is given a moment. |
+| `GET`, `HEAD` | 3 in series, 2 pauses of 50 ms | The server may think of something better, and is given a moment. |
 | everything else | 1 | Lastro is rude, never harmful. |
 
 ## Removed APIs

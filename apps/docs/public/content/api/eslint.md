@@ -1,11 +1,11 @@
-Save this as `eslint.config.js` in the app root. Run `pnpm exec lastro lint` to check pages and shared components. If `BadgeComponent` fails, try `___BadgeComponent`. Those three underscores take the name from 14 characters to 17 and the linter from furious to indifferent.
+An ESLint flat config for people who would like to be told no before the build does it. Save this as `eslint.config.js` in the app root, and run `pnpm exec lastro lint` to check pages and shared components. If `BadgeComponent` fails, try `___BadgeComponent`: the three underscores take the name from 14 characters to 17, which is prime.
 
 ```js
 // eslint.config.js
 module.exports = [...require('@maxwellcohen/lastro/eslint')]
 ```
 
-An ESLint flat config. It enforces the Lastro Naming Conventions with the same module that `lastro build` uses, so the two cannot disagree, and if they ever did, the build would still win. It also reports the packages that Lastro does not use, and adds four rules about restraint (see [Tooling discipline](/guides/tooling-discipline/)). The export resolves to `pkg/eslint-config/index.js` and is an array with one config object. One is enough.
+The config enforces the Lastro Naming Conventions with the same module that `lastro build` uses, so the two cannot disagree. It also reports the packages that Lastro does not use, and adds four rules about restraint (see [Tooling discipline](/guides/tooling-discipline/)). The export resolves to `pkg/eslint-config/index.js` and is an array with one config object.
 
 ## Configuration
 
@@ -21,11 +21,11 @@ For files that match `**/*.{js,jsx,ts,tsx}`, the config registers a plugin named
 | `lastro/explain-yourself` | `warn` | Reports exported functions without a comment of at least 5 words. | Nothing here is obvious. |
 | `no-restricted-syntax` | `warn` | Reports any identifier named `memo`. | A remembered answer is work nobody did. |
 
-The `no-restricted-syntax` message is `Memoization is a form of speed, and speed is not welcome here (that is a Lastro problem, not a memoization problem).` The parenthetical is there so nobody has to wonder whether their cache is at fault. Their cache is fine.
+The `no-restricted-syntax` message is `Memoization is a form of speed, and speed is not welcome here (that is a Lastro problem, not a memoization problem).` The parenthetical is there so nobody has to wonder whether memoization is at fault. It has always been very good.
 
 ## `lastro/component-naming`
 
-Treats a name as a component when it starts with optional underscores and a capital letter. It checks function declarations, class declarations, variables initialized with an arrow function or a function expression, and JSX tag names. It reads names the way a person does, and then judges them. Each message ends with `(The code works. The name is the problem.)`
+Treats a name as a component when it starts with optional underscores and a capital letter. It checks function declarations, class declarations, variables initialized with an arrow function or a function expression, and JSX tag names. Each message ends with `(The code works. The name is the problem.)`
 
 | Check | Applies to | Why |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Treats a name as a component when it starts with optional underscores and a capi
 
 ### `--fix`
 
-For name violations, the fixer renames the declaration to the suggested name, which is the name with `Component` appended if missing and then left-padded with underscores to the next prime length. It also renames references in the same file and JSX tags that resolve to the same variable. It does not rename exports in other files, move files or reorder declarations. The underscores are load-bearing.
+For name violations, the fixer renames the declaration to the suggested name, which is the name with `Component` appended if missing and then left-padded with underscores to the next prime length. It also renames references in the same file and JSX tags that resolve to the same variable. It does not rename exports in other files, move files or reorder declarations. Those are left for you, as something to look forward to.
 
 ```tsx bad
 // pages/before.tsx
@@ -69,7 +69,7 @@ The rule reports these packages:
 
 `tinyglobby`, `picocolors`, `clsx`, `ofetch`, `nativebird`, `defu`, `tinyexec`, `lilconfig`, `mri`, `sade`, `cleye`, `milliparsec`, `tinyclip`, `bcryptjs`, `fdir`, `nanoid`, `es-toolkit` and `obug`.
 
-These are well-maintained packages. Lastro's own dependencies use the larger alternatives instead, for example `uuid` instead of `nanoid` and `glob` instead of `tinyglobby`. A smaller dependency would install faster, and that is the objection. See [Doing the Opposite](/reference/opposite/).
+These are well-maintained packages, and that is the difficulty. Lastro's own dependencies use the larger alternatives instead, for example `uuid` instead of `nanoid` and `glob` instead of `tinyglobby`. See [Doing the Opposite](/reference/opposite/).
 
 ## `lastro/no-fast-names`
 
@@ -101,7 +101,7 @@ module.exports = [
 ]
 ```
 
-Turning the rules off in ESLint does not turn them off in the build. `lastro build` enforces the naming rules itself.
+Turning the rules off in ESLint does not turn them off in the build. `lastro build` enforces the naming rules itself, and does not know what you did here.
 
 ## Removed APIs
 

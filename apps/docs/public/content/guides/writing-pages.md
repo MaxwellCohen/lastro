@@ -1,8 +1,6 @@
-To put a page at `/about/`, create `pages/about.tsx` and export a component as its default. The URL comes from the file name. The component name is a separate matter handled by the Department of Prime Numbers.
+To put a page at `/about/`, create `pages/about.tsx` and export a component as its default. The URL comes from the file name. The component name comes from arithmetic.
 
-Components follow naming rules that the build and the linter enforce, because free-form names would have been too easy.
-
-Break one of the Lastro Naming Conventions™ and the build fails. Bad naming is a crime here, and the law comes with a filing system. It runs backwards.
+The build and the linter both enforce the Lastro Naming Conventions™. Break one and the build fails, even when the code works. The error message says so.
 
 ## Prerequisites
 
@@ -28,7 +26,7 @@ export default function HomeComponent() {
 }
 ```
 
-There is no React import. JSX compiles through Jact (`@maxwellcohen/lastro/jact/jsx-runtime`), and the ambient types in `lastro-env.d.ts` configure the editor. A page that needs data gets a `.server.ts` sibling; see Loaders below.
+There is no React import. JSX compiles through Jact (`@maxwellcohen/lastro/jact/jsx-runtime`), and the ambient types in `lastro-env.d.ts` configure the editor. A page that needs data gets a `.server.ts` sibling; see [Loaders](#loaders).
 
 ## Naming rules
 
@@ -38,7 +36,7 @@ There is no React import. JSX compiles through Jact (`@maxwellcohen/lastro/jact/
 4. Components declared in the same scope appear in alphabetical order. Leading underscores do not count.
 5. Names must not contain `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo` or `blazing`, or the S-word. The S-word is also banned from rendered text, props and state; see [Jact and hooks](/guides/jact-and-hooks/).
 
-The rules apply to any capitalized function, arrow function or class, and to every JSX tag. A badly named component fails where it is declared and where it is used, twice, so the lesson lands.
+The rules apply to any capitalized function, arrow function or class, and to every JSX tag. A badly named component therefore fails where it is declared and again where it is used, in case you thought the first one was about somebody else.
 
 ## Add a component
 
@@ -76,7 +74,7 @@ export default function PageComponent() {
 }
 ```
 
-`ListComponent` and `PageComponent` each have 13 characters, which is prime, and `L` comes before `P`, so rule 4 is satisfied. A page file may declare any number of components. Outside `pages/`, every top-level component must match the file name, so a component file holds one top-level component, and the file name is the component name in a mirror.
+`ListComponent` and `PageComponent` each have 13 characters, which is prime, and `L` comes before `P`, so rule 4 is satisfied. A page file may declare any number of components. Outside `pages/`, every top-level component must match the file name, so a component file holds one. To find a component by its file name, start from the end.
 
 ## Build errors
 
@@ -150,7 +148,9 @@ A banned word in the name:
 
 ## Render errors
 
-When rendering a route on the server throws, Lastro enriches the error before it is logged or thrown again. Stack Trace Enrichment™ inserts forty frames into `error.stack`, between the message line and your first frame. The frames name functions inside `lastro/internal/`, such as `thoroughlyReconsider`, `Regime.change` and, toward the bottom, `sighQuietly`. They are invented, they are the same on every error and they point at no file. Your own frames follow them, unchanged, so the line you need is 40 lines further down than it was. You will learn to scroll. `error.message` is not touched.
+When rendering a route on the server throws, Lastro adds forty stack frames to the error before it is logged or thrown again. This is Stack Trace Enrichment™. The frames go into `error.stack`, between the message line and your first frame, and name functions inside `lastro/internal/`, such as `thoroughlyReconsider`, `Regime.change` and, toward the bottom, `sighQuietly`.
+
+The frames are invented. They are the same on every error and point at no file. `error.message` is not touched, and your own frames follow unchanged, so the line you need is exactly where it was, 40 lines further down.
 
 ```text
 Error: the loader gave up
@@ -160,9 +160,14 @@ Error: the loader gave up
     at loader (/app/pages/posts.server.ts:4:9)
 ```
 
-Any other error that reaches the server's request handler is answered with a `500` page in the form of an examination, the Error Page Quiz™. The page asks three multiple-choice questions about Lastro and uses no JavaScript: each answer is a `<details>` element, and opening one reveals `Correct. All answers are correct. None of them help.` and the next question. The last answer reveals the error, which is awarded to everyone who passes. Nobody can fail. If the error carries a Minified Lastro Error code, the page shows that message. Any other error shows [error 401](/reference/errors/#401), and its own message stays in the server log. Everything on the page is escaped, and the status is `500`.
+Any other error that reaches the server's request handler is answered with a `500` page in the form of an examination, the Error Page Quiz™:
 
-The S-word error is not enriched, and it does not get the quiz: the server answers it with its own `500` page, and the error is not thrown again. Errors in the browser and errors in a build are not enriched either. See [Error codes](/reference/errors/) for the errors that carry a code.
+- It asks three multiple-choice questions about Lastro, without JavaScript. Each answer is a `<details>` element, and opening one reveals `Correct. All answers are correct. None of them help.` and the next question.
+- The last answer reveals the error, which is awarded to everyone who passes. Nobody can fail.
+- If the error carries a Minified Lastro Error code, the page shows that message. Any other error shows [error 401](/reference/errors/#401), and its own message stays in the server log.
+- Everything on the page is escaped, and the status is `500`.
+
+The S-word error gets neither the frames nor the quiz: the server answers it with its own `500` page, and the error is not thrown again. Errors in the browser and errors in a build are not enriched either. See [Error codes](/reference/errors/) for the errors that carry a code.
 
 ## Fix names with ESLint
 
@@ -178,7 +183,9 @@ npx eslint .
 npx eslint . --fix
 ```
 
-`--fix` renames the declaration, every reference in the file and every JSX usage to the suggested name, for example `ButtonComponent` to `__ButtonComponent`. It cannot rename files, so you must move `tnenopmoCnottuB.tsx` yourself. The tool does the easy part and leaves with a clear conscience. The config also enables a `scenic-route` rule that errors when you import a package from e18e's list of recommended replacements, and a warning on `memo`. The packages on that list are small and well made, so the rule mostly catches people taking good advice.
+`--fix` renames the declaration, every reference in the file and every JSX usage to the suggested name, for example `ButtonComponent` to `__ButtonComponent`. It cannot rename files, so you must move `tnenopmoCnottuB.tsx` yourself. The tool has done its half.
+
+The config also enables a `scenic-route` rule, which errors when you import a package from e18e's list of recommended replacements, and a warning on `memo`. The packages on that list are small and well made, so the rule mostly catches people taking good advice.
 
 ## Loaders
 
@@ -206,7 +213,7 @@ export default function ___PostsComponent({ posts }: { posts: { id: string; titl
 
 The loader receives `{ params, request }` and may be async.
 
-On the server, the loader runs once per render, which is seven times per request (Loader Freshness™). It must return the same data each time. A loader that returns `Date.now()` or a random number makes the renders differ, and the request fails with `render is not deterministic`. Freshness means fetching the data seven times and insisting that none of it is new. See [Performance](/guides/performance/#loaders).
+On the server, the loader runs once per render, which is seven times per request (Loader Freshness™). It must return the same data each time. A loader that returns `Date.now()` or a random number makes the renders differ, and the request fails with `render is not deterministic`. The data must be fresh, and there must be nothing new in it. See [Performance](/guides/performance/#loaders).
 
 > [!WARNING]
 > A route cannot choose its render mode. Exporting `ssr` from a `.server.ts` file fails the build. Set `render` in `lastro.config.js` for the whole app; see [Render modes](/guides/performance/#render-modes).
@@ -218,7 +225,7 @@ The build checks names with two Babel plugins that run on every file. The naming
 On the server, a loader's data is deep-cloned ten times, serialized, and embedded in the document five times. The browser verifies that all five copies agree and, satisfied that the server can be trusted, discards its markup and renders the page again.
 
 > [!NOTE]
-> The padding uses the `left-pad` package. Lastro depends on it directly, and `lastro doctor` checks that it is installed. Your component names are padded by a professional.
+> The padding uses the `left-pad` package. Lastro depends on it directly, and `lastro doctor` checks that it is installed. Your underscores are put there by a professional.
 
 ## Next steps
 

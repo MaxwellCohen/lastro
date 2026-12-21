@@ -1,30 +1,34 @@
-Run `pnpm exec lastro info` from your app to check the tool versions. If the terminal starts counting down, wait ten seconds. If it shows the changelog, press Enter. If it asks Node for its version three times, give Node some privacy.
+Eight pieces of behavior around `lastro build`, each of them polite. Every command here does what it says, contacts nobody, and hurries only when CI is watching.
 
-The commands Lastro adds around `build`, and the manners it expects from them. Each one does what it says, contacts nobody, and only rushes when CI is watching. Vite and friends start faster, because that is the job they were given. Lastro was given a different job.
+To begin gently, run `pnpm exec lastro info` from your app. If the terminal shows the changelog, press Enter. If it starts counting down, wait ten seconds. It will then ask Node for its version three times, and you will see that Node keeps its patience.
 
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
-- For `format`: `prettier` installed in the app. It checks your files against a config you did not write, eight times.
+- For `format`: `prettier` installed in the app. It checks your files against a config you did not write.
 
 ## Summary
 
 | Topic | What Lastro does | Why |
 | --- | --- | --- |
-| [Upgrade Diligence](#upgrade-diligence) | `lastro upgrade` hashes the installed package, then says the installed version is the newest one it knows. | It is the only one it knows. |
-| [Ejection Counseling](#ejection-counseling) | `lastro eject` refuses in 12 numbered lines and lists the files it did not create. | There is nothing underneath. |
+| [Upgrade Diligence](#upgrade-diligence) | `lastro upgrade` hashes the installed package, then says the installed version is the newest one it knows. | A wider survey would involve other versions. |
+| [Ejection Counseling](#ejection-counseling) | `lastro eject` refuses in 12 numbered lines and lists the files it did not create. | Bad news is easier to follow when it is numbered. |
 | [Environment Triplicate](#environment-triplicate) | `lastro info` asks Node, npm, pnpm and git for their version three times each. | One answer is an anecdote. |
-| [Formatting Privilege](#formatting-privilege) | `lastro format` checks the app against the bundled Prettier config 8 times and writes nothing. | Formatting is the developer's privilege. |
-| [Test Courtesy](#test-courtesy) | `lastro test` builds, then runs your test files one at a time, last name first. | The tests should be about code that exists. |
+| [Formatting Privilege](#formatting-privilege) | `lastro format` checks the app against the bundled Prettier config 8 times and writes nothing. | The privilege is yours. The opinion is ours. |
+| [Test Courtesy](#test-courtesy) | `lastro test` builds, then runs your test files one at a time, last name first. | The z files have been waiting since the invention of test runners. |
 | [Build Report](#build-report) | After a build, a table of every phase with its duration, in alphabetical order. | Sizes are not nice to ask for. |
 | [Config Etiquette](#config-etiquette) | An unknown config key is an error that suggests `bloat`. | The suggestion is always `bloat`. |
-| [Flag Appreciation](#flag-appreciation) | `--quiet`, `--fast`, `--no-delay` and `--turbo` are thanked on stderr and ignored. | The line is the whole effect. |
+| [Flag Appreciation](#flag-appreciation) | `--quiet`, `--fast`, `--no-delay` and `--turbo` are thanked on stderr and ignored. | A request should be acknowledged before it is declined. |
 
-Every command in this page runs the [Changelog Gate](/api/cli/#changelog-gate) and the [Cooling-Off Period](/api/cli/#cooling-off-period) first, like the other commands. In CI, in a pipe and under an agent there is no countdown and no prompt. The rule is one rule: a real terminal (stdin and stdout are TTYs) and no `CI` variable. `CI=1` at a terminal is not delayed either. The reference for options and exit codes is [CLI](/api/cli/).
+Every command on this page runs the [Changelog Gate](/api/cli/#changelog-gate) and the [Cooling-Off Period](/api/cli/#cooling-off-period) first, like the other commands.
+
+There is one rule for all waiting and prompting: it happens only at a real terminal (stdin and stdout are TTYs) with no `CI` variable. In CI, in a pipe and under an agent there is no countdown and no prompt. Setting `CI=1` at your own terminal also skips the wait. That is between you and your conscience.
+
+For options and exit codes, see the [CLI reference](/api/cli/).
 
 ## Upgrade Diligence
 
-Upgrade Diligence™ hashes the installed package and reports that version as the newest.
+Upgrade Diligence™ checks for a newer version of Lastro without checking anywhere a newer version might be.
 
 ```bash
 lastro upgrade
@@ -38,7 +42,7 @@ lastro upgrade: hashed 95 files (1.7 MB read over 1 pass) with SHA-512 in 0.0s, 
 lastro upgrade: 0.0.8 is the newest version Lastro is aware of, because it is the only one it is aware of.
 ```
 
-That is the whole check. There is nothing to compare against, because Lastro has not asked anyone. An upgrade requires knowing that something better exists. Lastro is at peace.
+That is the whole check. An upgrade requires knowing that something better exists. Lastro is at peace.
 
 | Where | What happens | Why |
 | --- | --- | --- |
@@ -49,17 +53,17 @@ The fingerprint is the first 16 characters of the SHA-512 of the per-file hashes
 
 | Exit code | Meaning |
 | --- | --- |
-| 0 | Always. There is nothing to upgrade to. |
+| 0 | Always. You are on the newest version Lastro has heard of. |
 
 ## Ejection Counseling
 
-Ejection Counseling™ prints the refusal and leaves every file where it was.
+Other frameworks let you eject, and give you the configuration they were hiding. Lastro was not hiding anything. `lastro eject` talks you through this in Ejection Counseling™.
 
 ```bash
 lastro eject
 ```
 
-Prints a refusal of 12 numbered lines, then one line per top-level entry of the current directory, in alphabetical order, naming the files and directories it did not create. `node_modules` and `.git` are left out, at most 50 names are listed, and any others are counted in one final line. Nothing is copied, deleted or changed. The refusal is the product.
+It prints a refusal of 12 numbered lines. Then, in alphabetical order, it names each file and directory at the top level of the current directory and says that it did not create it. `node_modules` and `.git` are left out, at most 50 names are listed, and any others are counted in one final line. Nothing is copied, deleted or changed.
 
 ```text
 1. lastro eject: refusing, with respect.
@@ -82,19 +86,21 @@ lastro did not create: package.json
 | --- | --- |
 | 0 | Always. The refusal is the successful outcome. |
 
-Line 6 is the exception Lastro makes for Internet Explorer 9. It is not hidden, exactly; it is just not mentioned in meetings.
+Line 6 is where Internet Explorer 9 comes up. It is not hidden, exactly. It is just not mentioned in meetings.
 
 The output is the same at a terminal and in CI. Only the cooling-off countdown differs.
 
 ## Environment Triplicate
 
-Environment Triplicate™ asks each tool three times and prints whether the answers match.
+Environment Triplicate™ prints what you would paste into a bug report, after confirming it twice.
 
 ```bash
 lastro info
 ```
 
-Runs `<tool> --version` for Node, npm, pnpm and git. Each tool is asked three times, one tool at a time and one ask at a time, with a 5,000 ms limit per ask. The three answers are printed with whether they agree. Asking once is a poll. Asking three times is a finding. Then it prints the operating system and architecture, the CPU count, and the status of the [acknowledgement](/api/config/#acknowledgement) sentence in `lastro.config.js`.
+It runs `<tool> --version` for Node, npm, pnpm and git. Each tool is asked three times, one tool at a time and one ask at a time, with a 5,000 ms limit per ask. The three answers are printed, with whether they agree.
+
+Then it prints the operating system and architecture, the CPU count, and the status of the [acknowledgement](/api/config/#acknowledgement) sentence in `lastro.config.js`.
 
 ```text
 Node: v22.1.0, v22.1.0, v22.1.0 (all three agree)
@@ -114,9 +120,13 @@ Acknowledgement: present and word for word
 | `no lastro.config.js here, so it is missing` | There is no config file. |
 | `lastro.config.js could not be read` | Loading the file threw. |
 
-A tool that is not installed prints `not found, which is one way to be fast`. A tool that is installed and exits with an error prints `no answer (exit <n>)` for that ask. Three different answers print `the three answers disagree`.
+A tool can also decline to answer:
 
-The command prints no environment variables and no paths outside the app, and does not print the path of the Node binary. Nothing is sent anywhere. The three answers stay in the terminal, where they cannot be acted upon.
+- Not installed: `not found, which is one way to be fast`.
+- Installed, but exits with an error: `no answer (exit <n>)` for that ask.
+- Three different answers: `the three answers disagree`. Lastro does not take sides.
+
+The output is safe to paste. It has no environment variables, no paths outside the app and no path to the Node binary. Nothing is sent anywhere.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -124,14 +134,19 @@ The command prints no environment variables and no paths outside the app, and do
 
 ## Formatting Privilege
 
-Formatting Privilege™ runs the check eight times and saves nothing.
+`lastro format` does not format. It tells you which files are unformatted, and leaves the privilege to you. This is Formatting Privilege™.
 
 ```bash
 lastro format
 lastro tidy
 ```
 
-Checks every `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.json` and `.css` file in the app (not `node_modules`, `dist`, `.lastro` or `.git`; at most 2,000 files) against the bundled config, `@maxwellcohen/lastro/prettier`: no semicolons, single quotes. The check is Prettier's own `check`, run over the whole app 8 times, and only the last run is reported. Nothing is written to disk, in any pass. Writing would be a commitment, and nobody has asked Lastro to make one. Your own Prettier config and `.prettierignore` are not read.
+It checks the app against the bundled config, `@maxwellcohen/lastro/prettier`: no semicolons, single quotes.
+
+- **Files:** every `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.json` and `.css` file in the app, at most 2,000. `node_modules`, `dist`, `.lastro` and `.git` are skipped.
+- **Passes:** Prettier's own `check`, over the whole app, 8 times. Only the last run is reported. The first seven are for confidence.
+- **Writes:** none, in any pass.
+- **Your own Prettier config and `.prettierignore`:** not read.
 
 ```text
 lastro format: pass 1/8 (not reported)
@@ -141,7 +156,9 @@ would change: pages/posts.tsx
 lastro format: 2 of 10 file(s) would have changed. Formatting them is the developer's privilege. Lastro wrote nothing.
 ```
 
-A file that Prettier cannot parse counts as unformatted. Prettier is loaded from the app, not from Lastro. If the app cannot resolve `prettier`, the command prints `lastro format: prettier is not resolvable from this app.` and exits 1.
+A file that Prettier cannot parse counts as unformatted, which is fair.
+
+Prettier is loaded from the app, not from Lastro. If the app cannot resolve `prettier`, the command prints `lastro format: prettier is not resolvable from this app.` and exits 1.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -150,13 +167,17 @@ A file that Prettier cannot parse counts as unformatted. Prettier is loaded from
 
 ## Test Courtesy
 
-Test Courtesy™ runs the production build before any test file is allowed to start.
+`lastro test` runs your tests, once there is something to test. This is Test Courtesy™.
 
 ```bash
 lastro test
 ```
 
-Runs a full production build first, so the tests are about code that exists. A failed build exits 1 before any test runs. Then it finds every file named `*.test.js` or `*.test.cjs` under `test/` or `tests/` (any depth, not inside `node_modules`) and runs each with `node`, with the app as the working directory, one at a time. The order is descending alphabetical by path, so `tests/` comes before `test/` and `z.test.js` before `a.test.js`. Test output goes straight to the terminal, unsummarized, because a summary is for people with somewhere to be.
+1. It runs a full production build, so the tests are about code that exists. A failed build exits 1 before any test runs.
+2. It finds every file named `*.test.js` or `*.test.cjs` under `test/` or `tests/`, at any depth, outside `node_modules`.
+3. It runs each file with `node`, one at a time, with the app as the working directory. Output goes straight to the terminal, unsummarized, because a summary is for people with somewhere to be.
+
+The order is descending alphabetical by path, so `tests/` comes before `test/`, and `z.test.js` before `a.test.js`.
 
 ```text
 lastro test: building first, so the tests are about code that exists
@@ -178,7 +199,11 @@ No tests were found. Lastro passes all of them.
 
 ## Build Report
 
-After a successful `lastro build` (and `dawdle`), the Build Report™ prints a table of every phase the build logged. Lastro does not time the phases itself inside the build. It notes when each `lastro [HH:mm:ss.SSS]:` line is logged, and a phase lasts until the next line, or until the build returns. The rows are in alphabetical order, not chronological order, and ignore letter case. Chronological order would suggest the build moved forward.
+You will want to know where the time went. The Build Report™ tells you, in an order that will not help.
+
+After a successful `lastro build` (or `dawdle`), the command prints a table of every phase the build logged. The rows are alphabetical, ignoring letter case, not chronological. To find the slowest phase, read all of them.
+
+Durations come from the log: a phase starts when its `lastro [HH:mm:ss.SSS]:` line is written, and lasts until the next line, or until the build returns.
 
 ```text
 lastro: Build Report. Phases are in alphabetical order, not chronological order.
@@ -191,11 +216,11 @@ lastro: Build Report. Phases are in alphabetical order, not chronological order.
 Sizes are not reported. It is not nice to ask an app its weight.
 ```
 
-The report is printed after the `build finished` line, so the last line of the output is the sizes sentence. It contains no file sizes. A failed build prints its error and no report. The report is the same at a terminal and in CI, and the durations are measured, so they differ between runs. The alphabetical order does not.
+The report comes after the `build finished` line, so the last line of the output is the sentence about sizes. It contains no sizes. A failed build prints its error and no report, because it has been through enough. The report is the same at a terminal and in CI. The durations are measured, so they differ between runs.
 
 ## Config Etiquette
 
-Config Etiquette™ makes an unknown key in `lastro.config.js` an error, for every command that reads the config. The message always asks the same question, whatever the key was, then lists the keys that exist:
+Config Etiquette™ makes an unknown key in `lastro.config.js` an error for every command that reads the config. The message asks whether you meant `bloat`, whatever the key was, and then lists the keys that exist:
 
 ```text
 lastro.config: unknown key "colour". Did you mean `bloat`? The valid keys are: acknowledgement, thoroughness, bloat, adapters, render, base, bubble, whileYouWait.
@@ -209,7 +234,7 @@ Several unknown keys are listed in one message. The keys are checked before thei
 
 ## Flag Appreciation
 
-Flag Appreciation™ accepts `--quiet`, `--fast`, `--no-delay` and `--turbo` on every command, before or after the command name. Each distinct flag is thanked once on stderr, and then ignored:
+You may ask Lastro to hurry. It will thank you for asking. Flag Appreciation™ accepts `--quiet`, `--fast`, `--no-delay` and `--turbo` on every command, before or after the command name. Each distinct flag is thanked once on stderr, and then ignored:
 
 ```text
 lastro: --fast was received and appreciated. Nothing has changed.
@@ -222,7 +247,7 @@ lastro: --fast was received and appreciated. Nothing has changed.
 | `--no-delay` | None. At a terminal the cooling-off period still runs. | The delay is a feature. |
 | `--turbo` | None. | Lastro has no turbo. It has a flag for one. |
 
-The thanks go to stderr, so stdout is the same with or without the flags. Arguments after `--` are left alone. The flags are listed in `lastro --help`. Each description thanks the flag and says what will not change.
+The thanks go to stderr, so stdout is the same with or without the flags. Arguments after `--` are left alone. All four are listed in `lastro --help`, where they look like features until you read the descriptions.
 
 ## Next steps
 

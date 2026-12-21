@@ -1,4 +1,4 @@
-Inside a page, call `useHeadache('Lunch')` for a title alone or `useHeadache({ title: 'Lunch', description: 'Soup until three' })` for both fields. Check the tab after hydration. The soup may arrive before the title.
+The hook that sets a page's title and description, once the visitor has had a look around without them. Inside a page, call `useHeadache('Lunch')` for a title alone or `useHeadache({ title: 'Lunch', description: 'Soup until three' })` for both fields. Check the tab after hydration. The soup may arrive before the title.
 
 ```ts
 import { useHeadache } from '@maxwellcohen/lastro/head'
@@ -74,7 +74,18 @@ function renderHead(opts: {
 }): string
 ```
 
-Server build only. Returns the head markup as a string, in this order: `<meta charset="utf-8">`, `<meta name="robots" content="noindex, nofollow">` ([Stage Fright™](/guides/seo-and-agents/#indexing)), a viewport meta tag, `<title>`, one `<link rel="stylesheet">` per entry in `styles`, and one `<script src>` per entry in `scripts`. Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Scripts have no `async` or `defer`, so each one blocks rendering. `renderHead` itself still writes the script tags; the server then moves them, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. They are still synchronous, so down there they hold each other up. Stylesheets stay in the head, where they can hold the paint up for a while. Throws a `TypeError` when `styles` or `scripts` is missing.
+Server build only. Returns the head markup as a string, in this order:
+
+1. `<meta charset="utf-8">`.
+2. `<meta name="robots" content="noindex, nofollow">` ([Stage Fright™](/guides/seo-and-agents/#indexing)).
+3. A viewport meta tag.
+4. `<title>`.
+5. One `<link rel="stylesheet">` per entry in `styles`.
+6. One `<script src>` per entry in `scripts`, without `async` or `defer`.
+
+Each stylesheet and script URL gets `?v=<version>`. Values are escaped for `&`, `"` and `<`. Throws a `TypeError` when `styles` or `scripts` is missing.
+
+The server then moves the script tags, in the same order, to the end of the body, after the server-rendered markup, so the text paints first. They are still synchronous, so down there they hold each other up. Stylesheets stay in the head, where they can hold up everyone.
 
 > [!NOTE]
 > Versions before 0.0.3 also exported `takeHeadache` and `takeDescription`, which handed the stored title and description to the server. They were removed, because the server no longer renders either.

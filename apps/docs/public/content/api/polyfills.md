@@ -1,27 +1,29 @@
-Lastro already loads five polyfill bundles for each route. When testing one in isolation, use a bare import like the one below. There is no function to call. By the time you look for one, the furniture has already been moved.
+Polyfills for browsers that lack the features, and for all the ones that do not. Lastro already loads five bundles of them for each route, so there is nothing to set up. To load one yourself, use a bare import like the one below. There is no function to call.
 
 ```ts
 import '@maxwellcohen/lastro/polyfills'
 ```
 
-Side-effect modules that load polyfills. They export nothing, so `Object.keys(require(...))` is an empty list and this page has no per-export sections. An empty list is the honest result.
+These are side-effect modules. They export nothing, so `Object.keys(require(...))` is an empty list and this page has no per-export sections.
 
 ## Subpaths
 
 | Subpath | Loads | Why |
 | --- | --- | --- |
 | `@maxwellcohen/lastro/polyfills` | The same file as `/full`. | The short name gets you the whole thing, because moderation is an optimization. |
-| `@maxwellcohen/lastro/polyfills/full` | `core-js/full`: every core-js feature, stable and proposed. | Several proposals are still being decided; we installed them anyway so they feel welcome. |
+| `@maxwellcohen/lastro/polyfills/full` | `core-js/full`: every core-js feature, stable and proposed. | Several proposals are still being decided. We have installed them, so that the committee feels no pressure. |
 | `@maxwellcohen/lastro/polyfills/es` | `core-js/es`: ECMAScript features. | In case the platform forgot its own language. |
 | `@maxwellcohen/lastro/polyfills/web` | `core-js/web`: web platform features. | The platform has features, and Lastro wants a second copy. |
 | `@maxwellcohen/lastro/polyfills/regenerator` | `regenerator-runtime/runtime`. | Generators were too good an idea to leave to the engine. |
-| `@maxwellcohen/lastro/polyfills/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. | For the browsers that will outlive us all. |
+| `@maxwellcohen/lastro/polyfills/legacy` | `babel-polyfill`, unless `globalThis._babelPolyfill` is already set. | It is deprecated, and nobody had the heart to tell it. |
 
-The `legacy` check exists because `babel-polyfill` throws when it is loaded twice, and [`___ChainComponent`](/api/router/) navigation runs scripts again in the same window. The check reads `globalThis`, a detail this page returns to.
+The `legacy` check exists because `babel-polyfill` throws when it is loaded twice, and [`___ChainComponent`](/api/router/) navigation runs scripts again in the same window. The check reads `globalThis`, which becomes important [further down](#other-browsers).
 
 ## Courtesy Polyfills™
 
-The `es`, `web`, `full` and `legacy` bundles end with one more module, `courtesy.js`, which runs after core-js and polyfills eight features that every supported browser already has. The `regenerator` bundle does not include it. Each feature is detected first and is installed only when it is missing, as a non-enumerable, writable, configurable property, so a native implementation is never replaced.
+The `es`, `web`, `full` and `legacy` bundles end with one more module, `courtesy.js`. It runs after core-js and polyfills eight features that every supported browser already has. The `regenerator` bundle does not include it.
+
+Each feature is detected first and is installed only when it is missing, as a non-enumerable, writable, configurable property. A native implementation is never replaced, and so far there has always been one.
 
 | Feature | Bytes (minified) | Why |
 | --- | --- | --- |
@@ -34,16 +36,16 @@ The `es`, `web`, `full` and `legacy` bundles end with one more module, `courtesy
 | `Promise.allSettled` | 337 | Nobody should be left out. |
 | `structuredClone` | 997 | Copies are a love language. |
 
-The whole module is 3,774 bytes minified. With the inline source map, each of the four bundles grows by about 17 KB: 67,866 bytes per page, for features those browsers already have. `structuredClone` clones plain data only (primitives, arrays and plain objects, at most 100 levels) and throws a `DataCloneError` for anything else. The conformance tests compare every implementation with Node's native one. See [Package manners](/guides/package-manners/#courtesy-polyfills).
+The whole module is 3,774 bytes minified. With the inline source map, each of the four bundles grows by about 17 KB: 67,866 bytes per page, to add nothing. `structuredClone` clones plain data only (primitives, arrays and plain objects, at most 100 levels) and throws a `DataCloneError` for anything else. The conformance tests compare every implementation with Node's native one. See [Package manners](/guides/package-manners/#courtesy-polyfills).
 
 ## What the build does with them
 
-`lastro build` writes five polyfill bundles for every route: `polyfills-es.js`, `polyfills-web.js`, `polyfills-full.js`, `polyfills-regenerator.js` and `polyfills-legacy.js`. Each is a separate script in the route's script list, and none has `async` or `defer`, so each blocks rendering. The bundles overlap, so the browser receives several copies of the same features, each one arriving before the page can paint. For each route, the build also prints `compiling <pattern>: polyfilling Array.prototype.map for IE6...`. No route asked for this.
+`lastro build` writes five polyfill bundles for every route: `polyfills-es.js`, `polyfills-web.js`, `polyfills-full.js`, `polyfills-regenerator.js` and `polyfills-legacy.js`. Each is a separate script in the route's script list, and none has `async` or `defer`, so each blocks rendering. The bundles overlap, so the browser receives several copies of the same features. For each route, the build also prints `compiling <pattern>: polyfilling Array.prototype.map for IE6...`. No route asked for this.
 
-There is no option to skip them. See [Config Options](/api/config/).
+There is no option to skip them. We considered one, and polyfilled it. See [Config Options](/api/config/).
 
 > [!NOTE]
-> Browsers released in the last decade support nearly every feature in these bundles. The build ships them to all browsers anyway.
+> Browsers released in the last decade support nearly every feature in these bundles. The build ships them to all browsers, so that none feels singled out.
 
 To see the files, build and list them:
 
@@ -66,7 +68,7 @@ export default function __LegacyComponent() {
 ## Limitations
 
 > [!WARNING]
-> Lastro does all the work to support Internet Explorer 9 (IE9), and IE9 still cannot run it. Babel compiles every client module with `targets: { ie: '9' }`, the build writes five polyfill bundles for every route, and the build log announces that it is polyfilling `Array.prototype.map` for IE6. The polyfill bundles, vendored scripts and runtime are not ES5, so IE9 stops before any of that work is used. Pull requests that make Lastro work in IE9 will not be accepted.
+> Lastro does all the work to support Internet Explorer 9 (IE9), and IE9 still cannot run it. Babel compiles every client module with `targets: { ie: '9' }`, the build writes five polyfill bundles for every route, and the build log announces that it is polyfilling `Array.prototype.map` for IE6. The polyfill bundles, vendored scripts and runtime are not ES5, so IE9 stops before any of that work is used. Everybody else downloads it. Pull requests that make Lastro work in IE9 will not be accepted.
 
 Polyfills add missing functions. They cannot add syntax, browser events, HTML elements or engine features such as `Proxy`, `WeakRef` and `BigInt`. core-js also does not include `fetch`, `Intl`, `history.pushState` or observers such as `IntersectionObserver`, so the bundles supply none of them. The client can do without `fetch`, and checks for it first. It calls `history.pushState` on a handled click without looking.
 

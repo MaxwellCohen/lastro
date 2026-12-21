@@ -1,14 +1,14 @@
-Pick the moment you started waiting. Before the server starts, check [Build](#build). After a request arrives, check [Server](#server). If the page is visible and the laptop is still trying to take off, check [Browser](#browser).
+Every named feature in Lastro, with what it costs and how to turn it off. To find the one that is happening to you, start from when the waiting began: before the server starts, see [Build](#build); after a request arrives, see [Server](#server); once the page is visible and the laptop is warm, see [Browser](#browser).
 
-Each entry says what the feature does, what it costs and how to turn it off. That last part is short.
+Each entry ends with an off switch. Most of them say "None", and we have written them all out so that you do not have to go looking.
 
-The entries are summaries. The pages they link to have the full details, which take longer to read. Lastro considers this a feature, but it has not named it yet.
+The entries are summaries. The pages they link to have the full details, and take longer to read.
 
 ## Build
 
 ### Banned Optimizations™
 
-A page should download everything it can, so Lastro keeps a list of browser optimizations and rejects each one by name. `srcset`, `loading="lazy"`, `rel="preload"`, `async`, `defer` and the rest throw an `OptimizationBannedError` from a Babel plugin in the build, and again at runtime in the components and `useHeadache`, because the build is thorough and also fallible. The server renderer strips what slips past. A violation is an error, so the build stops on the first one.
+Lastro keeps a list of browser optimizations and rejects each one by name. `srcset`, `loading="lazy"`, `rel="preload"`, `async`, `defer` and the rest throw an `OptimizationBannedError` from a Babel plugin in the build, and again at runtime in the components and `useHeadache`, because the build is thorough and also fallible. The server renderer strips what slips past. A violation is an error, so the build stops on the first one.
 
 **Off switch:** None. `async={false}` and `defer={false}` do not throw. The renderer drops `async` and `defer` either way.
 
@@ -16,7 +16,7 @@ A page should download everything it can, so Lastro keeps a list of browser opti
 
 ### Build Meditation™
 
-A build should be allowed to finish a thought, so after each phase it says one of 20 proverbs and pauses for 1 second. That is after the type checks, the server graph, the route compiles, the stylesheets and Dist Verification, at most 5 times, so 5 seconds in all. The starting proverb changes from build to build, so two builds in a row do not offer the same advice. The pause is not interruptible.
+After each phase, the build says one of 20 proverbs and pauses for 1 second to let it settle. That is after the type checks, the server graph, the route compiles, the stylesheets and Dist Verification, at most 5 times, so 5 seconds in all. The starting proverb changes from build to build, so two builds in a row do not offer the same advice. The pause is not interruptible.
 
 **Off switch:** Terminal only: stdin and stdout must be terminals and `CI` unset, so CI, pipes and agents get no proverbs and no pauses. A pipeline has nothing to meditate on.
 
@@ -24,7 +24,7 @@ A build should be allowed to finish a thought, so after each phase it says one o
 
 ### Dist Verification™
 
-Writing a file proves nothing about reading it, so after the last write the build reads every file under `dist` back twice and hashes each read with SHA-512. Files the build copies have no hash, so their two reads are compared with each other. That is 2 reads and 2 hashes per file, with no cap on the count. A file that does not read back as written fails the build. The log reports no sizes. It is not nice to ask an app its weight.
+After the last write, the build reads every file under `dist` back twice and hashes each read with SHA-512. Files the build copies have no hash, so their two reads are compared with each other, and either both are right or both are wrong. That is 2 reads and 2 hashes per file, with no cap on the count. A file that does not read back as written fails the build.
 
 **Off switch:** None. No flag takes a file's word for it.
 
@@ -32,7 +32,7 @@ Writing a file proves nothing about reading it, so after the last write the buil
 
 ### Licence Reading™
 
-Nobody has read the licences of the packages your app depends on, so Lastro volunteers. Near the end of a build it reads every file named `LICENSE` or `LICENCE` in every package of every `node_modules` from the app root to the filesystem root, up to 2,000 packages and 64 KiB per file. The text is read and dropped, and nothing is written anywhere. The log says how many licences came from how many packages, and Lastro agrees to all of them.
+Somebody should read the licences of the packages your app depends on. Near the end of a build it reads every file named `LICENSE` or `LICENCE` in every package of every `node_modules` from the app root to the filesystem root, up to 2,000 packages and 64 KiB per file. The text is read and dropped, and nothing is written anywhere. The log says how many licences came from how many packages, and Lastro agrees to all of them.
 
 **Off switch:** None. A package that ships no licence file is counted and otherwise left in peace.
 
@@ -40,7 +40,7 @@ Nobody has read the licences of the packages your app depends on, so Lastro volu
 
 ### Minifier Rounds™
 
-A first minification is a draft, so every module is minified 3 times, each round fed the previous round's output with the same options, and rounds 2 and 3 are compared with the source map comment removed. Round 3 ships when they agree. A module that has not settled by then ships round 1, and the build logs one line per route rather than failing. There is no fourth round, however interesting the result.
+A first minification is a draft, so every module is minified 3 times, each round fed the previous round's output with the same options, and rounds 2 and 3 are compared with the source map comment removed. Round 3 ships when they agree. A module that has not settled by then ships round 1, and the build logs one line per route rather than failing.
 
 **Off switch:** None. The number of rounds is a constant in the build, and it takes no arguments.
 
@@ -48,7 +48,7 @@ A first minification is a draft, so every module is minified 3 times, each round
 
 ### Naming Conventions™
 
-A component name must end in `Component`, have a prime number of characters, live in a file named after it backwards and appear in alphabetical order among its siblings. It must avoid `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo`, `blazing` and the S-word, so no name makes a promise. Files in `pages/` are exempt from the reversed file name, because their names are URLs and a visitor has to type them. Violations are errors, and `--fix` renames a component to the padded suggestion, such as `__ButtonComponent` (17 characters).
+A component name must end in `Component`, have a prime number of characters, live in a file named after it backwards and appear in alphabetical order among its siblings. It must avoid `fast`, `quick`, `speed`, `lazy`, `optimized`, `turbo`, `blazing` and the S-word. Files in `pages/` are exempt from the reversed file name, because their names are URLs and a visitor has to type them. Violations are errors, and `--fix` renames a component to the padded suggestion, such as `__ButtonComponent` (17 characters).
 
 **Off switch:** None. `--fix` renames the component, which is the opposite of leaving it alone.
 
@@ -56,7 +56,7 @@ A component name must end in `Component`, have a prime number of characters, liv
 
 ### Selector Formality™
 
-Every selector that can be wrapped is wrapped in `:is()`, written twice, so `a.b > c` becomes `:is(a.b > c, a.b > c)`. A selector should be introduced before it matches. One copy would be printed as the original selector and add nothing, so there are two. Specificity is unchanged. Selectors with pseudo-elements, `&` nesting, nested rules, `:host` or a vendor pseudo-class are left as they were. The docs stylesheet grows from 10,114 to 12,800 bytes.
+Every selector that can be wrapped is wrapped in `:is()`, written twice, so `a.b > c` becomes `:is(a.b > c, a.b > c)`. One copy would be printed as the original selector and add nothing, so there are two. Specificity is unchanged. Selectors with pseudo-elements, `&` nesting, nested rules, `:host` or a vendor pseudo-class are left as they were. The docs stylesheet grows from 10,114 to 12,800 bytes.
 
 **Off switch:** None. A browser without `:is()` drops the rules, which settles the matter for that browser.
 
@@ -64,7 +64,7 @@ Every selector that can be wrapped is wrapped in `:is()`, written twice, so `a.b
 
 ### Source Map Abundance™
 
-The inline source map had nobody to talk to, so every module gets a second copy of its map as a file beside it. The module does not mention the file, so a browser never asks for it, and `lastro start` serves it as `application/octet-stream` like any other file under `/_lastro/`. The starter writes about 340 of them and this site about 358. Dist Verification reads every one back twice.
+Every module carries its source map inline, and gets a second copy as a file beside it. The module does not mention the file, so a browser never asks for it, and `lastro start` serves it as `application/octet-stream` like any other file under `/_lastro/`. The starter writes about 340 of them and this site about 377. Dist Verification reads every one back twice.
 
 **Off switch:** None. Nothing asks for the `.map` files, so nothing would miss them either.
 
@@ -80,7 +80,7 @@ Two agreeing compiles are a coincidence, so each route's client graph is compile
 
 ### Type Inflation™
 
-An editor should know everything the framework could do, so `@maxwellcohen/lastro/types` begins with a reference to a generated file of about 540 KB, assembled with the package and never committed. `LastroRouteHint` is a union of 20,000 string literals, `LastroCountdown` recurses 900 levels and `lastroConsult` carries 500 overloads. Every editor reads it, and so does each of the 8 type-check passes of `lastro build`, because `skipLibCheck` is `false`. None of it describes your app.
+`@maxwellcohen/lastro/types` begins with a reference to a generated file of about 540 KB, assembled with the package and never committed. `LastroRouteHint` is a union of 20,000 string literals, `LastroCountdown` recurses 900 levels and `lastroConsult` carries 500 overloads. Every editor reads it, and so does each of the 8 type-check passes of `lastro build`, because `skipLibCheck` is `false`. None of it describes your app.
 
 **Off switch:** An app with no `tsconfig.json` is not type-checked at all. The base config sets `skipLibCheck` to `false`, on purpose.
 
@@ -88,7 +88,7 @@ An editor should know everything the framework could do, so `@maxwellcohen/lastr
 
 ### Waiting Room™
 
-A static export ships empty HTML shells, so the page is blank until the app has loaded. Nobody should read a blank page, so with the optional `whileYouWait` option the build calls `whileYouWait(path)` once per static path, with `/404` for the 404 page, escapes the text it returns and puts it in the loading screen as `#lastro-waiting-room`, a scrollable region, capped at 200 KiB per page and set in system fonts. It arrives before the font that would have made it look intentional.
+A static export ships empty HTML shells, so there is nothing to read until the app has loaded. With the optional `whileYouWait` option the build calls `whileYouWait(path)` once per static path, with `/404` for the 404 page, escapes the text it returns and puts it in the loading screen as `#lastro-waiting-room`, a scrollable region, capped at 200 KiB per page and set in system fonts. It arrives before the font that would have made it look intentional.
 
 **Off switch:** Leave the option out, or return `null` or an empty string for a page, and that page gets no room. Nothing to say is allowed.
 
@@ -98,7 +98,7 @@ A static export ships empty HTML shells, so the page is blank until the app has 
 
 ### Compression Comparison™
 
-Every HTML response is compressed four ways at maximum settings, so no compressor has to wonder whether it was the best. Brotli runs at quality 11, gzip at level 9, deflate at level 9 and zstd at level 22. The server sends the one the browser asked for, so the bytes are unchanged and deflate and zstd are measured and discarded. Each reports its duration in `Server-Timing`, and `x-lastro-compression-ratios` lists all four ratios to four decimal places.
+Every HTML response is compressed four ways at maximum settings, and one of them is sent. Brotli runs at quality 11, gzip at level 9, deflate at level 9 and zstd at level 22. The server sends the one the browser asked for, so the bytes are unchanged and deflate and zstd are measured and discarded. Each reports its duration in `Server-Timing`, and `x-lastro-compression-ratios` lists all four ratios to four decimal places.
 
 The comparison runs again on every request, in case the winner changed.
 
@@ -108,7 +108,7 @@ The comparison runs again on every request, in case the winner changed.
 
 ### Cookie Jar™
 
-Every page leaves three cookies, so the visitor is never without provisions. `lastro_crumb_1` to `lastro_crumb_3` hold 1,024 bytes of value each, about 3.1 KB in all, and carry `Path=/__lastro/jar; SameSite=Lax; HttpOnly`. The browser stores them and sends them only to `GET /__lastro/jar`, which answers `{ "ok": true, "note": "The jar is on the shelf." }`. No module, stylesheet, image, poll or telemetry beacon carries them.
+Every page leaves the visitor three cookies. `lastro_crumb_1` to `lastro_crumb_3` hold 1,024 bytes of value each, about 3.1 KB in all, and carry `Path=/__lastro/jar; SameSite=Lax; HttpOnly`. The browser stores them and sends them only to `GET /__lastro/jar`, which answers `{ "ok": true, "note": "The jar is on the shelf." }`. No module, stylesheet, image, poll or telemetry beacon carries them.
 
 The jar is full, and it stays on the shelf.
 
@@ -118,7 +118,7 @@ The jar is full, and it stays on the shelf.
 
 ### Error Page Quiz™
 
-An unexpected error arrives with a short quiz, so the visitor has something to do while the server collects itself. The `500` page asks three multiple-choice questions about Lastro and uses no JavaScript. Each answer is a `<details>` element, and opening one reveals `Correct. All answers are correct. None of them help.` along with the next question. The last answer reveals the error.
+An unexpected error arrives behind a short quiz. The `500` page asks three multiple-choice questions about Lastro and uses no JavaScript. Each answer is a `<details>` element, and opening one reveals `Correct. All answers are correct. None of them help.` along with the next question. The last answer reveals the error.
 
 An error that carries a Lastro code shows its own message. Any other error shows error 401, so the visitor meets a 401 on a `500` page.
 
@@ -128,7 +128,7 @@ An error that carries a Lastro code shows its own message. Any other error shows
 
 ### ETag Theater™
 
-Every page leaves with a strong `ETag`, so the server and the browser can agree the page has not changed and then do the thing they were going to do. The tag is the SHA-512 of the document, hashed 100 times and written as 128 hexadecimal characters in double quotes. The server reads `If-None-Match`, reports the verdict in `x-lastro-etag-matched`, and sends the whole `200` either way. Knowing the page has not changed is a reason to send it again.
+Every page leaves with a strong `ETag`, which establishes beyond doubt that the page has not changed, and it is then sent again. The tag is the SHA-512 of the document, hashed 100 times and written as 128 hexadecimal characters in double quotes. The server reads `If-None-Match`, reports the verdict in `x-lastro-etag-matched`, and sends the whole `200` either way.
 
 **Off switch:** None for pages. Static files keep their own `ETag` and still answer `304`.
 
@@ -136,7 +136,7 @@ Every page leaves with a strong `ETag`, so the server and the browser can agree 
 
 ### Fresh Handshake™
 
-Every response says `Connection: close`, so no connection has to be reused before it has had a rest. The server allows one request per socket, with `maxRequestsPerSocket` set to 1 and `keepAliveTimeout` at 1000 ms. The starter's home page makes about 260 requests in its first 15 seconds, which is about 260 TCP handshakes. One per request, which is the number of requests. The cost is one more header of about 20 bytes.
+Every response says `Connection: close`, and every request begins with an introduction. The server allows one request per socket, with `maxRequestsPerSocket` set to 1 and `keepAliveTimeout` at 1000 ms. The starter's home page makes about 260 requests in its first 15 seconds, which is about 260 TCP handshakes. The cost is one more header of about 20 bytes.
 
 **Off switch:** None. A static export has no server, so its host decides how much rest a connection gets.
 
@@ -154,7 +154,7 @@ A second `SIGTERM` during the wait exits at once, which is the only request Last
 
 ### Header Hospitality™
 
-Every response carries a few more headers, because a page should be able to explain itself. `Server-Timing` lists every step the request took with its duration in milliseconds, `x-powered-by` says `Lastro (last place, guaranteed)`, and `x-lastro-apology` carries an apology of about 2 KB. With the Cookie Jar™ cookies included, the starter's home page headers measure about 6.4 KB. Node refuses headers over 16 KB, and a test keeps them under 15 KB. An apology that fits in one line is not sincere.
+Every response explains itself at some length in its headers. `Server-Timing` lists every step the request took with its duration in milliseconds, `x-powered-by` says `Lastro (last place, guaranteed)`, and `x-lastro-apology` carries an apology of about 2 KB. With the Cookie Jar™ cookies included, the starter's home page headers measure about 6.4 KB. Node refuses headers over 16 KB, and a test keeps them under 15 KB, which leaves room for further regret.
 
 **Off switch:** None. `x-robots-tag: noindex, nofollow` rides along too, and Request Journaling™ records the apology by its length, the one place it gets shorter.
 
@@ -162,7 +162,7 @@ Every response carries a few more headers, because a page should be able to expl
 
 ### Health Check™
 
-`GET /__lastro/health` renders every static route before it answers, because healthy means able to do the whole job. It answers `{ ok, rendered, ms }` with `200`, or `503` with `failed` when a route did not render, and the result is kept for 60 seconds per origin. The endpoint is inside the Single-File Line™, so it waits its turn.
+`GET /__lastro/health` renders every static route before it answers. A server that was well before the check is now also tired. It answers `{ ok, rendered, ms }` with `200`, or `503` with `failed` when a route did not render, and the result is kept for 60 seconds per origin. The endpoint is inside the Single-File Line™, so it waits its turn.
 
 A load balancer can use it, which makes the load balancer the reason the pages were rendered.
 
@@ -172,7 +172,7 @@ A load balancer can use it, which makes the load balancer the reason the pages w
 
 ### HTML Padding™
 
-Every page ends with 65,536 bytes of whitespace, so it weighs what it cost. The padding is a comment of 1,024 lines of 63 spaces and a newline, placed after every tag, every script and the Trailing Thoughts comment. It compresses to a few dozen bytes, so the transfer grows by almost nothing while the uncompressed size, the souvenirs held in memory and the compression time all grow.
+Every page ends with 65,536 bytes of whitespace. The padding is a comment of 1,024 lines of 63 spaces and a newline, placed after every tag, every script and the Trailing Thoughts comment. It compresses to a few dozen bytes, so the transfer grows by almost nothing while the uncompressed size, the souvenirs held in memory and the compression time all grow.
 
 The browser has everything it needs to paint before the padding arrives, so nobody waits for it. It arrives anyway.
 
@@ -182,7 +182,7 @@ The browser has everything it needs to paint before the padding arrives, so nobo
 
 ### Image Transcoding Theater™
 
-Before an image is inlined as base64, the server re-encodes it three ways, so it has been looked at properly. `sharp` writes PNG at compression level 9, then WebP at effort 6 and AVIF at effort 9, the maximum for each. All three results are discarded and the original bytes are inlined. A server build renders each page 7 times, so a page with one image is transcoded 21 times per request.
+Before an image is inlined as base64, the server re-encodes it three ways and compares nothing. `sharp` writes PNG at compression level 9, then WebP at effort 6 and AVIF at effort 9, the maximum for each. All three results are discarded and the original bytes are inlined. A server build renders each page 7 times, so a page with one image is transcoded 21 times per request.
 
 The image is examined and not improved.
 
@@ -192,9 +192,9 @@ The image is examined and not improved.
 
 ### Loader Freshness™
 
-A route's `loader` runs once for every render, so it gets to answer seven times per request: the render, five verification renders and the static-markup render. Each render gets its own result, which is deep-cloned ten times before use and then discarded. A loader that returns `Date.now()` or a random number makes the renders differ, and the request fails with `render is not deterministic`.
+A route's `loader` runs once for every render, which is seven times per request: the render, five verification renders and the static-markup render. Each render gets its own result, which is deep-cloned ten times before use and then discarded. A loader that returns `Date.now()` or a random number makes the renders differ, and the request fails with `render is not deterministic`.
 
-A loader that is deterministic but whose result the page never uses is called seven times anyway. Freshness is not optional.
+A loader that is deterministic but whose result the page never uses is called seven times anyway.
 
 **Off switch:** None on a server. In a static export the loader does not run at all, which is its only day off.
 
@@ -202,7 +202,7 @@ A loader that is deterministic but whose result the page never uses is called se
 
 ### Middleware Parade™
 
-Before a request is routed, it passes through 100 middlewares, so it does not travel alone. Each one is `async`, has a name and does nothing but yield to the event loop once with `setImmediate`. The names run from `courteous-usher` to `unhurried-archivist`, and all 100 are different. The parade costs about 2 ms warm and 15 ms for the first request after start.
+Before a request is routed, it passes through 100 middlewares. Each one is `async`, has a name and does nothing but yield to the event loop once with `setImmediate`. We could not think of anything for them to do, and it seemed unfair to start without them. The names run from `courteous-usher` to `unhurried-archivist`, and all 100 are different. The parade costs about 2 ms warm and 15 ms for the first request after start.
 
 Every response reports `x-lastro-parade: 100 middlewares`, so the visitor knows the request had company.
 
@@ -222,7 +222,7 @@ The last marker stays in the address bar, so a bookmark carries `lastro-hop=3` a
 
 ### Request Journaling™
 
-Every request is written to standard output as one JSON document, so the server has a record of what it did. The entry is indented with two spaces and holds the method, the URL, the status, every request header, every response header and `souvenirs`. The values of `cookie`, `set-cookie`, `authorization` and `proxy-authorization` print as `[redacted, Lastro did not look]`. At a terminal the write is synchronous, and anywhere else an entry is dropped if stdout is behind.
+Every request is written to standard output as one JSON document. The entry is indented with two spaces and holds the method, the URL, the status, every request header, every response header and `souvenirs`. The values of `cookie`, `set-cookie`, `authorization` and `proxy-authorization` print as `[redacted, Lastro did not look]`. At a terminal the write is synchronous, and anywhere else an entry is dropped if stdout is behind.
 
 A journal that cannot keep up chooses to forget.
 
@@ -232,7 +232,7 @@ A journal that cannot keep up chooses to forget.
 
 ### Response Proofreading™
 
-Before a page is sent, it is parsed, serialized and parsed again three times, because the page was correct the first time and deserves to hear it again. Each pass compares the visible text with the original, in `cheerio`, with `script`, `style`, `noscript` and `template` removed and whitespace collapsed. The original string is what is sent, and a small page costs about 5 ms.
+Before a page is sent, it is parsed, serialized and parsed again three times. Each pass compares the visible text with the original, in `cheerio`, with `script`, `style`, `noscript` and `template` removed and whitespace collapsed. The original string is what is sent, and a small page costs about 5 ms.
 
 A pass that differs writes one line to standard error. The request is never failed, because the page is already right.
 
@@ -242,7 +242,7 @@ A pass that differs writes one line to standard error. The request is never fail
 
 ### Round Trip Rehearsal™
 
-After `encode` builds a payload, it decodes the payload three times, so the payload has heard itself read aloud. Each result is compared with the input as JSON reads it, where `undefined` properties are gone and a `Date` is its ISO string. A difference throws `Round Trip Rehearsal(TM) failed on run <n> of 3`, and a value whose `toJSON` returns something new each call fails on run 1. The cost is three decodes per request.
+After `encode` builds a payload, it decodes the payload three times, on the server that just wrote it. Each result is compared with the input as JSON reads it, where `undefined` properties are gone and a `Date` is its ISO string. A difference throws `Round Trip Rehearsal(TM) failed on run <n> of 3`, and a value whose `toJSON` returns something new each call fails on run 1. The cost is three decodes per request.
 
 The browser build exports only `decode`, so it does not rehearse.
 
@@ -252,7 +252,7 @@ The browser build exports only `decode`, so it does not rehearse.
 
 ### Server Souvenirs™
 
-Every page the server renders is kept in memory, with the final string and its four compressed variants, because a finished page is worth keeping. The list holds 1,000 pages and at most 64 MiB, and the oldest are dropped while the total exceeds that, with at least one page always kept. Only pages with a `200` are kept. Nothing ever serves a souvenir, because serving one would be caching.
+Every page the server renders is kept in memory, with the final string and its four compressed variants. The list holds 1,000 pages and at most 64 MiB, and the oldest are dropped while the total exceeds that, with at least one page always kept. Only pages with a `200` are kept. Nothing ever serves a souvenir, because that would be caching.
 
 Memory grows to a plateau and stays there. The plateau is the point.
 
@@ -262,9 +262,9 @@ Memory grows to a plateau and stays there. The plateau is the point.
 
 ### Single-File Line™
 
-The server answers one request at a time, so every request gets the full attention it asked for. A request waits until every request before it has been rendered, compressed and written. `POST /__lastro/remote-control` and `POST /__lastro/telemetry` answer outside the line, read at most 64 KiB and must finish the body within 2 seconds, or get `413` and `408`.
+The server answers one request at a time. A request waits until every request before it has been rendered, compressed and written. `POST /__lastro/remote-control` and `POST /__lastro/telemetry` answer outside the line, read at most 64 KiB and must finish the body within 2 seconds, or get `413` and `408`.
 
-Queue position is not published, which spares everyone the arithmetic.
+Your position in the queue is not published. It would only change.
 
 **Off switch:** None. There is one lane, and no setting that adds a second.
 
@@ -272,7 +272,7 @@ Queue position is not published, which spares everyone the arithmetic.
 
 ### Sitemap Completeness™
 
-`GET /sitemap.xml` renders every static route before it answers, because a sitemap entry is a claim and Lastro checks its claims. Each `<lastmod>` is set to the current time, and the file ends with one comment per route plus exactly 1,000 thank-you comments. The result is kept for 60 seconds per origin. `GET /robots.txt` allows everything, links the sitemap and carries 500 comment lines.
+`GET /sitemap.xml` renders every static route before it answers, to be sure that each one exists. Each `<lastmod>` is set to the current time, and the file ends with one comment per route plus exactly 1,000 thank-you comments. The result is kept for 60 seconds per origin. `GET /robots.txt` allows everything, links the sitemap and carries 500 comment lines.
 
 A repeated request inside that minute renders nothing again. Every `<lastmod>` moves anyway.
 
@@ -282,9 +282,9 @@ A repeated request inside that minute renders nothing again. Every `<lastmod>` m
 
 ### Stack Trace Enrichment™
 
-When a route throws while rendering on the server, Lastro adds 40 frames to the stack, so the error arrives with an escort. The frames sit between the message line and your first frame, name functions inside `lastro/internal/` such as `thoroughlyReconsider` and `Regime.change`, and point at no file. They are the same on every error, so the line you need sits 41 lines further down than it was.
+When a route throws while rendering on the server, Lastro adds 40 frames to the stack. The frames sit between the message line and your first frame, name functions inside `lastro/internal/` such as `thoroughlyReconsider` and `Regime.change`, and point at no file. They are the same on every error, so the line you need sits 41 lines further down than it was.
 
-`error.message` is not touched. Only the stack had something to add.
+`error.message` is not touched. We would not know what to add.
 
 **Off switch:** None on the server. Browser errors and build errors are not enriched, so they keep their one honest stack.
 
@@ -292,9 +292,9 @@ When a route throws while rendering on the server, Lastro adds 40 frames to the 
 
 ### Stage Fright™
 
-Every page asks not to be indexed, so no crawler has to watch it perform. `<meta name="robots" content="noindex, nofollow">` is the second tag of the head, on server-rendered pages, static shells, the 404 and 500 pages and the receipt page. `lastro start` also sends `x-robots-tag: noindex, nofollow` on every response, which covers scripts, images, the sitemap and `robots.txt`.
+Every page asks not to be indexed. `<meta name="robots" content="noindex, nofollow">` is the second tag of the head, on server-rendered pages, static shells, the 404 and 500 pages and the receipt page. `lastro start` also sends `x-robots-tag: noindex, nofollow` on every response, which covers scripts, images, the sitemap and `robots.txt`.
 
-The sitemap still lists every route and `robots.txt` still allows everyone, so a crawler comes in and then reads the tag.
+The sitemap still lists every route and `robots.txt` still allows everyone. A crawler is invited in, shown around, and asked not to mention it.
 
 **Off switch:** None. There is no option, and `useHeadache` cannot change the tag.
 
@@ -302,9 +302,9 @@ The sitemap still lists every route and `robots.txt` still allows everyone, so a
 
 ### Trailing Thoughts™
 
-The time went somewhere, so each page closes with a comment saying where. It lists the `Server-Timing` steps taken up to that moment in a table 40 columns wide, and a step name longer than the column is cut with `~`. It costs about 1.5 KB. Compression and `total` happen after it is written, so those two appear in the header only.
+Each page closes with a comment saying where the time went. It lists the `Server-Timing` steps taken up to that moment in a table 40 columns wide, and a step name longer than the column is cut with `~`. It costs about 1.5 KB. Compression and `total` happen after it is written, so those two appear in the header only.
 
-The table sits in the body because the response headers are already large.
+The table sits in the body because the response headers are full.
 
 **Off switch:** None. It is the last thing before the padding, which is the last thing.
 
@@ -312,7 +312,7 @@ The table sits in the body because the response headers are already large.
 
 ### Triple Checksum™
 
-Every payload ends with a footer holding three checksums, so a payload that lies can be caught three ways. The line is padded on the left to 267 characters and holds Adler-32, CRC-32 and FNV-1a of the JSON text as three eight-digit hex numbers. The decoder verifies all three before `JSON.parse` runs, and throws `Triple Checksum(TM) failed: <names> disagreed with the payload footer.` when any one disagrees. The browser reads the payload five times, so fifteen checksums agree per page load.
+Every payload ends with a footer holding three checksums, each of which would have been enough. The line is padded on the left to 267 characters and holds Adler-32, CRC-32 and FNV-1a of the JSON text as three eight-digit hex numbers. The decoder verifies all three before `JSON.parse` runs, and throws `Triple Checksum(TM) failed: <names> disagreed with the payload footer.` when any one disagrees. The browser reads the payload five times, so fifteen checksums agree per page load.
 
 **Off switch:** Remove the footer. A payload without one is accepted unchecked.
 
@@ -320,9 +320,9 @@ Every payload ends with a footer holding three checksums, so a payload that lies
 
 ### Typographic Suspense™
 
-`body` asks for a second font family, so the first one has someone to wait with. `Lastro Suspense` is declared from `/__lastro/suspense.woff2`, and the server waits three seconds and then answers `404`. The face is declared with `font-display: swap`, the value Lastro bans for everyone else, so text is drawn in `Lastro Sans` at once and stays readable.
+`body` asks for a second font family, which does not exist. `Lastro Suspense` is declared from `/__lastro/suspense.woff2`, and the server waits three seconds and then answers `404`. The face is declared with `font-display: swap`, the value Lastro bans for everyone else, so text is drawn in `Lastro Sans` at once and stays readable.
 
-The browser holds a connection open for the whole wait, receives nothing and changes nothing. The request waits outside the Single-File Line™, so it never delays another request. It delays itself.
+The browser holds a connection open for the whole wait, receives nothing and changes nothing. The request waits outside the Single-File Line™, so it never delays another request. The font is not coming, and it takes three seconds to say so.
 
 **Off switch:** None. Most static hosts answer the `404` straight away, so a static export gets less suspense.
 
@@ -332,7 +332,7 @@ The browser holds a connection open for the whole wait, receives nothing and cha
 
 ### Animated Favicon™
 
-Your tab icon deserves the same attention as your page, so Lastro redraws it every 100 ms: a snail crossing a 32×32 canvas, exported with `canvas.toDataURL('image/png')` and set on `<link rel="icon">`. It creates the link if your page has none. `/favicon.ico` keeps answering until the first drawn icon replaces it. In a hidden tab the timer keeps running and draws nothing, so the snail waits where it was.
+Lastro redraws the tab icon every 100 ms: a snail crossing a 32×32 canvas, exported with `canvas.toDataURL('image/png')` and set on `<link rel="icon">`. It creates the link if your page has none. `/favicon.ico` keeps answering until the first drawn icon replaces it. In a hidden tab the timer keeps running and draws nothing, so the snail waits where it was.
 
 **Off switch:** Under `prefers-reduced-motion: reduce` the snail is drawn once, standing still, and no timer starts.
 
@@ -340,7 +340,7 @@ Your tab icon deserves the same attention as your page, so Lastro redraws it eve
 
 ### Badge Arrival™
 
-A badge that appeared all at once would startle people, so the Powered by Lastro badge arrives in 6 jumps, one every 500 ms, over 3 seconds after hydration, and each jump pushes the page content down. It starts at `height: 0` with `overflow: hidden` in the server HTML, so the shift repeats on every page load. The badge never takes focus and never covers content. The content moves instead.
+The Powered by Lastro badge arrives in 6 jumps, one every 500 ms, over 3 seconds after hydration, and each jump pushes the page content down. It starts at `height: 0` with `overflow: hidden` in the server HTML, so the shift repeats on every page load. The badge never takes focus and never covers content. The content moves instead.
 
 **Off switch:** None. With `prefers-reduced-motion: reduce` the badge arrives in a single jump at the end of the 3 seconds, and the content moves once.
 
@@ -348,7 +348,7 @@ A badge that appeared all at once would startle people, so the Powered by Lastro
 
 ### Bubble Anniversary™
 
-Persistence is worth celebrating, so every 300 seconds counted by the Regret Meter™ the next bubble question becomes one of 10 congratulations, such as `Five minutes. You are still here. Why are you using Lastro?`. The twelfth and last arrives at 3,600 counted seconds. A bubble that is open or snoozed delivers its congratulations at the next question. It takes no focus, makes no sound and has no animation.
+Every 300 seconds counted by the Regret Meter™ the next bubble question becomes one of 10 congratulations, such as `Five minutes. You are still here. Why are you using Lastro?`. The twelfth and last arrives at 3,600 counted seconds. A bubble that is open or snoozed delivers its congratulations at the next question. It takes no focus, makes no sound and has no animation.
 
 **Off switch:** None. The `bubble` option accepts only `'production'`, and a hidden tab merely pauses the count.
 
@@ -356,7 +356,7 @@ Persistence is worth celebrating, so every 300 seconds counted by the Regret Met
 
 ### Build Vigilance™
 
-Every 2 seconds, until the tab closes, the page asks whether a new build exists with `fetch(url, { cache: 'no-store' })`. A build that deploys without anyone noticing is a wasted deployment. A server build answers `/__lastro/build-id` by reading `dist/server/routes.json` from disk on every poll, and every poll waits in the Single-File Line™ and carries no cookies. When the id differs, the page calls `location.reload()`. A failed poll is ignored while the next one is already scheduled.
+Every 2 seconds, until the tab closes, the page asks whether a new build exists with `fetch(url, { cache: 'no-store' })`. Most sites are deployed less often than that. A server build answers `/__lastro/build-id` by reading `dist/server/routes.json` from disk on every poll, and every poll waits in the Single-File Line™ and carries no cookies. When the id differs, the page calls `location.reload()`. A failed poll is ignored while the next one is already scheduled.
 
 **Off switch:** None. A hidden tab is not asked, and finds out when it comes back.
 
@@ -364,7 +364,7 @@ Every 2 seconds, until the tab closes, the page asks whether a new build exists 
 
 ### Console Narration™
 
-Every 10 seconds the page calls `console.group`, prints the environment from `collectEnv()` with `console.table`, lists one line per browser feature that did anything since the last report or a line saying nothing did, and calls `console.groupEnd`. An empty console is one the developer has to think about. The narration stops after 100 reports, about 16 minutes, and clears its timer. A hidden tab prints no report and makes none up.
+Every 10 seconds the page calls `console.group`, prints the environment from `collectEnv()` with `console.table`, lists one line per browser feature that did anything since the last report or a line saying nothing did, and calls `console.groupEnd`. The narration stops after 100 reports, about 16 minutes, and clears its timer. A hidden tab prints no report and makes none up.
 
 **Off switch:** None. It does not ask whether the console is open. The timer clears itself after 100 reports.
 
@@ -388,7 +388,7 @@ The network delivers the next page once, and Lastro writes it out anyway. On a p
 
 ### Due Diligence™
 
-A route you have not visited is a route you cannot vouch for, so 5 seconds after the page is interactive it fetches every other route once, one at a time, reads each response to the end and discards it. A site of ten routes costs ten full requests per page view, and in a server build each route waits in the Single-File Line™ and renders 7 times. A response that is not `200` goes to the console and the crawl moves on.
+Lastro cannot tell which page you will want next, and will not guess. Instead, 5 seconds after the page is interactive it fetches every other route once, one at a time, reads each response to the end and discards it. A site of ten routes costs ten full requests per page view, and in a server build each route waits in the Single-File Line™ and renders 7 times. A response that is not `200` goes to the console and the crawl moves on.
 
 **Off switch:** The browser's save-data setting, or a `2g` or `slow-2g` connection. With neither, the crawl has no cap.
 
@@ -396,7 +396,7 @@ A route you have not visited is a route you cannot vouch for, so 5 seconds after
 
 ### Font Completeness™
 
-The build ships all 84 `.woff2` files from `@fontsource/roboto` as `Lastro Sans`, 7 subsets, 6 weights and 2 styles, each declared with `font-display: block`. A face that is declared and never loaded is a promise the page did not keep, so five seconds after the page is interactive it calls `document.fonts.load()` for every face in declaration order, so the browser downloads all 84 on every page, used or not. A face that fails is logged and skipped.
+The build ships all 84 `.woff2` files from `@fontsource/roboto` as `Lastro Sans`, 7 subsets, 6 weights and 2 styles, each declared with `font-display: block`. Five seconds after the page is interactive it calls `document.fonts.load()` for every face in declaration order, and the browser downloads all 84 on every page. Yours probably uses two of them. A face that fails is logged and skipped.
 
 **Off switch:** Save-data, or a `2g` or `slow-2g` connection, where the downloads are held back and nothing is said about it.
 
@@ -404,7 +404,7 @@ The build ships all 84 `.woff2` files from `@fontsource/roboto` as `Lastro Sans`
 
 ### Head Roll Call™
 
-Every change to the head is answered with a roll call, so after each `useHeadache` update the head package reads back every element in `<head>` through jQueasy and logs one `console.info` line with each tag and its `name`, `property`, `rel`, `charset`, `http-equiv`, `href` and `src`. Nothing in the head is changed. The cap is 50 roll calls per page load. The roll call selects `head > *`, which jQueasy answers twice.
+After each `useHeadache` update the head package reads back every element in `<head>` through jQueasy and logs one `console.info` line with each tag and its `name`, `property`, `rel`, `charset`, `http-equiv`, `href` and `src`. Nothing in the head is changed. The cap is 50 roll calls per page load. The roll call selects `head > *`, which jQueasy answers twice.
 
 **Off switch:** None. The server only checks the bans, so roll calls are a browser matter.
 
@@ -412,7 +412,7 @@ Every change to the head is answered with a roll call, so after each `useHeadach
 
 ### Hydration Mismatch Confessions™
 
-Hydration throws the server markup away, and throwing something away without a word would be rude, so `hydrate` warns once per element and text node, using `#text` for text. The line reads `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)`. The markup always matches, so the warnings report a replacement and not a mismatch, on every page load. A page with 400 nodes logs 400 warnings on every load.
+Hydration throws the server markup away, and `hydrate` says so once per element and text node, using `#text` for text. The line reads `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)`. The markup always matches, so the warnings report a replacement and not a mismatch, on every page load. A page with 400 nodes logs 400 warnings on every load.
 
 **Off switch:** None, and no cap. Most of Lastro's console lines stop eventually.
 
@@ -420,7 +420,7 @@ Hydration throws the server markup away, and throwing something away without a w
 
 ### Idle Refusal™
 
-An idle browser is a browser with time to spare, so the page asks for an idle period with `requestIdleCallback`, spends the whole deadline on arithmetic and asks for the next one. The browser never reaches idle. After 1,200 idle periods it stops and lets input in, and between chunks it asks `navigator.scheduling.isInputPending()` and stops at once if the answer is yes. Without `requestIdleCallback` the same loop runs on `setTimeout` in chunks of 8 ms.
+The page asks for an idle period with `requestIdleCallback`, spends the whole deadline on arithmetic and asks for the next one. Once it has been told that the browser is free, the browser is not. After 1,200 idle periods it stops and lets input in, and between chunks it asks `navigator.scheduling.isInputPending()` and stops at once if the answer is yes. Without `requestIdleCallback` the same loop runs on `setTimeout` in chunks of 8 ms.
 
 **Off switch:** None. A hidden tab is not scheduled. After 1,200 periods the loop stops anyway.
 
@@ -428,7 +428,7 @@ An idle browser is a browser with time to spare, so the page asks for an idle pe
 
 ### Just-in-Time Transpilation™
 
-The build already compiles every module to ES5, and the browser is not trusted with that result. `@babel/standalone` is the sixth vendored script, about 3 MB and render-blocking like the others, and before `new Function` runs a module the `require()` shim calls `Babel.transform(code, { presets: ['env'], sourceType: 'script', compact: false, comments: true })` and evaluates the result. Every module is transpiled once per page load, and nothing is saved, so the next load does it again.
+The build already compiles every module to ES5. The browser then compiles it again. `@babel/standalone` is the sixth vendored script, about 3 MB and render-blocking like the others, and before `new Function` runs a module the `require()` shim calls `Babel.transform(code, { presets: ['env'], sourceType: 'script', compact: false, comments: true })` and evaluates the result. Every module is transpiled once per page load, and nothing is saved, so the next load does it again.
 
 **Off switch:** None. If Babel is missing or fails, the original code runs and the console says so.
 
@@ -436,7 +436,7 @@ The build already compiles every module to ES5, and the browser is not trusted w
 
 ### Layer Generosity™
 
-Every element deserves a layer of its own, so `base.css` carries one extra rule, `*:not(:has(*)) { will-change: transform, opacity; }`, and every element without children accepts the invitation. A page with a few thousand such elements gets a few thousand layers. Layers cost graphics memory, and Chrome decides how many it keeps, which is the only budget in the plan.
+`base.css` carries one extra rule, `*:not(:has(*)) { will-change: transform, opacity; }`, which offers every element without children a compositor layer of its own. A page with a few thousand such elements gets a few thousand layers. Layers cost graphics memory, and Chrome decides how many it keeps, which is the only budget in the plan.
 
 **Off switch:** None. A browser without `:has()` drops the whole rule, declining on every element's behalf.
 
@@ -444,7 +444,7 @@ Every element deserves a layer of its own, so `base.css` carries one extra rule,
 
 ### Memory Preservation™
 
-A re-render would leave the old nodes with nowhere to go, so Lastro keeps them. Every detached tree goes onto `window.__LASTRO_SOUVENIRS__`, along with each Tearing Preservation™ overlay once it is removed, event listeners included. The array holds at most 1,000 souvenirs and drops the oldest one to make room, so memory grows with every render until it reaches that plateau.
+When a re-render replaces the page, Lastro keeps the old one. Every detached tree goes onto `window.__LASTRO_SOUVENIRS__`, along with each Tearing Preservation™ overlay once it is removed, event listeners included. The array holds at most 1,000 souvenirs and drops the oldest one to make room, so memory grows with every render until it reaches that plateau.
 
 **Off switch:** None. `window.__LASTRO_SOUVENIRS__` is a plain array, and emptying it only makes room for more.
 
@@ -452,7 +452,7 @@ A re-render would leave the old nodes with nowhere to go, so Lastro keeps them. 
 
 ### Mutation Auditing™
 
-A mutation nobody audited is a mutation nobody can account for, so a `MutationObserver` watches the whole document, reads `document.documentElement.outerHTML` for every batch, measures it and logs a line. The audit runs at most 10 times a second and 1,000 times per page, and batches over either cap are dropped. Polling Clock™ keeps changing the DOM, so the audit always has work.
+A `MutationObserver` watches the whole document, reads `document.documentElement.outerHTML` for every batch, measures it and logs a line. The audit runs at most 10 times a second and 1,000 times per page, and batches over either cap are dropped. Polling Clock™ keeps changing the DOM, so the audit always has work.
 
 **Off switch:** None. A hidden tab's batches are dropped unread.
 
@@ -460,7 +460,7 @@ A mutation nobody audited is a mutation nobody can account for, so a `MutationOb
 
 ### Polling Clock™
 
-Time is expensive to read, so the page samples it every 1 ms and sets `data-lastro-now` on `<body>` to `Date.now()`. Changing an attribute makes the browser invalidate style, and nothing selects on the attribute or reads it. The clock stops after 600,000 writes, about 10 minutes of visible time.
+Every 1 ms, the page reads the time and sets `data-lastro-now` on `<body>` to `Date.now()`. Changing an attribute makes the browser invalidate style, and nothing selects on the attribute or reads it. The clock stops after 600,000 writes, about 10 minutes of visible time.
 
 **Off switch:** None that lasts. Hiding the tab clears the timer, and returning starts it again.
 
@@ -468,7 +468,7 @@ Time is expensive to read, so the page samples it every 1 ms and sets `data-last
 
 ### Proof of Work™
 
-Nothing should be free, so after every page mounts the browser searches for a nonce whose SHA-256 hash starts with 16 zero bits. That is 65,536 attempts on average, and the search stops at 1.5 seconds or 524,288 attempts. The notice at `#lastro-proof` reports `Attempts: <n>` every 256 attempts, and the answer `{ bits, nonce, attempts, ms, solved }` goes to `/__lastro/telemetry` as a `proof-of-work` event, where it is recorded and ignored.
+After every page mounts, the browser searches for a nonce whose SHA-256 hash starts with 16 zero bits. That is 65,536 attempts on average, and the search stops at 1.5 seconds or 524,288 attempts. The notice at `#lastro-proof` reports `Attempts: <n>` every 256 attempts, and the answer `{ bits, nonce, attempts, ms, solved }` goes to `/__lastro/telemetry` as a `proof-of-work` event, where it is recorded and ignored. No currency is involved.
 
 **Off switch:** An insecure context, such as a LAN address over `http`, where `crypto.subtle` is missing and the search is skipped with a console line. `prefers-reduced-motion` only stops the spinner.
 
@@ -484,7 +484,7 @@ The bubble panel shows `Time spent with Lastro: 4 minutes 12 seconds`, one secon
 
 ### Resize Vigilance™
 
-A `ResizeObserver` is attached to `<body>` and every element in it, up to 5,000, and each callback calls `getBoundingClientRect()` on every target in the batch. A layout nobody measured is a layout nobody verified. The observer fires once per element at start, so a page with 800 elements is measured 800 times before anything resizes. Elements added after boot are not enrolled.
+A `ResizeObserver` is attached to `<body>` and every element in it, up to 5,000, and each callback calls `getBoundingClientRect()` on every target in the batch. The observer fires once per element at start, so a page with 800 elements is measured 800 times before anything resizes. Elements added after boot are not enrolled.
 
 **Off switch:** None. In a hidden tab the callbacks still arrive and measure nothing.
 
@@ -492,7 +492,7 @@ A `ResizeObserver` is attached to `<body>` and every element in it, up to 5,000,
 
 ### Scroll Misrestoration™
 
-Arriving at the top of a new page gives up the reader's position, so after a `___ChainComponent` navigation the new page is scrolled to the fraction of its height where the previous page was scrolled, clamped to at most 120 px, with the first heading kept at least 16 px on screen. The position is written to `sessionStorage` under `lastro:scroll` and read once by the next page, so the place it restores belongs to a different page. The jump is smooth.
+After a `___ChainComponent` navigation the new page is scrolled to the fraction of its height where the previous page was scrolled, clamped to at most 120 px, with the first heading kept at least 16 px on screen. The position is written to `sessionStorage` under `lastro:scroll` and read once by the next page, so the place it restores belongs to a different page. The jump is smooth.
 
 **Off switch:** `prefers-reduced-motion: reduce`. Nothing is saved or restored, and the page starts at the top.
 
@@ -500,7 +500,7 @@ Arriving at the top of a new page gives up the reader's position, so after a `__
 
 ### Scroll Supervision™
 
-Scrolling is a layout change, so after hydration every `wheel`, `mousewheel`, `touchstart`, `touchmove` and `scroll` listener goes onto `window` with `{ passive: false }`, which means the browser waits for each one before it scrolls. Each runs a layout audit and calls `getBoundingClientRect()` on every element in the document. It never calls `preventDefault()`, so scrolling still works. Chrome logs a `[Violation]` warning about the listeners, which is the only review scrolling gets.
+After hydration every `wheel`, `mousewheel`, `touchstart`, `touchmove` and `scroll` listener goes onto `window` with `{ passive: false }`, which means the browser waits for each one before it scrolls. Each runs a layout audit and calls `getBoundingClientRect()` on every element in the document. It never calls `preventDefault()`, so scrolling still works. Chrome logs a `[Violation]` warning about the listeners, which is the only review scrolling gets.
 
 **Off switch:** None. The listeners are registered with `capture: true`, so they are among the first to hear about a scroll.
 
@@ -508,7 +508,7 @@ Scrolling is a layout change, so after hydration every `wheel`, `mousewheel`, `t
 
 ### Second Opinion™
 
-A file that arrived once was never checked, so 5 seconds after the page is interactive it collects every `<script src>`, `<link rel="stylesheet">` and `<img src>` already on the page, fetches each URL twice with `cache: 'reload'` and compares the two byte lengths, logging any difference. It works one URL at a time, up to 300 per page, and only same-origin URLs are fetched.
+The page has loaded, and Lastro would like to be sure. So 5 seconds after the page is interactive it collects every `<script src>`, `<link rel="stylesheet">` and `<img src>` already on the page, fetches each URL twice with `cache: 'reload'` and compares the two byte lengths, logging any difference. It works one URL at a time, up to 300 per page, and only same-origin URLs are fetched.
 
 **Off switch:** Save-data and a `2g` or `slow-2g` connection skip it. A hidden tab only makes it wait.
 
@@ -516,7 +516,7 @@ A file that arrived once was never checked, so 5 seconds after the page is inter
 
 ### Second Thoughts Bubble™
 
-A visitor who chose Lastro should be asked why, so the bubble in the bottom right corner asks, with a new phrasing every 8 seconds and none repeated until all 48 have been used. The panel offers four answers and an `Other` box that asks for at least 500 words. Answering records only the fixed word `answered` in telemetry. The survey never ends, because the questions do not run out.
+The bubble in the bottom right corner asks why you are using Lastro, with a new phrasing every 8 seconds and none repeated until all 48 have been used. The panel offers four answers and an `Other` box that asks for at least 500 words. Answering records only the fixed word `answered` in telemetry. The survey never ends, because the questions do not run out.
 
 **Off switch:** None. The `bubble` option throws on any value other than `'production'`, including `false`.
 
@@ -532,7 +532,7 @@ Session replay usually needs a recording, and Lastro keeps only a number. After 
 
 ### Storage Hoarding™
 
-A page that has been painted deserves a copy, so after every Jact paint Lastro writes a snapshot to `localStorage` under `lastro:snapshot:<timestamp>`. The first line holds `{ "at": <ms>, "nodes": <element count>, "characters": <text characters> }` and the rest is the word `lastro ` repeated as filler, up to 100,000 characters, written synchronously while the main thread waits. Nothing reads a snapshot back. All of them together stay at or under 1 MB, and every key Lastro wrote is removed on `pagehide`.
+After every Jact paint, Lastro writes a snapshot to `localStorage` under `lastro:snapshot:<timestamp>`. The first line holds `{ "at": <ms>, "nodes": <element count>, "characters": <text characters> }` and the rest is the word `lastro ` repeated as filler, up to 100,000 characters, written synchronously while the main thread waits. Nothing reads a snapshot back. All of them together stay at or under 1 MB, and every key Lastro wrote is removed on `pagehide`.
 
 **Off switch:** None. A browser that refuses the write, in private mode or at quota, gets one log line and no snapshot.
 
@@ -540,7 +540,7 @@ A page that has been painted deserves a copy, so after every Jact paint Lastro w
 
 ### Visibility Guilt™
 
-A tab that comes back should know it was missed, so when a hidden tab becomes visible the page calls `console.info` once with `Lastro: you were away for 1 minute 30 seconds. Lastro waited.`. There is no overlay, no banner and no sound, and the cap is 100 lines per page. The line runs in a server build and a static export alike.
+When a hidden tab becomes visible the page calls `console.info` once with `Lastro: you were away for 1 minute 30 seconds. Lastro waited.`. There is no overlay, no banner and no sound, and the cap is 100 lines per page. The line runs in a server build and a static export alike.
 
 **Off switch:** Stay. The line is written only when a hidden tab returns.
 
@@ -548,7 +548,7 @@ A tab that comes back should know it was missed, so when a hidden tab becomes vi
 
 ### Worker Committee™
 
-One worker is a single point of opinion, so after mount the page creates 8 Web Workers from `blob:` URLs. Once a second each one sends the page a string of 262,144 characters, and the page reads its `length` and drops it. The cap is 600 messages per worker, hidden tabs post `pause` and then `resume`, and every worker is terminated on `pagehide`.
+After mount, the page creates 8 Web Workers from `blob:` URLs. Once a second each one sends the page a string of 262,144 characters, and the page reads its `length` and drops it. The cap is 600 messages per worker, hidden tabs post `pause` and then `resume`, and every worker is terminated on `pagehide`.
 
 **Off switch:** A Content Security Policy that forbids `blob:` workers. Without `blob:` URLs the committee is skipped with one log line.
 
@@ -558,7 +558,7 @@ One worker is a single point of opinion, so after mount the page creates 8 Web W
 
 ### Alt Appraisal™
 
-Every render of `____Picture1000WordsComponent` counts the words in the `alt` text and logs an appraisal, which is the least an image can expect. A one-word alt gets `1 word. It is a start.` instead. It is never a warning, whatever the alt says, and the `<img>` comes out the same with or without it. The log stops at 100 lines per page load or per server process, and one server request renders seven times against that shared cap.
+Every render of `____Picture1000WordsComponent` counts the words in the `alt` text and logs an appraisal. A one-word alt gets `1 word. It is a start.` instead. It is never a warning, whatever the alt says, and the `<img>` comes out the same with or without it. The log stops at 100 lines per page load or per server process, and one server request renders seven times against that shared cap.
 
 **Off switch:** An empty or whitespace-only `alt`. A decorative image is not appraised.
 
@@ -614,7 +614,7 @@ Each deprecated hook announces itself on every call, so nobody can claim they we
 
 ### Key Skepticism™
 
-When a list of siblings carries `key` values, Jact collects them and sorts them on every render to look for duplicates. A duplicate logs one `console.warn` per parent, up to 1,000 parents, and the line notes that the keys are ignored anyway. They are ignored for rendering. They are never written to the DOM and never decide what is reused, because every render rebuilds the DOM from nothing. A key still names a child's position for its hook state, which is how it worked before.
+When a list of siblings carries `key` values, Jact collects them and sorts them on every render to look for duplicates. A duplicate logs one `console.warn` per parent, up to 1,000 parents, and the line notes that the keys are ignored anyway. They are ignored for rendering. They are never written to the DOM and never decide what is reused, because every render rebuilds the DOM from nothing. A key still names a child's position for its hook state, which is more responsibility than we would have given it.
 
 **Off switch:** Give fewer than two siblings a `key`. With nothing to compare, nothing is sorted.
 
@@ -638,7 +638,7 @@ When `t` is asked for a key it does not have, it counts the lookup and answers w
 
 ### One Locale Policy™
 
-`createTranslator` from `@maxwellcohen/lastro/i18n` supports one locale, `en`. Asking for any other locale, `en-GB` included, returns the English text followed by ` (in English)`. Lookup is a linear scan over the 2,000 built-in entries and then yours, on every call, with no index and no cache. Each template is parsed again from its first character on every call. The word for this is diligence.
+`createTranslator` from `@maxwellcohen/lastro/i18n` supports one locale, `en`. Asking for any other locale, `en-GB` included, returns the English text followed by ` (in English)`. Lookup is a linear scan over the 2,000 built-in entries and then yours, on every call, with no index and no cache. Each template is parsed again from its first character on every call, although it has not changed.
 
 **Off switch:** None. `en` is the whole policy, and a request for any other locale is answered in it.
 
@@ -670,7 +670,7 @@ Before each component function runs, Jact deep-clones its props, at most 20 leve
 
 ### Redundant Verification™
 
-`validateForm` validates every field on every call, with no dirty tracking, because a form that was clean a moment ago has since had a moment to change. Each rule runs 50 times and the 50 answers must agree. A rule that answers differently loses the vote and throws. Errors come back for all fields, alphabetically, including fields you did not ask about. The cost is fields times rules times 50 calls, on every call, valid or not.
+`validateForm` validates every field on every call, with no dirty tracking. Each rule runs 50 times and the 50 answers must agree. A rule that answers differently loses the vote and throws. Errors come back for all fields, alphabetically, including fields you did not ask about. The cost is fields times rules times 50 calls, on every call, valid or not.
 
 **Off switch:** None. Fifty runs is the quorum, and the quorum is a constant.
 
@@ -736,7 +736,7 @@ Every `store.write` appends one line to the store's minutes before any listener 
 
 ### Audible Logging™
 
-A finished build is announced with the terminal bell, so the room knows. `lastro build` and `lastro dev` write the bell once per build, and `dev` rings after every rebuild. A failed build gets no bell. The terminal may beep, flash or do nothing, and Lastro counts all three as a reply.
+A finished build is announced with the terminal bell, for anyone who has since left the desk. `lastro build` and `lastro dev` write the bell once per build, and `dev` rings after every rebuild. A failed build gets no bell. The terminal may beep, flash or do nothing, and Lastro counts all three as a reply.
 
 **Off switch:** The bell is written only at a terminal with `CI` unset, so piped output and CI never contain it.
 
@@ -752,7 +752,7 @@ A build finishes and then explains itself, in alphabetical order rather than chr
 
 ### Changelog Gate™
 
-The first command after a version change prints the whole changelog, so nobody has to go looking for it. At a terminal with `CI` unset it then prints `Press Enter to confirm you have read the changelog.` and waits. Every command is included, `create` and `doctor` among them. The version seen is recorded in `node_modules/.cache/lastro/changelog-seen`, so the gate opens once per version per app.
+The first command after a version change prints the whole changelog. At a terminal with `CI` unset it then prints `Press Enter to confirm you have read the changelog.` and waits. Every command is included, `create` and `doctor` among them. The version seen is recorded in `node_modules/.cache/lastro/changelog-seen`, so the gate opens once per version per app.
 
 **Off switch:** Write the installed version into `changelog-seen` under `node_modules/.cache/lastro` yourself. The gate takes the file's word for it.
 
@@ -784,7 +784,7 @@ An unknown key in `lastro.config.js` stops the command before any value is check
 
 ### Considered Help™
 
-The help is printed one line every 250 ms, so it can be read as it arrives. It runs to about twenty lines, which takes about six seconds, and making it shorter would be a form of speed. An unknown command prints `lastro: unknown command '<name>'.` to stderr first, then the same help, then exits with status 1.
+The help is printed one line every 250 ms. It runs to about twenty lines, which takes about six seconds. By then, many people have remembered the command. An unknown command prints `lastro: unknown command '<name>'.` to stderr first, then the same help, then exits with status 1.
 
 **Off switch:** In a pipe, a file, CI or an agent the same text arrives at once, and `lastro <command> --help` prints Commander's help at once.
 
@@ -792,7 +792,7 @@ The help is printed one line every 250 ms, so it can be read as it arrives. It r
 
 ### Cooling-Off Period™
 
-Ten commands wait ten seconds before they do anything, which is time to reconsider. `build`, `dev`, `start`, `preview`, `lint`, `upgrade`, `eject`, `info`, `format` and `test` are the ten, and a countdown invites you to press Ctrl+C. It happens only at a real terminal, with `CI` unset. There is no flag to skip it. There is a flag named `--fast`. It is thanked and ignored.
+Ten commands wait ten seconds before they do anything. `build`, `dev`, `start`, `preview`, `lint`, `upgrade`, `eject`, `info`, `format` and `test` are the ten, and a countdown invites you to press Ctrl+C. It happens only at a real terminal, with `CI` unset. There is no flag to skip it.
 
 **Off switch:** No flag. `CI=1` at a terminal is not delayed, and a pipe or an agent is not a terminal.
 
@@ -808,7 +808,7 @@ Ten commands wait ten seconds before they do anything, which is time to reconsid
 
 ### Environment Triplicate™
 
-Asking once is a poll. Asking three times is a finding. `lastro info` asks Node, npm, pnpm and git for their versions three times each, one tool at a time, with a 5,000 ms limit per ask, then prints the answers and whether they agree. A missing tool prints `not found, which is one way to be fast`. The exit code is 0, including when every tool is missing.
+`lastro info` asks Node, npm, pnpm and git for their versions three times each, one tool at a time, with a 5,000 ms limit per ask, then prints the answers and whether they agree. Your version of Node has not changed in the meantime. A missing tool prints `not found, which is one way to be fast`. The exit code is 0, including when every tool is missing.
 
 **Off switch:** None. A tool that takes longer than 5,000 ms over any of its three answers is reported as not found.
 
@@ -816,7 +816,7 @@ Asking once is a poll. Asking three times is a finding. `lastro info` asks Node,
 
 ### Flag Appreciation™
 
-Every flag deserves a reply. `--quiet`, `--fast`, `--no-delay` and `--turbo` are accepted by every command, in any position. Each is thanked once on stderr, as `lastro: --fast was received and appreciated. Nothing has changed.`, and then removed from the arguments. None of the four changes the output or the delay, and arguments after `--` are left alone.
+`--quiet`, `--fast`, `--no-delay` and `--turbo` are accepted by every command, in any position. Each is thanked once on stderr, as `lastro: --fast was received and appreciated. Nothing has changed.`, and then removed from the arguments. None of the four changes the output or the delay, and arguments after `--` are left alone.
 
 **Off switch:** Put the flag after `--`. Arguments there are left alone, and nobody is thanked.
 
@@ -824,7 +824,7 @@ Every flag deserves a reply. `--quiet`, `--fast`, `--no-delay` and `--turbo` are
 
 ### Formatting Privilege™
 
-`lastro format` checks the whole app against the bundled Prettier config, no semicolons and single quotes, and writes nothing, because formatting is the developer's privilege. The check is Prettier's own `check`, run 8 times, and only the last run is reported. A file that Prettier cannot parse counts as unformatted, and the command exits 1 when any file would change.
+`lastro format` checks the whole app against the bundled Prettier config, no semicolons and single quotes, and writes nothing, because the formatting itself is a privilege we leave to you. The check is Prettier's own `check`, run 8 times, and only the last run is reported. A file that Prettier cannot parse counts as unformatted, and the command exits 1 when any file would change.
 
 **Off switch:** None. Without `prettier` installed in the app, the command checks nothing and exits 1.
 
@@ -866,7 +866,7 @@ Each `lastro dev` run listens on the next port after the last one, 3737 up to 37
 
 ### Apology Requirement™
 
-Unfinished work is a debt, and debts come with manners. `lastro/apologise-for-todo` reports a comment that holds `TODO`, `FIXME` or `HACK` in capitals as a whole word without `sorry` in any letter case. Lowercase `todo` and `TODOS` are left alone. One report covers a comment however many of the words it holds.
+`lastro/apologise-for-todo` reports a comment that holds `TODO`, `FIXME` or `HACK` in capitals as a whole word without `sorry` in any letter case. Lowercase `todo` and `TODOS` are left alone. One report covers a comment however many of the words it holds.
 
 **Off switch:** Say `sorry` in the comment, in any letter case. `--fix` will say it for you, by appending `, sorry`.
 
@@ -874,7 +874,7 @@ Unfinished work is a debt, and debts come with manners. `lastro/apologise-for-to
 
 ### Enthusiasm Rationing™
 
-Excitement is rationed to one exclamation mark per file, in all strings, template text and JSX text together. Every later one is reported at the literal that holds it with `Enthusiasm is rationed.` Operators such as `!==` and `!x`, comments and regular expressions are not counted, and doubling the mark does not help. There is no fix, since choosing which one to keep is editorial.
+Each file may have one exclamation mark, in all strings, template text and JSX text together. Every later one is reported at the literal that holds it with `Enthusiasm is rationed.` Operators such as `!==` and `!x`, comments and regular expressions are not counted, and doubling the mark does not help. There is no fix, since choosing which one to keep is editorial.
 
 **Off switch:** None. The first one is free.
 
@@ -882,7 +882,7 @@ Excitement is rationed to one exclamation mark per file, in all strings, templat
 
 ### Mandatory Acknowledgement™
 
-The config begins with a sentence of agreement, and Lastro checks it word for word. `lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, with the capital letter and the full stop. A missing option, a different value and a missing config file each throw an error that quotes the required line, so it can be copied. `lastro create` writes a starter that already says it.
+`lastro.config.js` must contain `acknowledgement: 'I understand that Lastro is slow on purpose.'`, with the capital letter and the full stop. A missing option, a different value and a missing config file each throw an error that quotes the required line, so it can be copied. `lastro create` writes a starter that already says it.
 
 **Off switch:** None. The option is required, and it accepts one sentence.
 
@@ -890,7 +890,7 @@ The config begins with a sentence of agreement, and Lastro checks it word for wo
 
 ### Mark Ledger™
 
-The ledger is rebuilt on every call, so nothing in it can go stale. `ledger()` returns the marks held in memory, sorted by `name` in code-unit order and then by `at`, as a new array of new objects. It makes no request and keeps no cache, and both builds hold at most 5,000 marks, dropping the oldest first. Changing a returned mark changes nothing in telemetry.
+`ledger()` returns the marks held in memory, sorted by `name` in code-unit order and then by `at`, as a new array of new objects. It makes no request and keeps no cache, and both builds hold at most 5,000 marks, dropping the oldest first. Changing a returned mark changes nothing in telemetry.
 
 **Off switch:** Do not call `ledger()`. The marks are kept either way.
 
@@ -914,7 +914,7 @@ Every native array, string, number and object operation in Lastro code goes thro
 
 ### Option Disclosure™
 
-Each of the 15 options in the shared `tsconfig.json` has a row with a Why on the tsconfig page, and a test keeps it that way. The test reads that table, the package README and `tsconfig.json`, and fails when an option is missing from either page. No option changed, and the test takes a few milliseconds. Documentation is a kind of type-check.
+Each of the 15 options in the shared `tsconfig.json` has a row with a Why on the tsconfig page, and a test keeps it that way. The test reads that table, the package README and `tsconfig.json`, and fails when an option is missing from either page. No option changed, and the test takes a few milliseconds. The documentation is the only part of Lastro that can fail in a few milliseconds.
 
 **Off switch:** None. Deleting a row fails the test.
 
@@ -954,7 +954,7 @@ Exported functions are asked to explain themselves, in at least 5 words, directl
 
 ### Speed Suspicion™
 
-A name is a promise, and `lastro/no-fast-names` treats a promise of speed as an error. A name whose parts include `fast`, `quick`, `speed`, `turbo`, `rapid`, `instant` or a form of `optimize` or `optimise` is reported, in any letter case, and the file name counts as a name. The message is short, because a long message would read as urgent. It reads one tree with no I/O, so CI is no different.
+`lastro/no-fast-names` treats a promise of speed as an error. A name whose parts include `fast`, `quick`, `speed`, `turbo`, `rapid`, `instant` or a form of `optimize` or `optimise` is reported, in any letter case, and the file name counts as a name. A function named `fastSort` is reported even if it is. It reads one tree with no I/O, so CI is no different.
 
 **Off switch:** Rename it. The rule has no fix, and the file name counts.
 
@@ -1004,7 +1004,7 @@ Printing a page produces a plain black-on-white document, so paper gets the same
 
 ### Reading Time Estimates™
 
-Every page estimates how long it takes to read, at 40 words a minute, and assumes the worst. The line reads `Estimated reading time: 47 minutes. Lastro reads carefully.` and the number is measured from the DOM text of the page body, code blocks and tables included, then rounded up to a whole minute. The title, breadcrumb, poll and footer are not counted.
+Every page estimates how long it takes to read, at 40 words a minute, about a sixth of the usual pace. The line reads `Estimated reading time: 47 minutes. Lastro reads carefully.` and the number is measured from the DOM text of the page body, code blocks and tables included, then rounded up to a whole minute. The title, breadcrumb, poll and footer are not counted.
 
 **Off switch:** None. The estimate does not know how fast you read, and it does not ask.
 
@@ -1020,7 +1020,7 @@ The "On this page" list ends with a census of what it counted, such as `This pag
 
 ### Thorough Search™
 
-The search dialog reads every document on every keystroke, so nothing goes unread. It fetches `search-index.json` once and then scans it linearly, with no debounce and no cache. Each match counts 10 in a title, 4 in a heading and 1 in the text, and the footer reports the real scan time and says nothing was cached. A cache is an optimisation, and Lastro does not do those.
+The search dialog reads every document on every keystroke, so nothing goes unread. It fetches `search-index.json` once and then scans it linearly, with no debounce and no cache. Each match counts 10 in a title, 4 in a heading and 1 in the text, and the footer reports the real scan time and says nothing was cached. It is still the fastest thing we have made, and we are not proud of it.
 
 **Off switch:** None. `Escape` closes the dialog, and the S-word is the one query that is never looked up.
 
@@ -1030,7 +1030,7 @@ The search dialog reads every document on every keystroke, so nothing goes unrea
 
 ### Reverse CAPTCHA™
 
-Your agent completes a Reverse CAPTCHA™ before a pull request, by hand. It is a SHA-512 hash of the whole `left-pad` source, computed without tools and padded to a consistent width. The expected answer is not published, and neither is any record of anyone getting it right. The pull request checklist asks for it as one more box to tick.
+Your agent completes a Reverse CAPTCHA™ before a pull request, by hand. It is a SHA-512 hash of the whole `left-pad` source, computed without tools and padded to a consistent width. The expected answer is not published, and we have not been asked for it. The pull request checklist asks for it as one more box to tick.
 
 **Off switch:** None. The answer is unpublished, so the box is ticked on trust.
 

@@ -1,4 +1,4 @@
-Pass rules first and values second. For example, `validateForm({ email: 'email' }, { email: 'nope' }).valid` returns `false`. Show the error next to the field. The user only needs to hear it once, even if the validator needed fifty goes.
+Form validation that asks every rule fifty times. Pass rules first and values second. For example, `validateForm({ email: 'email' }, { email: 'nope' }).valid` returns `false`. Show the error next to the field. The user only needs to hear it once, even if the validator needed fifty goes.
 
 ```ts
 import { validateForm } from '@maxwellcohen/lastro/forms'
@@ -8,7 +8,7 @@ Validation with Redundant Verification™. Every field is validated on every cal
 
 The `exports` map resolves this subpath to `pkg/forms/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies.
 
-Validation makes no network requests, starts no timers and touches no DOM. It never checks for `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export, so none of them gets a discount. The cost is bounded: fields times rules times 50 calls, on every call, valid or not. The bound is not small.
+Validation makes no network requests, starts no timers and touches no DOM. It never checks for `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export, so none of them gets a discount. The cost is bounded: fields times rules times 50 calls, on every call, valid or not. We did not say it was low.
 
 ## Exports
 
@@ -70,7 +70,7 @@ validateForm({ email: ['required', 'email'] }, { email: 'nope' })
 function secondReader(schema: Record<string, FormRule | FormRule[]>, values?: Record<string, any>): FormResult
 ```
 
-The second implementation behind `validateForm` (Second Reader™). It is separate and plain: it walks an email address character by character with no regular expression, asks each rule once, and shares nothing with `rules` or the 50 runs. It reuses only the wording of the messages. It does not check the schema: `validateForm` has the first reader do that, and it throws the errors listed above. Two readers that agree are still two readers, which is the point.
+The second implementation behind `validateForm` (Second Reader™). It is separate and plain: it walks an email address character by character with no regular expression, asks each rule once, and shares nothing with `rules` or the 50 runs. It reuses only the wording of the messages. It does not check the schema: `validateForm` has the first reader do that, and it throws the errors listed above. The two have been introduced only so that they can disagree.
 
 `validateForm` calls both readers on every call and compares the two results, field by field, rule by rule and message by message. A custom rule is not called again: the second reader takes the answer that the first reader got from it. When the results differ, `validateForm` throws an `Error` named `SecondReaderError`:
 

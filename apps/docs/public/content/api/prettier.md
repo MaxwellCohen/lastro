@@ -1,4 +1,4 @@
-Put this file beside `package.json` so your editor can pick up the same single quotes and omitted semicolons as Lastro. Run `pnpm exec lastro format` to check the result. It will tell you exactly what to change and then stand there.
+The Prettier config that Lastro shares with your app. It has two options. Put this file beside `package.json` so your editor can pick up the same single quotes and omitted semicolons as Lastro. Run `pnpm exec lastro format` to check the result. It will tell you exactly what to change and then stand there.
 
 ```js
 // prettier.config.js
@@ -14,7 +14,7 @@ A shared Prettier config. The export resolves to `pkg/prettier-config/index.json
 | Option | Value | Effect | Why |
 | --- | --- | --- | --- |
 | `semi` | `false` | No semicolons at the end of statements. | A semicolon is a small cost per line, and Lastro has found a way to pay for it elsewhere. |
-| `singleQuote` | `true` | Single quotes for strings. | Single quotes are the same quotes, but one of them is looking away. |
+| `singleQuote` | `true` | Single quotes for strings. | Half the ink for the same string. We regret the efficiency. |
 
 ## `explain`
 

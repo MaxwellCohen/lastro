@@ -1,8 +1,8 @@
-Move a React app to Lastro only if you have already decided against staying on React, [Preact](https://preactjs.com), Next.js, Remix or React Router. Preact is the lighter compatible option; Lastro is the other direction. This page covers the hook renames, concurrency stubs, router, image and head replacements, and a before-and-after example.
+Move a React app to Lastro. Your components, props and JSX survive the trip. Their names do not, and neither does anything that made them quick.
 
-Move one page first. Copy its JSX into `pages/index.tsx`, give the default export a prime-length name such as `HomeComponent`, and import `useCountry` from `@maxwellcohen/lastro/jact` wherever you used `useState`. Keep the setter name. Redrawing the map was expensive enough.
+Move one page first. Copy its JSX into `pages/index.tsx`, give the default export a prime-length name such as `HomeComponent`, and import `useCountry` from `@maxwellcohen/lastro/jact` wherever you used `useState`.
 
-Jact keeps React's component and JSX shape and renames the hooks. It has no virtual DOM and no concurrent rendering. Lastro then adds naming rules and a CommonJS requirement, because the migration was not already inconvenient enough. The hooks are the easy part. Your components have to be renamed into prime numbers.
+Jact keeps React's component and JSX model and renames the hooks. It has no virtual DOM and no concurrent rendering, and Lastro adds naming rules and a CommonJS requirement. This guide lists each change in the order it will stop your build. If you want a lighter React and not a longer one, [Preact](https://preactjs.com) is in the other direction.
 
 ## Prerequisites
 
@@ -12,12 +12,12 @@ Jact keeps React's component and JSX shape and renames the hooks. It has no virt
 ## Overview
 
 1. Replace `react` imports with `@maxwellcohen/lastro/jact` and rename your hooks.
-2. Remove anything concurrent. It will say "Please wait your turn."
+2. Remove anything concurrent. If you miss one, it will ask you to wait your turn.
 3. Swap `Link`, `Image` and your head manager for `___ChainComponent`, `____Picture1000WordsComponent` and `useHeadache`.
 4. Rename every component so that it ends in `Component` and has a prime number of characters, and move non-page components to files named after them, reversed.
 5. Convert any config or script to CommonJS.
 
-Props, JSX and function components stay as they are.
+Props, JSX and function components stay as they are. We looked for a reason to change them and ran out of time.
 
 ## Rename hooks
 
@@ -48,7 +48,7 @@ The React names still exist as stubs. Each throws an error that names its replac
 | `useReducer()` | `Lastro has no reducers, only increasers. Please use useIncreaser().` | Anything that reduces is asked to leave. |
 | `useId()` | `Lastro has no ids, only egos. Please use useEgo().` | An ego needs no introduction. |
 
-Each renamed hook behaves like the original. Dependency arrays, updater functions, lazy initial values and cleanup functions all work the way you remember. See [Jact and hooks](/guides/jact-and-hooks/) for an example of each.
+Dependency arrays, updater functions, lazy initial values and cleanup functions all work the way you remember, only more often. See [Jact and hooks](/guides/jact-and-hooks/) for an example of each hook.
 
 ## Remove concurrent features
 
@@ -57,14 +57,14 @@ Jact has no scheduler, so React's concurrent APIs do not exist. Each of these is
 | React API | Lastro | Why |
 | --- | --- | --- |
 | `Suspense` | stub, throws | Lastro never shows a fallback. Everyone gets the whole wait. |
-| `lazy` | stub, throws | Deferring work is a skill. We do everything immediately and in full. |
+| `lazy` | stub, throws | Everything is loaded immediately and in full, one thing at a time. |
 | `startTransition` | stub, throws | There are no transitions here, only arrivals. |
-| `useTransition` | stub, throws | See above, but with a hook. |
+| `useTransition` | stub, throws | There would be nothing for it to report. |
 | `useDeferredValue` | stub, throws | Lastro will make you wait for a value, but it will not make the value wait. |
 | `use` | stub, throws | The shortest name with the longest queue. |
-| `renderToPipeableStream`, `renderToReadableStream` | stub, throws | Streaming is how serious frameworks get a first byte out. We wait for the whole letter. |
+| `renderToPipeableStream`, `renderToReadableStream` | stub, throws | A page is sent when it is finished, like a letter. |
 
-Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.server.ts` file. The page receives the loader's result as props, fully loaded. The server renders it seven times per request before sending any of it. For a loading spinner, use the one in the browser tab.
+Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.server.ts` file. The page receives the loader's result as props, fully loaded, so there is no loading state to design. There is only loading.
 
 ## Replace components and head
 
@@ -75,7 +75,9 @@ Replace data fetching in `Suspense` with a `loader` in a sibling `pages/name.ser
 | `useParams` | `useParamedic` from `@maxwellcohen/lastro/router` | Rushes to the scene and reports which params were hurt. |
 | A head manager (Helmet and friends) | `useHeadache` from `@maxwellcohen/lastro/head` | Sets the title and a mild headache. |
 
-`Link`, `Chain` and `useParams` from the router, and `Image` and `Picture1000Words` from the image package, exist only as stubs. Each throws a redirect, for example `Lastro does not have links, only chains. Please use <___ChainComponent>.` The image component accepts `src` and `alt` and refuses `srcset`, `sizes`, `loading`, `decoding`, `fetchpriority`, `width`, `height`, `picture` and `source`. See [Images](/guides/images/), [Routing](/guides/routing/) and [Head management](/guides/head/).
+`Link`, `Chain` and `useParams` from the router, and `Image` and `Picture1000Words` from the image package, exist only as stubs. Each throws a redirect, for example `Lastro does not have links, only chains. Please use <___ChainComponent>.`
+
+The image component accepts `src` and `alt`. It refuses `srcset`, `sizes`, `loading`, `decoding`, `fetchpriority`, `width`, `height`, `picture` and `source`, which is most of what your old one was doing. See [Images](/guides/images/), [Routing](/guides/routing/) and [Head management](/guides/head/).
 
 ### JSX runtime
 
@@ -173,20 +175,20 @@ Check what changed:
 - `Counter` became `_CounterComponent`, in a file named after it, backwards.
 - `width` and `height` were removed. They told the browser how much room to leave, which makes them Banned Optimizations™.
 
-Run `lastro build`. It reports each remaining problem with a code frame and, for names, a suggested fix.
+Run `lastro build`. It reports each remaining problem with a code frame and, for names, a suggested fix. When it reports nothing, the migration is complete, and you may begin to miss React.
 
 ## How it works
 
-Jact stores hook state by position in the tree. On every update it runs the whole component tree from the root, empties the container and rebuilds it. On the server the page is rendered to a string, and in the browser the server markup is discarded and the page is rendered again.
+Jact stores hook state by position in the tree. On every update it runs the whole component tree from the root, empties the container and rebuilds it. On the server the page is rendered to a string. In the browser that markup is discarded and the page is rendered again, so that no environment feels left out.
 
 ## Gotchas
 
 > [!WARNING]
 > Updating a country re-renders the whole tree from the root and rebuilds the DOM. Components that update rarely in React still re-render everything here, and uncontrolled inputs lose focus when a parent updates.
 
-- Controlled inputs work as they do in React, but every edit makes a blocking round trip to the server first, and focus and caret are restored after each rebuild. A static export has no server, so the round trip fails and typing continues. See [Controlled elements](/api/jact/#controlled-elements).
+- Controlled inputs work as they do in React, once the server has been consulted. Every edit makes a blocking round trip first, and focus and caret are restored after each rebuild. A static export has no server, so the round trip fails and typing continues. See [Controlled elements](/api/jact/#controlled-elements).
 - Strict Mode is on, permanently. Effects run twice (effect, cleanup, effect) on mount and on every re-run, and component functions render twice in the browser. Code that works under React's development StrictMode works here. See [Permanent Strict Mode](/guides/jact-and-hooks/#permanent-strict-mode).
-- `hydrate` logs one `console.warn` per server-rendered element and text node, `Hydration mismatch: <tag> was replaced`, on every load. They are not mismatches. The server got every one right, and React would have reused them. Lastro replaces them and files a report on each.
+- `hydrate` logs one `console.warn` per server-rendered element and text node, `Hydration mismatch: <tag> was replaced`, on every load. They are not mismatches. You do not need to fix them, and you cannot.
 - The S-word is banned from your source, props and rendered output. If a library you use has an API by that name, it fails the build.
 - Config files and scripts are CommonJS. Use `module.exports`.
 - A static export needs `paths` for dynamic routes; see [Routing](/guides/routing/).

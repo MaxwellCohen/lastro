@@ -1,6 +1,8 @@
+Jact is the UI library under every Lastro page. If you know React, you know Jact, apart from the names, the rendering model and the outcome.
+
 Start with [useCountry](#usecountry) for a value that changes on click. Call it at the top of your component, read the value in JSX and call the setter from the click handler. Jact remembers which hook is which by position. Conditional hooks are how the shopping cart ends up named Brenda.
 
-Jact is Lastro's React-shaped UI library built on jQueasy: function components, renamed hooks, whole-tree re-renders and Hydration via Replacement™. React already solved most of this with better names and a virtual DOM. [Preact](https://preactjs.com) solved it again, smaller. Jact solved it slower, which was the part nobody had covered.
+React solved most of this, with better names. [Preact](https://preactjs.com) solved it again, smaller. Jact solved it slower, which was the part that had been overlooked.
 
 ## Prerequisites
 
@@ -9,22 +11,24 @@ Jact is Lastro's React-shaped UI library built on jQueasy: function components, 
 
 ## What Jact is
 
-Jact is a small, synchronous renderer. Function components return elements, hooks keep per-component slots, and every DOM node in the browser is created, changed and removed through [jQueasy](/guides/jqueasy/). There is no virtual DOM. There is no concurrent rendering. Solid would update one node; Jact updates the neighborhood.
+Jact is a small, synchronous renderer. Function components return elements, and hooks keep their values in per-component slots. Every DOM node in the browser is created, changed and removed through [jQueasy](/guides/jqueasy/).
+
+There is no virtual DOM and no concurrent rendering. Solid would update one node. Jact updates the neighborhood.
 
 | Export | What it does | Why |
 | --- | --- | --- |
-| `createElement(type, props, ...children)` | Builds an element. | The classic, for people who like to see the machinery. |
+| `createElement(type, props, ...children)` | Builds an element. | It has to start somewhere. |
 | `h` | Alias of `createElement`. | Short names for long waits. |
 | `Fragment` | Returns its children without a wrapper. | A wrapper is a commitment some components are not ready for. |
-| `render(vnode, container)` | Browser only. Renders into an element. | The browser has all the time in the world. |
+| `render(vnode, container)` | Browser only. Renders into an element. | It empties the element first. It likes a clear desk. |
 | `hydrate(vnode, container)` | Browser only. Empties the container, then renders. | Replacement is the sincerest form of hydration. |
-| `renderToString(vnode)` | Server only. Returns an HTML string. | It is the only synchronous thing we are proud of. |
+| `renderToString(vnode)` | Server only. Returns an HTML string. | It returns when it is finished, like a professional. |
 | `renderToStaticMarkup(vnode)` | Same function as `renderToString`. | There were never any hydration markers to strip, because Lastro starts over regardless. |
 | `@maxwellcohen/lastro/jact/jsx-runtime` | `jsx`, `jsxs` and `Fragment` for the automatic JSX runtime. | So that you never have to type `createElement` again. |
 
 `render` and `hydrate` throw the concurrency message on the server. `renderToString` throws `Jact: renderToString is only available on the server, where it belongs` in the browser.
 
-Pages are rendered for you, so you rarely call these directly. In scripts and tests, `renderToString` is useful:
+Pages are rendered for you, whether or not anything has changed, so you rarely call these directly. In scripts and tests, `renderToString` is useful:
 
 ```js
 // scripts/render.js
@@ -47,17 +51,24 @@ The Lastro tsconfig sets `"jsx": "react-jsx"` and `"jsxImportSource": "@maxwellc
 }
 ```
 
-Props follow React conventions: `className` becomes `class`, `htmlFor` becomes `for`, `onClick` and similar props attach listeners (`onChange` listens to `input`), `style` takes an object, `ref` works, `key` is checked for duplicates and then ignored (see [Key Skepticism](/guides/runtime-courtesies/#key-skepticism)), and `dangerouslySetInnerHTML` is available. Banned optimizations such as `srcset` or `async` are removed from raw JSX as a last guard.
+Props follow React conventions, with small differences where Lastro had a view:
+
+- `className` becomes `class`, and `htmlFor` becomes `for`.
+- `onClick` and similar props attach listeners. `onChange` listens to `input`.
+- `style` takes an object, and `ref` works.
+- `key` is checked for duplicates and then ignored; see [Key Skepticism](/guides/runtime-courtesies/#key-skepticism).
+- `dangerouslySetInnerHTML` is available, and is still the name of it.
+- Banned optimizations such as `srcset` or `async` are removed from raw JSX, in case one got past the build.
 
 ## Hooks
 
-Each renamed hook behaves like its React counterpart.
+Each renamed hook takes the arguments its React counterpart takes. The names were the part that needed work.
 
 | React | Lastro | Why |
 | --- | --- | --- |
 | `useState` / `setState` | `useCountry` / `setCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
 | `useEffect` | `useCause` | An effect is the symptom. Lastro goes after the cause. |
-| `useLayoutEffect` | `useLayoutCause` | Same behavior as useCause. |
+| `useLayoutEffect` | `useLayoutCause` | Same as `useCause`, for people who feel that layout deserves a mention. |
 | `useRef` | `useReferee` | A ref is a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
 | `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
@@ -84,11 +95,15 @@ export function ___TallyComponent({ start }: { start: number }) {
 > [!WARNING]
 > Every update re-renders the whole tree from the root and replaces the container's contents. An uncontrolled input loses whatever was typed in it, because the element is built again from its props.
 
-A controlled input (one with a `value` prop) is the exception: Jact posts every edit to the server and waits for the answer, then rebuilds with the confirmed value, and the rebuild puts the focus and caret back on the new element. It is slower than an uncontrolled one, on purpose, until the first failure or slow answer, after which the remote is not asked again on that page. Password and one-time-code fields, and static exports, are never asked. See [Controlled elements](/api/jact/#controlled-elements). Do not type the S-word into one whose value goes into `useCountry`.
+A controlled input (one with a `value` prop) is the exception, and keeps its focus. Jact posts every edit to the server, waits for the answer, rebuilds with the confirmed value, and puts the focus and caret back on the new element. Typing is therefore something you do together.
+
+After the first failure or slow answer, Jact stops asking the server for the rest of that page. Password and one-time-code fields are never sent, and a static export has nobody to ask. See [Controlled elements](/api/jact/#controlled-elements).
+
+Do not type the S-word into an input whose value goes into `useCountry`. See [the ban](#the-s-word-ban).
 
 ### useIncreaser
 
-`useIncreaser(reducer, initial)` returns `[value, dispatch]`. `dispatch(action)` runs the reducer.
+`useIncreaser(reducer, initial)` returns `[value, dispatch]`. `dispatch(action)` runs the reducer. We could not find another word for the reducer.
 
 ```tsx
 // pages/todos.tsx
@@ -115,7 +130,7 @@ export default function TodoComponent() {
 
 ### useReferee
 
-`useReferee(initial)` returns an object with a `current` property that is stable across renders. `.whistle` is an alias for `.current`. Changing it does not re-render anything.
+`useReferee(initial)` returns an object with a `current` property that is stable across renders. `.whistle` is an alias for `.current`. Changing it does not re-render anything, which makes it the fastest thing in this guide.
 
 ```tsx
 // pages/referee.tsx
@@ -132,7 +147,7 @@ A `ref` prop on a host element also works. Pass a `useReferee` object or a funct
 
 ### usePostIt and useCallMeMaybe
 
-`usePostIt(factory, deps)` returns a computed value and keeps it while the dependencies are equal. The factory still runs on every render, and `memoRecomputations()` counts the runs (Memo Amnesia™). `useCallMeMaybe(fn, deps)` does the same for a function. See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
+`usePostIt(factory, deps)` returns a computed value and keeps it while the dependencies are equal. The factory still runs on every render, so you save the value and not the work. `memoRecomputations()` counts the runs (Memo Amnesia™). `useCallMeMaybe(fn, deps)` does the same for a function. See [Runtime courtesies](/guides/runtime-courtesies/#memo-amnesia).
 
 ```tsx
 // pages/notes.tsx
@@ -150,7 +165,7 @@ export default function NoteComponent() {
 
 `useCause(fn, deps)` runs after the render, in the browser only. On the server it never runs. Return a function to clean up before the next run. Omit `deps` to run after every render, or pass `[]` to run once.
 
-`useLayoutCause` behaves exactly like `useCause`. It does not run earlier and does not block paint. The name is aspirational.
+`useLayoutCause` behaves exactly like `useCause`. It does not run earlier, both of them block paint, and it knows nothing about layout.
 
 Every run is doubled. Jact runs the effect, runs its cleanup, and runs the effect again, on mount and each time the dependencies change. See [Permanent Strict Mode™](#permanent-strict-mode).
 
@@ -213,7 +228,7 @@ export default function NameComponent() {
 
 ## Deprecation Notices
 
-Every call to a hook logs a `console.warn` in the browser and on the server:
+Every hook in Jact is deprecated, and has been since it was introduced. Each call logs a `console.warn`, in the browser and on the server:
 
 ```text
 [lastro] useCountry is deprecated and will be renamed to useCountry in 0.1.0. No action is required. Please update your code.
@@ -225,21 +240,27 @@ Every call to a hook logs a `console.warn` in the browser and on the server:
 | The new name | The same as the old name. | Lastro has already chosen the best name. In 0.1.0 it will choose it again. |
 | Turning it off | Not possible. After 200 warnings, Lastro stops by itself. | The code requires no action, so there is nothing to acknowledge. |
 
-A component with five hooks logs five warnings per render on the server, and ten in the browser, where each render runs twice. The count has a limit: at most 200 warnings per page (browser) or per process (server), then one final line, `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.`, and quiet. See the [Jact API](/api/jact/#deprecation-notices).
+A component with five hooks logs five warnings per render on the server, and ten in the browser, where each render runs twice.
+
+After 200 warnings per page (browser) or per process (server), one final line appears: `That was 200 deprecation notices. Lastro has made its point, and will say no more about it.` It keeps its word. See the [Jact API](/api/jact/#deprecation-notices).
 
 ## Concurrency stubs
 
-`Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use`, `renderToPipeableStream` and `renderToReadableStream` all throw `Lastro does not support concurrency. Please wait your turn.` Jact has no scheduler, so none of these features can be implemented. They are exported anyway, so that the error finds you early.
+`Suspense`, `lazy`, `startTransition`, `useTransition`, `useDeferredValue`, `use`, `renderToPipeableStream` and `renderToReadableStream` all throw `Lastro does not support concurrency. Please wait your turn.` Jact has no scheduler, so there is nobody to negotiate with. They are exported anyway, so that the error finds you early.
 
 ## How it works
 
-**Regime Change™ reconciliation.** Jact does not diff. When a country changes, Jact runs the component tree from the root, empties the container with jQueasy and builds every node again. If a country changes while a render is in progress, it renders again after the current pass. Effects run after the new tree is built.
+**Regime Change™ reconciliation.** Jact does not diff. When a country changes, Jact runs the component tree from the root, empties the container with jQueasy and builds every node again. If a country changes while a render is in progress, there is another render after it. Effects run once the new tree is built.
 
-**Tearing Preservation™.** React 18 made sure a screen never shows two states at once. Jact preserves the tradition it removed. Before each re-render, Jact copies the current DOM into an overlay over the container, in the theme that was active, and keeps it there while a tear line sweeps from top to bottom over about nine animation frames, jittering up to 8 px sideways. Above the line you see the new state, below it the old one. The overlay is `aria-hidden`, `inert` and ignores the pointer, so screen readers, the keyboard and clicks only reach the new page. A new update cancels the tear in progress and starts a fresh one. Tearing is skipped when the user prefers reduced motion, on the first render, and outside a browser.
+**Tearing Preservation™.** React 18 made sure that a screen never shows two states at once. Something was lost, and Jact preserves it.
 
-**Hydration via Replacement™.** `hydrate` empties the container and calls `render`. The server markup is used only for the first paint. The browser then discards it and builds the page again through jQueasy.
+Before each re-render, Jact copies the current DOM into an overlay over the container, in the theme that was active. A tear line then sweeps from top to bottom over about nine animation frames, jittering up to 8 px sideways. Above the line you see the new state, and below it the old one. An update during a tear cancels it and starts a fresh one.
 
-**Hydration Mismatch Confessions™.** Before `hydrate` throws the server markup away, it logs `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)` with `console.warn` for every element and text node, `#text` for text. A page with 400 nodes logs 400 warnings on every load, and none of them is a mismatch.
+The overlay is `aria-hidden`, `inert` and ignores the pointer, so screen readers, the keyboard and clicks only reach the new page. Tearing is skipped when the user prefers reduced motion, on the first render, and outside a browser.
+
+**Hydration via Replacement™.** `hydrate` empties the container and calls `render`. The server markup, which took seven renders to produce, is used for the first paint. The browser then discards it and builds the same page again through jQueasy.
+
+**Hydration Mismatch Confessions™.** Before `hydrate` throws the server markup away, it logs `Hydration mismatch: <tag> was replaced. (It matched. Lastro replaced it anyway.)` with `console.warn` for every element and text node, with `#text` for text. A page with 400 nodes logs 400 warnings on every load. None of them is a mismatch.
 
 **Memory Preservation™.** The nodes a rebuild discards are not released. The old tree, and each tearing overlay once it is removed, goes onto `window.__LASTRO_SOUVENIRS__`, which keeps the nodes and their listeners reachable. It holds at most 1,000 souvenirs and drops the oldest first. See [Performance](/guides/performance/#memory).
 
@@ -260,7 +281,9 @@ State is stored by position and is not touched by rendering, so the second call 
 
 ## The S-word ban
 
-Jact checks rendered text, attribute names and values, props and country values for one word, and fails the render with an error whose name starts with the S-word when it finds it. The list of places it looks is longer than the list of words it forbids. On the server the request returns a 500 page, and in the browser the body is replaced with the error message. The standard abort API is not counted. See [Rules](/reference/rules/).
+Jact checks rendered text, attribute names and values, props and country values for one word. When it finds the word, the render fails with an error whose name starts with it, so the error at least is clear about the subject.
+
+On the server the request returns a 500 page. In the browser the body is replaced with the error message. The standard abort API is not counted. See [Rules](/reference/rules/).
 
 ## Next steps
 

@@ -1,6 +1,6 @@
-Try the buttons and add a todo right here. Each demo runs the same source shown beside it. To edit one, copy the code into your app at the path on its first line and render the component from a [page](/guides/writing-pages/#add-a-component).
+Two small Jact components, each shown as its source beside the real component running on this page. Both work. Neither is in a hurry.
 
-The source on this page is read-only. The buttons work. Click once and Jact re-renders the entire page, including this sentence, which had no involvement in the incident.
+The source is read-only, and the buttons are real. Click one and Jact re-renders the entire page, including this sentence, which had no involvement in the incident. To edit a component, copy it into your app at the path on its first line and render it from a [page](/guides/writing-pages/#add-a-component).
 
 ## Prerequisites
 
@@ -89,10 +89,10 @@ export default function TodoListComponent() {
 }
 ```
 
-The text field is read through `useReferee` when the form is submitted, not stored in a country. Every country change rebuilds every DOM node, so an input that updated state on each keystroke would lose focus after every letter. Submitting rebuilds the form, which also empties the field. See [useReferee](/guides/jact-and-hooks/#usereferee).
+The text field is read through `useReferee` when the form is submitted, not stored in a country. Every country change rebuilds every DOM node, so storing each keystroke would mean one new document per letter. Submitting rebuilds the form, which also empties the field. In other frameworks you have to write that part yourself. See [useReferee](/guides/jact-and-hooks/#usereferee).
 
 > [!NOTE]
-> The todo list forgets everything when you leave the page. Persisting it is left as an exercise, and Lastro would like it to be a slow one.
+> The todo list forgets everything when you leave the page. For a list of things to wait for, this is a kind of progress.
 
 ## Next steps
 

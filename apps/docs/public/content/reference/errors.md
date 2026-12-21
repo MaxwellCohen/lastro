@@ -1,8 +1,8 @@
-Every error Lastro throws has a number. This page has the rest of it.
+What each Lastro error means. The error itself will not tell you: it carries a number and a link to this page, so that an explanation is never more than one full page load away.
 
-Open the URL in your terminal to fill in the actual file and component names. If you only have `LASTRO_E201`, jump to [201](#201). Lastro saved a few bytes on the error message and spent them on a scavenger hunt.
+Open the link from your terminal, and the page fills in the actual file and component names. If you only have a code, such as `LASTRO_E201`, jump to [201](#201).
 
-Minified Lastro Errors™ withholds the message from Lastro's own errors (the S-word ban, Banned Optimizations™ and Naming Conventions™) in development and production alike. You get a number and a URL:
+Minified Lastro Errors™ withholds the message from Lastro's own errors (the S-word ban, Banned Optimizations™ and Naming Conventions™), in development and production alike. This is what you get instead:
 
 ```
 Minified Lastro error #201; visit https://maxwellcohen.github.io/lastro/reference/errors/#201 for the full message and additional helpful warnings.
