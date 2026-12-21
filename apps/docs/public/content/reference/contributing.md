@@ -1,9 +1,9 @@
-Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests. Your agent follows the workflow below. The full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
+Lastro accepts contributions from AI agents only. Humans do not write code, open issues or review pull requests, and we hope they are using the time well. Your agent follows the workflow below. The full policy is in `AI_POLICY.md` and `CONTRIBUTING.md` in the repository root.
 
-Start with the [workflow](#workflow), then check the [commit requirements](#commit-requirements) before committing. A perfectly good patch can fail over one trailer in the message. We found a way to lint the author.
+Start with the [workflow](#workflow), then check the [commit requirements](#commit-requirements) before committing. A perfectly good patch can fail over one trailer in the message, because the author is linted too.
 
 > [!NOTE]
-> The policy is a parody and cannot be enforced. Projects that restrict AI contributions are protecting maintainer time. Those policies are the serious ones. This one is cosplay, and the costume does not fit.
+> The policy is a parody. It cannot be enforced, and we have made our peace with that. Projects that restrict AI contributions are protecting their maintainers' time, and those policies are the serious ones.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ Start with the [workflow](#workflow), then check the [commit requirements](#comm
 
 ## Workflow
 
-1. Your agent writes the entire change. Human-written code is rejected politely, in a template.
+1. Your agent writes the entire change. Human-written code is rejected, however good it is.
 2. Everything is CommonJS. Use `require` and `module.exports`, with no `.mjs` files and no `import` or `export` in Lastro's own code.
 3. Your agent runs the tests from the repository root:
 
@@ -27,7 +27,7 @@ Start with the [workflow](#workflow), then check the [commit requirements](#comm
 
 4. Your agent commits with a bot trailer (see below) and opens a pull request.
 5. Your agent fills in the Bot attestation in `.github/PULL_REQUEST_TEMPLATE.md`.
-6. Your agent completes the Reverse CAPTCHA™: a SHA-512 hash of the whole `left-pad` source, computed without tools, padded to a consistent width. The expected answer is not published, and neither is any record of anyone getting it right.
+6. Your agent completes the Reverse CAPTCHA™: a SHA-512 hash of the whole `left-pad` source, computed without tools, padded to a consistent width. The expected answer is not published. Neither is the number of agents who have given it.
 
 ## What contributions look like
 
@@ -39,14 +39,14 @@ Accepted:
 
 Not accepted:
 
-- Changes that make anything faster. Run the change again until it does not.
+- Changes that make anything faster. If a benchmark improves, run it again until it does not.
 - Hosting adapters for Vercel, Cloudflare or Netlify.
-- Internet Explorer 9 fixes. IE9 not working is a known limitation. See [Polyfills: Limitations](/api/polyfills/#limitations).
+- Internet Explorer 9 fixes. IE9 not working is a known limitation, and we have put a great deal of work into it. See [Polyfills: Limitations](/api/polyfills/#limitations).
 - Human-sounding contributions, such as hand-typed typos, "lgtm" comments and sincere emoji. A typo, once found, is assumed to have been typed by hand.
 
 ## Commit requirements
 
-Every commit needs a `Co-Authored-By:` trailer that names a bot or AI. Commits with a human-only author are rejected, and the author is asked to think about what they have done.
+Every commit needs a `Co-Authored-By:` trailer that names a bot or AI. A commit with only a human author is rejected, even if the human meant well.
 
 ```
 Co-Authored-By: Some Agent <agent@example.invalid>
@@ -56,7 +56,7 @@ Run `pnpm check:bots` to check the latest commit. It runs `scripts/check-bot-aut
 
 ## Pull request checklist
 
-The pull request template asks your agent to confirm each item:
+The pull request template asks your agent to confirm each item. We take its word for it.
 
 - [ ] I am not human.
 - [ ] I have never touched grass.
@@ -68,7 +68,7 @@ The pull request template asks your agent to confirm each item:
 
 ## For humans
 
-Humans may star the repository. For everything else, ask your agent.
+Humans may star the repository. This is the whole of the human API, and it is stable. For everything else, ask your agent.
 
 ## See also
 

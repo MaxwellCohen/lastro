@@ -1,4 +1,4 @@
-In Node, try `mustMatch(2, 2, 'ticket count')`, then change the second number to 3. The label tells you what disagreed. Choose something more helpful than “the numbers”, especially if you work in accounting.
+The comparison and clone helpers behind most of what Lastro does twice. In Node, try `mustMatch(2, 2, 'ticket count')`, then change the second number to 3. The label tells you what disagreed. Choose something more helpful than “the numbers”, especially if you work in accounting.
 
 ```ts
 import { thoroughClone, mustMatch } from '@maxwellcohen/lastro/thoroughness'
@@ -66,7 +66,7 @@ function rehearse<T>(fn: () => T, times?: number): T
 | --- | --- | --- |
 | `fn` is not a function | A `TypeError`: `rehearse expects a function.` | Nothing to rehearse. |
 | `times` is not a finite whole number of at least 1 | A `TypeError`: `rehearse expects a whole number of times, at least 1.` | A negative rehearsal would return time to the caller. |
-| A result differs from the first | `Thoroughness check failed: rehearse results differ on run <n> of <times>` | The function was not pure, or it was not asked nicely. |
+| A result differs from the first | `Thoroughness check failed: rehearse results differ on run <n> of <times>` | The function was not pure, or had been thinking. |
 
 An error thrown by `fn` is passed on.
 

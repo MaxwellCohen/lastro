@@ -1,6 +1,6 @@
-If a value changes on the way from server to browser, start with the serializer rows below. To see what a store update changed, check [Write Minutes](#write-minutes). The cap column tells you when Lastro will stop. It's the closest thing we have to a progress bar.
+Lastro's small packages have nine habits, all of them forms of checking. This guide says what each one checks, what it costs and when it will stop.
 
-Lastro's small packages picked up nine habits. Each one has a cap, runs only where this guide says, and leaves the rendered DOM alone. What each one costs, and how to notice it, is below. None of them has an off switch. Manners are not a preference.
+If a value changes on the way from server to browser, start with [Triple Checksum](#triple-checksum). To see what a store update changed, read the [Write Minutes](#write-minutes). None of the nine has an off switch. Manners are not a preference.
 
 ## Prerequisites
 
@@ -21,7 +21,9 @@ Lastro's small packages picked up nine habits. Each one has a cap, runs only whe
 | [Second Reader™](#second-reader) | Forms | Both | One extra pass per `validateForm` call | A form should be read twice. |
 | [Courtesy Pause™](#courtesy-pause) | Fetch | Both | 50 ms between repeated attempts, 100 ms per call | The server is given a moment. |
 
-None of these changes the HTML or the DOM that a page renders. None of them sends anything anywhere: the only request any of them involves is the one `fetchEventually` already makes, to the URL you gave it. Output goes only to the browser console or, on the server, to the process's console. None of them runs in the background, so a hidden tab, `prefers-reduced-motion`, a non-TTY terminal and `CI` change nothing. The habits are identical in each of those places, and no cheaper.
+None of these changes the HTML or the DOM that a page renders, and none sends anything anywhere. The only request involved is the one `fetchEventually` already makes, to the URL you gave it. Output goes to the browser console or, on the server, to the process's console.
+
+None of them runs in the background, so a hidden tab, `prefers-reduced-motion`, a non-TTY terminal and `CI` change nothing. The habits are the same when nobody is watching.
 
 ## Triple Checksum
 
@@ -35,11 +37,13 @@ The three numbers are computed over the JSON text, as eight lowercase hexadecima
 
 | Position | Algorithm | Why |
 | --- | --- | --- |
-| 1 | Adler-32 | It is quick, and it is easy to fool. |
+| 1 | Adler-32 | It is quick, so it was not enough. |
 | 2 | CRC-32 | It catches what Adler-32 forgave. |
-| 3 | FNV-1a, 32 bits | A third opinion, from a family that does not agree with the other two on anything else. |
+| 3 | FNV-1a, 32 bits | A third opinion prevents a tie. |
 
-All three are plain JavaScript, with no dependency, and are the same code in both builds. The decoder checks all three after the line checks and before `JSON.parse`. When any one disagrees, `decode` throws `Triple Checksum(TM) failed: <names> disagreed with the payload footer.`, with the names of every algorithm that disagreed. The browser reads the payload five times, so the five copies are each checked three times: fifteen checksums agree, and the page renders exactly as it would have without them. A throw during boot goes through the same error handlers as a failed copy comparison ("Hydration copy 1 disagrees with copy 0"): it is recorded as an `error` mark and the page that the server rendered stays on screen.
+All three are plain JavaScript, with no dependency, and are the same code in both builds. The decoder checks all three after the line checks and before `JSON.parse`. When any one disagrees, `decode` throws `Triple Checksum(TM) failed: <names> disagreed with the payload footer.`, with the names of every algorithm that disagreed.
+
+The browser reads the payload five times, so fifteen checksums agree on every page load, and the page renders exactly as it would have without them. A throw during boot goes through the same error handlers as a failed copy comparison ("Hydration copy 1 disagrees with copy 0"): it is recorded as an `error` mark, and the page that the server rendered stays on screen.
 
 A payload with no footer is accepted, unchecked. The server always writes one, and server and browser ship in the same build, so a page from this build always has one.
 
@@ -59,7 +63,7 @@ After `encode` has built a payload, it decodes it again, three times, and compar
 Round Trip Rehearsal(TM) failed on run 2 of 3: the decoded payload differs from the input.
 ```
 
-It is a plain `Error`, the type that every other payload error already is. A value whose `toJSON` returns something new every time it is called fails the first rehearsal, on run 1 of 3, with two rehearsals still booked.
+It is a plain `Error`, like every other payload error. A value whose `toJSON` returns something new every time it is called fails on run 1 of 3, with two rehearsals still booked.
 
 | Rule | Value |
 | --- | --- |
@@ -76,7 +80,7 @@ It is a plain `Error`, the type that every other payload error already is. A val
 [ { name: 'boot', detail: '/', at: 1796640000000 }, { name: 'paint', detail: 'first-paint', at: 1796640000100 } ]
 ```
 
-The browser used to keep every mark, which was generous. It now keeps the newest 5,000 and drops the oldest when the 5,001st arrives. The server already had the same cap. The body of each report is therefore at most 5,000 marks, and the endpoint still discards it unread. `ledger()` sends nothing and reads nothing.
+Both sides keep the newest 5,000 marks and drop the oldest when the 5,001st arrives. The body of each report is therefore at most 5,000 marks, and the endpoint discards it unread. `ledger()` sends nothing. It is the only reader the marks have.
 
 | Rule | Value |
 | --- | --- |
@@ -89,7 +93,7 @@ The browser used to keep every mark, which was generous. It now keeps the newest
 
 `rehearse(fn, times = 3)` calls `fn` with no arguments `times` times, compares every result with the first by deep equality (Lodash `isEqual`), and returns the last result. When a result differs, it throws `Thoroughness check failed: rehearse results differ on run <n> of <times>`. `times` must be a finite whole number of at least 1, or `rehearse` throws a `TypeError`. An error thrown by `fn` is passed on.
 
-Nothing in the framework calls it. It is exported for your own functions, which are pure, presumably. If they are not pure, the check will tell you, at length.
+Nothing in the framework calls it. It is exported for your own functions, which are pure, presumably.
 
 | Rule | Value |
 | --- | --- |
@@ -100,18 +104,20 @@ Nothing in the framework calls it. It is exported for your own functions, which 
 
 ## Courtesy Polyfills
 
-The `es`, `web`, `full` and `legacy` bundles end with a small module that polyfills features every supported browser already has. Each one is detected first and installed only when it is missing, as a non-enumerable, writable, configurable property, so a native implementation is never replaced and `for...in` is never changed. In a browser that has them all, which is every browser that can run Lastro, the module does nothing. The `regenerator` bundle is unchanged.
+The `es`, `web`, `full` and `legacy` bundles end with a small module that polyfills features every supported browser already has. The `regenerator` bundle is unchanged.
+
+Each feature is detected first and installed only when it is missing, as a non-enumerable, writable, configurable property, so a native implementation is never replaced and `for...in` is never changed. In a browser that has them all, which is every browser that can run Lastro, the module does nothing. It arrives on every page to do it.
 
 | Feature | What it does | Bytes (minified) | Why |
 | --- | --- | --- | --- |
 | `globalThis` | Points `globalThis` at the global object, and holds the installer. | 817 | The platform's name for itself is not assumed. |
-| `Array.prototype.at` | Index from either end. | 241 | Negative numbers are brave. |
+| `Array.prototype.at` | Index from either end. | 241 | Counting from the end is quicker, which is why it was missing. |
 | `Array.prototype.findLast` | Searches from the end. It needs `findLastIndex`, so its figure includes it. | 502 | The end is a place too. |
 | `Array.prototype.findLastIndex` | The same search, with an index for an answer. | 308 | A search that ends should say where. |
 | `Object.hasOwn` | `hasOwnProperty`, without the ceremony. | 156 | Objects are asked directly. |
 | `String.prototype.replaceAll` | Replaces every match. A string search becomes an escaped global expression, so `$` patterns and replacer functions work as they do natively. | 415 | One replacement would have been a start. |
 | `Promise.allSettled` | Waits for every promise, and rejects with a `TypeError` for anything that is not iterable. | 337 | Nobody should be left out. |
-| `structuredClone` | Clones plain data: primitives, arrays (holes included) and plain objects, at most 100 levels deep. | 997 | Copies are a love language. |
+| `structuredClone` | Clones plain data: primitives, arrays (holes included) and plain objects, at most 100 levels deep. | 997 | One copy of anything is a risk. |
 
 The whole module is 3,774 bytes minified. Once the bundler's inline source map is counted, each of the four bundles grew by about 17 KB on the starter:
 
@@ -124,7 +130,13 @@ The whole module is 3,774 bytes minified. Once the bundler's inline source map i
 
 Every page loads all four, so every page carries 67,866 more bytes of render-blocking script for features it already has. The build writes them for each of the starter's four routes, which adds 271,464 bytes to `dist`.
 
-`structuredClone` is the exception to "correct". The fallback clones plain data only. A `Date`, `Map`, `Set`, `RegExp`, `BigInt`, a typed array or an instance of your own class throws a `DataCloneError`, where the native function would clone it. A function or a symbol throws one natively too. A value nested more than 100 levels, which includes any cycle, throws one as well. The fallback never returns something other than what you gave it.
+`structuredClone` is the one incomplete copy. The fallback clones plain data only:
+
+- A `Date`, `Map`, `Set`, `RegExp`, `BigInt`, a typed array or an instance of your own class throws a `DataCloneError`, where the native function would clone it.
+- A function or a symbol throws one, as it does natively.
+- A value nested more than 100 levels, which includes any cycle, throws one as well.
+
+The fallback never returns something other than what you gave it.
 
 Each implementation is tested against Node's native one on a matrix of inputs: the same results, the same error types, the same `length`. The test is `packages/polyfills/test/courtesy.test.js`.
 
@@ -143,7 +155,11 @@ Every `store.write` appends one line to the store's minutes, before any listener
 Write 14: 3 keys considered, 1 changed, 2 listeners told twice.
 ```
 
-"Considered" is the number of keys in the patch. "Changed" is the number whose JSON differs from the state before the write. "Listeners" is the number of listeners at that moment. The number counts every write the store has ever had, so it keeps climbing after the cap has eaten the older lines. Singular words are used for 1, because somebody checked. `store.minutes()` returns the lines, oldest first, as a new array.
+- "Considered" is the number of keys in the patch.
+- "Changed" is the number whose JSON differs from the state before the write.
+- "Listeners" is the number of listeners at that moment.
+
+The write number counts every write the store has ever had, so it keeps climbing after the cap has dropped the older lines. Singular words are used for 1, because somebody checked. `store.minutes()` returns the lines, oldest first, as a new array.
 
 A write that throws (a patch that is not a plain object) leaves no line. A write whose listener throws leaves its line, because the line is written first.
 
@@ -173,7 +189,12 @@ The answer is unchanged: the key itself. `t.diary()` returns `[{ key, count }]`,
 
 ## Second Reader
 
-`validateForm` now produces its result twice. The first reader is the one it always had: the `rules` table, the 50 runs per rule and the regular expression for email. The second reader is separate and plain. It walks an email address character by character, asks each rule once and shares nothing with the table except the wording of the messages. The two results are compared field by field, rule by rule and message by message. When they disagree, `validateForm` throws an error named `SecondReaderError`:
+`validateForm` produces its result twice, with two readers that share nothing but the wording of the messages:
+
+- The first reader is the `rules` table, the 50 runs per rule and the regular expression for email.
+- The second reader is separate and plain. It walks an email address character by character and asks each rule once.
+
+The two results are compared field by field, rule by rule and message by message. When they disagree, `validateForm` throws an error named `SecondReaderError`:
 
 ```text
 Second Reader(TM) disagreement: the two readers of validateForm did not produce the same result (first: valid=true, 0 errors; second: valid=false, 1 errors). This is a bug in Lastro, not in your form.
@@ -192,7 +213,9 @@ The test compares the two readers on 21,664 generated cases: every rule against 
 
 ## Courtesy Pause
 
-`fetchEventually` waits `PAUSE_MS`, 50 milliseconds, between its repeated attempts. A GET or HEAD makes three attempts, so it waits twice, and the call takes at least 100 ms longer than the three requests do. The three requests would have finished sooner without the courtesies between them. The first attempt starts at once. Any other method is still sent once, immediately, with no wait, and a request that fails outright is still not repeated, so it never waits.
+`fetchEventually` waits `PAUSE_MS`, 50 milliseconds, between its repeated attempts. A GET or HEAD makes three attempts, so it waits twice, and the call takes at least 100 ms longer than the three requests do. The first attempt starts at once. The server has not done anything yet.
+
+Any other method is still sent once, immediately, with no wait. A request that fails outright is not repeated, so it never waits either.
 
 | Rule | Value |
 | --- | --- |
@@ -201,7 +224,7 @@ The test compares the two readers on 21,664 generated cases: every rule against 
 | Browser | Yes, with `setTimeout`. A hidden tab may run a timer later than 50 ms, as browsers allow: the pause is a lower bound. |
 | Cost | 100 ms per repeated request. |
 
-Lastro's own code does not call `fetchEventually`. It adds no headers and no requests of its own. The pause exists for everyone else.
+Lastro's own code does not call `fetchEventually`. The pause exists for everyone else.
 
 ## Next steps
 

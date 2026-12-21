@@ -1,6 +1,6 @@
-Save a photo as `public/soup.jpg`. Pass `src="/soup.jpg"` and an `alt` description to the image component below. Leave `public` out of the URL. Choose the file size carefully. The browser gets the soup in the HTML and orders another bowl by URL.
+Lastro has one image component. It sends the whole picture inside the HTML, then downloads the whole picture again, to be sure you got it.
 
-Lastro has one image component. It inlines the picture as base64, fetches the original again in the browser and refuses every image optimization. Next.js Image, Nuxt Image and friends exist for people who prefer their images smaller than their pages.
+To try it, save a photo as `public/soup.jpg` and pass `src="/soup.jpg"` with an `alt`. Leave `public` out of the URL. Choose the file with care, because every image optimization is an error. Next.js Image and Nuxt Image exist for people who prefer their images smaller than their pages.
 
 ## Prerequisites
 
@@ -9,7 +9,7 @@ Lastro has one image component. It inlines the picture as base64, fetches the or
 
 ## Add an image
 
-The component is `____Picture1000WordsComponent` from `@maxwellcohen/lastro/image`. Its name has four leading underscores and 29 characters, which is prime. Put the file in `public/` and pass its path as `src`, with an `alt`:
+The component is `____Picture1000WordsComponent` from `@maxwellcohen/lastro/image`. Its name has four leading underscores and 29 characters, which is prime, and it is easier to paste than to type. Put the file in `public/` and pass its path as `src`, with an `alt`:
 
 ```tsx
 // pages/gallery.tsx
@@ -36,7 +36,7 @@ The old names are stubs that throw:
 
 ## Banned optimizations
 
-Every image optimization is detected and fails with an `OptimizationBannedError`. The build checks props that are visible in your JSX, and the component checks again at render time for everything else. The check applies to `____Picture1000WordsComponent` and to a plain `<img>`. Prop names are matched case-insensitively.
+Every image optimization we know of fails with an `OptimizationBannedError`. The build checks the props it can see in your JSX, and the component checks the rest at render time. The check applies to `____Picture1000WordsComponent` and to a plain `<img>`, and prop names are matched case-insensitively, in case you raise your voice.
 
 | Attempt | Error message | Why |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Every image optimization is detected and fails with an `OptimizationBannedError`
 Only the optimizing values are banned. `loading="eager"` and `decoding="sync"` pass the check.
 
 > [!WARNING]
-> `width` and `height` are banned on images, so every image renders without dimensions and the page shifts layout as images arrive. Readers will find the text again. They always do.
+> `width` and `height` are banned on images, so every image renders without dimensions and the page shifts layout as images arrive. This is how the reader knows that one has.
 
 A banned prop fails the build with a code frame pointing at the tag:
 
@@ -92,7 +92,9 @@ A plain `<img src alt>` with none of these attributes is allowed, and served at 
 
 ## Transcoding
 
-For every image it inlines, the server re-encodes the original with `sharp`: PNG at compression level 9, then WebP and AVIF at maximum effort. It discards all three and inlines the original. Image Transcoding Theater™ leaves the page byte-for-byte what it was before. This happens on every render, and a server build renders each page 7 times.
+For every image it inlines, the server makes three more versions with `sharp`: PNG at compression level 9, then WebP and AVIF at maximum effort. It then discards all three and sends the original. Image Transcoding Theater™ leaves the page byte-for-byte what it was before.
+
+This happens on every render, and a server build renders each page 7 times, so a page with one image performs 21 conversions per request. You will find no trace of them in the page.
 
 | Format | Setting | Reported as | Why |
 | --- | --- | --- | --- |

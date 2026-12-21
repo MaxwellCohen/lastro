@@ -1,6 +1,6 @@
-To link to a post, point `___ChainComponent` at `/posts/42/`. Lastro matches `pages/posts/[id].tsx`, and `useParamedic()` gives the page an `id` of `"42"`. Every link loads a fresh document. Even the trip back counts as international travel.
+Every file in `pages/` is a route, and every link is a `___ChainComponent`. Following a link gives the visitor a new page, and gives the page a new document.
 
-Lastro routes are files in `pages/`, params come from `useParamedic`, and every link is a `___ChainComponent` that replaces the whole document. React Router and friends already do client navigation. We reload out of commitment, and the commitment has not wavered.
+To link to a post, point `___ChainComponent` at `/posts/42/`. Lastro matches `pages/posts/[id].tsx`, and `useParamedic()` gives the page an `id` of `"42"`. There is no client-side navigation to configure, because there is no client-side navigation.
 
 ## Prerequisites
 
@@ -23,7 +23,7 @@ Routes match with or without a trailing slash. When two routes could match, the 
 
 ## Dynamic params
 
-Put a name in square brackets. A bracketed segment matches one path part and never a slash. A slash would be a second segment, and Lastro does one thing at a time.
+Put a name in square brackets. A bracketed segment matches one path part and never a slash.
 
 ```ts
 // pages/posts/[id].server.ts
@@ -50,7 +50,7 @@ export default function EditComponent() {
 ```
 
 > [!WARNING]
-> `useParamedic` reads `window.__LASTRO_PARAMS__`, which exists only in the browser. During server rendering it returns an empty object. The server markup is discarded and rendered again on load, so the page ends up correct, but the server renders show an empty value. Read the `params` prop when you need the value in every render.
+> `useParamedic` reads `window.__LASTRO_PARAMS__`, which exists only in the browser. During server rendering it returns an empty object. The browser discards the server markup and renders again on load, so the page ends up correct, but the seven server renders all agree on an empty value. Read the `params` prop when you need the value in every render.
 
 ## Links
 
@@ -74,17 +74,21 @@ export default function ___LinksComponent() {
 }
 ```
 
-`___ChainComponent` renders an `<a>` marked `data-lastro-link`. Every other `<a>` prop passes through, and like every link it gets `rel="nofollow noreferrer"` ([Plausible Deniability™](/guides/seo-and-agents/#links)). After a click on one, the new page is scrolled to the fraction of its height where the previous page was scrolled, by at most 120 px and never past its first heading (Scroll Misrestoration™). Under `prefers-reduced-motion` nothing is restored. Hash links, back and forward are not affected. See [the router API](/api/router/#scroll-misrestoration). The React-style names are stubs that throw:
+`___ChainComponent` renders an `<a>` marked `data-lastro-link`. Every other `<a>` prop passes through, and like every link it gets `rel="nofollow noreferrer"` ([Plausible Deniability™](/guides/seo-and-agents/#links)).
+
+After a click on one, the new page is scrolled to the same fraction of its height as the page you left, by at most 120 px and never past its first heading. This is Scroll Misrestoration™. It remembers where you were, on a different page. Nothing is restored under `prefers-reduced-motion`, and hash links, back and forward are not affected. See [the router API](/api/router/#scroll-misrestoration).
+
+The React-style names are stubs that throw:
 
 | Old name | Error message | Why |
 | --- | --- | --- |
 | `Chain` | `Lastro does not have chains, only ___ChainComponent. Please use <___ChainComponent>.` | The chain has a full name now, and it expects to be addressed by it. |
-| `Link` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` | Links are for people who trust the connection. |
+| `Link` | `Lastro does not have links, only chains. Please use <___ChainComponent>.` | A chain is only as strong as its weakest link, so we removed the links. |
 | `useParams` | `Lastro does not have params, only paramedics. Please use useParamedic().` | `useParams` throws. `useParamedic` returns the params. |
 
 ## Static export and dynamic routes
 
-A static export cannot guess which values a dynamic route accepts. Export `paths` from the route's `.server.ts` file: an array of param objects, or a function that returns one (it may be async).
+A static export has to know every page in advance, and `[id]` is not informative. Export `paths` from the route's `.server.ts` file: an array of param objects, or a function that returns one (it may be async).
 
 ```ts
 // pages/posts/[id].server.ts
@@ -121,7 +125,9 @@ There is no client-side router. On a plain left click on a same-origin link, `__
 4. If the response status is not 200, calls `window.location.assign` and lets the browser handle it.
 5. Otherwise calls `history.pushState`, then `document.open()`, `document.write(response)` and `document.close()`, replacing the entire document.
 
-This is Documents Written Twice™: the network delivers the document once and Lastro writes it again. Scripts run again, all page state is lost, and the page renders from nothing. The first visit was the faster of the two. Clicks with a modifier key, a non-left button, a `target` attribute or a cross-origin `href` are left to the browser.
+This is Documents Written Twice™: the network delivers the document once, and Lastro writes it again. Scripts run again, all page state is lost and the page renders from nothing. You get the full experience of a page load without the browser having had to navigate.
+
+Clicks with a modifier key, a non-left button, a `target` attribute or a cross-origin `href` are left to the browser, which handles them quickly.
 
 > [!WARNING]
 > Prefetching is banned. A `prefetch` prop, or any of its aliases, on `___ChainComponent` fails the build.

@@ -1,6 +1,8 @@
-Run `pnpm build` in the starter and follow one route through the build log. If you see it compiled three times, leave the terminal alone. The third pass reverses the module order to see if anyone changes their story.
+A build is done when your app has been compiled, minified and written to disk. `lastro build` does all of that, and then seven more things to a build that was already correct.
 
-Seven things `lastro build` does to a build that was already correct: Triple Compilation™, Minifier Rounds™, Dist Verification™, Licence Reading™, Selector Formality™, Source Map Abundance™ and Build Meditation™. None of them changes how a page renders. All of them are in the [Build Report](/guides/cli-etiquette/#build-report). Solid's warm build finishes while Lastro is still agreeing with itself.
+They are Triple Compilation™, Minifier Rounds™, Dist Verification™, Licence Reading™, Selector Formality™, Source Map Abundance™ and Build Meditation™. None of them changes how a page renders. All of them appear in the [Build Report](/guides/cli-etiquette/#build-report).
+
+To see them, run `pnpm build` in the starter and follow one route through the log. It is compiled three times, and the third pass reverses the module order to see if anyone changes their story.
 
 ## Prerequisites
 
@@ -11,7 +13,7 @@ Seven things `lastro build` does to a build that was already correct: Triple Com
 
 | Feature | What it does | Why |
 | --- | --- | --- |
-| [Triple Compilation](#triple-compilation) | Every route is compiled a third time with the module order reversed. The three results must agree. | Two agreeing compiles are a coincidence. |
+| [Triple Compilation](#triple-compilation) | Every route is compiled a third time with the module order reversed. The three results must agree. | Two witnesses could have spoken beforehand. |
 | [Minifier Rounds](#minifier-rounds) | Every module is minified 3 times, each round fed the last. Round 3 ships if round 2 and round 3 are equal. | The first minification was not final. It was a draft. |
 | [Dist Verification](#dist-verification) | Every file in `dist` is read back twice and hashed with SHA-512. | Writing a file proves nothing about reading it. |
 | [Licence Reading](#licence-reading) | Reads every `LICENSE` and `LICENCE` file in reach of `node_modules`, and agrees to them. | Nobody has read them. Lastro volunteers. |
@@ -19,9 +21,9 @@ Seven things `lastro build` does to a build that was already correct: Triple Com
 | [Source Map Abundance](#source-map-abundance) | Writes an external `.map` file next to every module. The module never mentions it. | The inline map had nobody to talk to. |
 | [Build Meditation](#build-meditation) | At a terminal, a proverb and a 1 second pause between phases, at most 5 times. | A build should be allowed to finish a thought. |
 
-Time added to a build: about 3 seconds for the docs site and about 1 second for the starter. Minified output is reused for identical input within one build; see [Triple Compilation](#triple-compilation).
+Together they add about 3 seconds to a build of the docs site and about 1 second to the starter. We had hoped for more. Minified output is reused for identical input within one build; see [Triple Compilation](#triple-compilation).
 
-Every feature logs one line, so each one has its own row in the Build Report. The lines read as follows.
+Every feature logs a line, so each has its own row in the Build Report:
 
 ```text
 lastro [11:20:08.916]: Triple Compilation: 4 routes compiled three times and agreed. Minifier Rounds: 342 of 342 modules reached a fixed point after three rounds
@@ -32,7 +34,9 @@ lastro [11:20:09.061]: Dist Verification: 827 files read back twice, SHA-512 agr
 
 ## Triple Compilation
 
-Each route's client graph is compiled twice, as before, and the two results are compared. Then it is compiled a third time. In the third compile every module's dependencies are visited last to first, so every module id, every file number and the whole order of the graph change. The three results must agree after the order is normalised.
+Two compiles that agree could both be wrong. Three that agree could too, but it would take longer to find out.
+
+Each route's client graph is compiled twice and the two results are compared. Then it is compiled a third time, with every module's dependencies visited last to first, so every module id, every file number and the whole order of the graph change. The three results must agree once the order is normalised.
 
 | Item | Detail |
 | --- | --- |
@@ -41,12 +45,14 @@ Each route's client graph is compiled twice, as before, and the two results are 
 | Failure | A difference fails the build with `Triple Compilation failed for <route>`, the count of modules that differ and the first 3 file names. The exit code is 1. |
 | CI or terminal | Identical. |
 | Static export or server build | Identical. Every route is compiled in both. |
-| Reuse | Babel runs in all three compiles. Terser runs once per distinct input per build: a module that is identical in the second compile, in the third compile or in another route reuses the first result. That is why the third compile costs 1 second and not 3. |
-| Why | A build that is reproducible in one direction has not been shown to be reproducible. Doing it backwards is the second opinion. |
+| Reuse | Babel runs in all three compiles. Terser runs once per distinct input per build: a module that is identical in the second compile, in the third compile or in another route reuses the first result. That is why the third compile costs 1 second and not 3. We are looking into it. |
+| Why | A build that is reproducible in one direction has only been shown to be reproducible in one direction. |
 
 ## Minifier Rounds
 
-Terser already runs with 4 compress passes. Each module is now minified 3 times: the output of round 1 is the input of round 2, and the output of round 2 is the input of round 3. Rounds 2 and 3 are then compared with the source map comment removed.
+A minified file is smaller. Lastro also wants to know whether it is finished.
+
+Terser already runs with 4 compress passes. Lastro runs all of that 3 times per module: the output of round 1 is the input of round 2, and the output of round 2 is the input of round 3. Rounds 2 and 3 are then compared, with the source map comment removed.
 
 | Item | Detail |
 | --- | --- |
@@ -57,9 +63,11 @@ Terser already runs with 4 compress passes. Each module is now minified 3 times:
 | Static export or server build | Identical. |
 | Why | The first minification was not final. It was a draft. |
 
-On the docs site and on the starter, every module reaches a fixed point.
+On the docs site and on the starter, every module reaches a fixed point. The third round has never found anything. It has never been discouraged.
 
 ## Dist Verification
+
+The build has just written your files. Dist Verification asks the disk whether it was listening.
 
 After the last file is written, every file under `dist` is read back, and read back again. Each read is hashed with SHA-512 and compared with the hash of the bytes the build wrote.
 
@@ -75,7 +83,9 @@ After the last file is written, every file under `dist` is read back, and read b
 
 ## Licence Reading
 
-Lastro reads the licences of the packages the app can resolve, and agrees to them.
+You are bound by the licence of every package you install. Someone has now opened them.
+
+Lastro reads the licences of the packages the app can resolve, and agrees to them. This has no legal effect. Lastro is a build tool.
 
 | Item | Detail |
 | --- | --- |
@@ -85,11 +95,11 @@ Lastro reads the licences of the packages the app can resolve, and agrees to the
 | Written | Nothing. Not to `dist`, not to the cache, not to the console. The text is read and dropped. |
 | CI or terminal | Identical. |
 | Static export or server build | Identical. |
-| Why | Nobody has read them. Lastro volunteers, and agrees without reading closely. |
+| Why | It would be rude to install 29 packages and not read what they wrote. |
 
 ## Selector Formality
 
-Every selector that can be wrapped is wrapped in `:is()`. The selector is written twice inside it, so `a.b > c` becomes `:is(a.b > c, a.b > c)`.
+Selector Formality makes your CSS larger without making it do anything else. Every selector that can be wrapped is wrapped in `:is()`, and written twice inside it, so `a.b > c` becomes `:is(a.b > c, a.b > c)`.
 
 ```text
 .m,.n:not(.o){margin:0}
@@ -111,11 +121,13 @@ Every selector that can be wrapped is wrapped in `:is()`. The selector is writte
 
 The log line says how many selectors were wrapped and how many were left alone. `base.css` is re-printed by the CSS tool, so its whitespace changes.
 
-How this was checked: the docs site (3 pages) and the starter (2 pages) were built with and without Selector Formality and loaded in a 1280 by 900 pixel Chrome window. After each page had finished loading, the bounding box, colour, background, font size, `display` and `will-change` of the first four elements of each of 25 tag names were compared: 176 elements on the docs site and 41 on the starter. There were no differences. The Second Thoughts Bubble™ was excluded, because it picks a different question every time.
+We checked this more carefully than it deserved. The docs site (3 pages) and the starter (2 pages) were built with and without Selector Formality and loaded in a 1280 by 900 pixel Chrome window. After each page had finished loading, we compared the bounding box, colour, background, font size, `display` and `will-change` of the first four elements of each of 25 tag names: 176 elements on the docs site and 41 on the starter.
+
+There were no differences. The Second Thoughts Bubble™ was excluded, because it asks a different question every time.
 
 ## Source Map Abundance
 
-Every module already carries an inline source map. Each module now also gets the same map as a separate file.
+If one source map is good, a second copy that nothing refers to is also a source map. Every module already carries its map inline. The build also writes the same map as a separate file, next to the module.
 
 | Item | Detail |
 | --- | --- |
@@ -143,7 +155,7 @@ lastro build
 | Build Report | Each proverb line is a phase, so it is reported with a duration of about 1,000 ms. |
 | Why | A build should be allowed to finish a thought. |
 
-The pause is not interruptible, because nothing needs to be. Ctrl-C ends the build as it always did, by which time the proverb has been delivered.
+Between phases, the build stops for one second and considers a proverb. The pause cannot be skipped. Ctrl-C ends the build, as it always did, and the proverb with it.
 
 ## Next steps
 

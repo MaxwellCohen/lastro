@@ -1,17 +1,17 @@
-The docs site is a Lastro app, rendered only in the browser, following its own rules. Below: what it does beyond showing markdown, what each feature costs and why it exists. Every feature is a joke at the edge of a page that stays usable. Content, search, links, keyboard and both themes keep working, which is more discipline than the rest of Lastro usually shows.
+The docs site is a Lastro app, rendered only in the browser, and it lives under the same rules as yours. This page lists what it does besides show you Markdown, what each feature costs, and why we felt it was needed. Content, search, links, the keyboard and both themes work throughout.
 
-Press `/`, type `useCountry` and open a result. You've just used a Lastro app to learn how to write a Lastro app. If the search takes a moment, you've also completed the performance tutorial.
+To try it, press `/`, type `useCountry` and open a result. You have now used a Lastro app to learn how to write a Lastro app. If it took a moment, you have also read the [performance guide](/guides/performance/).
 
 ## At a glance
 
 | Feature | Where | Cost | Why |
 | --- | --- | --- | --- |
-| [Reading Time Estimates™](#reading-time-estimates) | Under every title | One DOM text read per render | We read carefully, and we assume you do too. |
-| [Helpfulness Poll™](#helpfulness-poll) | End of every page | None. Nothing is sent or stored | Feedback is welcome. Collecting it is not our job. |
-| [Thorough Search™](#thorough-search) | The search dialog | Every document read on every keystroke | A cache is an optimisation, and we do not do those. |
+| [Reading Time Estimates™](#reading-time-estimates) | Under every title | One DOM text read per render | You should know what you are getting into. |
+| [Helpfulness Poll™](#helpfulness-poll) | End of every page | None. Nothing is sent or stored | Feedback is welcome. It just has nowhere to go. |
+| [Thorough Search™](#thorough-search) | The search dialog | Every document read on every keystroke | The documents may have changed while you were typing. |
 | [Breadcrumb Sincerity™](#breadcrumb-sincerity) | Above every title | None | A trail should start where you actually are. |
-| [Last Updated Honesty™](#last-updated-honesty) | Page footer | One clock read per render | A page that says when it was edited is guessing. |
-| [Table of Contents Completeness™](#table-of-contents-completeness) | Under "On this page" | Five DOM queries per render | A list of headings should say how many things it left out. |
+| [Last Updated Honesty™](#last-updated-honesty) | Page footer | One clock read per render | It is the one date on the page we can vouch for. |
+| [Table of Contents Completeness™](#table-of-contents-completeness) | Under "On this page" | Five DOM queries per render | The list has the headings. The paragraphs asked to be mentioned. |
 | [Print Stylesheet™](#print-stylesheet) | Printing any page | None on screen | The screen theme does not survive the printer. |
 | [404 Directory™](#404-directory) | The not-found page | One sort of the page list | You came here for a page. Here are all of them. |
 | [Waiting Room™](#waiting-room) | The loading screen, before the app has rendered | One file read per page, at build time | The page should be readable while it loads. |
@@ -29,11 +29,11 @@ Each page shows an estimate under its title, for example `Estimated reading time
 | When | After every render, measured from the DOM, never from the markdown source |
 | Before the first measurement | `Estimated reading time: calculating. Lastro reads carefully.` |
 
-The estimate is the same for everyone. It does not know how fast you read, and it does not ask. It assumes the worst, at 40 words a minute, and then rounds up.
+The estimate is the same for everyone. It does not know how fast you read, and it is too polite to ask.
 
 ## Helpfulness Poll
 
-The bottom of each page asks `Was this page helpful?` with two buttons: `Yes` and `Yes, slowly`. Either answer shows one thank-you sentence in place. There is no `No`. The poll was designed by the same people who named the framework.
+The bottom of each page asks `Was this page helpful?` with two buttons: `Yes` and `Yes, slowly`. Either answer shows one thank-you sentence in place. There is no `No`. Approval has held at 100% since launch, or would have, if anyone were counting.
 
 | Behaviour | Value |
 | --- | --- |
@@ -47,7 +47,7 @@ The bottom of each page asks `Was this page helpful?` with two buttons: `Yes` an
 
 ## Thorough Search
 
-Press `/` or `Ctrl+K` (`Cmd+K` on macOS), or use the Search button. The search reads the whole index on every keystroke.
+Press `/` or `Ctrl+K` (`Cmd+K` on macOS), or use the Search button. The search reads the whole index on every keystroke, because the index may have changed its mind.
 
 | Setting | Value |
 | --- | --- |
@@ -63,11 +63,11 @@ Press `/` or `Ctrl+K` (`Cmd+K` on macOS), or use the Search button. The search r
 | Forbidden term | The S-word is answered with a joke and is never looked up, stored or shown |
 | Keys | `Enter` opens the first result. `Escape` closes the dialog |
 
-On a laptop the scan of the whole index takes well under 10 ms. The footer shows the real number every time.
+On a laptop the scan of the whole index takes well under 10 ms. This is faster than we would like. The footer shows the real number every time, and we have to live with it.
 
 ## Breadcrumb Sincerity
 
-Every page has a breadcrumb trail above the title, marked `aria-label="Breadcrumb"`. It starts two levels above the site.
+Every page has a breadcrumb trail above the title, marked `aria-label="Breadcrumb"`. Most trails start at the home page. This one starts two levels earlier, for context.
 
 | Item | Link | Why |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ The home page ends at `Lastro docs`, which is the current page. The not-found pa
 
 ## Last Updated Honesty
 
-The page footer says `Last rendered: 2026-12-07 12:34:56.789 UTC. It will be rendered again.`
+The page footer says `Last rendered: 2026-12-07 12:34:56.789 UTC. It will be rendered again.` It does not say when the page was last edited, or whether it is still true.
 
 | Setting | Value |
 | --- | --- |
@@ -98,15 +98,15 @@ The "On this page" list ends with a sentence such as `This page contains 9 headi
 | Count | What is counted | Why |
 | --- | --- | --- |
 | Headings | `h2` to `h6` in the page body. The title is not counted | These are the entries in the list |
-| Paragraphs | `p` in the page body | Prose is the point |
+| Paragraphs | `p` in the page body | Prose is most of it |
 | Tables | `table` in the page body | We write a lot of them |
 | Code blocks | `pre` in the page body | Each one is compiled by `check-examples.cjs` |
 
-The numbers are measured from the DOM after every render. Pages without headings have no list and so no counts. On narrow screens the list is closed until you open it.
+The numbers are measured from the DOM after every render. Pages without headings have no list, and so go uncounted. On narrow screens the list is closed until you open it.
 
 ## Print Stylesheet
 
-Printing a page produces a plain, black-on-white document, whatever theme is on screen.
+Printing a page produces a plain, black-on-white document, whatever theme is on screen. Paper is the only medium on which these docs load instantly.
 
 | Printed | Hidden | Why |
 | --- | --- | --- |
@@ -118,11 +118,15 @@ Printing a page produces a plain, black-on-white document, whatever theme is on 
 
 ## 404 Directory
 
-Addresses that do not exist show the not-found page. Under `It is one of these. Take your time.` it lists every page of the docs, ordered by title, with a link to each. The list comes from the same page list as the sidebar, so it cannot disagree with it.
+Addresses that do not exist show the not-found page. Under `It is one of these. Take your time.` it lists every page of the docs, ordered by title, with a link to each. The list comes from the same page list as the sidebar, so the two cannot disagree. One of them will be the page you wanted.
 
 ## Waiting Room
 
-The docs site is a static export, so each page's HTML is a shell until the app has rendered. `lastro.config.js` sets [`whileYouWait`](/api/config/#whileyouwait). At build time it reads the page's markdown file (`public/content/<section>/<slug>.md`, with the front matter stripped, and `home.md` for `/`) and the build puts the raw markdown text in the loading screen, in a scrollable region that keyboard users can reach. The text is in the HTML, so it can be read before any script has downloaded. The app replaces it when it has rendered. If the load stalls, the loading screen stays and says `Still loading, slowly. Lastro has not forgotten you.` Without JavaScript the text reads as ordinary page text. See [Performance](/guides/performance/#waiting-room).
+The docs site is a static export, so each page's HTML is a shell until the app has rendered. The Waiting Room™ puts something to read in the shell.
+
+`lastro.config.js` sets [`whileYouWait`](/api/config/#whileyouwait). At build time it reads the page's Markdown file (`public/content/<section>/<slug>.md` with the front matter stripped, or `home.md` for `/`), and the build puts the raw text in the loading screen, in a scrollable region that keyboard users can reach. It can be read before any script has downloaded, and the app replaces it once it has rendered.
+
+If the load stalls, the loading screen stays and says `Still loading, slowly. Lastro has not forgotten you.` Without JavaScript the text reads as ordinary page text, and the page is as fast as it will ever be. See [Performance](/guides/performance/#waiting-room).
 
 ## Rules these features obey
 

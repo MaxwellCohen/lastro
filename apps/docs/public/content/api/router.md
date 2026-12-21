@@ -1,10 +1,10 @@
-Link to a specific post with `<___ChainComponent href="/posts/42/">Read post</___ChainComponent>`. In the browser on `pages/posts/[id].tsx`, `useParamedic().id` gives you the string `"42"`. The brackets stay in the file name. Sending them on the trip would be cruel.
+Navigation and route parameters. `<___ChainComponent href="/posts/42/">Read post</___ChainComponent>` renders a link, and `useParamedic().id` on `pages/posts/[id].tsx` gives you the string `"42"`. The brackets stay in the file name.
 
 ```ts
 import { ___ChainComponent, useParamedic } from '@maxwellcohen/lastro/router'
 ```
 
-Navigation and route parameters. `___ChainComponent` renders an anchor that navigates by fetching the next page and rewriting the document, and `useParamedic` reads the current route's parameters. Rewriting the document is the part where the browser forgets everything and starts again. For a walkthrough, see [Routing with ChainComponent](/guides/routing/).
+`___ChainComponent` renders an anchor that intercepts the click, stops the browser from navigating, and then does what the browser was about to do, by hand: it fetches the next page and rewrites the document. `useParamedic` reads the current route's parameters. For a walkthrough, see [Routing with ChainComponent](/guides/routing/).
 
 The `exports` map resolves this subpath to `pkg/router/client.js` for the `browser` condition and to `pkg/router/index.js` for `require`. The browser build exports everything below. The server build exports `___ChainComponent`, `useParamedic` and the removed names, which are there to throw.
 
@@ -35,13 +35,13 @@ function ___ChainComponent(props: {
 1. `beforeNavigate(href)` from [thoroughness](/api/thoroughness/) audits the DOM. This takes 40 snapshots, 12 clone passes and a layout audit of every table row.
 2. Your `onClick` runs.
 3. The navigation is handled by Lastro only if all of these hold: the event was not default-prevented, it was a primary-button click (`which === 1`), no modifier key (meta, ctrl, shift, alt) was held, the link has no `target`, and the URL has the same origin as the current page. Otherwise the browser navigates in its usual way.
-4. For a handled click, Lastro calls `event.preventDefault()` and waits 300 ms (see [Chain Hesitation](#chain-hesitation)). Then it requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives, so the page stops accepting clicks, scrolling and input until the server has finished thinking.
-5. If the status is not `200`, Lastro calls `window.location.assign(href)`. After all that, a normal navigation.
-6. Otherwise Lastro saves the current scroll position (see [Scroll Misrestoration™](#scroll-misrestoration)), calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window. Every script, every time.
+4. For a handled click, Lastro calls `event.preventDefault()` and waits 300 ms (see [Chain Hesitation](#chain-hesitation)). Then it requests `href` with a synchronous `$.ajax` call. The main thread is blocked until the response arrives, so the page accepts no clicks, scrolling or input until the server has finished thinking.
+5. If the status is not `200`, Lastro calls `window.location.assign(href)`, a normal navigation, after all that.
+6. Otherwise Lastro saves the current scroll position (see [Scroll Misrestoration™](#scroll-misrestoration)), calls `history.pushState(null, '', href)` and replaces the document with `document.open()`, `document.write(responseText)` and `document.close()`. The new page's scripts run again in the same window.
 
 #### Chain Hesitation
 
-A handled click waits 300 ms before navigating, in case it was a mistake. The wait is a single `setTimeout`, which is the only cheap thing in this file.
+A handled click waits 300 ms before navigating, in case it was a mistake. Most clicks are not, and they wait too. The wait is a single `setTimeout`.
 
 | Case | Result | Why |
 | --- | --- | --- |
@@ -55,7 +55,11 @@ The pre-navigation audit and your `onClick` run at click time, before the wait. 
 
 #### Scroll Misrestoration
 
-Before the document is replaced, Lastro stores the current scroll position as a fraction of the page height (`scrollY` divided by the document's `scrollHeight`) in `sessionStorage` under `lastro:scroll`, with the path it was headed for. Once the new page has mounted, it is scrolled to that fraction of its own height, though the position belonged to another page. The jump is clamped: the restored offset is at most 120 px of scroll, and it is kept so that the new page's first heading (its `h1`, else its main content) stays at least partly on screen, 16 px of it.
+Most routers restore your scroll position when you go back. Lastro restores it when you go forward.
+
+Before the document is replaced, Lastro stores the scroll position as a fraction of the page height (`scrollY` divided by the document's `scrollHeight`) in `sessionStorage` under `lastro:scroll`, with the path it was headed for. Once the new page has mounted, it is scrolled to that fraction of its own height.
+
+The jump is clamped. The restored offset is at most 120 px of scroll, and the new page's first heading (its `h1`, else its main content) stays at least partly on screen, 16 px of it, so that readers can tell where they are, if not why.
 
 | Case | Result | Why |
 | --- | --- | --- |
@@ -87,7 +91,7 @@ export function NextLinkComponent() {
 function useParamedic(): Record<string, string>
 ```
 
-**Returns** the route parameters as an object, for example `{ id: '42' }` for `pages/posts/[id].tsx` at `/posts/42`. It returns `{}` when there are none. An empty object is still an answer.
+**Returns** the route parameters as an object, for example `{ id: '42' }` for `pages/posts/[id].tsx` at `/posts/42`. It returns `{}` when there are none.
 
 **Behavior.** In the browser it reads `window.__LASTRO_PARAMS__`. On the server it reads `globalThis.__LASTRO_PARAMS__`, which Lastro does not set during server rendering, so it returns `{}` there. The page component receives the same object as its `params` prop on both the server and the browser.
 

@@ -1,4 +1,4 @@
-Try `const response = await fetchEventually('/menu.json')` in the browser with a file at `public/menu.json`. Read the result with `await response.json()`. Three 200s can describe three different lunches. Only the last menu reaches your table.
+The platform's `fetch`, performed three times. Try `const response = await fetchEventually('/menu.json')` in the browser with a file at `public/menu.json`. Read the result with `await response.json()`. Three 200s can describe three different lunches. Only the last menu reaches your table.
 
 ```ts
 import { fetchEventually } from '@maxwellcohen/lastro/fetch'
@@ -67,7 +67,7 @@ How many milliseconds `fetchEventually` waits between the repeated attempts of a
 
 | Method | Requests | Why |
 | --- | --- | --- |
-| `GET`, `HEAD` | 3 in series, 2 pauses of 50 ms | Once is a rumor, and the server is given a moment. |
+| `GET`, `HEAD` | 3 in series, 2 pauses of 50 ms | The server may think of something better, and is given a moment. |
 | everything else | 1 | Lastro is rude, never harmful. |
 
 ## Removed APIs

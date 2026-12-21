@@ -1,26 +1,28 @@
-Does your host run a Node process? Use `lastro build` followed by `lastro start`. For a file host such as GitHub Pages, run `lastro build --csr` and publish `dist/`. Vercel, Cloudflare and Netlify trigger the host guard. Lastro has rejected three job offers on your behalf.
+Deploy Lastro to GitHub Pages as a static export, or to a Node server of your own. Vercel, Cloudflare and Netlify are refused, for their protection.
 
-Deploy Lastro as a static export on GitHub Pages or as a Node server you host yourself. Vercel, Cloudflare and Netlify are refused, out of respect for platforms that know what they are doing.
+If your host runs a Node process, use `lastro build` followed by `lastro start`. If it only serves files, run `lastro build --csr` and publish `dist/`. If it is one of the three above, the host guard ends the conversation.
 
 ## Prerequisites
 
 - A Lastro project that builds locally; see [Getting started](/guides/getting-started/).
-- Node.js 26.13.0 or newer on the build machine. The build will use it thoroughly.
+- Node.js 26.13.0 or newer on the build machine. The build will use all of it.
 
 ## Supported hosts
 
 | Host | Supported | How | Why |
 | --- | --- | --- | --- |
-| GitHub Pages | Yes | Static export with `--csr`. | Static hosting asks nothing of Lastro except to export, which it does slowly. |
+| GitHub Pages | Yes | Static export with `--csr`. | It has agreed to hold the files and has asked no further questions. |
 | Your own server | Yes | `lastro build`, then `lastro start`. | Lastro feels most at home where nobody is counting its milliseconds. |
 | A Raspberry Pi, a NAS, a VPS | Yes | Same as your own server. | Lastro prefers hardware with time on its hands. |
-| Vercel | No | The host guard exits. | Lastro would feel bad about the smoothness it was about to ruin. |
+| Vercel | No | The host guard exits. | It has a reputation, and we have one too. |
 | Cloudflare (Pages and Workers) | No | The host guard exits. | Lastro does not belong at the edge. It is still on its way. |
-| Netlify | No | The host guard exits. | Lastro would only make shipping a ritual. |
+| Netlify | No | The host guard exits. | It did nothing wrong. |
 
 ## Deploy to GitHub Pages
 
-GitHub Pages serves plain files, which is what `lastro build --csr` produces. Each route's HTML is a shell (`<div id="root"></div>`, a loading screen and a `<noscript>` that says "Lastro docs require JavaScript. A lot of it."), and Jact renders everything in the browser. If you set the optional [`whileYouWait`](/api/config/#whileyouwait) option, each shell also carries that page's text in the loading screen until the app has rendered (Waiting Room™). Without JavaScript the loading screen is hidden and that text reads as ordinary page text.
+GitHub Pages serves plain files, which is what `lastro build --csr` produces. Each route's HTML is a shell: `<div id="root"></div>`, a loading screen and a `<noscript>` that says "Lastro docs require JavaScript. A lot of it." Jact renders everything else in the browser.
+
+With the optional [`whileYouWait`](/api/config/#whileyouwait) option, each shell also carries that page's text in the loading screen until the app has rendered (Waiting Room™). Without JavaScript the loading screen is hidden and the text reads as an ordinary page. This is the fastest way to read a Lastro site, and we have been unable to prevent it.
 
 ```bash
 pnpm exec lastro build --csr --base /my-repo/
@@ -100,13 +102,13 @@ jobs:
 
 - `node-version: 26` satisfies the `>=26.13.0` requirement.
 - `pnpm/action-setup` reads the `packageManager` field from your `package.json`, so the workflow names no pnpm version.
-- A workflow runner is not a terminal. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog without waiting, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) do not run. Lastro never delays a pipeline.
-- The workflow does not cache dependencies. Lastro itself never caches a build, so there is nothing to restore.
+- A workflow runner is not a terminal. The [Changelog Gate™](/api/cli/#changelog-gate) prints the changelog without waiting, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) do not run. Lastro never delays a pipeline on purpose.
+- The workflow does not cache dependencies. Lastro never caches a build either, so there is nothing to restore and nothing to go stale.
 - This documentation site deploys the same way from a monorepo. The build step is `pnpm --filter docs exec lastro build --csr --base /lastro/` and the artifact path is `apps/docs/dist`.
 
 ## Self-host with `lastro start`
 
-A server build needs a Node process that stays running.
+A server build needs a Node process that stays running, and somebody to pay for it.
 
 ```bash
 pnpm exec lastro build
@@ -117,28 +119,30 @@ pnpm exec lastro start
 
 | Variable | Default | Effect | Why |
 | --- | --- | --- | --- |
-| `PORT` | `3000` | The port to listen on. | A sensible default, which we regret. |
-| `HOST` | `::` | The address to listen on. The default listens on all interfaces. | Listens on everything, so no one is spared. |
+| `PORT` | `3000` | The port to listen on. | It was the first one we tried. |
+| `HOST` | `::` | The address to listen on. The default listens on all interfaces. | Everyone should have the chance to wait. |
 
-`lastro start` also answers `GET /__lastro/health` for a probe. It renders every static route before it says `{ ok, rendered, ms }`, so it is as slow as the site is large, and it waits in the single-file line like every other request. The result is kept for 60 seconds per origin, so a probe that asks often renders everything only once a minute. It answers `503` if a route does not render. On `SIGTERM` or `SIGINT` the server stops accepting connections, prints a farewell for the first 50 requests it served (any beyond that are thanked privately), waits up to 3 seconds at a terminal (not at all otherwise) and exits with status 0, so an orchestrator's stop request ends it cleanly. See [Health check](/guides/server-hospitality/#health-check) and [Graceful shutdown](/guides/server-hospitality/#graceful-shutdown).
+**Health check.** `lastro start` answers `GET /__lastro/health` for a probe. It renders every static route before it replies `{ ok, rendered, ms }`, so it is as slow as the site is large, and it waits in the single-file line like every other request. A healthy server is therefore one that was recently very busy. The result is kept for 60 seconds per origin, so a frequent probe renders everything only once a minute. It answers `503` if a route does not render. See [Health check](/guides/server-hospitality/#health-check).
 
-A `.env` file in the working directory is loaded with dotenv. The build also writes `dist/server/index.js`, so `node dist/server/index.js` starts the same server without the CLI. Put any reverse proxy or process manager in front of it.
+**Shutdown.** On `SIGTERM` or `SIGINT` the server stops accepting connections and prints a farewell for the first 50 requests it served. Any beyond that are thanked privately. It waits up to 3 seconds at a terminal, and not at all otherwise, then exits with status 0, so an orchestrator's stop request ends it cleanly. See [Graceful shutdown](/guides/server-hospitality/#graceful-shutdown).
+
+**Environment file and proxies.** A `.env` file in the working directory is loaded with dotenv. The build also writes `dist/server/index.js`, so `node dist/server/index.js` starts the same server without the CLI. Put any reverse proxy or process manager in front of it.
 
 > [!WARNING]
-> Every request renders the page seven times and compresses the response four ways (Brotli at quality 11, gzip, deflate and zstd), with no cache. CPU use per request is high, so size the machine for the page count and traffic you expect.
+> Every request renders the page seven times and compresses the response four ways (Brotli at quality 11, gzip, deflate and zstd), with no cache. CPU use per request is high. Size the machine for the traffic you expect, then multiply by seven.
 
-The server also does these things you may want to know before it is behind a proxy:
+The server also does these things, which are better learned here than from your proxy's logs:
 
 | Behavior | What happens | Why |
 | --- | --- | --- |
-| Redirects | Every `GET` or `HEAD` for a page answers with three `301` redirects before the page, each adding `lastro-hop=<n>` to the query string. See [Redirects](/guides/performance/#redirects). A static export, which has no server, does not do this. | Redirect Hospitality™ greets every visitor three times before handing over the page. |
-| Memory | The server keeps its last 1,000 rendered pages and their compressed variants, and at most 64 MiB of them. Memory grows to a plateau, not without limit. See [Server souvenirs](/guides/performance/#server-souvenirs). | Server Souvenirs™. Past the cap, the oldest memento leaves. |
+| Redirects | Every `GET` or `HEAD` for a page answers with three `301` redirects before the page, each adding `lastro-hop=<n>` to the query string. See [Redirects](/guides/performance/#redirects). A static export, which has no server, does not do this. | Redirect Hospitality™. Nobody should be shown straight to a page. |
+| Memory | The server keeps its last 1,000 rendered pages and their compressed variants, and at most 64 MiB of them. Memory grows to a plateau, not without limit. See [Server souvenirs](/guides/performance/#server-souvenirs). | Server Souvenirs™. They are not reused. They are remembered. |
 | Sitemap | `/sitemap.xml` and `/robots.txt` are generated unless `public/` has its own. A static export has neither. See [Sitemap and robots](/guides/server-hospitality/#sitemap-and-robots). | Sitemap Completeness™ renders every static route to prove the list is honest. |
-| Page size | Every page ends with a 64 KiB comment of whitespace, and responses carry an `ETag` that is never honoured with a `304`. See [HTML Padding](/guides/server-hospitality/#html-padding). | HTML Padding™. The ETag is ignored, so the padding stays. |
-| Journal | Every request is written to stdout as JSON, with its headers. The values of `cookie`, `set-cookie`, `authorization` and `proxy-authorization` are redacted, and the write never blocks: away from a terminal, an entry is dropped if stdout is behind. See [Journaling](/guides/performance/#journaling). | Request Journaling™. |
-| Cookies | Every page sets three cookies of 1,024 bytes (about 3.1 KB), scoped to `Path=/__lastro/jar` and `HttpOnly`. The browser sends them only to `GET /__lastro/jar`, so a reverse proxy sees them on no other request. See [Cookies](/guides/performance/#cookies). | Cookie Jar™. The crumbs go to one endpoint nobody visits. |
+| Page size | Every page ends with a 64 KiB comment of whitespace, and responses carry an `ETag` that is never honoured with a `304`. See [HTML Padding](/guides/server-hospitality/#html-padding). | HTML Padding™. The page looked thin. |
+| Journal | Every request is written to stdout as JSON, with its headers. The values of `cookie`, `set-cookie`, `authorization` and `proxy-authorization` are redacted, and the write never blocks: away from a terminal, an entry is dropped if stdout is behind. See [Journaling](/guides/performance/#journaling). | Request Journaling™. Writing things down helps. |
+| Cookies | Every page sets three cookies of 1,024 bytes (about 3.1 KB), scoped to `Path=/__lastro/jar` and `HttpOnly`. The browser sends them only to `GET /__lastro/jar`, so a reverse proxy sees them on no other request. See [Cookies](/guides/performance/#cookies). | Cookie Jar™. The cookies are not for anything. |
 | Timeouts | The server sets `requestTimeout` to 10 seconds and `headersTimeout` to 5 seconds. `POST /__lastro/remote-control` and `POST /__lastro/telemetry` read at most 64 KiB, and their body must arrive within 2 seconds (`413` and `408`). See [Concurrency](/guides/performance/#concurrency). | Patience ends when the client stalls mid-sentence. |
-| Static files | Versioned files get `public, max-age=31536000, immutable`, others `public, no-cache` with an `ETag`, and none are compressed. | Re-downloading assets on every visit was unkind. Lastro still waits out a cache hit. |
+| Static files | Versioned files get `public, max-age=31536000, immutable`, others `public, no-cache` with an `ETag`, and none are compressed. | The compression was all spent on the HTML. |
 
 ## Refused hosts
 
@@ -175,7 +179,7 @@ lastro.config: adapters must be []. Lastro ships no adapters for Vercel, Cloudfl
 ```
 
 > [!NOTE]
-> To deploy on a refused platform, use a different framework. The platforms themselves work well.
+> To deploy on a refused platform, use a different framework. The platforms work well, which is the difficulty.
 
 ## How it works
 

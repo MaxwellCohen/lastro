@@ -1,8 +1,8 @@
-Build the starter and run `pnpm start`, which listens on port 3000. Then try `curl -sSL -D - -o /dev/null http://localhost:3000/`. The headers show three redirects followed by the page. The URL has to go around the block a few times before Lastro lets it park.
+`lastro start` does eight things to its responses that no visitor will see. They will notice only that it took a while.
 
-Eight things `lastro start` does to every page it serves, and to a few URLs that are not pages: ETag Theater™, Middleware Parade™, Response Proofreading™, Sitemap Completeness™, Health Check™, HTML Padding™, Graceful Shutdown™ and Trailing Thoughts™.
+To watch, build the starter, run `pnpm start` and try `curl -sSL -D - -o /dev/null http://localhost:3000/`. The headers show three redirects, then the page, then a good deal about the page.
 
-All eight run in the Node server (`lastro start` and `lastro dev` in server mode). None of them changes the page a visitor sees. They change how long the visitor waits to see it. Each one adds time in a different place, so the wait has variety.
+All eight run in the Node server (`lastro start`, and `lastro dev` in server mode). Each one adds time in a different place, so the wait has variety.
 
 ## Prerequisites
 
@@ -13,12 +13,12 @@ All eight run in the Node server (`lastro start` and `lastro dev` in server mode
 
 | Feature | What it does | Cost | Why |
 | --- | --- | --- | --- |
-| [ETag Theater™](#etag-theater) | Gives every page a strong `ETag`, reads `If-None-Match`, reports the result and sends the full `200` anyway. | 100 SHA-512 rounds. | A validator is a promise. A `304` is a promise kept. |
-| [Middleware Parade™](#middleware-parade) | Passes every request through 100 named middlewares that do nothing. | 100 event-loop turns. | Routing should not feel unaccompanied. |
-| [Response Proofreading™](#response-proofreading) | Parses and re-serializes each page 3 times and checks that its visible text is unchanged. | 3 parses and 3 serializations. | The page was correct the first time. It deserves to hear it again. |
+| [ETag Theater™](#etag-theater) | Gives every page a strong `ETag`, reads `If-None-Match`, reports the result and sends the full `200` anyway. | 100 SHA-512 rounds. | The browser asked a question, and deserves an answer. |
+| [Middleware Parade™](#middleware-parade) | Passes every request through 100 named middlewares that do nothing. | 100 event-loop turns. | A request should not have to walk in alone. |
+| [Response Proofreading™](#response-proofreading) | Parses and re-serializes each page 3 times and checks that its visible text is unchanged. | 3 parses and 3 serializations. | We found no mistakes, and will look again next time. |
 | [Sitemap Completeness™](#sitemap-and-robots) | `GET /sitemap.xml` renders every static route, dates each one now, and thanks crawlers 1,000 times. | One full render per static route, at most once a minute. | A sitemap entry is a claim. Lastro checks its claims. |
 | [Health Check™](#health-check) | `GET /__lastro/health` renders every static route before it answers. | One full render per static route, at most once a minute. | Healthy means able to do the whole job. |
-| [HTML Padding™](#html-padding) | Appends 64 KiB of whitespace in a comment to the end of every page. | 65,536 more bytes per page, before compression. | A page that weighs more is a page that means more. |
+| [HTML Padding™](#html-padding) | Appends 64 KiB of whitespace in a comment to the end of every page. | 65,536 more bytes per page, before compression. | The page looked thin. |
 | [Graceful Shutdown™](#graceful-shutdown) | On `SIGTERM` or `SIGINT`, says goodbye to each request it served, up to 50. | Up to 3 seconds at a terminal. | Leaving is also a request. |
 | [Trailing Thoughts™](#trailing-thoughts) | Ends every page with a comment holding its timing breakdown as a 40-column table. | One comment of about 1.5 KB. | The time went somewhere. It should say where. |
 
@@ -26,7 +26,7 @@ All eight run in the Node server (`lastro start` and `lastro dev` in server mode
 
 Every HTML response carries a strong `ETag`: the SHA-512 of the document, hashed 100 times, written as 128 hexadecimal characters in double quotes.
 
-The server reads the request's `If-None-Match`, compares it with the `ETag`, and says what it found in `x-lastro-etag-matched`. It then sends the whole `200` body. It never sends a `304` for a page. Knowing the page has not changed is a reason to send it again.
+The server reads the request's `If-None-Match`, compares it with the `ETag`, and says what it found in `x-lastro-etag-matched`. It then sends the whole `200` body. It never sends a `304` for a page. Hearing that nothing has changed is not the same as seeing it.
 
 | `If-None-Match` | `x-lastro-etag-matched` |
 | --- | --- |
@@ -34,7 +34,7 @@ The server reads the request's `If-None-Match`, compares it with the `ETag`, and
 | A comma-separated list that contains this `ETag`, or contains `*`. | `yes, and here it is again` |
 | Anything else. | `no, but thank you for asking` |
 
-The hash covers the document as rendered, before Trailing Thoughts and HTML Padding are appended. Trailing Thoughts carries the timings of the request that made it, so hashing it would make a match impossible. As a result the same page gives the same `ETag` until something it contains changes. A page whose loader returns different data each time gives a different `ETag` each time.
+The hash covers the document as rendered, before Trailing Thoughts and HTML Padding are appended. Trailing Thoughts carries the timings of the request that made it, so hashing it would make a match impossible. The same page therefore gives the same `ETag` until its content changes. A page whose loader returns different data each time gives a different one each time.
 
 The comparison is exact. A weak validator (`W/"..."`) is not equal to a strong one, so it does not match.
 
@@ -46,9 +46,9 @@ Static files keep their own `ETag` and still answer `304` when the validator mat
 
 ## Middleware Parade
 
-Before a request is routed, it passes through 100 middlewares. Each one is `async`, has a name, does nothing, and yields to the event loop once with `setImmediate`. The yield is the work.
+Before a request is routed, it passes through 100 middlewares. Each one is `async`, has a name, does nothing, and yields to the event loop once with `setImmediate`. They do nothing in order.
 
-The names are an adjective and a noun, in order: `courteous-usher`, `patient-usher`, and so on through `unhurried-archivist`. All 100 are different. There is no way to configure, reorder or remove them.
+The names are an adjective and a noun: `courteous-usher`, `patient-usher`, and so on through `unhurried-archivist`. All 100 are different. There is no way to configure, reorder or dismiss them.
 
 | Measure | Value |
 | --- | --- |
@@ -58,11 +58,11 @@ The names are an adjective and a noun, in order: `courteous-usher`, `patient-ush
 | Server-Timing entry | `parade` |
 | Response header | `x-lastro-parade: 100 middlewares` |
 
-The parade runs inside the Single-File Line, after the request has reached the front. A request that arrives later never overtakes one that arrived earlier. This applies to redirects, `/_lastro/` files and the health check too. The two POST endpoints that read bodies are the exception (see Interactions). The suspense font `/__lastro/suspense.woff2` keeps its own line, as before.
+The parade runs inside the Single-File Line, after the request has reached the front. A request that arrives later never overtakes one that arrived earlier. This applies to redirects, `/_lastro/` files and the health check too. The two POST endpoints that read bodies are the exception (see [Interactions](#interactions)), and the suspense font `/__lastro/suspense.woff2` keeps its own line.
 
 ## Response Proofreading
 
-Before a page is sent, the server parses the HTML, serializes it and parses the result again, 3 times in a row. It uses `cheerio`, which is already a dependency and which uses `parse5`. No new package was added.
+Before a page is sent, the server parses the HTML, serializes it and parses the result again, 3 times in a row. It uses `cheerio`, which was already a dependency and had some capacity.
 
 After each pass it compares the visible text with the visible text of the original. Visible text is the text of the document with `script`, `style`, `noscript` and `template` elements removed and whitespace collapsed to single spaces.
 
@@ -72,7 +72,7 @@ After each pass it compares the visible text with the visible text of the origin
 | Text changed on a pass | One line is written to standard error: `Lastro proofreading: the visible text changed on re-serialisation pass <n> of 3. The page is served as written.` |
 | Any error | The page is served as written. Proofreading is never fatal. |
 
-The original string is always what is sent. The re-serialized copies are discarded. Server-Timing entry: `proofread`. A small page costs about 5 ms.
+The original string is always what is sent. The three corrected copies are discarded. Server-Timing entry: `proofread`. A small page costs about 5 ms.
 
 ## Sitemap and robots
 
@@ -88,7 +88,7 @@ The original string is always what is sent. The re-serialized copies are discard
 | Server-Timing entry | `sitemap` |
 | Cache | `no-store` for the client. The server keeps the rendered result for 60 seconds, per origin, so repeated requests do not render every route again. |
 
-A route that fails to render is still listed. Its comment says it did not render. The sitemap is not the place to find out why; the Health Check is.
+A route that fails to render is still listed, with a comment that says so. For the reason, ask the [health check](#health-check).
 
 `GET /robots.txt` answers only when the app's `public/` folder has no `robots.txt`. If it has one, that file is served instead, exactly as before. The generated file is:
 
@@ -99,7 +99,7 @@ Sitemap: http://localhost:3000/sitemap.xml
 # Etiquette 1 of 500: Be kind to the Single-File Line.
 ```
 
-The last line repeats with a different number and a different sentence, 500 times. The sitemap line uses the request's origin. A `sitemap.xml` in `public/` is also served as is, and then nothing is rendered.
+The last line repeats 500 times, with a different number and a different sentence. The sitemap line uses the request's origin. A `sitemap.xml` in `public/` is also served as is, and then nothing is rendered.
 
 ## Health check
 
@@ -118,7 +118,7 @@ The last line repeats with a different number and a different sentence, 500 time
 
 The server keeps the result for 60 seconds, per origin. A request inside that minute is answered from the kept result and renders nothing.
 
-The endpoint is outside the redirect chain: it is never welcomed with `301` redirects, so a load balancer can use it. It is inside the Single-File Line, so it waits its turn like every other request. Server-Timing entry: `health`. The renders it performs are not itemised in that header.
+The endpoint is outside the redirect chain, so a load balancer gets a direct answer. It is inside the Single-File Line, so it waits its turn like every other request. Server-Timing entry: `health`. The renders it performs are not itemised in that header.
 
 ## HTML Padding
 
@@ -128,7 +128,9 @@ The last thing in every HTML page is a comment holding 65,536 bytes of whitespac
 <!-- Lastro HTML Padding: the next 64 KiB are whitespace, added so that this page weighs more. It is after all content and scripts, so nothing waits for it.
 ```
 
-It follows every tag and every script, and it follows Trailing Thoughts. The browser has everything it needs to paint before the padding arrives, so first paint is not delayed. The padding compresses to a few dozen bytes with Brotli or gzip, so the transfer grows by almost nothing. The uncompressed size, the souvenirs held in memory and the compression time all grow. Server-Timing entry: `padding`.
+It follows every tag and every script, and it follows Trailing Thoughts. The browser has everything it needs to paint before the padding arrives, so first paint is not delayed.
+
+The padding compresses to a few dozen bytes with Brotli or gzip, so the transfer grows by almost nothing. The uncompressed size, the souvenirs held in memory and the compression time all grow, so it was not wasted. Server-Timing entry: `padding`.
 
 ## Graceful shutdown
 
@@ -144,7 +146,7 @@ On `SIGTERM` or `SIGINT`, `lastro start` stops accepting connections, drops open
 
 A second `SIGINT` or `SIGTERM` during the wait exits at once. If open connections have not closed after 1 second, shutdown continues without them. The server keeps the first 50 requests and a count, so memory does not grow with traffic.
 
-Non-interactive runs (tests, CI, a process manager) do not wait. Nothing about this is configurable.
+Non-interactive runs (tests, CI, a process manager) do not wait. The goodbyes are still written.
 
 ## Trailing thoughts
 
@@ -162,7 +164,7 @@ Every page ends with a comment, placed before the padding, that lists the Server
 Compression and the total are in the Server-Timing header only. -->
 ```
 
-The table is in the body and not in the headers, because the response headers are already large. Compression and `total` happen after the comment is written, so only the header lists them. A page with a loader has more rows, because every fresh load and clone is a step.
+The table is in the body because the response headers are already full. Compression and `total` happen after the comment is written, so only the header lists them. A page with a loader has more rows, because every fresh load and clone is a step.
 
 ## Interactions
 

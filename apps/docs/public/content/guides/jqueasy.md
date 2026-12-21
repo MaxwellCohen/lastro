@@ -1,26 +1,26 @@
-To mark a status message as ready, give it `id="status"` and call `$('#status').addClass('ready')` inside `useCause` after mount. The browser now has an element to select. On the server, the dollar sign is mostly a statement about operating costs.
+jQueasy is the DOM library Jact draws through. It keeps the `$` API you remember, and it asks the document everything twice.
 
-jQueasy is Lastro's jQuery-shaped DOM library. [jQuery](https://jquery.com) remains the small, fast, battle-tested original. This guide lists every method jQueasy implements while failing to be that.
+You rarely call it yourself. When you do, call it inside `useCause`, which runs in the browser, where there is a document to ask: `$('#status').addClass('ready')`.
 
-It keeps the familiar `$` API and none of the speed. It lives at `@maxwellcohen/lastro/jqueasy`. Everything Jact renders, from the first paint to the error page, goes through it, because a slow library should at least be consistent.
+It lives at `@maxwellcohen/lastro/jqueasy`. Everything Jact renders goes through it, from the first paint to the error page. This guide lists every method it implements.
 
 ## Prerequisites
 
 - A Lastro project; see [Getting started](/guides/getting-started/).
-- Familiarity with jQuery's `$` API helps. Lastro contains no jQuery code.
+- Familiarity with jQuery's `$` API helps. Lastro contains no jQuery code, so the slowness is all our own.
 
 ## How it works
 
 - The selector engine is hand-written and walks the whole tree from the document root. It never calls `querySelectorAll`.
-- Every `$(selector)` runs twice and the two results are compared (see [Selector Second Guess](/guides/runtime-courtesies/#selector-second-guess)).
+- Every `$(selector)` runs twice, and the two results are compared (see [Selector Second Guess](/guides/runtime-courtesies/#selector-second-guess)).
 - A wrapper created from a selector stores the selector and runs the query again on every chained call.
-- Every wrapper keeps a deep-cloned snapshot of its elements' attributes, for safety. The only code that reads it is the test that checks it is there.
+- Every wrapper keeps a deep-cloned snapshot of its elements' attributes. The only code that reads the snapshot is the test that checks there is one.
 - `.css` writes one property at a time and reads layout after each write.
 - `$.ajax` is synchronous by default.
-- Internal helpers go through Lastro's natives layer, which prefers an npm package to a built-in. The built-in is right there. The package has its own maintainer and a changelog.
+- Internal helpers go through Lastro's natives layer, which prefers an npm package to a built-in. The built-in has no changelog.
 
 > [!NOTE]
-> jQuery is smaller, faster and better tested. jQueasy borrowed the silhouette and left the engineering behind.
+> [jQuery](https://jquery.com) is smaller, faster and well tested. We studied it closely and kept the dollar sign.
 
 ## Create wrappers
 
@@ -33,11 +33,11 @@ In a page or component file, `import $ from '@maxwellcohen/lastro/jqueasy'` work
 | Call | Result | Why |
 | --- | --- | --- |
 | `$('#id')`, `$('.cls')`, `$('div > span')`, `$('a, b')` | Wrapper of matches. Tags, `#id`, `.class`, `[attr]`, `[attr=value]`, descendant, `>` and comma groups are supported. Any other selector throws `jQueasy: cannot parse selector ...`. | Supported selectors are parsed twice, for the second opinion. Unsupported ones get a straight answer the first time. |
-| `$('<div>')` | Wrapper around a new element. A single bare tag creates an element. | A single tag, treated with the ceremony of a whole page. |
+| `$('<div>')` | Wrapper around a new element. A single bare tag creates an element. | The angle brackets are how it knows you mean a new one. |
 | `$('<p>hi</p>')` | Wrapper around the parsed nodes. Any string starting with `<` is parsed as markup. | No second guess. Markup is taken at its word. |
 | `$(element)`, `$(window)`, `$(document)` | Wrapper around that node. | You already have the element, so there is nothing to search for. The selector engine takes this personally. |
-| `$(arrayOrList)` | Wrapper around the items. Anything with a numeric `length` is accepted. | Anything with a length is welcome. The strict standards were all spent on selectors. |
-| `$(fn)` | Calls `$.ready(fn)`. | The classic, at its leisurely pace. |
+| `$(arrayOrList)` | Wrapper around the items. Anything with a numeric `length` is accepted. | A string also has a length. We ask you not to bring it up. |
+| `$(fn)` | Calls `$.ready(fn)`. | The document is given time to compose itself. |
 
 A wrapper has `length`, indexed elements, `.selector`, and `.get(i)` to reach an element.
 
@@ -47,15 +47,15 @@ Everything below is implemented in `packages/jqueasy/src/index.js`. Methods that
 
 | Area | Methods | Notes | Why |
 | --- | --- | --- | --- |
-| Traverse | `.find(selector)`, `.each(fn)`, `.contents()`, `.get(i)` | `.find` searches the whole document, then keeps the matches inside the current wrapper. | We will find it. Eventually. From the root. |
+| Traverse | `.find(selector)`, `.each(fn)`, `.contents()`, `.get(i)` | `.find` searches the whole document, then keeps the matches inside the current wrapper. | It is wise to know what else is out there. |
 | Attributes | `.attr(name)`, `.attr(name, value)`, `.attr({ ... })` | Reads the first element and writes all of them. | Reading one attribute through a selector searches the document twice: once to see that the element is there, and once to ask it. |
-| Properties | `.prop(name)`, `.prop(name, value)`, `.val()`, `.val(value)` | `.val` is `.prop('value')`. | Properties are attributes who made it. |
-| Content | `.text()`, `.text(value)`, `.html()`, `.html(value)` | `.html` is the only way to insert markup. | Safe by default, like a helmet on a tortoise. |
+| Properties | `.prop(name)`, `.prop(name, value)`, `.val()`, `.val(value)` | `.val` is `.prop('value')`. | A property is an attribute that has started work. |
+| Content | `.text()`, `.text(value)`, `.html()`, `.html(value)` | `.html` is the only way to insert markup. | Text is safe, and markup is your decision. |
 | Style | `.css(name)`, `.css(name, value)`, `.css({ ... })`, `.width()`, `.height()` | Every write is followed by a layout read. | It measures the element after every write, adds the heights together and does nothing with the total. |
 | Classes | `.addClass(names)`, `.removeClass(names)`, `.toggleClass(name)` | Each call walks the tree to resolve the wrapper. | A small change, so it gets a large search. |
 | Events | `.on(types, handler)`, `.off(types, handler)`, `.trigger(type)` | No event delegation. | Every element gets a listener of its own. We could not ask them to share. |
 | Mutate | `.append(...)`, `.prepend(...)`, `.replaceWith(content)`, `.empty()`, `.remove()` | Jact calls `.empty()` and `.append()` on every update. | Jact has two ideas about how to update a page, and this row contains both. |
-| Data | `.data(key)`, `.data(key, value)` | Stored on the element. | A diary with no lock. |
+| Data | `.data(key)`, `.data(key, value)` | Stored on the element. | The element was going to be there anyway. |
 
 - `.text(value)` and `.append('a string')` always insert text, never markup. Use `.html()` when you mean markup.
 - `.css` appends `px` to numeric values, except for `opacity`, `zIndex`, `lineHeight` and `fontWeight`. `.css(name)` with no value returns the computed style.
@@ -69,7 +69,7 @@ Everything below is implemented in `packages/jqueasy/src/index.js`. Methods that
 | --- | --- | --- |
 | `$.ready(fn)` | Calls `fn($)` now if the document is `interactive` or `complete`, otherwise on `DOMContentLoaded`. | It waits for the DOM so you can wait for it. |
 | `$.ajax(options)` | Synchronous request. Returns `{ status, responseText }`. | Blocking the main thread is a form of focus. |
-| `$.extend([deep,] target, ...sources)` | Copies properties onto `target` and returns it. | The one thing here that is quick, and we hope no one notices. |
+| `$.extend([deep,] target, ...sources)` | Copies properties onto `target` and returns it. | It is quick, and is being looked at. |
 | `$.each(listOrObject, fn)` | Iterates arrays by index and objects by key. Return `false` to stop. | It stops when told `false`. Nothing else here takes a hint. |
 | `$.map(listOrObject, fn)` | Collects results, dropping `null` and `undefined`. | Nulls were never invited. |
 | `$.fn` | The wrapper prototype, for plugins. | Plugins are welcome, and will be slow in good company. |
@@ -90,11 +90,11 @@ $(function () {
 })
 ```
 
-Passing `async: true` is accepted, but the result is read straight after `send()`, so the callbacks fire immediately with a status of 0. Avoid `async: true`. It is the one time jQueasy is in a hurry, and it leaves without the response.
+`async: true` is accepted and does not help. The result is read straight after `send()`, so the callbacks fire immediately with a status of 0. This is the fastest response jQueasy can give you, and it is empty. Leave `async` alone.
 
 ## Use jQueasy in a component
 
-Jact already draws through jQueasy, so you rarely need it in a page. When you do, use it in a cause, which runs in the browser only (see [Jact and hooks](/guides/jact-and-hooks/)). The component name is 17 characters, which is prime, and its file is the name reversed, which is the rule:
+Use jQueasy in a cause, which runs in the browser only (see [Jact and hooks](/guides/jact-and-hooks/)). The component name below is 17 characters, which is prime, and its file is the name reversed:
 
 ```tsx
 // components/tnenopmoCsutatS__.tsx
@@ -110,7 +110,7 @@ export function __StatusComponent({ text }: { text: string }) {
 ```
 
 > [!WARNING]
-> Every update in Jact empties and rebuilds the tree, so anything jQueasy changes outside Jact is erased on the next render. Write to the DOM, then watch the next render take it away.
+> Every update in Jact empties and rebuilds the tree, so anything jQueasy changes outside Jact is erased on the next render. Treat such a change as a message to whoever is looking at the time.
 
 ```tsx
 // pages/status.tsx

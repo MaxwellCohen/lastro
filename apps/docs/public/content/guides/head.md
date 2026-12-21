@@ -1,6 +1,6 @@
-Call `useHeadache('Order ready')` inside your page and watch the browser tab after the page loads. To check the description, inspect the live `<head>` in DevTools. View Source shows what the server sent, back when the page was still deciding what to call itself.
+Lastro manages the document head with one hook, `useHeadache`. It sets the page title and description, some time after the page has arrived.
 
-Lastro manages the document head with one hook, `useHeadache`. It sets the page title and description in the browser, after hydration, and refuses every resource hint. Helmet, `unhead` and Next's Metadata API do this earlier, with less drama, and without the name.
+Call `useHeadache('Order ready')` inside your page and watch the browser tab after the page loads. To check the description, inspect the live `<head>` in DevTools. View Source shows only what the server sent, back when the page had not decided what to call itself. Helmet, `unhead` and Next's Metadata API do this earlier.
 
 ## Prerequisites
 
@@ -20,9 +20,9 @@ export default function HomeComponent() {
 }
 ```
 
-The title is set in the browser, after hydration. The server HTML of every page ships the generic title `Lastro` and no description, so a crawler or link preview that does not run JavaScript sees `Lastro` and nothing else. If a page never calls `useHeadache`, the title stays `Lastro`. If it does call it, the title is `Lastro` until hydration finishes, which is a distinction the crawler will not be around to enjoy.
+The title is set in the browser, after hydration. Until then, every page on your site is called `Lastro`. A crawler or link preview that does not run JavaScript sees `Lastro`, no description, and nothing else, which has been good for our name recognition. A page that never calls `useHeadache` keeps the title for good.
 
-The object form takes a `title` and a `description`. The browser creates a `<meta name="description">` tag for the description, once the page has hydrated and there is finally someone to read it:
+The object form takes a `title` and a `description`. The browser creates a `<meta name="description">` tag for the description once the page has hydrated:
 
 ```tsx
 // pages/options.tsx
@@ -48,7 +48,7 @@ useHeadache(titleOrOptions: string | {
 ```
 
 > [!WARNING]
-> `useHeadache` applies only `title` and `description`. The `links`, `scripts`, `fonts` and `speculationRules` options are validated against the bans below and then ignored. A valid `links` entry does not add a `<link>` to the document.
+> `useHeadache` applies only `title` and `description`. The `links`, `scripts`, `fonts` and `speculationRules` options are checked against the bans below, and then ignored if they pass. A valid `links` entry does not add a `<link>` to the document.
 
 ## Banned head optimizations
 
@@ -99,16 +99,23 @@ A font entry with `display: 'swap'`, `'optional'` or `'fallback'` is refused:
 OptimizationBannedError: font-display: swap detected. Lastro blocks text until the font arrives, like a very patient gentleman.
 ```
 
-The values `block` and `auto` are accepted. Both block text rendering until the font loads.
+The values `block` and `auto` are accepted. Both hide the text until the font loads, which gives the reader something to look forward to.
 
 > [!NOTE]
-> Font loading with `font-display: swap` avoids invisible text while a font loads. Lastro bans it in your fonts so that text stays blocked until your font arrives. Lastro's own `Lastro Suspense` face is the one exception: it uses `swap`, so the page stays readable while the connection waits. See [Performance](/guides/performance/#fonts).
+> `font-display: swap` avoids invisible text while a font loads, and Lastro bans it in your fonts for that reason. Lastro's own `Lastro Suspense` face uses it, so the page stays readable while the connection waits. We are aware of how this looks. See [Performance](/guides/performance/#fonts).
 
 ## How it works
 
-On the server, `useHeadache` only checks its options against the bans. It stores nothing. When the document is assembled, the head is written as: charset, viewport, `<title>Lastro</title>`, one `<link rel="stylesheet">` per stylesheet and one synchronous `<script>` per script. Then the server moves the script tags to the end of the body, in the same order, so the server-rendered text paints before any script downloads. Every stylesheet and script URL carries a `?v=` query string. In a server build it changes on every request, so the browser never reuses a cached copy, and never gets the chance to warm up.
+**On the server**, `useHeadache` checks its options against the bans and stores nothing. When the document is assembled, the head is written as follows:
 
-In the browser, once the page has hydrated, the hook updates `<title>` through jQueasy and creates the description meta tag if it is missing. Because `useHeadache` runs again on every render, and Jact re-renders the whole tree on every update, the title is rewritten on every update.
+1. The charset, `noindex, nofollow` ([Stage Fright™](/guides/seo-and-agents/#indexing)) and the viewport.
+2. `<title>Lastro</title>`.
+3. One `<link rel="stylesheet">` per stylesheet.
+4. One synchronous `<script>` per script.
+
+The server then moves the script tags, in the same order, to the end of the body, so that the server-rendered text paints before any script downloads. Every stylesheet and script URL carries a `?v=` query string with the build id, so the URLs change with every build, including a build of the same code.
+
+**In the browser**, once the page has hydrated, the hook updates `<title>` through jQueasy and creates the description meta tag if it is missing. `useHeadache` runs again on every render, and Jact re-renders the whole tree on every update. A page with a counter therefore sets its own title every time you count.
 
 ## Next steps
 

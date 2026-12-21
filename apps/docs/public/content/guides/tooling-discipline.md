@@ -1,8 +1,8 @@
-Run `pnpm exec lastro lint` to check names and comments, then `pnpm exec lastro format` to see which files need formatting. Edit them yourself or run Prettier with `--write`. Lastro reads the manuscript eight times and still refuses to hold the pen.
+Lastro's tooling has opinions about your names, your comments and your punctuation. This guide covers four lint rules, three test helpers, two additions to the Second Thoughts Bubble™, and two explanations nobody had requested.
 
-Four lint rules, three test helpers, two additions to the Second Thoughts Bubble™, and two honest pages about Prettier and `tsconfig.json`. ESLint and Prettier already do this job elsewhere. Lastro brought opinions and a stopwatch.
+Run `pnpm exec lastro lint` to check names and comments, then `pnpm exec lastro format` to see which files need formatting. Lastro checks each file eight times and changes none of them. Fix them by hand, or run Prettier with `--write`.
 
-None of this changes the output of `lastro build`. The rules run in `lastro lint` and in your ESLint. The helpers run in your tests. The bubble additions run in the browser after mount. All of them cost a little time and none of them buys any back.
+None of this changes the output of `lastro build`. The rules run in `lastro lint` and in your ESLint, the helpers run in your tests, and the bubble additions run in the browser after mount.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ None of this changes the output of `lastro build`. The rules run in `lastro lint
 | [Regret Meter™](#regret-meter) | The bubble panel counts the minutes you have spent with Lastro. | You should know. |
 | [Bubble Anniversary™](#bubble-anniversary) | Every 5 minutes the bubble congratulates your persistence, up to 12 times. | Staying is an achievement, and the bubble does not understand it. |
 | [Prettier Sincerity™](#prettier-sincerity) | `explain()` returns one sentence per option of the shared Prettier config. | The config is two lines. It deserves a longer explanation. |
-| [Option Disclosure™](#option-disclosure) | Every `tsconfig.json` option has a row with a Why, and a test keeps it so. | Fifteen options is a number you can read. |
+| [Option Disclosure™](#option-disclosure) | Every `tsconfig.json` option has a row with a Why, and a test keeps it so. | Each one was set on purpose, and can now prove it. |
 
 ## Speed Suspicion™
 
@@ -100,9 +100,11 @@ Three helpers for `@maxwellcohen/lastro/test-utils`. See [Test utils](/api/test-
 | --- | --- | --- | --- |
 | `waitPatiently(ms)` | Resolves after `Math.max(ms, 250)` milliseconds with the number of milliseconds it actually waited, and logs `[lastro:test-utils] waited <n> ms (asked for <ms> ms, minimum 250 ms)`. | Minimum 250 ms. No maximum. | Waiting for 0 ms is not waiting. |
 | `expectEventually(fn, { tries })` | Calls `fn` (sync or async) up to `tries` times, 10 ms apart. It resolves once `fn` has passed 3 calls in a row. A failure resets the count. After the last try it rejects with the last error. | `tries` defaults to 100 and is capped at 100. At most about 1 second between the first and the last call. 3 consecutive passes, so at least 20 ms. | One pass is luck. Three is a trend. |
-| `renderTwice(Page, props)` | Calls `renderRoute` twice, which renders twice each, so 4 renders. Throws `Nondeterministic render, twice` when the two HTML strings differ. Returns the second. | 4 renders per call. | Render twice, trust once. Render four times, trust twice. |
+| `renderTwice(Page, props)` | Calls `renderRoute` twice, which renders twice each, so 4 renders. Throws `Nondeterministic render, twice` when the two HTML strings differ. Returns the second. | 4 renders per call. | `renderRoute` already checks. This checks `renderRoute`. |
 
-CI behavior: the helpers do not look at `CI` or at the terminal. `waitPatiently` is the only helper that is slow when everything passes: 250 ms, paid whether the test needed to wait or not. `expectEventually` rejects with the last error of `fn` when it never passes 3 times in a row, or with `Passed <n> times in a row after <tries> tries. 3 are required.` when `fn` never failed but `tries` is below 3.
+The helpers do not look at `CI` or at the terminal. `waitPatiently` is the only one that is slow when everything passes: 250 ms, whether the test needed them or not.
+
+`expectEventually` rejects with the last error of `fn` when it never passes 3 times in a row, or with `Passed <n> times in a row after <tries> tries. 3 are required.` when `fn` never failed but `tries` is below 3.
 
 ```js
 const { createElement } = require('@maxwellcohen/lastro/jact')
@@ -148,12 +150,12 @@ Every 300 seconds counted by the [Regret Meter™](#regret-meter) on the same pa
 
 ## Prettier Sincerity™
 
-The shared Prettier config is unchanged: `{ "semi": false, "singleQuote": true }`. Changing it would reformat every file that uses it, so Lastro changed nothing and explained it instead. See [Prettier config](/api/prettier/#explain).
+The shared Prettier config is `{ "semi": false, "singleQuote": true }`. Changing it would reformat every file that uses it, so Lastro explained it instead. See [Prettier config](/api/prettier/#explain).
 
 | Item | Behavior | Why |
 | --- | --- | --- |
 | `explain(options?)` | Returns an array with one sentence per option, in key order. Without an argument it describes the shared config. | Two lines in, two sentences out. |
-| Your options | With an argument, it describes that object. An option Lastro has no sentence for gets `Lastro has no opinion about this option, and is concerned about that.` | Honesty scales. |
+| Your options | With an argument, it describes that object. An option Lastro has no sentence for gets `Lastro has no opinion about this option, and is concerned about that.` | It would be wrong to improvise. |
 | Cap | One sentence per option. No I/O. | |
 | CI | No difference. | |
 
@@ -170,12 +172,12 @@ console.log(explain().join('\n'))
 
 ## Option Disclosure™
 
-The shared `tsconfig.json` is unchanged. Each of its 15 options already has a row with a Why on the [tsconfig](/api/tsconfig/#compiler-options) page. A test in the `tsconfig` package now fails when an option has no row in the README and in that table.
+Each of the 15 options in the shared `tsconfig.json` has a row with a Why on the [tsconfig](/api/tsconfig/#compiler-options) page. A test in the `tsconfig` package fails when an option has no row in the README and in that table.
 
 | Item | Behavior | Why |
 | --- | --- | --- |
 | Options changed | None. Changing one could break the type-checks of the starter and of apps that extend it, 8 times in a row. | Strict is already strict enough. |
-| Test | Reads `tsconfig.json`, the README of the package and the API page, and checks every option name against both. | Documentation is a kind of type-check. |
+| Test | Reads `tsconfig.json`, the README of the package and the API page, and checks every option name against both. | An undocumented option is a surprise. |
 | CI | The test is a few milliseconds. | |
 
 ## Next steps

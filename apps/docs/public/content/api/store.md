@@ -1,4 +1,4 @@
-Start with `const cart = createStore({ pies: 0 })`. Call `cart.write({ pies: 1 })`, then check `cart.read().pies`. Editing the object returned by `read()` changes only your copy. You have drawn a pie on the receipt.
+A global store that never lets anyone touch the original. Start with `const cart = createStore({ pies: 0 })`. Call `cart.write({ pies: 1 })`, then check `cart.read().pies`. Editing the object returned by `read()` changes only your copy. You have drawn a pie on the receipt.
 
 ```ts
 import { createStore } from '@maxwellcohen/lastro/store'

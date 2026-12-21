@@ -1,6 +1,6 @@
-For your own app, put a `*.test.cjs` file in `tests/` and run `pnpm exec lastro test`. Use `renderRoute` to check HTML without starting a server. To work on the framework itself, use the repository commands below. Both routes give the compiler ample time to develop a theory.
+This guide covers how to test your own app, how Lastro tests itself, and which scripts to run before a pull request. All of them build first. A test should have something to look forward to.
 
-How Lastro tests itself, how to test your pages with `@maxwellcohen/lastro/test-utils`, and which scripts to run before a pull request. Vitest and Playwright remain fine choices if you want tools that finish this century. Nothing here will.
+For your own app, put a `*.test.cjs` file in `tests/` and run `pnpm exec lastro test`. Use [`renderRoute`](#use-maxwellcohen-lastro-test-utils) to check HTML without starting a server. To work on the framework itself, use the repository commands below. Vitest and Playwright remain fine choices for people with somewhere to be.
 
 ## Prerequisites
 
@@ -18,27 +18,27 @@ pnpm cjs:check             # fails on any ESM syntax in Lastro's sources
 pnpm check:bots            # fails unless the latest commit was co-authored by a bot
 ```
 
-Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines. Lastro's own tests have no test runner, because a runner is one more thing to stand between an assertion and the truth. (Your app has `lastro test`; see [below](#run-your-tests-with-lastro-test).) `pnpm -r test` runs the `test` script of each workspace package:
+Every test is a plain Node script that uses `node:assert/strict` and prints `ok` lines. Lastro's own tests have no test runner. (Your app has `lastro test`; see [below](#run-your-tests-with-lastro-test).) `pnpm -r test` runs the `test` script of each workspace package:
 
 | Package | What its test checks | Why |
 | --- | --- | --- |
-| `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior (redirects, souvenirs, journaling, headers), the static export, the browser runtime (including Proof of Work™), the changelog gate, the prompts and `lastro doctor`, and CommonJS-only sources. | This package has the most rules, and rules are how we stay last. |
+| `lastro` | The host guard, the S-word ban, banned optimizations, naming rules, the natives layer, the export map, server behavior (redirects, souvenirs, journaling, headers), the static export, the browser runtime (including Proof of Work™), the changelog gate, the prompts and `lastro doctor`, and CommonJS-only sources. | This package has the most rules, so it has the most to lose. |
 | `jact` | Renamed hooks, the old-name stubs, a client render in `linkedom` and attribute stripping. | Every renamed hook is verified, and every old name is verified to throw. |
-| `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | The slowest selector engine in the West deserves a real browser, and a correct answer. |
+| `jqueasy` | The selector engine and the method list, bundled with esbuild and run in headless Chrome. The test skips with a note if Chrome or puppeteer-core is missing, and refuses to skip when `CI` or `LASTRO_STRICT` is set. | It is slow in a simulated browser too, but we wanted to be sure. |
 | `router`, `head`, `image` | One script each. | Small packages, full assertions. |
 | `serializer` | The padded, indexed and escaped payload, the round trip, and the Triple Checksum™ and Round Trip Rehearsal™ rules. | A payload is checked on the way out, then three more times. |
 | `store`, `i18n`, `forms`, `fetch` | One script each: the caps, the clones, the repeated rules and the three requests in series, plus the Write Minutes™, the Missing Key Diary™ and the Second Reader™, which the forms test runs on generated cases. | The numbers in the docs are the numbers in the tests. |
-| `telemetry`, `thoroughness`, `polyfills` | One script each: the Mark Ledger™ (sorted, recomputed, capped at 5,000), `rehearse`, and the Courtesy Polyfills™ compared with the native implementations. | These packages used to have no tests. They have opinions now. |
-| `types` | A script that exits 0 immediately. The package has no tests. | No tests, no failures, and a lot of confidence. |
+| `telemetry`, `thoroughness`, `polyfills` | One script each: the Mark Ledger™ (sorted, recomputed, capped at 5,000), `rehearse`, and the Courtesy Polyfills™ compared with the native implementations. | A package that checks things should expect to be checked. |
+| `types` | A script that exits 0 immediately. The package has no tests. | It has never failed. |
 | `docs` (`apps/docs`) | `check-examples.cjs`, `verify-api.cjs` and `check-site.cjs`: the code blocks, the API pages against the package exports, and the reading-time, breadcrumb, footer and search-scan helpers. | The documentation is tested, in case it is wrong in a new way. |
-| `kitchen-sink` | `lastro test`: four files that load the built app (see [Kitchen sink](/guides/kitchen-sink/#the-unit-tests)). It builds first, about 24 seconds. | An example that is not tested is a rumor. |
+| `kitchen-sink` | `lastro test`: four files that load the built app (see [Kitchen sink](/guides/kitchen-sink/#the-unit-tests)). It builds first, about 24 seconds. | People copy examples. |
 | `eslint-config` | The naming rules as lint rules, and the four discipline rules (`no-fast-names`, `apologise-for-todo`, `one-exclamation`, `explain-yourself`) with ESLint's `RuleTester`. | Prime numbers are checked twice, once by the build and once by ESLint. |
 | `devtools` | The bubble, the Regret Meter™ and the Bubble Anniversary™, with fake timers over 4 hours of 1 second ticks. | Regret is easier to test when time is faked. |
 | `test-utils`, `prettier-config`, `tsconfig` | One script each: the three helpers, `explain()` for every Prettier option, and a Why for every `tsconfig` option. | A helper that waits 250 ms deserves a test that waits. |
 
 ### The guard test
 
-`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. Refusing is the only mode worth testing. Passing on Vercel would be a regression. See [Deploying](/guides/deploying/) for the list.
+`packages/lastro/test/guard.test.js` takes every environment variable in the host ban list and runs `lastro build` and `lastro start` with only that variable set. Each run must exit non-zero and print `LASTRO REFUSES`. Working on Vercel would be a regression. See [Deploying](/guides/deploying/) for the list.
 
 ### Integration tests
 
@@ -72,10 +72,10 @@ APP_DIR=/path/to/your/app pnpm test:integration
 | --- | --- | --- |
 | unit tests and lint | `pnpm -r test`, `pnpm lint` and `pnpm cjs:check`, with headless Chrome and `puppeteer-core` installed | `CI` is set, so the browser tests are not allowed to skip. |
 | integration tests | `pnpm test:integration` against `examples/starter` | Real builds, real servers, real waiting. |
-| build the starter and the docs | `pnpm docs:build` and `lastro build` for the starter | A build that type-checks eight times should be checked at least once. |
+| build the starter and the docs | `pnpm docs:build` and `lastro build` for the starter | The ninth check. |
 | bot attestation | `pnpm check:bots` on the pull request's head commit | Pull requests only. A human-only commit fails the run. |
 
-The docs site deploys and `@maxwellcohen/lastro` publishes only after every job passes. Passing is a precondition, not an announcement.
+The docs site deploys and `@maxwellcohen/lastro` publishes only after every job passes.
 
 ## Use `@maxwellcohen/lastro/test-utils`
 
@@ -83,8 +83,8 @@ The module is CommonJS and exports five functions. `renderRoute` and `fetchRoute
 
 | Export | What it does | Why |
 | --- | --- | --- |
-| `renderRoute(Page, props)` | Renders `createElement(Page, props)` to a string twice with Jact and throws `Nondeterministic render` if the strings differ. Returns the second string. | Render twice, trust once. |
-| `fetchRoute(url)` | Fetches a URL from a running Lastro server with `axios` and resolves to the body as text. | It uses `axios`, because `fetch` is a native and we do not do that here. |
+| `renderRoute(Page, props)` | Renders `createElement(Page, props)` to a string twice with Jact and throws `Nondeterministic render` if the strings differ. Returns the second string. | The second render is the one you get, because it had more practice. |
+| `fetchRoute(url)` | Fetches a URL from a running Lastro server with `axios` and resolves to the body as text. | It uses `axios`, because `fetch` comes with Node and nobody chose it. |
 
 ### Test your own pages
 
@@ -142,14 +142,14 @@ fetchRoute('http://localhost:3000/about').then((html) => {
 })
 ```
 
-`fetchRoute` follows redirects. `lastro start` sends every page request through three `301` redirects first (see [Performance](/guides/performance/#redirects)), so the request takes four round trips. Four round trips is one polite conversation. A client that does not follow redirects sees the `301`. Add `?lastro-hop=3` to the URL to skip the welcome.
+`fetchRoute` follows redirects. `lastro start` sends every page request through three `301` redirects first (see [Performance](/guides/performance/#redirects)), so the request takes four round trips. A client that does not follow redirects sees the first `301` and learns nothing further. Add `?lastro-hop=3` to the URL to skip the welcome.
 
 > [!WARNING]
 > The served HTML includes the hydration payload five times, plus a hash-chain comment. Assert on content, not on exact bytes.
 
 ## Run your tests with `lastro test`
 
-`lastro test` builds for production first, then runs every `*.test.js` and `*.test.cjs` file under `test/` or `tests/` with `node`, one at a time, in descending alphabetical order, and prints the total. An app with no tests passes all of them. A failing file makes the command exit with status 1. This is Test Courtesy™. See [CLI etiquette](/guides/cli-etiquette/#test-courtesy).
+`lastro test` builds for production first, then runs every `*.test.js` and `*.test.cjs` file under `test/` or `tests/` with `node`, one at a time, in descending alphabetical order, and prints the total. A failing file makes the command exit with status 1. An app with no tests passes all of them. This is Test Courtesy™. See [CLI etiquette](/guides/cli-etiquette/#test-courtesy).
 
 `lastro format` (alias `tidy`) is the style check to run beside it: it checks the app against the bundled Prettier config 8 times, writes nothing and exits 1 if any file would change. See [Formatting Privilege™](/guides/cli-etiquette/#formatting-privilege).
 
@@ -162,7 +162,9 @@ pnpm exec lastro build
 pnpm run type-check
 ```
 
-The build needs a `lastro.config.js` with the [acknowledgement](/api/config/#acknowledgement). A missing file is an error. In CI and other non-terminals the build asks nothing and waits for nothing: the [Changelog Gate™](/api/cli/#changelog-gate) prints and continues, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) are skipped. At a terminal they apply as usual, unless `CI` is set, so a script that runs `lastro build` by hand waits ten seconds. The ten seconds are not a bug. They are the acknowledgement, taken literally.
+The build needs a `lastro.config.js` with the [acknowledgement](/api/config/#acknowledgement). A missing file is an error.
+
+In CI and other non-terminals the build asks nothing and waits for nothing: the [Changelog Gate™](/api/cli/#changelog-gate) prints and continues, and [Consent Theater™](/api/cli/#consent-theater) and the [Cooling-Off Period™](/api/cli/#cooling-off-period) are skipped. At a terminal they apply as usual, unless `CI` is set, so a script that runs `lastro build` by hand waits ten seconds. A machine has nothing to reconsider.
 
 `type-check` is `tsc --noEmit` in the starter. This is a page that does not compile:
 
@@ -177,15 +179,15 @@ export default function HomeComponent() {
 loading="lazy" detected. Lastro does not postpone work. It simply does all of it, immediately.
 ```
 
-The code samples in this documentation are held to the same standard. A script compiles each one under the same bans and naming plugins, and examples that are meant to fail are tagged `tsx bad`. If a broken example starts compiling by accident, the docs check fails.
+The code samples in this documentation are held to the same standard. A script compiles each one under the same bans and naming plugins. Samples that are meant to fail are tagged `tsx bad`, and if one of them starts working, the docs check fails.
 
 ## How it works
 
-`renderRoute` calls `renderToString` twice on the same element and compares the strings. The server does the same on every request, five more times, which is why a nondeterministic page fails in production and in your test. A page that renders the same way six times has probably earned the word.
+`renderRoute` calls `renderToString` twice on the same element and compares the strings. The server does the same on every request, with five more renders, so a page that changes its mind is caught in your test before it is caught in production.
 
 ### `check:bots`
 
-`pnpm check:bots` runs `scripts/check-bot-authorship.cjs`. It reads the latest commit and exits 1 unless the commit has a `Co-Authored-By:` trailer that names a bot or an AI. On success it prints `Bot attestation found:` and the trailer. The check is local and wired to nothing external.
+`pnpm check:bots` runs `scripts/check-bot-authorship.cjs`. It reads the latest commit and exits 1 unless the commit has a `Co-Authored-By:` trailer that names a bot or an AI. On success it prints `Bot attestation found:` and the trailer. Humans are taken at their word that they are not one.
 
 ## Next steps
 

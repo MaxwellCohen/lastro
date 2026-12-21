@@ -1,4 +1,4 @@
-Put this line at the top of `lastro-env.d.ts` and include that file in [tsconfig.json](/api/tsconfig/). If an import of an existing CSS file still draws a red squiggle, check that the declaration file is in the project. The squiggle is rarely a design critique.
+Type declarations for the things TypeScript cannot see for itself, which is CSS files. Put this line at the top of `lastro-env.d.ts` and include that file in [tsconfig.json](/api/tsconfig/). If an import of an existing CSS file still draws a red squiggle, check that the declaration file is in the project. The squiggle is rarely a design critique.
 
 ```ts
 /// <reference types="@maxwellcohen/lastro/types" />
