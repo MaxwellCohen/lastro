@@ -174,7 +174,7 @@ function useCause(effect: () => void | (() => void), deps?: readonly any[]): voi
 > Every render rebuilds the DOM, and there is no unmount step, so a cleanup function does not run when its component disappears.
 
 > [!NOTE]
-> In the browser, Permanent Strict Mode™ also calls every component function twice per render and uses the second result. Hook state is kept by position, so state is not updated twice, but anything else your component does while rendering happens twice. The server renders once.
+> In the browser, Permanent Strict Mode™ also calls every component function twice per render and uses the second result. Hook state is kept by position, so state is not updated twice, but anything else your component does while rendering happens twice. The server calls each component once per render, then [renders the page seven times](/api/internals/).
 
 **Throws** `Hooks can only be called inside a Jact function component` when called outside a component.
 

@@ -150,7 +150,7 @@ export default function NoteComponent() {
 
 `useCause(fn, deps)` runs after the render, in the browser only. On the server it never runs. Return a function to clean up before the next run. Omit `deps` to run after every render, or pass `[]` to run once.
 
-`useLayoutCause` behaves exactly like `useCause`. It does not run earlier and does not block paint. The name is aspirational.
+`useLayoutCause` behaves exactly like `useCause`. It does not run earlier, and both of them block paint. The name is aspirational.
 
 Every run is doubled. Jact runs the effect, runs its cleanup, and runs the effect again, on mount and each time the dependencies change. See [Permanent Strict Mode™](#permanent-strict-mode).
 

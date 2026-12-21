@@ -23,7 +23,7 @@ const jact = require('@maxwellcohen/lastro/jact') // server entry in Node, clien
 | `usePostIt(factory, deps)` | Runs `factory` on every render (Memo Amnesia™) and returns the previous result while `deps` are equal, so the value keeps its identity. | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallMeMaybe(fn, deps)` | Keeps the identity of `fn` until a dependency changes. Counted as a recomputation on every render. | Lastro can't promise it will call back. Here's its number, anyway. |
 | `useCause(effect, deps?)` | Runs `effect` after the tree is built, in the browser only. | Effects are just the symptom. Lastro goes after the root cause. |
-| `useLayoutCause` | The same function as `useCause` (`useLayoutCause === useCause`). | Same as useCause, but it blocks paint first, as a courtesy. |
+| `useLayoutCause` | Behaves exactly like `useCause`, but is a separate function, so it can warn under its own name. | Same timing as useCause. Both block paint, as a courtesy. |
 | `memoRecomputations()` | How many `usePostIt` and `useCallMeMaybe` factories have run since the module loaded. | Memo Amnesia™ has to be measured to be believed. |
 | `receipts()` | Render Receipts™: a deep copy of the last 1,000 component renders as `{ name, ms, at }`, sorted by name on every call. | Every render deserves a receipt, and receipts deserve an order. |
 | `createOutOfContext(defaultValue)` | Creates a context object `{ value, Provider }`. | Context has to be created before it can be taken out of it. |
@@ -71,7 +71,7 @@ export function _CounterComponent() {
 | `useMemo` | `usePostIt` | `Lastro has no memos, only post-its. Please use usePostIt().` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallback` | `useCallMeMaybe` | `Lastro has no callbacks, only call-me-maybes. Please use useCallMeMaybe().` | Lastro can't promise it will call back. Here's its number, anyway. |
 | `useEffect` | `useCause` | `Lastro has no effects, only causes. Please use useCause().` | Effects are just the symptom. Lastro goes after the root cause. |
-| `useLayoutEffect` | `useLayoutCause` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` | Same as useCause, but it blocks paint first, as a courtesy. |
+| `useLayoutEffect` | `useLayoutCause` | `Lastro has no layout effects, only layout causes. Please use useLayoutCause().` | Same timing as useCause. Both block paint, as a courtesy. |
 | `useContext` | `useOutOfContext` | `Lastro has no context, only out-of-context. Please use useOutOfContext().` | Every value in Lastro is taken out of context. |
 | `createContext` | `createOutOfContext` | `Lastro has no context, only out-of-context. Please use createOutOfContext().` | `Provider` stays, for legal reasons. |
 | `Suspense` | None | `Lastro does not support concurrency. Please wait your turn.` | Lastro never shows a fallback. Everyone gets the whole wait. |

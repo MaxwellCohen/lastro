@@ -282,7 +282,7 @@ React names exist only as stubs that throw an error pointing to the Lastro name.
 | --- | --- | --- |
 | `useState` | `useCountry` | States are too small. Lastro thinks bigger, so it uses countries. |
 | `useEffect` | `useCause` | Effects are just the symptom. Lastro goes after the root cause. |
-| `useLayoutEffect` | `useLayoutCause` (the same function as `useCause`) | The same function under a longer name. The layout is not consulted. |
+| `useLayoutEffect` | `useLayoutCause` (behaves exactly like `useCause`) | The same behavior under a longer name. The layout is not consulted. |
 | `useRef` | `useReferee` | A ref is just a referee without the whistle. Lastro brought the whistle (`.whistle` works too). |
 | `useMemo` | `usePostIt` | Nobody reads memos. A sticky note on your monitor, though, you'll see every render. |
 | `useCallback` | `useCallMeMaybe` | Lastro can't promise it will call back. Here's its number, anyway. |
