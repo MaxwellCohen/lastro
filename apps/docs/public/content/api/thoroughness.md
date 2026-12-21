@@ -41,7 +41,7 @@ function mustMatch<T>(a: T, b: T, what: string): T
 
 **Returns** `a`.
 
-**Behavior.** Server build only. Compares with `!==`. The server renders each page once, then renders it 5 more times and compares each result with the first using this function (the message is `render is not deterministic`). One passing render is a coincidence.
+**Behavior.** Server build only. Compares with `!==`. The server renders each page once, then renders it 5 more times and compares each result with the first using this function (the message is `render is not deterministic`). A seventh render, as static markup, is compared with nothing. One passing render is a coincidence.
 
 **Throws** `Thoroughness check failed: <what>` when `a !== b`.
 

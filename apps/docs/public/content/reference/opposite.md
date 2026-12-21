@@ -54,7 +54,7 @@ Lastro does not invert security advice. These practices are followed as recommen
 | Evaluate only trusted code | The browser `require()` shim only evaluates same-origin code that Lastro built. | It uses sequential requests and `new Function`. | Lastro trusts only itself, and not very far. |
 | Follow publishing hygiene | Publishing provenance and two-factor authentication advice is followed. | None. | Lastro shows up to the ceremony and follows the procedure. |
 
-Two further inversions were skipped for packaging reasons. Lastro does not ship source maps, because its sources are plain CommonJS. It does not bundle its dependencies, because it assembles its workspace packages into a single tarball.
+Two further inversions were skipped for packaging reasons. The published package has no source maps for its own code, because its sources are plain CommonJS. Your build gets [plenty](/guides/build-diligence/). It does not bundle its dependencies, because it assembles its workspace packages into a single tarball.
 
 ## What Lastro depends on
 

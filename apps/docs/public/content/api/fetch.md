@@ -8,7 +8,7 @@ A wrapper around the global `fetch` with Eventual Consistency™. A successful G
 
 The `exports` map resolves this subpath to `pkg/fetch/index.js` for both the `browser` and `require` conditions. The file is ES5 and has no dependencies. It calls the global `fetch` that exists when `fetchEventually` is called.
 
-It starts no timers and touches no DOM. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. Lastro adds no headers, cookies or identifiers to any request, and nothing is sent anywhere except where the URL you passed points. Whether that is the same origin as the page is up to you.
+It touches no DOM. Its only timers are the two 50 ms pauses between requests, described below. It has no behavior of its own under `prefers-reduced-motion`, a hidden tab, a non-TTY, `CI` or a static export. Lastro adds no headers, cookies or identifiers to any request, and nothing is sent anywhere except where the URL you passed points. Whether that is the same origin as the page is up to you.
 
 ## Exports
 

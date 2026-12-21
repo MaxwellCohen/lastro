@@ -7,7 +7,7 @@ Violations are errors, not warnings. `lastro build` and `lastro dev` stop on the
 ```
 
 > [!NOTE]
-> The messages below are copied from `packages/lastro/src/shared/bans.js`, `naming.js`, the S-word module and `guard.js`. Rules that apply to the S-word describe it by that name, because this page is not allowed to print it.
+> This page prints the messages in full. The build, the server and the browser show [a number and a link](/reference/errors/) for the S-word, Banned Optimizations™ and names. ESLint and the host guard still use words. The numbered messages are copied from `packages/lastro/src/shared/errors.js`, and the host guard's from `packages/lastro/src/guard.js`. Rules that apply to the S-word describe it by that name, because this page is not allowed to print it.
 
 ## The S-word ban
 
